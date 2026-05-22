@@ -1,0 +1,20 @@
+import React from 'react';
+import { RouteComponentProps } from 'react-router-dom';
+import { DeleteDialog,useTable } from 'react-infosys';
+import { tableConfig } from './${table.name}';
+import use${entity} from './${table.name}-hooks';
+
+export const ${entity}DeleteDialog = (props: RouteComponentProps<any>) => {
+
+  const { reload } = useTable(tableConfig);
+  const {remove, onDialogClose} = use${entity}();
+
+  const deleteMethod = async ()=>{
+    await remove();
+    reload();
+  };
+
+  return <DeleteDialog deleteMethod={deleteMethod} onClose={onDialogClose} />
+};
+
+export default ${entity}DeleteDialog;

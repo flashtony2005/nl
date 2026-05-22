@@ -1,0 +1,159 @@
+# ===================================================================
+# Standard Spring Boot properties.
+# Full reference is available at:
+# http://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html
+# ===================================================================
+management:
+  endpoints:
+    web:
+      base-path: /management
+      exposure:
+        include: '*'
+    jmx:
+      exposure:
+        include: '*'
+  endpoint:
+    health:
+      show-details: when_authorized
+    imetrics:
+      enabled: true
+  info:
+    git:
+      mode: full
+  health:
+    mail:
+      enabled: false # When using the MailService, configure an SMTP server and set this to true
+  metrics:
+    prometheus:
+      metrics:
+        export:
+          enabled: true
+          step: 60
+    enable:
+      http: true
+      jvm: true
+      logback: true
+      process: true
+      system: true
+    distribution:
+      percentiles-histogram:
+        all: true
+      percentiles:
+        all: 0, 0.5, 0.75, 0.95, 0.99, 1.0
+    tags:
+      application: ${spring.application.name}
+
+spring:
+  profiles:
+    active: #spring.profiles.active#
+  config:
+    import:
+      - 'classpath:/config/datasource.yml'
+      - 'classpath:/config/auth-service.yml'
+      - 'classpath:/config/file-service.yml'
+      - 'classpath:/config/workflow-service.yml'
+  application:
+    name: zzty-app
+  jmx:
+    default-domain: jmx-${spring.application.name}-${server.port}
+    enabled: false
+  data:
+    jpa:
+      repositories:
+        bootstrap-mode: deferred
+  liquibase:
+    enabled: false
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: GMT+08
+      hibernate.id.new_generator_mappings: true
+      hibernate.connection.provider_disables_autocommit: true
+      hibernate.cache.use_second_level_cache: false
+      hibernate.cache.use_query_cache: false
+      hibernate.generate_statistics: false
+      # modify batch size as necessary
+      hibernate.jdbc.batch_size: 25
+      hibernate.order_inserts: true
+      hibernate.order_updates: true
+      hibernate.query.fail_on_pagination_over_collection_fetch: true
+      hibernate.query.in_clause_parameter_padding: true
+    hibernate:
+      ddl-auto: none
+      naming:
+        #physical-strategy: org.springframework.boot.orm.jpa.hibernate.SpringPhysicalNamingStrategy
+        implicit-strategy: org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy
+  messages:
+    basename: i18n/messages
+  main:
+    allow-bean-definition-overriding: true
+  task:
+    execution:
+      thread-name-prefix: ${spring.application.name}-task-
+      pool:
+        core-size: 2
+        max-size: 50
+        queue-capacity: 10000
+    scheduling:
+      thread-name-prefix: ${spring.application.name}-scheduling-
+      pool:
+        size: 2
+  thymeleaf:
+    mode: HTML
+  output:
+    ansi:
+      console-available: true
+  jackson:
+    time-zone: GMT+08
+  cloud:
+    loadbalancer:
+      ribbon:
+        enabled: false
+
+server:
+  servlet:
+    session:
+      cookie:
+        http-only: true
+  port: 8080
+  forward-headers-strategy: FRAMEWORK
+
+# Properties to be exposed on the /info management endpoint
+info:
+  profiles: ${spring.profiles.active}
+
+# ===================================================================
+# specific properties
+# ===================================================================
+
+infosys:
+  clientApp:
+    name: ${spring.application.name}
+  # By default CORS is disabled. Uncomment to enable.
+  # cors:
+  #     allowed-origins: "*"
+  #     allowed-methods: "*"
+  #     allowed-headers: "*"
+  #     exposed-headers: "Authorization,Link,X-Total-Count"
+  #     allow-credentials: true
+  #     max-age: 1800
+  mail:
+    from: admin@localhost
+  apiDocs:
+    default-include-pattern: ${server.servlet.context-path}/api/.*
+    title: ${spring.application.name} API
+    description: ${spring.application.name} API documentation
+    version: 0.0.1
+    terms-of-service-url:
+    contact-name:
+    contact-url:
+    contact-email:
+    license: unlicensed
+    license-url:
+  pageable:
+    - page-parameter: page
+      size-parameter: size
+      start-page: 0
+    - page-parameter: pageNo
+      size-parameter: pageSize
+      start-page: 1

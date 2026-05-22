@@ -1,0 +1,114 @@
+logging:
+  level:
+    ROOT: INFO
+    com.infosys: DEBUG
+
+spring:
+  devtools:
+    restart:
+      enabled: true
+      additional-exclude: static/**
+    livereload:
+      enabled: false # we use Webpack dev server + BrowserSync for livereload
+  jmx:
+    enabled: true
+  jackson:
+    serialization:
+      indent-output: true
+  jpa:
+    show-sql: true
+  liquibase:
+    contexts: dev
+  mail:
+    host: localhost
+    port: 25
+    username:
+    password:
+  messages:
+    cache-duration: PT1S # 1 second, see the ISO 8601 standard
+  thymeleaf:
+    cache: false
+  sleuth:
+    sampler:
+      probability: 1 # report 100% of traces
+  zipkin: # Use the "zipkin" Maven profile to have the Spring Cloud Zipkin dependencies
+    base-url: http://localhost:9411
+    enabled: false
+    locator:
+      discovery:
+        enabled: true
+#  security:
+#    oauth2:
+#      resourceserver:
+#        jwt:
+#          jwk-set-uri: http://localhost:5000/uaa/oauth2/jwks
+#      client:
+#        provider:
+#          spring:
+#            issuer-uri: http://localhost:5000/uaa
+#        registration:
+#          default:
+#            provider: spring
+#            authorization-grant-type: client_credentials
+#            client-id: ${spring.application.name}
+#            client-secret: ${spring.application.name}_${security.default-secret}
+#            scope: server
+
+#security:
+#  default-secret: Rq4VGSxvjpg3v3OC
+
+info:
+  # Comma separated list of profiles that will trigger the ribbon to show
+  display-ribbon-on-profiles: 'dev'
+# ===================================================================
+# specific properties
+# ===================================================================
+infosys:
+  cache: # Cache configuration
+    hazelcast: # Hazelcast distributed cache
+      time-to-live-seconds: 3600
+      backup-count: 1
+      restApi: # Full reference is available at: https://docs.hazelcast.com/imdg/3.12.12/management/rest-endpoint-groups.html
+        enabled: true
+        enable-groups:
+          - DATA
+  # CORS is only enabled by default with the "dev" profile, so BrowserSync can access the API
+  cors:
+    allowed-origins: '*'
+    allowed-methods: '*'
+    allowed-headers: '*'
+    exposed-headers: 'Authorization,Link,X-Total-Count'
+    allow-credentials: true
+    max-age: 1800
+  #  security:
+  #    client-authorization:
+  #      access-token-uri: http://192.168.1.180/auth/realms/test/protocol/openid-connect/token
+  #      token-service-id: infosys
+  #      client-id: login
+  #      client-secret: loginsecret
+  mail: # specific mail property, for standard properties see MailProperties
+    base-url: http://127.0.0.1:9000
+  metrics:
+    logs: # Reports metrics in the logs
+      enabled: false
+      report-frequency: 60 # in seconds
+  logging:
+    use-json-format: false # By default, logs are not in Json format
+    logstash: # Forward logs to logstash over a socket, used by LoggingConfiguration
+      enabled: false
+      host: localhost
+      port: 5000
+      queue-size: 512
+  audit-events:
+    retention-period: 30 # Number of days before audit events are deleted.
+oauth2:
+  signature-verification:
+    public-key-endpoint-uri: http://192.168.1.180/auth/realms/test/protocol/openid-connect/certs
+    #ttl for public keys to verify JWT tokens (in ms)
+    ttl: 3600000
+    #max. rate at which public keys will be fetched (in ms)
+    public-key-refresh-rate-limit: 10000
+  web-client-configuration:
+    #keep in sync with UAA configuration
+    client-id: login
+    secret: loginsecret

@@ -1,0 +1,401 @@
+package com.infosys.cloud.zb.web.rest;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.infosys.app.jdbc.JdbcTemplateP;
+import com.infosys.cloud.zb.config.WxxcxProperties;
+import com.infosys.cloud.zb.domain.*;
+import com.infosys.cloud.zb.repository.*;
+import com.infosys.cloud.zb.service.MarkerService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.*;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
+
+@Tag(name = "web resource controller")
+@RestController
+@RequestMapping(path = "/api/web")
+public class WebResource {
+
+    private Log log = LogFactory.getLog(WebResource.class);
+
+    @Autowired
+    private JdbcTemplateP jdbcTemplateP;
+
+    @Autowired
+    private ChannelRepository channelRepository;
+
+    @Autowired
+    private MarkerRepository markerRepository;
+
+    @Autowired
+    private RouterRepository routerRepository;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private ArticleRepository articleRepository;
+
+    @Autowired
+    private ArticleCategoryRepository articleCategoryRepository;
+
+    @Autowired
+    private MarkerCategoryMappingRepository markerCategoryMappingRepository;
+
+    @Autowired
+    private ArticleCategoryMappingRepository articleCategoryMappingRepository;
+
+    @Autowired
+    private MarkerService markerService;
+
+    @Autowired
+    private ReservationRepository reservationRepository;
+
+    @Autowired
+    private UsereservationRepository usereservationRepository;
+
+    @Autowired
+    private ReseverionruleRepository reseverionruleRepository;
+
+    @Autowired
+    private WxxcxProperties wxxcxProperties;
+
+    /**
+     * 所有频道
+     *
+     * @return 所有频道
+     */
+    @Operation(summary = "所有频道")
+    @GetMapping("/channels")
+    public ResponseEntity<List<Channel>> channels() {
+        return new ResponseEntity<>(channelRepository.findAllByCanDelOrderByOrderNumAscIdAsc(0l), HttpStatus.OK);
+    }
+
+    /**
+     * 频道信息
+     *
+     * @param id 频道id
+     * @return 频道信息
+     */
+    @Operation(summary = "频道信息")
+    @GetMapping("/channel/{id}")
+    public ResponseEntity<Channel> channel(@PathVariable Long id) {
+        return channelRepository.findById(id).map(entity -> new ResponseEntity<>(entity, HttpStatus.OK)).orElseThrow();
+    }
+
+    /**
+     * 频道所有标示点
+     *
+     * @param id 频道id
+     * @return 频道所有标示点
+     */
+    @Operation(summary = "频道所有标示点")
+    @GetMapping("/channel/{id}/markers")
+    public ResponseEntity<List<Marker>> channelMarkers(@PathVariable String id) {
+        return new ResponseEntity<>(markerRepository.findAllByChannelIdAndStatusOrderByOrderNumAscIdAsc(id, "1"), HttpStatus.OK);
+    }
+
+    /**
+     * 所有标示点
+     *
+     * @return 所有标示点
+     */
+    @Operation(summary = "所有标示点")
+    @GetMapping("/markers")
+    public ResponseEntity<List<Marker>> markers() {
+        return new ResponseEntity<>(markerRepository.findAllByStatusOrderByOrderNumAscIdAsc("1"), HttpStatus.OK);
+    }
+
+    /**
+     * 标示点信息
+     *
+     * @param id 标示点id
+     * @return 标示点信息
+     */
+    @Operation(summary = "标示点信息")
+    @GetMapping("/marker/{id}")
+    public ResponseEntity<Marker> marker(@PathVariable Long id) {
+        return markerRepository.findById(id).map(entity -> new ResponseEntity<>(entity, HttpStatus.OK)).orElseThrow();
+    }
+
+    /**
+     * 所有线路
+     *
+     * @return 所有线路
+     */
+    @Operation(summary = "所有线路")
+    @GetMapping("/routers")
+    public ResponseEntity<List<Router>> routers() {
+        return new ResponseEntity<>(routerRepository.findAllByStatusOrderByOrderNumAscIdAsc(1l), HttpStatus.OK);
+    }
+
+    /**
+     * 线路信息
+     *
+     * @param id 线路id
+     * @return 线路信息
+     */
+    @Operation(summary = "线路信息")
+    @GetMapping("/router/{id}")
+    public ResponseEntity<Router> router(@PathVariable Long id) {
+        return routerRepository
+            .findById(id)
+            .map(entity -> {
+                try {
+                    entity.setMarkerList(objectMapper.writeValueAsString(routerMarkers(id).getBody()));
+                } catch (JsonProcessingException ignored) {}
+                return new ResponseEntity<>(entity, HttpStatus.OK);
+            })
+            .orElseThrow();
+    }
+
+    /**
+     * 所有文章
+     *
+     * @return 所有文章
+     */
+    @Operation(summary = "所有文章")
+    @GetMapping("/articles")
+    public ResponseEntity<List<Article>> articles() {
+        return new ResponseEntity<>(articleRepository.findAllByStatusOrderByOrderNumberAscIdAsc("1"), HttpStatus.OK);
+    }
+
+    /**
+     * 文章信息
+     *
+     * @param id 文章点id
+     * @return 文章信息
+     */
+    @Operation(summary = "文章信息")
+    @GetMapping("/article/{id}")
+    public ResponseEntity<Article> article(@PathVariable Integer id) {
+        return articleRepository.findById(id).map(entity -> new ResponseEntity<>(entity, HttpStatus.OK)).orElseThrow();
+    }
+
+    /**
+     * 所有栏目
+     *
+     * @return 所有栏目
+     */
+    @Operation(summary = "所有栏目")
+    @GetMapping("/articleCategorys")
+    public ResponseEntity<List<ArticleCategory>> articleCategorys() {
+        return new ResponseEntity<>(articleCategoryRepository.findAll(), HttpStatus.OK);
+    }
+
+    /**
+     * 栏目信息
+     *
+     * @param id 栏目点id
+     * @return 栏目信息
+     */
+    @Operation(summary = "栏目信息")
+    @GetMapping("/articleCategory/{id}")
+    public ResponseEntity<ArticleCategory> articleCategory(@PathVariable Integer id) {
+        return articleCategoryRepository.findById(id).map(entity -> new ResponseEntity<>(entity, HttpStatus.OK)).orElseThrow();
+    }
+
+    /**
+     * 栏目景点信息
+     *
+     * @param categoryId 栏目点categoryId
+     * @return 栏目景点信息
+     */
+    @Operation(summary = "栏目景点信息")
+    @GetMapping("/markerCategoryMapping/{categoryId}")
+    public ResponseEntity<List<Map>> markerCategoryMapping(@PathVariable Integer categoryId) {
+        return new ResponseEntity<>(markerCategoryMappingRepository.getMarkerList(categoryId), HttpStatus.OK);
+    }
+
+    /**
+     * 栏目文章信息
+     *
+     * @param categoryId 栏目点categoryId
+     * @return 栏目文章信息
+     */
+    @Operation(summary = "栏目文章信息")
+    @GetMapping("/articleCategoryMapping/{categoryId}")
+    public ResponseEntity<List<Map>> articleCategoryMapping(@PathVariable Integer categoryId) {
+        return new ResponseEntity<>(articleCategoryMappingRepository.getArticleList(categoryId), HttpStatus.OK);
+    }
+
+    /**
+     * 线路所有标示点
+     *
+     * @param id 线路id
+     * @return 线路所有标示点
+     *//*
+    @Operation(summary = "线路所有标示点")
+    @GetMapping("/router/{id}/markers")
+    public ResponseEntity<List<Marker>> routerMarkers(@PathVariable Long id) {
+        return routerRepository
+            .findById(id)
+            .map(entity -> {
+                List<Marker> markers = null;
+                if (StringUtils.hasText(entity.getMarkerList())) {
+                    try {
+                        List<Long> ids = objectMapper.readValue(entity.getMarkerList(), new TypeReference<>() {});
+                        if (ids.size() > 0) {
+                            markers = markerRepository.findAllById(ids);
+                        }
+                    } catch (JsonProcessingException ignored) {}
+                }
+                if (markers == null) {
+                    markers = new ArrayList<>();
+                }
+                return new ResponseEntity<>(markers, HttpStatus.OK);
+            })
+            .orElseThrow();
+    }*/
+
+    /**
+     * 线路所有标示点
+     *
+     * @param id 线路id
+     * @return 线路所有标示点
+     */
+    @Operation(summary = "线路所有标示点")
+    @GetMapping("/router/{id}/markers")
+    public ResponseEntity<List> routerMarkers(@PathVariable Long id) {
+        return routerRepository
+            .findById(id)
+            .map(entity -> {
+                List markers = null;
+                if (StringUtils.hasText(entity.getMarkerList())) {
+                    try {
+                        List<String> ids = objectMapper.readValue(entity.getMarkerList(), new TypeReference<>() {});
+                        if (ids.size() > 0) {
+                            markers = markerService.getMarkerList(String.join(",", ids));
+                        }
+                    } catch (JsonProcessingException ignored) {}
+                }
+                if (markers == null) {
+                    markers = new ArrayList<>();
+                }
+                return new ResponseEntity<>(markers, HttpStatus.OK);
+            })
+            .orElseThrow();
+    }
+
+    /**
+     * 获取原系统资源
+     *
+     * @param fileSavePath 文件保存路径
+     */
+    /*@Operation(summary = "获取原系统资源")
+    @GetMapping("/fetch-picture")
+    public void fetchPicture(@Value("${file.save-path}") String fileSavePath) {
+        String[] sqls = new String[] {
+            "select photo from channel",
+            "select photo from router",
+            "select photo_list from router",
+            "select photo from marker",
+            "select photo_list from marker",
+            "select explain_cn from marker",
+            "select explain_en from marker",
+            "select thumbnail from article",
+            "select icon from article_category",
+        };
+        RestTemplate restTemplate = new RestTemplate();
+        Arrays
+            .stream(sqls)
+            .forEach(sql -> {
+                jdbcTemplateP
+                    .queryForList(sql, String.class)
+                    .stream()
+                    .filter(StringUtils::hasText)
+                    .forEach(fileName -> {
+                        byte[] b = restTemplate.getForObject("https://spcm.zsbtv.com.cn/zb/" + fileName, byte[].class);
+                        File file = new File(fileSavePath + fileName);
+                        file.getParentFile().mkdirs();
+                        try (FileOutputStream os = new FileOutputStream(file)) {
+                            assert b != null;
+                            os.write(b);
+                            log.info(fileName + "->" + file.getAbsolutePath());
+                        } catch (Exception ignored) {}
+                    });
+            });
+    }*/
+
+    /**
+     * 搜索标示点
+     *
+     * @param channelId 频道id
+     * @param data 搜索条件
+     * @return 搜索标示点
+     */
+    @Operation(summary = "搜索标示点")
+    @PostMapping("/searchMarkers")
+    @ResponseBody
+    public ResponseEntity<List<Marker>> searchMarkers(
+        @RequestParam(required = false) String channelId,
+        @RequestBody(required = false) Map data
+    ) {
+        if (data == null) {
+            data = new HashMap();
+        }
+        return new ResponseEntity<>(markerService.searchMarkers(channelId, data), HttpStatus.OK);
+    }
+
+    /**
+     * 栏目文章信息
+     *
+     * @param time 时间
+     * @return 栏目文章信息
+     */
+    @Operation(summary = "栏目文章信息")
+    @GetMapping("/reservation/{time}")
+    public ResponseEntity<List<Map>> reservation(@PathVariable String time) {
+        return new ResponseEntity<>(reservationRepository.getReservationList(time), HttpStatus.OK);
+    }
+
+    /**
+     * 用户预定表保存
+     * @param entity 用户预定表数据
+     * @return 保存结果
+     */
+    @Operation(summary = "用户预定表保存")
+    @PutMapping("/saveUsereservation")
+    public ResponseEntity<Usereservation> saveUsereservation(@RequestBody Usereservation entity) {
+        Usereservation usereservation = usereservationRepository.findByReservationruleidAndState(entity.getReservationruleid(), 0);
+        if (usereservation != null) {
+            return new ResponseEntity("本时间段已预约", HttpStatus.BAD_REQUEST);
+        }
+        Reseverionrule reseverionrule = reseverionruleRepository.findById(entity.getReservationruleid()).orElseThrow();
+        Integer usecount = usereservation.getUsecount() == null ? 1 : usereservation.getUsecount();
+        if (usecount > reseverionrule.getRemcount()) {
+            return new ResponseEntity("不能超过可预约人数", HttpStatus.BAD_REQUEST);
+        }
+        Usereservation newEntity = usereservationRepository.save(entity);
+        return new ResponseEntity(newEntity, HttpStatus.OK);
+    }
+
+    /**
+     * 获取用户微信账户信息
+     *
+     * @param code
+     * @return 获取用户微信账户信息
+     */
+    @Operation(summary = "获取用户微信账户信息")
+    @GetMapping("/jscode2session")
+    public ResponseEntity<String> jscode2session(@RequestParam String code) {
+        String url =
+            "https://api.weixin.qq.com/sns/jscode2session?appid=" +
+            wxxcxProperties.getAppid() +
+            "&secret=" +
+            wxxcxProperties.getSecret() +
+            "&js_code=" +
+            code +
+            "&grant_type=authorization_code";
+        return new ResponseEntity<>(url, HttpStatus.OK);
+    }
+}

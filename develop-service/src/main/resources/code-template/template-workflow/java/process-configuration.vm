@@ -1,0 +1,49 @@
+package com.infosys.cloud.workflow.config;
+
+import com.infosys.app.jdbc.JdbcTemplateP;
+import com.infosys.app.workflow.bean.trigger.ProcessTrigger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import javax.transaction.Transactional;
+
+@Configuration
+public class ${entity}ProcessConfiguration {
+
+    @Autowired
+    private JdbcTemplateP jdbcTemplateP;
+
+    /**
+    * 填写送审核
+    * @return
+    */
+    @Bean
+    public ProcessTrigger t_process_${table.name}_flow_1() {
+        return new UpdateStateProcessTrigger(1);
+    }
+
+    /**
+    * 结束流程
+    * @return
+    */
+    @Bean({"t_process_${table.name}_flow_end", "t_process_${table.name}_flow_a_end"})
+    public ProcessTrigger t_process_${table.name}_flow_end() {
+        return new UpdateStateProcessTrigger(2);
+    }
+
+    private class UpdateStateProcessTrigger implements ProcessTrigger{
+        private int workflowState;
+
+        public UpdateStateProcessTrigger(int workflowState) {
+            this.workflowState = workflowState;
+        }
+
+        @Override
+        @Transactional
+        public void success(String workflowId) {
+            String sql = "update ${table.name} set workflow_state=? where workflow_id=?";
+            jdbcTemplateP.update(sql, workflowState, workflowId);
+        }
+    }
+}

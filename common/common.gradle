@@ -1,0 +1,13 @@
+plugins {
+    id 'org.springframework.boot' apply false
+}
+
+dependencies {
+    implementation 'com.infosys:infosys-app'
+    implementation 'com.infosys:infosys-app-file'
+    implementation 'com.infosys:infosys-app-workflow'
+    implementation 'com.infosys:infosys-app-security'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    compileOnly 'org.springframework.cloud:spring-cloud-starter-openfeign'
+}

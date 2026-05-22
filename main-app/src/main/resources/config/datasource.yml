@@ -1,0 +1,48 @@
+spring:
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      poolName: Hikari
+      auto-commit: false
+      data-source-properties:
+        cachePrepStmts: true
+        prepStmtCacheSize: 250
+        prepStmtCacheSqlLimit: 2048
+        useServerPrepStmts: true
+
+ds:
+  mysql:
+    params: useUnicode=true&characterEncoding=utf8&useSSL=false&useLegacyDatetimeCode=false&serverTimezone=GMT%2B8&createDatabaseIfNotExist=true&zeroDateTimeBehavior=CONVERT_TO_NULL&nullCatalogMeansCurrent=true&autoReconnect=true&rewriteBatchedStatements=true
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:mysql://192.168.1.77:3306/zzty?${ds.mysql.params}
+    username: root
+    password: infosys668
+    hikari:
+      maximum-pool-size: 3
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: jdbc:mysql://mysql80-master-headless.db-prod:3306/zzty?${ds.mysql.params}
+    username: zuobu_user
+    password: X9lyCabeRrHGhmN4
+    hikari:
+      maximum-pool-size: 20
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+  datasource:
+    url: jdbc:mysql://192.168.1.77:3306/zzty?${ds.mysql.params}
+    username: root
+    password: infosys668
+    hikari:
+      maximum-pool-size: 5

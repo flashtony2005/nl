@@ -1,0 +1,46 @@
+package ${package};
+
+#foreach($pkg in ${table.importPackages})
+import ${pkg};
+#end
+import com.infosys.app.bean.SearchBean;
+import com.infosys.app.jdbc.JdbcTemplateP;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+
+#set($idField=$keys[0])
+#set($idType=$idField.propertyType)
+/**
+ * <p>${table.name} Service</p>
+ *
+ * @author: ${author}
+ * @date: ${date}
+ */
+@Service
+@Transactional
+public class ${entity}Service {
+    private JdbcTemplateP jdbcTemplateP;
+
+    private ${entity}Repository repository;
+
+    public ${entity}Service(JdbcTemplateP jdbcTemplateP, ${entity}Repository repository) {
+        this.jdbcTemplateP = jdbcTemplateP;
+        this.repository = repository;
+    }
+
+    /**
+    * ${table.comment}列表
+    * @param search 搜索条件
+    * @param pageable 页信息
+    * @return ${table.comment}清单
+    */
+    @Transactional(readOnly = true)
+    public Page findAll(List<SearchBean> search, Pageable pageable) {
+        String sql = "select * from ${table.name}";
+        return jdbcTemplateP.searchForPage(sql, pageable, search);
+    }
+}

@@ -1,0 +1,39 @@
+import React, {useReducer} from 'react';
+import { Switch } from 'react-router-dom';
+import {ErrorBoundaryRoute, tableReducer} from 'react-infosys';
+import ${entity}, {tableConfig, defaultConfig} from './${table.name}';
+import ${entity}DetailDialog from './${table.name}-detail';
+import ${entity}UpdateDialog from './${table.name}-update';
+import ${entity}DeleteDialog from './${table.name}-delete';
+import ${entity}WorkflowDialog from './${table.name}-workflow';
+import ${entity}Approval, {tableConfig as approvalTableConfig, defaultConfig as approvalDefaultConfig}  from './${table.name}-approval';
+import ${entity}Search, {tableConfig as searchTableConfig, defaultConfig as searchDefaultConfig}  from './${table.name}-search';
+
+const Routes = ({ match }) => {
+  const [state, dispatch] = useReducer(tableReducer, defaultConfig);
+  const [approvalState, approvalDispatch] = useReducer(tableReducer, approvalDefaultConfig);
+  const [searchState, searchDispatch] = useReducer(tableReducer, searchDefaultConfig);
+  return (
+    <tableConfig.Provider value={[state, dispatch]}>
+      <approvalTableConfig.Provider value={[approvalState, approvalDispatch]}>
+        <searchTableConfig.Provider value={[searchState, searchDispatch]}>
+          <Switch>
+            <ErrorBoundaryRoute path={`${match.url}/search`} component={${entity}Search} />
+            <ErrorBoundaryRoute path={`${match.url}/approval`} component={${entity}Approval} />
+            <ErrorBoundaryRoute path={match.url} component={${entity}} />
+          </Switch>
+          <ErrorBoundaryRoute exact path={`${match.url}/new`} component={${entity}UpdateDialog} />
+          <ErrorBoundaryRoute exact path={`${match.url}/:id/edit`} component={${entity}UpdateDialog} />
+          <ErrorBoundaryRoute exact path={`${match.url}/:id/detail`} component={${entity}DetailDialog} />
+          <ErrorBoundaryRoute exact path={`${match.url}/:id/delete`} component={${entity}DeleteDialog} />
+          <ErrorBoundaryRoute exact path={`${match.url}/approval/:id/detail`} component={${entity}DetailDialog} />
+          <ErrorBoundaryRoute exact path={`${match.url}/:id/:workflowid/workflow`} component={${entity}WorkflowDialog} />
+          <ErrorBoundaryRoute exact path={`${match.url}/approval/:id/:workflowid/workflow`} component={${entity}WorkflowDialog} />
+          <ErrorBoundaryRoute exact path={`${match.url}/search/:id/detail`} component={${entity}DetailDialog} />
+        </searchTableConfig.Provider>
+      </approvalTableConfig.Provider>
+    </tableConfig.Provider>
+  )
+};
+
+export default Routes;

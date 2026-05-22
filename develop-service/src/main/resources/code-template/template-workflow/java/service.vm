@@ -1,0 +1,91 @@
+package ${package};
+
+#foreach($pkg in ${table.importPackages})
+import ${pkg};
+#end
+import com.infosys.app.workflow.bean.Task;
+import com.infosys.cloud.common.client.WorkflowClient;
+import com.infosys.app.bean.SearchBean;
+import com.infosys.app.jdbc.JdbcTemplateP;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+#set($idField=$keys[0])
+#set($idType=$idField.propertyType)
+/**
+ * <p>${table.name} Service</p>
+ *
+ * @author: ${author}
+ * @date: ${date}
+ */
+@Service
+@Transactional
+public class ${entity}Service {
+
+    public static final String ProcessName = "process_${table.name}";
+
+    private JdbcTemplateP jdbcTemplateP;
+
+    private ${entity}Repository repository;
+
+    private WorkflowClient workflowClient;
+
+    public ${entity}Service(JdbcTemplateP jdbcTemplateP, ${entity}Repository repository, WorkflowClient workflowClient) {
+        this.jdbcTemplateP = jdbcTemplateP;
+        this.repository = repository;
+        this.workflowClient = workflowClient;
+    }
+
+    /**
+    * ${table.comment}列表
+    * @param search 搜索条件
+    * @param pageable 页信息
+    * @return ${table.comment}清单
+    */
+    @Transactional(readOnly = true)
+    public Page findAll(List<SearchBean> search, Pageable pageable) {
+        String sql = "select * from ${table.name} where workflow_state=0";
+        return jdbcTemplateP.searchForPage(sql, pageable, search);
+    }
+
+    /**
+    * ${table.comment}审核列表
+    * @param search
+    * @param pageable
+    * @return
+    */
+    @Transactional(readOnly = true)
+    public Page findAllApproval(List<SearchBean> search, Pageable pageable) {
+        List<Task> tasks = workflowClient.tasks(ProcessName, new HashMap());
+        if(tasks != null && tasks.size() > 0) {
+            String ids = tasks.stream().map(Task::getBusinessId).collect(Collectors.joining(","));
+            String sql = "select * from ${table.name} where ${idField.propertyName} in ("+ids+") and workflow_state=1 order by ${idField.propertyName} desc";
+            Page<Map> page = jdbcTemplateP.searchForPage(sql, pageable, search);
+            Map taskKeys = tasks.stream().collect(Collectors.toMap(Task::getBusinessId, Task::getTaskKey));
+            return new PageImpl(page.getContent().stream().map(row->{
+                Map m = new HashMap(row);
+                m.put("taskKey", taskKeys.get(String.valueOf(m.get("${idField.propertyName}"))));
+                return m;
+            }).collect(Collectors.toList()), pageable, page.getTotalElements());
+        }
+        return null;
+    }
+
+    /**
+    * ${table.comment}查询列表
+    * @param search
+    * @param pageable
+    * @return
+    */
+    @Transactional(readOnly = true)
+    public Page findAllSearch(List<SearchBean> search, Pageable pageable) {
+        String sql = "select * from ${table.name} where workflow_state=2";
+        return jdbcTemplateP.searchForPage(sql, pageable, search);
+    }
+}

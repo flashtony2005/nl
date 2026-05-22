@@ -1,0 +1,9 @@
+node_modules/
+target/
+build/
+dist/
+package-lock.json
+yarn.lock
+.git
+*.min.js
+*.min.css

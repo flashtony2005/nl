@@ -1,0 +1,14 @@
+{
+  "error": {
+    "title": "错误页面!",
+    "http": {
+      "400": "访问错误",
+      "403": "你没有授权访问页面",
+      "404": "找不到页面",
+      "405": "The HTTP verb you used is not supported for this URL.",
+      "500": "服务器内部错误"
+    },
+    "concurrencyFailure": "你的修改被拒接，其他用户已经修改该数据",
+    "validation": "服务器验证错误"
+  }
+}

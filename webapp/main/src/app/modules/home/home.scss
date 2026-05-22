@@ -1,0 +1,17 @@
+@mixin bg($img) {
+  /*background-image: url('../../../../assets/login/#{$img}');*/
+}
+.page-home {
+  @include bg('bg.png');
+  background-repeat: no-repeat;
+  background-position: center center;
+  height: 1080px;
+  padding-top: 227px;
+}
+
+@media screen and (max-height: 900px) {
+  .page-home {
+    height: 100vh;
+    padding-top: 68px;
+  }
+}

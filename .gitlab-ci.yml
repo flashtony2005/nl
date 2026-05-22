@@ -1,0 +1,106 @@
+variables:
+  TEMP_DIR: /opt/data/test-java/zzty/temp
+  WEB_DIR: /opt/data/test-java/zzty/html
+  PROD_DIR: /opt/data/test-java/zzty/prod
+  PROD_WEB_DIR: /opt/data/test-java/zzty/prod/html
+  NAME_SPACE: test-java
+  DEPLOY_ENVIRONMENT:
+    value: 'staging' # Deploy to staging by default
+    description: '设置编译环境变量，staging：测试环境，production：正式环境'
+    options:
+      - staging
+      - production
+
+.build-gradle-job:
+  stage: build
+  image: eclipse-temurin:17
+  only:
+    changes:
+      - main-app/**/*
+      - common/**/*
+      - auth-service/**/*
+      - develop-service/**/*
+      - file-service/**/*
+      - system-service/**/*
+      - zzty-service/**/*
+  script:
+    - chmod +x gradlew
+    - ./gradlew bootJar -Pprofile=$PROFILES
+    - mkdir -p $TARGET_PATH
+    - cp -rf `find ./ -name '*.jar' ! -name '*SNAPSHOT.jar' ! -name 'gradle-wrapper.jar'` $TARGET_PATH
+
+build-staging-gradle-job:
+  extends: .build-gradle-job
+  only:
+    variables:
+      - $DEPLOY_ENVIRONMENT == "staging"
+  before_script:
+    - export PROFILES=test
+    - export TARGET_PATH=$TEMP_DIR/
+
+build-staging-npm-job:
+  stage: build
+  image: node:16
+  only:
+    variables:
+      - $DEPLOY_ENVIRONMENT == "staging"
+    changes:
+      - webapp/main/**/*
+  script:
+    - cd webapp/main/
+    - npm install
+    - npm run esbuild:test
+    - mkdir -p $WEB_DIR/
+    - rm -rf $WEB_DIR/*
+    - cp -r dist/* $WEB_DIR/
+
+.deploy-job:
+  stage: deploy
+  image: portainer/kubectl-shell:latest
+  only:
+    variables:
+      - $DEPLOY_ENVIRONMENT == "staging"
+  script:
+    - kubectl delete pod --namespace=$NAME_SPACE -l app=$SERVICE_NAME
+
+deploy-zzty-job:
+  extends: .deploy-job
+  only:
+    changes:
+      - main-app/**/*
+      - common/**/*
+      - auth-service/**/*
+      - develop-service/**/*
+      - file-service/**/*
+      - system-service/**/*
+      - zzty-service/**/*
+  before_script:
+    - export SERVICE_NAME=zzty
+
+build-production-gradle-job:
+  extends: .build-gradle-job
+  only:
+    variables:
+      - $DEPLOY_ENVIRONMENT == "production"
+  before_script:
+    - export PROFILES=prod
+    - export TARGET_PATH=$PROD_DIR/
+  script:
+    - !reference [.build-gradle-job, script]
+    - mv -f $PROD_DIR/main-app.jar $PROD_DIR/zzty.jar
+
+build-production-npm-job:
+  stage: build
+  image: node:16
+  only:
+    variables:
+      - $DEPLOY_ENVIRONMENT == "production"
+    changes:
+      - webapp/main/**/*
+  script:
+    - cd webapp/main/
+    - npm install
+    - npm run esbuild:prod
+    - mkdir -p $PROD_WEB_DIR/
+    - rm -rf $PROD_WEB_DIR/*
+    - cp -r dist/* $PROD_WEB_DIR/

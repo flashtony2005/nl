@@ -1,0 +1,89 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { RouteComponentProps } from 'react-router-dom';
+import {Form,Input,InputNumber,DatePicker} from 'antd';
+import {Row, Col} from 'reactstrap';
+import { UpdateDialog, useTable, StateInput, Upload, DictionarySelecter } from 'react-infosys';
+import moment from 'moment';
+import { tableConfig } from './zzaf';
+import useZzaf from './zzaf-hooks';
+
+const layout = {
+  labelCol: { span: 6 },
+  wrapperCol: { span: 18 },
+};
+export const ZzafUpdateDialog = (props: RouteComponentProps<any>) => {
+  const [form] = Form.useForm();
+  const [data, setData] = useState<any>({});
+  const { reload } = useTable(tableConfig);
+  const {get,update,onDialogClose,isNew} = useZzaf();
+  // const upload = useRef<any>();
+
+  useEffect(()=>{
+    if (isNew()) {
+      setData({});
+    } else {
+      get().then(res=>{
+        setData(res.data);
+        form.resetFields();
+      });
+    }
+  },[form, get, isNew]);
+
+  const saveMethod = async ()=>{
+    try {
+      // if (!upload.current.isDone()) {
+      //   return false;
+      // }
+      const values = await form.validateFields();
+      await update({
+        ...data,
+        ...values,
+      //  file: upload.current.getData(),
+      }).then(reload);
+      return true;
+    }catch(e) {
+      return false;
+    }
+  };
+
+  return (
+    <UpdateDialog title="体育用品" onClose={onDialogClose} saveMethod={saveMethod} >
+      <div>
+        <Form form={form} {...layout} initialValues={data} ><Row xs={2}>
+          <Col><Form.Item
+            label="联系方式"
+            name="zzaf02"
+            rules={[
+                {max: 100, message: '超出联系方式的字数:100!'},
+            ]}
+          >
+            <Input />
+          </Form.Item></Col>
+          <Col><Form.Item
+            label="相关介绍"
+            name="zzaf03"
+            rules={[
+                {max: 200, message: '超出相关介绍的字数:200!'},
+            ]}
+          >
+            <Input />
+          </Form.Item></Col>
+          <Col><Form.Item
+            label="详情介绍"
+            name="zzaf04"
+            rules={[
+            ]}
+          >
+            <Input />
+          </Form.Item></Col>
+        </Row></Form>
+      </div>
+      {/* <div>
+        <h5>附件</h5>
+        <Upload ref={upload} tableName="zzaf" tableId={data.zzaf01} showFileName />
+      </div>*/}
+    </UpdateDialog>
+  )
+};
+
+export default ZzafUpdateDialog;

@@ -1,0 +1,50 @@
+import React, { useEffect, useState } from 'react';
+import { RouteComponentProps } from 'react-router-dom';
+import { useQuery, useTable } from 'react-infosys';
+import { toast } from 'react-toastify';
+import { Tabs } from 'antd';
+import { tableConfig } from './${table.name}';
+import { tableConfig as approvalTableConfig } from './${table.name}-approval';
+import use${entity} from './${table.name}-hooks';
+import { ${entity}Detail } from './${table.name}-detail';
+import { WorkflowDialog } from 'app/component/workflow';
+
+#set($apiConext  = $package.replace($table.name, '').replace('.', ''))
+export const ${entity}Workflow = (props: RouteComponentProps<any>) => {
+  const { reload } = useTable(tableConfig);
+  const { reload: approvalReload } = useTable(approvalTableConfig);
+  const { onDialogClose, get } = use${entity}();
+  const query = useQuery();
+  const [data, setData] = useState<any>({});
+
+  useEffect(() => {
+    get().then(res=>setData(res.data));
+  }, []);
+
+  const onAction = d => {
+    if (d.status !== 0) {
+      toast.error(d.info);
+    } else {
+      const from = query.get('from');
+      if (from === '/modules/${apiConext}/${table.name}/approval') {
+        approvalReload();
+      } else {
+        reload();
+      }
+    }
+  };
+
+  return (
+    <WorkflowDialog
+      onAction={onAction}
+      onClose={onDialogClose}
+      workflowId={props.match.params.workflowid}
+    >
+      <Tabs.TabPane key="info" tab="${table.comment}">
+        <${entity}Detail data={data} />
+      </Tabs.TabPane>
+    </WorkflowDialog>
+  );
+};
+
+export default ${entity}Workflow;

@@ -1,0 +1,104 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { RouteComponentProps } from 'react-router-dom';
+import {Form,Input,InputNumber,DatePicker} from 'antd';
+import {Row, Col} from 'reactstrap';
+import { UpdateDialog, useTable, StateInput, Upload, DictionarySelecter } from 'react-infosys';
+import moment from 'moment';
+import { tableConfig } from './${table.name}';
+import use${entity} from './${table.name}-hooks';
+
+const layout = {
+  labelCol: { span: 6 },
+  wrapperCol: { span: 18 },
+};
+#set($idField=$keys[0])
+#set($idType=$idField.propertyType)
+export const ${entity}UpdateDialog = (props: RouteComponentProps<any>) => {
+  const [form] = Form.useForm();
+  const [data, setData] = useState<any>({});
+  const { reload } = useTable(tableConfig);
+  const {get,update,onDialogClose,isNew} = use${entity}();
+  // const upload = useRef<any>();
+
+  useEffect(()=>{
+    if (isNew()) {
+      setData({});
+    } else {
+      get().then(res=>{
+#foreach($field in ${table.fields})
+#if($field.propertyType == 'Date')
+        if(res.data.${field.propertyName})
+            res.data.${field.propertyName} = moment(res.data.${field.propertyName});
+#end
+#end
+        setData(res.data);
+        form.resetFields();
+      });
+    }
+  },[form, get, isNew]);
+
+  const saveMethod = async ()=>{
+    try {
+      // if (!upload.current.isDone()) {
+      //   return false;
+      // }
+      const values = await form.validateFields();
+      await update({
+        ...data,
+        ...values,
+      //  file: upload.current.getData(),
+      }).then(reload);
+      return true;
+    }catch(e) {
+      return false;
+    }
+  };
+
+  return (
+    <UpdateDialog title="${table.comment}" onClose={onDialogClose} saveMethod={saveMethod} >
+      <div>
+        <Form form={form} {...layout} initialValues={data} ><Row xs={2}>
+#foreach($field in ${table.fields})
+#if(!${field.keyIdentityFlag})
+          <Col><Form.Item
+            label="${field.comment}"
+            name="${field.propertyName}"
+            rules={[
+#if(!${field.nullable})
+                {required: true, message: '请输入${field.comment}!'},
+#end
+#if(${field.length}>0)
+                {max: ${field.length}, message: '超出${field.comment}的字数:${field.length}!'},
+#end
+            ]}
+          >
+#set($dName=$table.name+"_"+$field.name)
+#if( $dictionary && $dictionary[$dName])
+#set($dict=$dictionary[$dName])
+            <DictionarySelecter #if($dict.url)
+ url="$dict.url"#elseif($dict.dictionaryCatalog)
+ dictionary="$dict.dictionaryCatalog"#elseif($dict.data)
+ dictionary={$dict.data}#end #if(${field.length}>0) #else digitalId #end />
+#elseif($field.propertyType == 'Date')
+            <DatePicker />
+#elseif($field.propertyType == 'Integer' || $field.propertyType == 'Long' || $field.propertyType == 'Double' || $field.propertyType == 'Float' || $field.propertyType == 'BigDecimal')
+            <InputNumber style={{width: '100%'}} />
+#elseif($field.propertyType == 'Boolean')
+            <StateInput />
+#else
+            <Input />
+#end
+          </Form.Item></Col>
+#end
+#end
+        </Row></Form>
+      </div>
+      {/* <div>
+        <h5>附件</h5>
+        <Upload ref={upload} tableName="${table.name}" tableId={data.${idField.propertyName}} showFileName />
+      </div>*/}
+    </UpdateDialog>
+  )
+};
+
+export default ${entity}UpdateDialog;

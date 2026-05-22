@@ -1,0 +1,61 @@
+pluginManagement {
+    repositories {
+        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
+        maven { url "https://maven.aliyun.com/repository/spring-plugin" }
+        maven { url 'https://maven.aliyun.com/repository/public/' }
+        maven { url 'https://maven.aliyun.com/repository/spring/' }
+        maven { url 'https://repo.spring.io/release' }
+        maven { url 'https://repo.spring.io/plugins-release' }
+        gradlePluginPortal()
+        // mavenLocal()
+        mavenCentral()
+    }
+}
+
+plugins {
+    id "com.gradle.enterprise" version "3.15.1"
+    // id "io.spring.ge.conventions" version "0.0.12"
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'zzty'
+
+def buildFiles = fileTree(rootDir) {
+    def excludes = gradle.startParameter.projectProperties.get("excludeProjects")?.split(",")
+    include "**/*.gradle", "**/*.gradle.kts"
+    exclude "build", "**/gradle", "settings.gradle", "buildSrc", "/build.gradle", ".*", "out"
+    if (excludes) {
+        exclude excludes
+    }
+}
+
+buildFiles.forEach { buildFile ->
+    def isDefaultName = buildFile.name == "build.gradle" || buildFile.name == "build.gradle.kts"
+    def isKotlin = buildFile.name.endsWith ".kts"
+    if (isDefaultName) {
+        def buildFilePath = buildFile.parentFile.absolutePath
+        def projectPath = buildFilePath.replace((String) rootDir.absolutePath, "").replace(File.separator, ":")
+        include projectPath
+    } else {
+        def projectName
+        if (isKotlin) {
+            projectName = buildFile.name.replace(".gradle.kts", "")
+        } else {
+            projectName = buildFile.name.replace(".gradle", "")
+        }
+
+
+        def projectPath = ":$projectName"
+        include projectPath
+
+        def project = findProject(projectPath)
+        project.name = projectName
+        project.projectDir = buildFile.parentFile
+        project.buildFileName = buildFile.name
+    }
+}

@@ -1,0 +1,16 @@
+
+project(':main-app') {
+    def profiles = "prod"
+
+    processResources {
+        inputs.property('springProfiles', profiles)
+        filesMatching("**/application.yml") {
+            filter {
+                it.replace("#spring.profiles.active#", profiles)
+            }
+        }
+    }
+}
+
+
+

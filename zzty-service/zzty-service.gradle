@@ -1,0 +1,8 @@
+dependencies {
+    implementation project(':common')
+    implementation 'com.infosys:infosys-app'
+    implementation 'com.infosys:infosys-app-file'
+    implementation 'com.infosys:infosys-app-workflow'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+}

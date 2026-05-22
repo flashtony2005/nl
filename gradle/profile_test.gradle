@@ -1,0 +1,20 @@
+
+project(':main-app') {
+    def profiles = "test,api-docs"
+
+    processResources {
+        inputs.property('springProfiles', profiles)
+        filesMatching("**/application.yml") {
+            filter {
+                it.replace("#spring.profiles.active#", profiles)
+            }
+        }
+    }
+
+    dependencies {
+        implementation project(':develop-service')
+    }
+}
+
+
+

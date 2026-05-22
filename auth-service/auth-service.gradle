@@ -1,0 +1,5 @@
+dependencies {
+    implementation 'com.infosys:infosys-framework'
+    implementation 'com.infosys:infosys-app-security'
+    implementation 'cn.hutool:hutool-captcha'
+}

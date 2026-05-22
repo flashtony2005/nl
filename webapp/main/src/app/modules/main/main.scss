@@ -1,0 +1,228 @@
+@mixin bg($img) {
+  /*background-image: url('../../../../assets/index/#{$img}');*/
+}
+.page-main {
+  background-color: #f5f9fd;
+
+  h5 {
+    text-indent: 2.2rem;
+    font-weight: bold;
+    color: #666;
+    background-repeat: no-repeat;
+    background-position: 10px center;
+    &.title-01 {
+      @include bg('01.png');
+    }
+    &.title-16 {
+      @include bg('16.png');
+    }
+    &.title-19 {
+      @include bg('19.png');
+    }
+    &.title-07 {
+      @include bg('07.png');
+    }
+    &.title-09 {
+      @include bg('09.png');
+    }
+    &.title-15 {
+      @include bg('15.png');
+    }
+  }
+
+  .main-border {
+    border: 1px solid #e1e6f6;
+    padding: 10px 17px;
+    margin-top: 17px;
+    border-radius: 15px;
+    background: #fff;
+    color: #333;
+    overflow-y: auto;
+  }
+
+  .div-1 {
+    height: 401px;
+  }
+
+  .div-2 {
+    height: 527px;
+    margin-top: 24px;
+  }
+
+  .div-3 {
+    height: 139px;
+  }
+
+  .div-4 {
+    height: 238px;
+    margin-top: 24px;
+  }
+
+  .ul-tasks {
+    padding-left: 0;
+    list-style: none;
+    li {
+      line-height: 2.5rem;
+      text-indent: 0.5rem;
+      background-repeat: no-repeat;
+      background-position: 0 center;
+      float: left;
+      width: 47%;
+      overflow-x: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      border-bottom: 1px dashed #ddd;
+      margin-right: 3%;
+      &.li-0 {
+        @include bg('04.png');
+      }
+      &.li-1 {
+        @include bg('05.png');
+      }
+      &.li-2 {
+        @include bg('06.png');
+      }
+      &.li-count {
+        text-indent: 0;
+        width: 25%;
+        margin: 0;
+        border-bottom: 0;
+        font-size: 14px;
+        position: relative;
+        padding: 0 2% 0 0;
+        img {
+          max-width: 100%;
+          height: auto;
+        }
+        span {
+          color: #fff;
+          position: absolute;
+          line-height: 1.2rem;
+          left: 35%;
+          top: 30%;
+          width: 2rem;
+          white-space: break-spaces;
+        }
+        i {
+          color: #fff;
+          position: absolute;
+          line-height: 1rem;
+          left: 56%;
+          top: 38%;
+          font-size: 3rem;
+        }
+      }
+    }
+    a {
+      font-size: 16px;
+      font-weight: normal;
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .btn-search {
+    margin-top: 21px;
+    input {
+      border-top-left-radius: 10px !important;
+      border-bottom-left-radius: 10px !important;
+    }
+    .ant-input-search-button {
+      /*background-color: rgb(9, 104, 255);*/
+      width: 150px;
+      border-top-right-radius: 10px !important;
+      border-bottom-right-radius: 10px !important;
+      /*&:hover {
+        opacity: 0.9;
+        filter: alpha(opacity=90);
+      }
+      &:active {
+        box-shadow: 0 0 0 0.2rem rgba(9, 104, 255, 0.5);
+      }*/
+    }
+  }
+
+  .div-analysis {
+    margin-top: 36px;
+    div {
+      width: 33%;
+      float: left;
+      padding: 0 5px;
+      position: relative;
+      text-align: center;
+      img {
+        cursor: pointer;
+      }
+      span {
+        position: absolute;
+        color: #fff;
+        bottom: 10%;
+        display: block;
+        width: 100%;
+      }
+    }
+  }
+
+  .div-repair {
+    margin-top: 15px;
+    li.ant-list-item {
+      @include bg('08.png');
+      background-position: -10px center;
+      text-indent: 25px;
+      color: #b5b5b5;
+      font-size: 16px;
+      div {
+        color: #333;
+      }
+    }
+  }
+
+  .div-report {
+    margin-top: 27px;
+    position: relative;
+
+    .ant-list-item {
+      .icard-type {
+        position: absolute;
+        top: 2px;
+        left: 80%;
+        color: #fff;
+        font-size: 12px;
+      }
+      .icard-content {
+        position: absolute;
+        top: 20px;
+        padding-left: 15px;
+        color: #666;
+        font-size: 14px;
+        div {
+          overflow-x: hidden;
+          white-space: nowrap;
+          text-overflow: ellipsis;
+          &.icard-title {
+            @include bg('11.png');
+            background-position: 0 center;
+            background-repeat: no-repeat;
+            text-indent: 15px;
+          }
+          &.icard-extra {
+            padding-top: 0.8rem;
+            color: #999;
+            font-size: 12px;
+          }
+        }
+      }
+      .icard-footer {
+        position: absolute;
+        bottom: 3px;
+        color: #b2b2b2;
+        font-size: 12px;
+        @include bg('12.png');
+        background-position: 15px center;
+        background-repeat: no-repeat;
+        text-indent: 30px;
+      }
+    }
+  }
+}

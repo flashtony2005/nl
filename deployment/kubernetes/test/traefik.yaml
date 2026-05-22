@@ -1,0 +1,36 @@
+apiVersion: traefik.containo.us/v1alpha1
+kind: IngressRoute
+metadata:
+  name: zbadmin-route
+  namespace: test-java
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`zbadmin.infosys-cn.com`) && PathPrefix(`/login`,`/{path:(api|management|oauth2|v3|uaa|system|workflow|file|dev|zb)}/`)
+      services:
+        - name: zbadmin
+          port: 8080
+    - kind: Rule
+      match: Host(`zbadmin.infosys-cn.com`) && PathPrefix(`/`)
+      services:
+        - name: zbadmin-nginx
+          port: 80
+  tls:
+    secretName: zbadmin-infosys-cn-certificate
+
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: zbadmin-infosys-cn-certificate
+  namespace: test-java
+spec:
+  commonName: zbadmin.infosys-cn.com
+  dnsNames:
+    - zbadmin.infosys-cn.com
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+  secretName: zbadmin-infosys-cn-certificate
