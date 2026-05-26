@@ -1,0 +1,143 @@
+page {
+  background: #f5f5f5;
+  font-size: 28rpx;
+  padding-bottom: 120rpx;
+}
+
+/* 顶部大图 */
+.banner {
+  width: 100%;
+}
+.banner-img {
+  width: 100%;
+  height: 400rpx;
+  display: block;
+}
+
+/* 基础信息卡片 */
+.info-card {
+  background: #fff;
+  margin: -40rpx 20rpx 20rpx;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  position: relative;
+  z-index: 2;
+}
+.title-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+.site-title {
+  font-size: 34rpx;
+  font-weight: bold;
+  color: #000;
+  line-height: 1.4;
+}
+.site-address {
+  font-size: 26rpx;
+  color: #666;
+  margin-top: 10rpx;
+}
+.action-btns {
+  display: flex;
+  gap: 30rpx;
+}
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 24rpx;
+  width: 100rpx;
+  color: #666;
+}
+.action-icon {
+  width: 60rpx;
+  height: 60rpx;
+  margin-bottom: 6rpx; 
+  border-radius: 50%;
+}
+.site-desc {
+  font-size: 26rpx;
+  color: #999;
+  margin-bottom: 30rpx;
+}
+/* 开放时间模块 */
+.time-block {
+  background: #eee;
+  border-radius: 12rpx;
+  padding: 24rpx;
+}
+.time-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #000;
+  margin-bottom: 12rpx;
+}
+.time-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 标签卡片 */
+.tab-card {
+  background: #fff;
+  margin: 0 20rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+.tab-hd {
+  display: flex;
+  border-bottom: 1rpx solid #eee;
+}
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx 0;
+  color: #999;
+  font-size: 28rpx;
+  position: relative;
+}
+.tab-item.active {
+  color: #007aff;
+  font-weight: bold;
+}
+.tab-item.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 60rpx;
+  height: 4rpx;
+  background: #007aff;
+}
+.tab-bd {
+  padding: 30rpx;
+}
+.tab-content {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.6;
+}
+
+/* 底部预约按钮 */
+.footer-bar {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  background: #fff;
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+.book-btn {
+  width: 100%;
+  height: 80rpx;
+  line-height: 80rpx;
+  text-align: center;
+  background: #007aff;
+  color: #fff;
+  font-size: 30rpx;
+  border-radius: 40rpx;
+}

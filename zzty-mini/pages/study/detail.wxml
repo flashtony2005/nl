@@ -1,0 +1,63 @@
+<view class="page">
+  <!-- 顶部大图 -->
+  <view class="banner">
+    <image class="banner-img" src="{{siteData.cover}}" mode="aspectFill"></image>
+  </view>
+
+  <!-- 基础信息卡片 -->
+  <view class="info-card">
+    <view class="title-row">
+      <view class="title-left">
+        <view class="site-title">{{siteData.title}}</view>
+        <view class="site-address">少儿研学</view>
+      </view>
+      <view class="action-btns">
+        <view class="action-btn" bindtap="goNav">
+          <image class="action-icon" src="../../images/red_location2.png" mode="aspectFit"></image>
+          <text>导航</text>
+        </view>
+        <view class="action-btn" bindtap="contact">
+          <image class="action-icon" src="../../images/chat.png" mode="aspectFit"></image>
+          <text>联系我们</text>
+        </view>
+      </view>
+    </view> 
+    <view class="site-address" style="padding-top:10rpx;">地址：{{siteData.address}}</view> 
+  </view>
+  <!-- 信息卡片 -->
+  <view class="a-info-card">
+    <view class="a-card-hd">活动明细</view>
+    <view class="a-info-row">
+      <text class="a-lab">适合人群</text>
+      <text class="a-val">{{siteData.number}}</text>
+    </view> 
+    <view class="a-info-row">
+      <text class="a-lab">价格</text>
+      <text class="a-price">{{siteData.price}}</text>
+    </view>
+  </view>
+  <!-- 标签栏 -->
+  <view class="tab-card">
+    <view class="tab-hd">
+      <view class="tab-item {{tabIdx==0?'active':''}}" bindtap="switchTab" data-index="0">场地介绍</view>
+      <view class="tab-item {{tabIdx==1?'active':''}}" bindtap="switchTab" data-index="1">收费标准</view>
+      <view class="tab-item {{tabIdx==2?'active':''}}" bindtap="switchTab" data-index="2">注意事项</view>
+    </view>
+    <view class="tab-bd">
+      <view class="tab-content" wx:if="{{tabIdx==0}}">
+        {{siteData.intro}}
+      </view>
+      <view class="tab-content" wx:if="{{tabIdx==1}}">
+        {{siteData.feeInfo}}
+      </view>
+      <view class="tab-content" wx:if="{{tabIdx==2}}">
+        {{siteData.notice}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部固定预约按钮 -->
+  <view class="footer-bar">
+    <view class="book-btn" bindtap="contact">立即咨询</view>
+  </view>
+</view>

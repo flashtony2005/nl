@@ -1,0 +1,26 @@
+<view class="page">
+  <!-- 分类Tab栏 -->
+  <view class="tab-bar">
+    <view class="tab-item {{tabIndex==0?'active':''}}" bindtap="switchTab" data-index="0">网球</view>
+    <view class="tab-item {{tabIndex==1?'active':''}}" bindtap="switchTab" data-index="1">匹克球</view>
+    <view class="tab-item {{tabIndex==2?'active':''}}" bindtap="switchTab" data-index="2">体能训练</view>
+    <view class="tab-item {{tabIndex==3?'active':''}}" bindtap="switchTab" data-index="3">其他</view>
+  </view>
+
+  <!-- 搭子列表 -->
+  <view class="partner-list">
+    <view class="partner-card" wx:for="{{partnerList}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+      <!-- 左侧图片 -->
+      <image class="card-img" src="{{item.img}}" mode="aspectFill"></image>
+      <!-- 右侧内容 -->
+      <view class="card-content">
+        <view class="card-title">{{item.title}}</view>
+        <view class="card-desc">{{item.desc}}</view>
+        <view class="card-location">
+          <image class="location-icon" src="../../images/Marker.png"></image>
+          <text>{{item.location}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,291 @@
+ /* ==================
+        初始化
+ ==================== */
+ page {
+	/* Color 可以自定义相关配色 */
+	/* var属性兼容性 --> https://www.caniuse.com/#feat=css-variables */
+	/* 标准色 */
+	--red: #e54d42;
+	--orange: #f37b1d;
+	--yellow: #fbbd08;
+	--olive: #8dc63f;
+	--green: #39b54a;
+	--darkgreen: #0E9489;
+	--cyan: #1cbbb4;
+	--blue: #347DFF;
+	--purple: #6739b6;
+	--mauve: #9c26b0;
+	--pink: #e03997;
+	--brown: #a5673f;
+	--grey: #8799a3;
+	--black: #333333;
+	--darkGray: #666666;
+	--gray: #aaaaaa;
+	--ghostWhite: #f1f1f1;
+	--white: #ffffff;
+	/* 浅色 */
+	--redLight: #fadbd9;
+	--orangeLight: #fde6d2;
+	--yellowLight: #fef2ce;
+	--oliveLight: #e8f4d9;
+	--greenLight: #d7f0db;
+	--cyanLight: #d2f1f0;
+	--blueLight: #cce6ff;
+	--purpleLight: #e1d7f0;
+	--mauveLight: #ebd4ef;
+	--pinkLight: #f9d7ea;
+	--brownLight: #ede1d9;
+	--greyLight: #e7ebed;
+
+	/* 阴影透明色 */
+	--ShadowSize: 6rpx 6rpx 8rpx;
+	--redShadow: rgba(204, 69, 59, 0.2);
+	--orangeShadow: rgba(217, 109, 26, 0.2);
+	--yellowShadow: rgba(224, 170, 7, 0.2);
+	--oliveShadow: rgba(124, 173, 55, 0.2);
+	--greenShadow: rgba(48, 156, 63, 0.2);
+	--darkgreenShadow: rgba(48, 156, 63, 0.2);
+	--cyanShadow: rgba(28, 187, 180, 0.2);
+	--blueShadow: rgba(0, 102, 204, 0.2);
+	--purpleShadow: rgba(88, 48, 156, 0.2);
+	--mauveShadow: rgba(133, 33, 150, 0.2);
+	--pinkShadow: rgba(199, 50, 134, 0.2);
+	--brownShadow: rgba(140, 88, 53, 0.2);
+	--greyShadow: rgba(114, 130, 138, 0.2);
+	--grayShadow: rgba(114, 130, 138, 0.2);
+	--blackShadow: rgba(26, 26, 26, 0.2);
+
+	background-color: var(--ghostWhite);
+	font-size: 28rpx;
+	color: var(--black);
+	font-family: Helvetica Neue, Helvetica, sans-serif;
+}
+
+view,
+scroll-view,
+swiper,
+button,
+input,
+textarea,
+label,
+navigator,
+image {
+	box-sizing: border-box;
+}
+
+.hide {
+	display: none;
+}
+
+.round {
+	border-radius: 5000rpx;
+}
+
+.radius {
+	border-radius: 6rpx;
+}
+
+.block {
+	display: block;
+} 
+
+/* 多行文本 */
+.text-content{ 
+	line-height: 1.6;
+	table-layout:fixed; word-break: break-all; overflow:hidden;
+}
+.main {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 20rpx 20rpx;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 70rpx;
+}
+
+.main {
+	padding: 0;
+}
+
+.main .upside {
+	background-color: var(--projectColor);
+	height: 220rpx;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	position: relative;
+	overflow: hidden;
+}
+
+.main .upside .upImg {
+	height: inherit;
+	width: 100%;
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+.main .upside .user-bar {
+	width: 100%;
+	display: flex;
+	justify-content: flex-start;
+	align-items: flex-start;
+	padding-left: 40rpx;
+	z-index: 9999;
+}
+
+.main .upside .user-bar .avatar {
+	height: 120rpx;
+	width: 120rpx;
+	border: 0rpx;
+	font-size: 80rpx;
+	border-radius: 50%;
+	background-color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.main .upside .user-bar .avatar image {
+	height: 70rpx;
+	width: 70rpx;
+}
+
+.main .upside .user-bar .detail {
+	width: 500rpx;
+	margin-left: 40rpx;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+	align-items: flex-start;
+	color: #fff;
+	box-sizing: border-box;
+}
+
+.main .upside .user-bar .detail .name {
+	width: 100%;
+	font-size: 36rpx;
+	font-weight: bold;
+}
+
+.main .upside .user-bar .detail .desc {
+	width: 100%;
+	font-size: 26rpx;
+	margin-top: 15rpx;
+	color: var(--projectCompareColor)
+}
+
+.main .down {
+	box-sizing: border-box;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 20rpx 20rpx;
+	margin-top: 20rpx;
+}
+
+.main .down .data {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	height: 150rpx;
+	padding: 0rpx 40rpx 0rpx 40rpx;
+	width: 100%;
+	background-color: #fff;
+}
+
+.main .down .data view {
+	width: 150rpx;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+}
+
+.main .down .data view .num {
+	font-size: 32rpx;
+	font-weight: bold;
+}
+
+.main .down .data view .txt {
+	font-size: 24rpx;
+	color: #aaa;
+}
+
+.main .comm-list .item.arrow::before,
+.main .comm-list .item .content .item-icon {
+	color: #0E9489;
+}
+
+.main .down .today {
+	width: 100%;
+	padding: 30rpx 30rpx 20rpx;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	background-color: #fff;
+}
+
+.main .down .today .title {
+	width: 100%;
+	text-align: left;
+	font-size: 32rpx;
+	font-weight: bold;
+	line-height: 1.2;
+	margin-bottom: 30rpx;
+}
+
+.main .down .today .list {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: flex-start;
+}
+
+.main .down .today .list .item {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	padding: 15rpx 0;
+	border-bottom: 1rpx dashed #ccc;
+}
+
+.main .down .today .list .item:last-child {
+	margin-bottom: 0rpx;
+	border: 0;
+}
+
+.main .down .today .list .item .time {
+	font-size: 28rpx;
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	line-height: 2;
+	font-weight: bold;
+}
+
+.main .down .today .list .item .time .status {
+	font-weight: normal;
+	font-size: 27rpx;
+}
+
+.main .down .today .list .item .project {
+	color: #666;
+	font-size: 24rpx;
+	width: 100%;
+	text-align: left;
+}
+
+.main .site-footer {
+	width: 100%;
+	align-self: flex-end;
+}

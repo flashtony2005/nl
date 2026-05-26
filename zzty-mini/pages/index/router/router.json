@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "router": "/cmpts/router/router"
+  },
+  "navigationBarTitleText": "推荐路线"
+}

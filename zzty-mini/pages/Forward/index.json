@@ -1,0 +1,11 @@
+{
+  "usingComponents": {
+    "router": "/cmpts/router/router",
+    "painter": "/cmpts/painter/painter"
+  },
+  "enablePullDownRefresh": true,
+
+  "navigationBarTitleText": "我的",
+
+  "lazyCodeLoading": "requiredComponents"
+}

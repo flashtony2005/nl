@@ -1,0 +1,58 @@
+/* pages/reservation/reservation.wxss */
+
+.btn-base {
+    margin-top: 40rpx;
+    padding-top: 50rpx;
+    margin-left: 10rpx;
+    margin-bottom: 20rpx;
+    margin-right: 10rpx;
+        width: 95%;
+        display: flex;
+        flex-flow: row nowrap;
+        justify-content: space-between;
+     
+  }
+  .btn-project{
+     color: #fbbd08  ;
+      background-color: var(--calendarMainColor) !important;
+   }
+
+   .title{
+    justify-content: center;
+    text-align: center;
+    border: 10px solid white;
+    font-size: 36rpx ;
+    font-weight: 900;
+   }
+   .subtitle{
+      
+    border: 10px solid white;
+    font-size: 30rpx ;
+    font-weight: 300;
+    text-indent:1.5em; 
+    line-height:1.8em;    
+ 
+   }
+
+   .app-timelist{
+    border: 10px solid white;
+    font-size: 30rpx ;
+    font-weight: 300;
+ 
+    line-height:2em;    
+
+}
+   .app-onelist{
+      line-height:2em;    
+   
+    display:flex;
+   }
+
+   .first-col{
+       width: 70%;
+   }
+   .app-onelist .second-col{
+       width: 25%;
+   
+      
+   }

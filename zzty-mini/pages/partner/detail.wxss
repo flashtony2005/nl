@@ -1,0 +1,108 @@
+page {
+  background: #f5f5f5;
+  font-size: 28rpx;
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+
+.page {
+  width: 100%;
+}
+
+/* 顶部信息卡片 */
+.info-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20rpx;
+}
+
+.title {
+  font-size: 34rpx;
+  font-weight: bold;
+}
+
+.contact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 24rpx;
+  color: #666;
+}
+
+.avatar {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%; 
+  margin-bottom: 6rpx;
+}
+
+.desc {
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.6;
+}
+
+/* 活动详情卡片 */
+.detail-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #eee;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.label {
+  font-size: 30rpx;
+  color: #333;
+  flex-shrink: 0;
+}
+
+.value {
+  font-size: 30rpx;
+  color: #333;
+  text-align: right;
+}
+
+/* 注意事项卡片 */
+.notice-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.notice-content {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.6;
+}

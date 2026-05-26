@@ -1,0 +1,422 @@
+.contain {
+  width: 100%;
+  height: 100vh;
+  overflow-y: scroll;
+}
+
+.contain::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.main {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  padding-bottom: 40rpx;
+}
+
+/* 轮播 */
+.swipper {
+  width: 100%;
+  height: 400rpx;
+}
+
+/* 8宫格菜单 */
+.menu-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  padding: 30rpx 20rpx;
+  background: #fff;
+}
+
+.menu-item {
+  width: 25%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.menu-icon {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 20rpx;
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-icon image {
+  width: 100rpx;
+  height: 100rpx;
+}
+
+.menu-text {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #333;
+}
+
+/* 服务入口区 */
+.service-grid {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0 20rpx 30rpx;
+  gap: 20rpx;
+}
+
+.service-item {
+  background: #f0f0f0;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+}
+
+.service-item.large {
+  width: calc(50% - 10rpx);
+  height: 250rpx;
+}
+
+.service-item.small {
+  width: calc(50% - 10rpx);
+  height: 115rpx;
+}
+
+.service-text {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+/* 通用Banner */
+.ad-banner, .goods-banner {
+  width: 100%;
+  height: 300rpx;
+  background: #f0f0f0;
+  margin-bottom: 30rpx;
+  position: relative;
+}
+
+.ad-image, .goods-image {
+  width: 100%;
+  height: 100%;
+}
+
+.ad-text, .goods-text {
+  position: absolute;
+  left: 20rpx;
+  bottom: 20rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+/* 通用模块 */
+.section {
+  padding: 0 20rpx 30rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.section-more {
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* 课程Tab */
+.tab-bar {
+  display: flex;
+  margin-bottom: 20rpx;
+  border-bottom: 1rpx solid #eee;
+}
+.tab-item {
+  font-size: 30rpx;
+  color: #666;
+  margin-right: 40rpx;
+  padding: 10rpx 0;
+  position: relative;
+}
+.tab-item.active {
+  color: #007aff;
+  font-weight: bold;
+}
+.tab-item.active::after {
+  content: "";
+  width: 60%;
+  height: 4rpx;
+  background: #007aff;
+  position: absolute;
+  bottom: -2rpx;
+  left: 20%;
+  border-radius: 2rpx;
+}
+
+/* 课程列表 */
+.course-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx; /* 卡片之间间距 */
+}
+
+.course-item {
+  display: flex;
+  align-items: center;
+  background: #f8f8f8;
+  border-radius: 20rpx;
+  padding: 24rpx;
+}
+
+.course-thumb {
+  width: 220rpx;
+  height: 180rpx;
+  border-radius: 16rpx;
+  object-fit: cover;
+}
+
+.course-info {
+  flex: 1;
+  padding: 0 0 0 24rpx;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.course-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 12rpx;
+}
+
+.course-desc {
+  font-size: 26rpx;
+  color: #999;
+  margin-bottom: 24rpx; /* 与底部拉开间距 */
+}
+
+/* 价格 + 按钮 同一行 */
+.course-bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+}
+
+.course-price {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #ff3a3a;
+}
+
+.course-btn {
+  background: #007aff;
+  color: #fff;
+  font-size: 26rpx;
+  padding: 10rpx 24rpx;
+  border-radius: 50rpx;
+}
+
+/* 赛事列表 与课程列表样式统一 */
+.event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.event-item {
+  display: flex;
+  align-items: center;
+  background: #f8f8f8;
+  border-radius: 20rpx;
+  padding: 24rpx;
+}
+
+.event-thumb {
+  width: 220rpx;
+  height: 180rpx;
+  border-radius: 16rpx;
+  object-fit: cover;
+}
+
+.event-info {
+  flex: 1;
+  padding: 0 0 0 24rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.event-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 40rpx;
+}
+
+/* 日期、按钮同行，左右对齐 */
+.event-bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.event-date {
+  font-size: 26rpx;
+  color: #999;
+}
+
+.event-btn {
+  background: #007aff;
+  color: #fff;
+  font-size: 26rpx;
+  padding: 10rpx 24rpx;
+  border-radius: 50rpx;
+}
+
+/* 视频区 */
+.video-container {
+  width: 100%;
+  height: 300rpx;
+  margin-top: 20rpx;
+}
+/* 服务入口区 整体布局 */
+.service-wrap {
+  display: flex;
+  padding: 0 20rpx 30rpx;
+  gap: 16rpx;
+  box-sizing: border-box;
+}
+
+/* 左侧大块 */
+.service-left {
+  flex: 1;
+  height: 400rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 右侧两列容器 */
+.service-right {
+  width: 48%;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+/* 右侧小块 */
+.service-right-item {
+  flex: 1;
+  border-radius: 16rpx;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 背景图片铺满容器 */
+.bg-img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+}
+
+/* 标签文字样式（和你给的参考图一致） */
+.tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: rgba(0, 122, 255, 0.7); /* 半透明蓝色背景，可改主题色 */
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: bold;
+  padding: 5rpx 30rpx;
+  border-bottom-right-radius: 16rpx;
+  z-index: 2;
+}
+
+/* 可选：给不同入口用不同主题色 */
+.service-left .tag {
+  background: rgba(0, 122, 255, 0.7); /* 蓝色，对应课程预约 */
+}
+.service-right-item:nth-child(1) .tag {
+  background: rgba(76, 175, 80, 0.7); /* 绿色，对应场地预约 */
+}
+.service-right-item:nth-child(2) .tag {
+  background: rgba(255, 152, 0, 0.7); /* 橙色，对应场地建设 */
+}
+/* Banner外层容器，用来控制左右边距 */
+.banner-wrap {
+  padding: 40rpx 20rpx 0rpx;
+  box-sizing: border-box;
+}
+
+.ad-banner {
+  width: 100%;
+  height: 350rpx;
+  background: #f0f0f0;
+  overflow: hidden;
+  position: relative;
+}
+
+.ad-image {
+  width: 100%;
+  height: 100%;
+}
+
+.ad-text {
+  position: absolute;
+  left: 20rpx;
+  bottom: 20rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+/* 标题+竖线容器 */
+.section-title-wrap {
+  display: flex;
+  align-items: center;
+}
+
+/* 黑色竖线 */
+.title-line {
+  width: 6rpx;
+  height: 32rpx;
+  background-color: #000;
+  margin-right: 16rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.section-more {
+  font-size: 28rpx;
+  color: #999;
+}

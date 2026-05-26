@@ -1,0 +1,87 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/map/map",
+    "pages/service/index",
+    "pages/Forward/index",
+    "pages/map/instruction/instruction",
+    "pages/index/marker/markerlist",
+    "pages/index/router/router",
+    "pages/index/routerdetail/routerdetail",
+    "pages/article/article",
+    "pages/article/artdetail",
+    "pages/res",
+    "pages/reservation/reservation",
+    "pages/reservation/rvadd",
+    "pages/my/my",
+    "pages/category/article",
+    "pages/course/index",
+    "pages/course/detail",
+    "pages/site/index",
+    "pages/site/detail",
+    "pages/train/detail",
+    "pages/study/detail",
+    "pages/event/index",
+    "pages/event/detail",
+    "pages/partner/index",
+    "pages/partner/detail",
+    "pages/goods/detail"
+  ],
+  "tabBar": {
+    "color": "#421",
+    "selectedColor": "#3fc5ff",
+    "borderStyle": "black",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "iconPath": "/images/home/首页-未选中状态.png",
+        "selectedIconPath": "/images/home/首页-选中状态.png",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/course/index",
+        "text": "课程培训",
+        "iconPath": "/images/home/导览-未选中状态.png",
+        "selectedIconPath": "/images/home/导览-选中状态.png"
+      },
+      {
+        "pagePath": "pages/site/index",
+        "text": "场地预约",
+        "iconPath": "/images/home/导览-未选中状态.png",
+        "selectedIconPath": "/images/home/导览-选中状态.png"
+      },
+      {
+        "pagePath": "pages/Forward/index",
+        "iconPath": "images/home/未选中-我的.png",
+        "selectedIconPath": "images/home/我的-选中状态.png",
+        "text": "我的"
+      }
+    ]
+  },
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#fff",
+    "navigationBarTitleText": "Weixin",
+    "navigationBarTextStyle": "black"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "requiredBackgroundModes": ["location"],
+  "plugins": {
+    "routePlan": {
+      "version": "1.0.18",
+      "provider": "wx50b5593e81dd937a"
+    }
+  },
+  "requiredPrivateInfos": ["chooseLocation", "getLocation", "startLocationUpdate", "startLocationUpdateBackground", "onLocationChange"],
+  "permission": {
+    "scope.userInfo": {
+      "desc": "请授权"
+    },
+    "scope.userLocation": {
+      "desc": "你的位置信息将用于小程序位置接口的效果展示"
+    }
+  }
+}

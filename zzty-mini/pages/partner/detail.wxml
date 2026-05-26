@@ -1,0 +1,44 @@
+<view class="page">
+  <!-- 标题+简介+联系客服 -->
+  <view class="info-card">
+    <view class="header">
+      <view class="title">{{detail.title}}</view>
+      <view class="contact" bindtap="contact">
+        <image class="avatar" src="/images/chat.png"></image>
+        <text>联系客服</text>
+      </view>
+    </view>
+    <view class="desc">{{detail.desc}}</view>
+  </view>
+
+  <!-- 活动详情 -->
+  <view class="detail-card">
+    <view class="card-title">活动详情</view>
+    <view class="row">
+      <text class="label">地点</text>
+      <text class="value">{{detail.place}}</text>
+    </view>
+    <view class="row">
+      <text class="label">时间</text>
+      <text class="value">{{detail.time}}</text>
+    </view>
+    <view class="row">
+      <text class="label">人数</text>
+      <text class="value">{{detail.person}}</text>
+    </view>
+    <view class="row">
+      <text class="label">运动类型</text>
+      <text class="value">{{detail.type}}</text>
+    </view>
+    <view class="row">
+      <text class="label">运动水平</text>
+      <text class="value">{{detail.level}}</text>
+    </view>
+  </view>
+
+  <!-- 注意事项 -->
+  <view class="notice-card">
+    <view class="card-title">注意事项</view>
+    <view class="notice-content">{{detail.notice}}</view>
+  </view>
+</view>

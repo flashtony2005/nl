@@ -12,12 +12,15 @@ public class ZbServiceSecurityConfiguration {
 
     @Bean
     @Order(1)
-    public SecurityFilterChain systemServiceSecurityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain zbServiceSecurityFilterChain(HttpSecurity http) throws Exception {
         return http
             .csrf()
-            .ignoringRequestMatchers("/api/web/**")
-            .and()
-            .securityMatcher("/api/web/**")
+            .disable()
+            .securityMatchers(matchers ->
+                matchers
+                    .requestMatchers(HttpMethod.GET, "/error", "/api/web/**", "/content/images/**")
+                    .requestMatchers(HttpMethod.POST, "/error", "/api/web/**")
+            )
             .authorizeHttpRequests(authorizeRequests -> authorizeRequests.anyRequest().permitAll())
             .build();
     }

@@ -1,0 +1,74 @@
+ 
+<view class="section"> 
+  <!-- 一级Tab -->
+  <view class="tab-bar">
+    <view class="tab-item {{tabIndex==0?'active':''}}" bindtap="switchTab" data-index="0">网球课</view>
+    <view class="tab-item {{tabIndex==1?'active':''}}" bindtap="switchTab" data-index="1">匹克球</view>
+    <view class="tab-item {{tabIndex==2?'active':''}}" bindtap="switchTab" data-index="2">体能训练</view>
+  </view>
+
+  <!-- 二级Tab -->
+  <view class="sub-tab-bar" wx:if="{{tabIndex==0}}">
+    <view class="sub-tab-item {{subTabIndex==0?'active':''}}" bindtap="switchSubTab" data-index="0">私教课</view>
+    <view class="sub-tab-item {{subTabIndex==1?'active':''}}" bindtap="switchSubTab" data-index="1">团课</view>
+  </view>
+
+  <!-- 列表外层容器 控制左右边距 -->
+  <view class="course-list-wrap">
+    <view class="course-list" wx:if="{{tabIndex==0 && subTabIndex==0}}">
+      <view class="course-item" wx:for="{{courseList1}}" wx:key="id">
+        <image class="course-thumb" src="{{item.thumb}}" mode="aspectFill" />
+        <view class="course-info">
+          <view class="course-name">{{item.name}}</view>
+          <view class="course-desc">{{item.desc}}</view>
+          <view class="course-bottom-row">
+            <view class="course-price">¥{{item.price}}起</view>
+            <view class="course-btn" bindtap="goCourseDetail" data-id="{{item.id}}">查看详情</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="course-list" wx:if="{{tabIndex==0 && subTabIndex==1}}">
+      <view class="course-item" wx:for="{{courseList1}}" wx:key="id">
+        <image class="course-thumb" src="{{item.thumb}}" mode="aspectFill" />
+        <view class="course-info">
+          <view class="course-name">{{item.name}}</view>
+          <view class="course-desc">{{item.desc}}</view>
+          <view class="course-bottom-row">
+            <view class="course-price">¥{{item.price}}起</view>
+            <view class="course-btn" bindtap="goCourseDetail" data-id="{{item.id}}">查看详情</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="course-list" wx:if="{{tabIndex==1}}">
+      <view class="course-item" wx:for="{{courseList2}}" wx:key="id">
+        <image class="course-thumb" src="{{item.thumb}}" mode="aspectFill" />
+        <view class="course-info">
+          <view class="course-name">{{item.name}}</view>
+          <view class="course-desc">{{item.desc}}</view>
+          <view class="course-bottom-row">
+            <view class="course-price">¥{{item.price}}起</view>
+            <view class="course-btn" bindtap="goCourseDetail" data-id="{{item.id}}">查看详情</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="course-list" wx:if="{{tabIndex==2}}">
+      <view class="course-item" wx:for="{{courseList3}}" wx:key="id">
+        <image class="course-thumb" src="{{item.thumb}}" mode="aspectFill" />
+        <view class="course-info">
+          <view class="course-name">{{item.name}}</view>
+          <view class="course-desc">{{item.desc}}</view>
+          <view class="course-bottom-row">
+            <view class="course-price">¥{{item.price}}起</view>
+            <view class="course-btn" bindtap="goCourseDetail" data-id="{{item.id}}">查看详情</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,25 @@
+<view class="page">
+  <!-- 顶部大图 -->
+  <image class="banner-img" src="{{goodsInfo.cover}}" mode="aspectFill"></image>
+
+  <!-- 信息卡片 -->
+  <view class="info-card">
+    <view class="title-row">
+      <view class="title-left">
+        <view class="goods-title">{{goodsInfo.title}}</view>
+        <view class="contact-info">联系方式：{{goodsInfo.phone}}</view>
+      </view>
+      <view class="contact-btn" bindtap="call">
+        <image class="contact-icon" src="/images/chat.png"></image>
+        <text>联系我们</text>
+      </view>
+    </view>
+    <view class="goods-desc">{{goodsInfo.desc}}</view>
+  </view>
+
+  <!-- 详情介绍卡片 -->
+  <view class="detail-card">
+    <view class="card-title">详情介绍</view>
+    <view class="detail-content">{{goodsInfo.detail}}</view>
+  </view>
+</view>

@@ -1,0 +1,42 @@
+<view class="page">
+  <!-- 搜索框 -->
+  <view class="search-bar">
+    <input class="search-input" placeholder="请输入名称" bindinput="onSearchInput" />
+    <view class="search-icon" bindtap="doSearch">
+      <image src="/images/search.png" mode="aspectFit"></image>
+    </view>
+  </view>
+
+  <!-- 分类图标栏 -->
+  <view class="category-bar">
+    <view class="category-item" wx:for="{{categoryList}}" wx:key="id" bindtap="selectCategory" data-id="{{item.id}}" data-url="{{item.url}}">
+      <view class="category-icon">
+        <image src="{{item.icon}}" mode="aspectFill"></image>
+      </view>
+      <text class="category-name">{{item.name}}</text>
+    </view>
+  </view>
+
+  <!-- 场地列表 -->
+  <view class="site-list">
+    <view class="site-card" wx:for="{{siteList}}" wx:key="id" bindtap="goSiteDetail" data-id="{{item.id}}" data-url="{{item.url}}">
+      <!-- 场地图片 -->
+      <image class="site-img" src="{{item.img}}" mode="aspectFill"></image>
+      <!-- 场地信息 -->
+      <view class="site-info">
+        <view class="site-title">{{item.title}}</view>
+        <!-- 地址/标签行 -->
+        <view class="info-row address-row" wx:if="{{item.address}}">
+          <text>地址：{{item.address}}</text>
+        </view>
+        <view class="info-row tag-row" wx:if="{{item.tags}}">
+          <view class="tag-item" wx:for="{{item.tags}}" wx:key="*this">{{item}}</view>
+        </view>
+        <!-- 价格 -->
+        <view class="price-row" wx:if="{{item.price}}">
+          <text class="price-text">¥{{item.price}}起</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

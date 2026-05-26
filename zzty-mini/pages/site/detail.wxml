@@ -1,0 +1,60 @@
+<view class="page">
+  <!-- 顶部大图 -->
+  <view class="banner">
+    <image class="banner-img" src="{{siteData.cover}}" mode="aspectFill"></image>
+  </view>
+
+  <!-- 基础信息卡片 -->
+  <view class="info-card">
+    <view class="title-row">
+      <view class="title-left">
+        <view class="site-title">{{siteData.title}}</view>
+        <view class="site-address">地址：{{siteData.address}}</view>
+      </view>
+      <view class="action-btns">
+        <view class="action-btn" bindtap="goNav">
+          <image class="action-icon" src="../../images/red_location2.png" mode="aspectFit"></image>
+          <text>导航</text>
+        </view>
+        <view class="action-btn" bindtap="contact">
+          <image class="action-icon" src="../../images/chat.png" mode="aspectFit"></image>
+          <text>联系我们</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 简介 -->
+    <view class="site-desc">{{siteData.desc}}</view>
+
+    <!-- 开放时间 -->
+    <view class="time-block">
+      <view class="time-title">开放时间</view>
+      <view class="time-text">{{siteData.openTime}}</view>
+    </view>
+  </view>
+
+  <!-- 标签栏 -->
+  <view class="tab-card">
+    <view class="tab-hd">
+      <view class="tab-item {{tabIdx==0?'active':''}}" bindtap="switchTab" data-index="0">场地介绍</view>
+      <view class="tab-item {{tabIdx==1?'active':''}}" bindtap="switchTab" data-index="1">收费标准</view>
+      <view class="tab-item {{tabIdx==2?'active':''}}" bindtap="switchTab" data-index="2">注意事项</view>
+    </view>
+    <view class="tab-bd">
+      <view class="tab-content" wx:if="{{tabIdx==0}}">
+        {{siteData.intro}}
+      </view>
+      <view class="tab-content" wx:if="{{tabIdx==1}}">
+        {{siteData.feeInfo}}
+      </view>
+      <view class="tab-content" wx:if="{{tabIdx==2}}">
+        {{siteData.notice}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部固定预约按钮 -->
+  <view class="footer-bar">
+    <view class="book-btn" bindtap="bookSite">预约场地</view>
+  </view>
+</view>

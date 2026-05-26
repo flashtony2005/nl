@@ -1,0 +1,77 @@
+<!--pages/article/article.wxml-->
+
+<view class="contain" >
+  <view class="main" >
+<view class="page-section-spacing"> 
+ 
+    <view class="swipper">
+		<cmpt-swiper mode="aspectFill"  indicatorDots="{{false}}" autoplay ="{{true}}"  height="300" images="{{album}}" />
+	</view>  
+
+    <view class="title_food">  <text  class="text1" >{{title}}</text> 
+
+      <block wx:if="{{type=='article'}}">
+	    	<text  class="text2" bindtap="more"   >更多 ></text> 
+     </block>
+   </view>
+ 
+    <block wx:if="{{type=='article'}}">
+        <block  wx:for="{{ articledata}}" wx:for-item ="item" wx:key="key" wx:for-index="index">
+                <view id="router{{index}}" class="scroll-view-item_H"   bindtap="click" id="{{item.id}}" >
+                      <view class ="view_left"> 
+                        <image class="app-title_img_left" mode="aspectFill" src="{{item.thumbnail}}" />
+                      </view>
+                      <view  class ="view_right"> 
+                    <!--      <image class="app-title_img_left2"  src="../../images/home/路线背景.png" /> -->
+                          <view  class="app-title_top">
+                              <view class="app-title_right"> <text >{{item.title}}</text>   </view>
+                            </view>
+                        
+                        <view class="app-title_right2">  {{item.summary }}  </view>
+                    
+                      <view>
+                      </view>
+              
+                  </view>
+
+                </view>
+              
+                
+                
+              </block>  
+        </block>
+
+        <block wx:if="{{type=='marker'}}">
+        <block  wx:for="{{ introduces}}" wx:for-item ="item" wx:key="key" wx:for-index="index">
+        
+            <view bindtap="clickmarker" class="scroll-view-item_H"   id="{{item.id}}" data-name="{{item.name}}" data-nameen="{{item.nameen}}"  data-desc="{{item.desc}}"  data-photoList="{{item.photoList}}"  
+                data-photo="{{item.photo}}"   data-descEn="{{item.descen}}"  data-explainCn="{{item.explaincn}}" data-explainEn="{{item.explainen}}" data-polyline="{{item.polyline}}"  data-lat="{{item.lat}}" data-lng="{{item.lng}}" >
+                           
+
+
+                      <view class ="view_left"> 
+                        <image class="app-title_img_left" mode="aspectFill" src="{{item.thumb}}" />
+                      </view>
+                      <view  class ="view_right"> 
+                    <!--      <image class="app-title_img_left2"  src="../../images/home/路线背景.png" /> -->
+                          <view  class="app-title_top">
+                              <view class="app-title_right"> <text >{{item.name}}</text>   </view>
+                            </view>
+                        
+                        <view class="app-title_right2">  {{item.content }}  </view>
+                    
+                      <view>
+                      </view>
+              
+                  </view>
+
+                </view>
+           
+                
+              </block>  
+        </block>
+
+
+   </view>     
+ </view>
+</view>

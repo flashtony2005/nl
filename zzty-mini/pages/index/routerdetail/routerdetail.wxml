@@ -1,0 +1,87 @@
+<!--pages/index/routerdetail/routerdetail.wxml-->
+
+ 
+<view class="card">
+             <view class="card-container">
+                <view class="card-pic">   
+                <cmpt-swiper mode="widthfix" indicatorDots="{{false}}" autoplay ="{{false}}" height="444" images="{{[router.photo]}}" />
+              </view>
+
+
+           
+             
+                <view  class="app-title_top">
+                   <view class="app-title_1"> <text >{{router.name}}</text>   </view>
+             
+                    <view class="app-title_2">  {{router.desc }}  </view>
+
+                </view>
+              
+            
+
+                <view class="app-title_top2" >
+                             <view  class='timeLong'> <image class='image' src='../../../images/内页/推荐路线/3.png' />
+                                  <view  class='timeLong2'>{{router.timeLong+'小时' }} </view>
+                               </view>
+                             <view class='distance'  >     <image class='image' src='../../../images/内页/推荐路线/4.png' />
+                                <view  class='distance2'> {{router.distance+'米' }} </view>
+                            </view>
+                             <view  class='count' >    <image class='image' src='../../../images/内页/推荐路线/5.png' />
+                                <view  class='count2'> {{router.count+' 景点'}}</view></view>
+                 </view>
+         </view>
+
+ 
+            <scroll-view scroll-y="true"  wx:if="{{true}}" style="width: 100%;background-color: white;margin-top:30rpx;">
+                    <view class="card-bottom-site" >
+                        <view class="card" wx:for="{{markers}}"   wx:key="id" data-name="{{item.name}}" data-nameen="{{item.nameEn}}"  data-desc="{{item.desc}}"  data-photoList="{{item.photoList}}"  
+                        data-photo="{{item.photo}}"   data-descEn="{{item.descEn}}"  data-explainCn="{{item.explaincn}}" data-explainEn="{{item.explainen}}"   
+                                id="{{item.id}}" >
+
+
+                        <view  class="card-border" >
+                                <view bindtap="click" id="{{item.id}}" data-name="{{item.name}}" data-nameen="{{item.nameEn}}"  data-desc="{{item.descCn}}"  data-photoList="{{item.photoList}}"  
+                                        data-photo="{{item.photo}}"   data-descEn="{{item.descEn}}"  data-explainCn="{{item.explaincn}}" data-explainEn="{{item.explainen}}" data-polyline="{{item.polyline}}" data-lat="{{item.lat}}" data-lng="{{item.lng}}" >
+                                        
+                                                        <view class="markerlistnumber">
+                                                            <span> {{index +1}} </span>
+                                                        </view>
+                                                        <view class="item_name">
+                                                            <text>{{item.name}} </text>
+                                                        </view>
+                                                        <view class="card-bottom-site-card-image">
+                                                            <image class="card-bottom-site-card-img" src="{{item.thumb}}" mode="aspectFill" />
+                                                        </view>
+                                                     
+                                                    
+                                                         <view class="card-bottom-site-card-desc"  >
+                                                            <text> {{item.descnopic}}</text>
+                                                           
+                                                          </view>
+                                                                            
+                                                    
+                                                        <view class="card-bottom-site-card-icon"  id="{{item.id}}" data-name="{{item.name}}" data-nameen="{{item.nameEn}}"  data-desc="{{item.descCn}}"  data-photoList="{{item.photoList}}"  
+                data-photo="{{item.photo}}"   data-descEn="{{item.descEn}}"  data-explainCn="{{item.explaincn}}" data-explainEn="{{item.explainen}}" data-polyline="{{item.polyline}}"  data-lat="{{item.lat}}" data-lng="{{item.lng}}"  bindtap="clickdw"  >
+                                                    
+                                                   
+                                                            <image class="card-bottom-site-card-context-icon" src="../../../images/内页/推荐路线/8.png " mode="" />
+                                                    
+                                                        </view>
+                                                    
+                                </view>
+
+                                
+                                
+
+                            
+                        </view>
+
+                        
+                        
+                        </view>
+                    </view>
+            </scroll-view>
+
+  
+
+ </view>

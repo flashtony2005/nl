@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "cmpt-swiper": "/cmpts/public/swiper/swiper_cmpt",
+    "router": "/cmpts/router/router"
+  },
+  "enablePullDownRefresh": true,
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "首页"
+}

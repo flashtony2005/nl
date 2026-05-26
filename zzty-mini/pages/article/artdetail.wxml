@@ -1,0 +1,31 @@
+<!--pages/article/artdetail.wxml-->
+<!--pages/map/instruction/instruction.wxml-->
+<view>
+    <view class="card">
+        <view class="card-container">
+            <view class="card-pic">   
+            <cmpt-swiper mode="widthfix" indicatorDots="{{false}}" autoplay ="{{false}}" height="444" images="{{[marker.photo]}}" />
+
+            </view  >   
+            <view class="card-desc">     
+    
+       
+        
+                        <view class="card-container-title">
+                                 <view class='title'>
+                                    {{title}}</view>
+                                    <view class='summary'>
+                                    {{summary}}</view>
+                                <view class="card-container-title-font">
+                            
+                                    <rich-text  nodes="{{articledata}}"></rich-text>
+                                </view>
+                        </view>
+
+                    
+                            
+
+            </view>
+        </view>
+    </view>
+</view>

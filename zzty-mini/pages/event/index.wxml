@@ -1,0 +1,27 @@
+<view class="page">
+  <!-- 搜索框 -->
+  <view class="search-bar">
+    <input class="search-input" placeholder="请输入名称" bindinput="onSearchInput" />
+    <view class="search-icon" bindtap="doSearch">
+      <image src="../../images/search.png" mode="aspectFit"></image>
+    </view>
+  </view>
+
+  <!-- 赛事列表 -->
+  <view class="event-list">
+    <view class="event-card" wx:for="{{eventList}}" wx:key="id" bindtap="goEventDetail" data-id="{{item.id}}">
+      <!-- 赛事图片 -->
+      <image class="event-img" src="{{item.img}}" mode="aspectFill"></image>
+      <!-- 赛事信息 -->
+      <view class="event-info">
+        <view class="info-left">
+          <view class="event-title">{{item.title}}</view>
+          <view class="event-address">地址：{{item.address}}</view>
+        </view>
+        <view class="event-status {{item.status === '进行中' ? 'ongoing' : 'ended'}}">
+          {{item.status}}
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

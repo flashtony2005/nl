@@ -1,0 +1,112 @@
+/* 一级Tab样式 */
+.tab-bar {
+  display: flex;
+  margin: 20rpx;
+}
+.tab-item {
+  font-size: 30rpx;
+  color: #999;
+  margin-right: 40rpx;
+  padding: 10rpx 0;
+  position: relative;
+}
+.tab-item.active {
+  color: #007aff;
+  font-weight: bold;
+}
+.tab-item.active::after {
+  content: "";
+  width: 100%;
+  height: 4rpx;
+  background: #007aff;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+/* 二级Tab（私教课/团课） */
+.sub-tab-bar {
+  display: flex;
+  margin: 20rpx;
+}
+.sub-tab-item {
+  font-size: 26rpx;
+  color: #999;
+  padding: 8rpx 24rpx;
+  border-radius: 30rpx;
+  margin-right: 16rpx;
+  border: 1rpx solid #ddd;
+}
+.sub-tab-item.active {
+  background: #007aff;
+  color: #fff;
+  border-color: #007aff;
+}
+
+/* 列表整体左右边距，和页面统一 */
+.course-list-wrap {
+  padding: 0 20rpx;
+}
+
+.course-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.course-item {
+  display: flex;
+  background: #f8f8f8;
+  border-radius: 16rpx;
+  padding: 20rpx;
+}
+
+.course-thumb {
+  width: 220rpx;
+  height: 200rpx;
+  border-radius: 12rpx;
+  object-fit: cover;
+}
+
+.course-info {
+  flex: 1;
+  padding: 0 0 0 20rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 课程名称 和 简介 间距缩小 */
+.course-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 6rpx;
+}
+
+.course-desc {
+  font-size: 26rpx;
+  color: #999;
+  /* 简介和价格行拉开距离 */
+  margin-bottom: 30rpx;
+}
+
+/* 价格+按钮行 */
+.course-bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.course-price {
+  font-size: 30rpx;
+  color: #333;
+}
+
+.course-btn {
+  background: #007aff;
+  color: #fff;
+  font-size: 26rpx;
+  padding: 10rpx 24rpx;
+  border-radius: 30rpx;
+}
+ 
