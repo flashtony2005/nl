@@ -10,6 +10,7 @@ import com.infosys.cloud.zb.repository.*;
 import com.infosys.cloud.zb.service.MarkerService;
 import com.infosys.cloud.zb.service.ZzabService;
 import com.infosys.cloud.zb.service.ZzagService;
+import com.infosys.cloud.zb.web.rest.dto.ZzabDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.*;
@@ -419,6 +420,18 @@ public class WebResource {
     @GetMapping("/getHotCourse")
     public ResponseEntity<List<Map>> getHotCourse() {
         return new ResponseEntity<>(zzabService.getHotCourse(), HttpStatus.OK);
+    }
+
+    /**
+     * 课程信息
+     *
+     * @param id
+     * @return 课程列表
+     */
+    @Operation(summary = "课程信息")
+    @GetMapping("/zzab/{id}")
+    public ResponseEntity<ZzabDTO> zzab(@PathVariable Long id) {
+        return new ResponseEntity<>(zzabService.findById(id), HttpStatus.OK);
     }
 
     /**

@@ -27,6 +27,7 @@ public class Zzah extends BaseEntity implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "zzah01")
     private Long zzah01;
+
     /**
      * 标题
      */
@@ -34,6 +35,7 @@ public class Zzah extends BaseEntity implements Serializable {
     @Size(max = 100)
     @Column(name = "zzah02", length = 100)
     private String zzah02;
+
     /**
      * 坐标x
      */
@@ -41,6 +43,7 @@ public class Zzah extends BaseEntity implements Serializable {
     @Size(max = 50)
     @Column(name = "zzah03", length = 50)
     private String zzah03;
+
     /**
      * 坐标y
      */
@@ -48,6 +51,7 @@ public class Zzah extends BaseEntity implements Serializable {
     @Size(max = 50)
     @Column(name = "zzah04", length = 50)
     private String zzah04;
+
     /**
      * 地址
      */
@@ -55,12 +59,14 @@ public class Zzah extends BaseEntity implements Serializable {
     @Size(max = 200)
     @Column(name = "zzah05", length = 200)
     private String zzah05;
+
     /**
      * 内容
      */
     @Schema(name = "内容")
     @Column(name = "zzah06")
     private String zzah06;
+
     /**
      * 开放时间
      */
@@ -68,24 +74,28 @@ public class Zzah extends BaseEntity implements Serializable {
     @Size(max = 100)
     @Column(name = "zzah07", length = 100)
     private String zzah07;
+
     /**
      * 场地介绍
      */
     @Schema(name = "场地介绍")
     @Column(name = "zzah08")
     private String zzah08;
+
     /**
      * 收费标准
      */
     @Schema(name = "收费标准")
     @Column(name = "zzah09")
     private String zzah09;
+
     /**
      * 注意事项
      */
     @Schema(name = "注意事项")
     @Column(name = "zzah10")
     private String zzah10;
+
     /**
      * 图片
      */
@@ -93,6 +103,7 @@ public class Zzah extends BaseEntity implements Serializable {
     @Size(max = 100)
     @Column(name = "zzah11", length = 100)
     private String zzah11;
+
     /**
      * 状态
      */
@@ -100,77 +111,115 @@ public class Zzah extends BaseEntity implements Serializable {
     @Column(name = "zzah12")
     private Boolean zzah12;
 
+    /**
+     * 联系电话
+     */
+    @Schema(name = "联系电话")
+    @Size(max = 100)
+    @Column(name = "zzah13", length = 100)
+    private String zzah13;
+
     public Long getZzah01() {
         return zzah01;
     }
+
     public void setZzah01(Long zzah01) {
         this.zzah01 = zzah01;
     }
+
     public String getZzah02() {
         return zzah02;
     }
+
     public void setZzah02(String zzah02) {
         this.zzah02 = zzah02;
     }
+
     public String getZzah03() {
         return zzah03;
     }
+
     public void setZzah03(String zzah03) {
         this.zzah03 = zzah03;
     }
+
     public String getZzah04() {
         return zzah04;
     }
+
     public void setZzah04(String zzah04) {
         this.zzah04 = zzah04;
     }
+
     public String getZzah05() {
         return zzah05;
     }
+
     public void setZzah05(String zzah05) {
         this.zzah05 = zzah05;
     }
+
     public String getZzah06() {
         return zzah06;
     }
+
     public void setZzah06(String zzah06) {
         this.zzah06 = zzah06;
     }
+
     public String getZzah07() {
         return zzah07;
     }
+
     public void setZzah07(String zzah07) {
         this.zzah07 = zzah07;
     }
+
     public String getZzah08() {
         return zzah08;
     }
+
     public void setZzah08(String zzah08) {
         this.zzah08 = zzah08;
     }
+
     public String getZzah09() {
         return zzah09;
     }
+
     public void setZzah09(String zzah09) {
         this.zzah09 = zzah09;
     }
+
     public String getZzah10() {
         return zzah10;
     }
+
     public void setZzah10(String zzah10) {
         this.zzah10 = zzah10;
     }
+
     public String getZzah11() {
         return zzah11;
     }
+
     public void setZzah11(String zzah11) {
         this.zzah11 = zzah11;
     }
+
     public Boolean getZzah12() {
         return zzah12;
     }
+
     public void setZzah12(Boolean zzah12) {
         this.zzah12 = zzah12;
     }
 
+    public String getZzah13() {
+        return zzah13;
+    }
+
+    public void setZzah13(String zzah13) {
+        this.zzah13 = zzah13;
+    }
 }

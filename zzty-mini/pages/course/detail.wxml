@@ -1,14 +1,14 @@
 <view class="page">
   <!-- 顶部轮播图 -->
   <view class="banner">
-    <image class="banner-img" src="{{courseData.coverImg}}" mode="aspectFill"></image>
+    <image class="banner-img" src="{{zzab.coverImg}}" mode="aspectFill"></image>
   </view>
 
   <!-- 标题 + 类型 + 联系我们(图标+文字) -->
   <view class="title-box">
     <view class="title-left">
-      <view class="course-title">{{courseData.title}}</view>
-      <view class="course-tag">{{courseData.tag}}</view>
+      <view class="course-title">{{zzab.zzab02}}</view>
+      <view class="course-tag">{{zzab.zzab03}}</view>
     </view>
     <view class="contact-btn" bindtap="contact">
       <!-- 此处后续替换为 电话图标 src 即可 -->
@@ -22,11 +22,11 @@
     <view class="card-hd">课程明细</view>
     <view class="info-row">
       <text class="lab">适合年龄</text>
-      <text class="val">{{courseData.age}}</text>
+      <text class="val">{{zzab.zzab05}}</text>
     </view>
     <view class="info-row">
       <text class="lab">时间安排</text>
-      <text class="val">{{courseData.time}}</text>
+      <text class="val">{{zzab.zzab06}}</text>
     </view>
     <!-- <view class="info-row spec-row">
       <view class="lab">规格</view>
@@ -41,10 +41,7 @@
       <text class="lab">规格</text>
     </view>
     <view class="spec-list">
-      <view class="spec-item {{specIdx==0?'active':''}}" bindtap="changeSpec" data-index="0">1节课</view>
-      <view class="spec-item {{specIdx==1?'active':''}}" bindtap="changeSpec" data-index="1">10节课</view>
-      <view class="spec-item {{specIdx==2?'active':''}}" bindtap="changeSpec" data-index="2">20节课</view>
-      <view class="spec-item {{specIdx==3?'active':''}}" bindtap="changeSpec" data-index="3">50节课</view>
+      <view wx:for="{{specList}}" wx:key="key" class="spec-item {{specIdx==index?'active':''}}" bindtap="changeSpec" data-index="{{index}}">{{item.zzabSpec07}}</view> 
     </view>
     <view class="info-row">
       <text class="lab">价格</text>

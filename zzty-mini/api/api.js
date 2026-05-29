@@ -101,6 +101,9 @@ export const articlehots = id => {
 export const zzagListApi = type => {
   return request.get(`${exUrl}/zzagList/${type}`);
 };
+export const zzabApi = id => {
+  return request.get(`${exUrl}/zzab/${id}`);
+};
 export const zzabListApi = type => {
   return request.get(`${exUrl}/zzabList/${type}`);
 };

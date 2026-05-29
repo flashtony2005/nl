@@ -1,12 +1,22 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
-import { Form, Input, message, Divider } from 'antd';
+import { Form, Input, message, Divider, InputNumber } from 'antd';
 import { Row, Col } from 'reactstrap';
-import { UpdateDialog, useTable, StateInput, ListInput, DictionarySelecter, UploadField } from 'react-infosys';
+import {
+  UpdateDialog,
+  useTable,
+  StateInput,
+  ListInput,
+  DictionarySelecter,
+  UploadField,
+  PopupSelecter,
+  DictionaryText,
+} from 'react-infosys';
 import moment from 'moment';
 import { isEmpty, includes } from 'lodash';
 import { tableConfig } from './zzab';
 import useZzab from './zzab-hooks';
+import ZzahSelector from 'app/component/popup/zzah-selector';
 
 const layout = {
   labelCol: { span: 6 },
@@ -44,14 +54,41 @@ const columns = [
     required: true,
   },
 ];
+const columnsZzah = [
+  {
+    title: '标题',
+    dataIndex: 'zzah02',
+    input: text => <div>{text}</div>,
+  },
+  {
+    title: '地址',
+    dataIndex: 'zzah05',
+    input: text => <div>{text}</div>,
+  },
+  {
+    title: '电话',
+    dataIndex: 'zzah13',
+    input: text => <div>{text}</div>,
+  },
+  {
+    title: '排序',
+    dataIndex: 'px',
+    required: true,
+    width: 80,
+    input: () => <InputNumber />,
+  },
+];
 export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
   const [form] = Form.useForm();
   const listInput = useRef<{ validate: () => boolean }>();
+  const listInputZzah = useRef<{ validate: () => boolean }>();
   const [data, setData] = useState<any>({});
   const { reload } = useTable(tableConfig);
   const { get, update, onDialogClose, isNew } = useZzab();
-  const [listValue, setListValue] = useState<any[]>();
+  const [listValue, setListValue] = useState<any[]>([]);
+  const [listValueZzah, setListValueZzah] = useState<any[]>([]);
   const [dicts, setDicts] = useState<any>();
+  const [dictsZzah, setDictsZzah] = useState<any>();
   // const upload = useRef<any>();
 
   useEffect(() => {
@@ -63,8 +100,10 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
       get().then(res => {
         const zzab = res.data.zzab;
         setData(zzab);
-        setListValue(res.data.specList);
+        setListValue(res.data.specList ? res.data.specList : []);
+        setListValueZzah(res.data.zzahMapList ? res.data.zzahMapList : []);
         console.log(res.data.specList);
+        console.log(res.data.zzahMapList);
         form.resetFields();
       });
     }
@@ -83,6 +122,19 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
         return;
       }
       const values = await form.validateFields();
+      let saveData = null;
+      if (isEmpty(dictsZzah.data)) {
+        message.error('请添加至少一个场地');
+        return;
+      }
+      if (!listInputZzah.current.validate()) {
+        return;
+      }
+      const zzahData = dictsZzah.data.map(d => {
+        d.articleId = d.id;
+        d.orderNum = d.px;
+        return d;
+      });
       await update({
         zzab: {
           ...data,
@@ -90,6 +142,7 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
           //  file: upload.current.getData(),
         },
         specList: dicts.data,
+        zzahList: dictsZzah.data,
         deleted: dicts.deleted,
       }).then(reload);
       return true;
@@ -97,9 +150,22 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
       return false;
     }
   };
-  const handelListChange = useCallback(e => {
-    setDicts(e);
-  }, []);
+  const handelListChange = useCallback(
+    e => {
+      console.log('---handelListChange');
+      console.log(e);
+      setDicts(e);
+    },
+    [setDicts]
+  );
+  const handelListChangeZzah = useCallback(
+    e => {
+      console.log('---handelListChangeZzah');
+      console.log(e);
+      setDictsZzah(e);
+    },
+    [setDictsZzah]
+  );
 
   return (
     <UpdateDialog title="课程预约" onClose={onDialogClose} saveMethod={saveMethod}>
@@ -153,7 +219,7 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
               </Form.Item>
             </Col>
             <Col>
-              <Form.Item label="规格" name="zzab07" rules={[{ max: 50, message: '超出规格的字数:50!' }]}>
+              <Form.Item label="联系电话" name="zzab13" rules={[{ max: 50, message: '超出价格的字数:50!' }]}>
                 <Input />
               </Form.Item>
             </Col>
@@ -196,6 +262,36 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
           onChange={handelListChange}
           defaultRowValue={{ state: true }}
           ref={listInput}
+        />
+      </div>
+
+      <div>
+        <PopupSelecter
+          value={JSON.stringify(listValueZzah)}
+          onChange={d =>
+            setListValueZzah(
+              d
+                ? JSON.parse(d).map((e, index) => {
+                    e.px = index + 1;
+                    return e;
+                  })
+                : []
+            )
+          }
+        >
+          <ZzahSelector returnRecord={true} />
+        </PopupSelecter>
+        <h5 style={{ marginTop: '10px' }}>场地</h5>
+        <ListInput
+          columns={columnsZzah}
+          value={listValueZzah}
+          rowKey="zzah01"
+          ref={listInputZzah}
+          onChange={handelListChangeZzah}
+          canAdd={false}
+          canDelete={false}
+          style={{ marginTop: '10px' }}
+          type={listValueZzah.length === 0 ? 'text' : 'input'}
         />
       </div>
       {/* <div>

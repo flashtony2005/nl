@@ -1,5 +1,7 @@
 package com.infosys.cloud.zb.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.infosys.app.bean.SearchBean;
 import com.infosys.app.jdbc.JdbcTemplateP;
 import com.infosys.cloud.common.service.FileService;
@@ -7,8 +9,12 @@ import com.infosys.cloud.zb.domain.*;
 import com.infosys.cloud.zb.repository.*;
 import com.infosys.cloud.zb.web.rest.dto.ZzabDTO;
 import java.util.*;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -27,17 +33,23 @@ public class ZzabService {
 
     private ZzabRepository repository;
     private ZzabSpecRepository zzabSpecRepository;
+    private ZzabZzahRepository zzabZzahRepository;
     private FileService fileService;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     public ZzabService(
         JdbcTemplateP jdbcTemplateP,
         ZzabRepository repository,
         ZzabSpecRepository zzabSpecRepository,
+        ZzabZzahRepository zzabZzahRepository,
         FileService fileService
     ) {
         this.jdbcTemplateP = jdbcTemplateP;
         this.repository = repository;
         this.zzabSpecRepository = zzabSpecRepository;
+        this.zzabZzahRepository = zzabZzahRepository;
         this.fileService = fileService;
     }
 
@@ -85,8 +97,8 @@ public class ZzabService {
     public ZzabDTO findById(Long id) {
         ZzabDTO dto = new ZzabDTO();
         Zzab zzab = repository.findById(id).orElseThrow();
-        List<ZzabSpec> zzabSpecList = zzabSpecRepository.findAllByZzabSpec02OrderByZzabSpec01Asc(id);
-        dto.setSpecList(zzabSpecList);
+        dto.setSpecList(zzabSpecRepository.findAllByZzabSpec02OrderByZzabSpec01Asc(id));
+        dto.setZzahMapList(zzabZzahRepository.getZzahList(id));
         dto.setZzab(zzab);
         return dto;
     }
@@ -94,7 +106,7 @@ public class ZzabService {
     @Transactional
     public Zzab save(ZzabDTO dto) {
         Zzab zzab = dto.getZzab();
-        repository.save(zzab);
+        Zzab newEntity = repository.save(zzab);
         if (!CollectionUtils.isEmpty(dto.getSpecList())) {
             for (ZzabSpec spec : dto.getSpecList()) {
                 spec.setZzabSpec02(zzab.getZzab01());
@@ -103,6 +115,25 @@ public class ZzabService {
         }
         if (!CollectionUtils.isEmpty(dto.getDeleted())) {
             zzabSpecRepository.deleteAll(dto.getDeleted());
+        }
+        if (!CollectionUtils.isEmpty(dto.getZzahList())) {
+            zzabZzahRepository.saveAll(
+                dto
+                    .getZzahList()
+                    .stream()
+                    .map(zzabZzah -> {
+                        ZzabZzah zzabZzah1 = zzabZzahRepository.findByZzab01AndZzah01(zzabZzah.getZzab01(), zzabZzah.getZzah01());
+                        if (zzabZzah1 == null) {
+                            zzabZzah1 = new ZzabZzah();
+                            zzabZzah1.setZzab01(newEntity.getZzab01());
+                            zzabZzah1.setZzah01(zzabZzah.getZzah01());
+                            zzabZzah1.setOrderNum(zzabZzah.getOrderNum());
+                        }
+                        zzabZzah1.setOrderNum(zzabZzah.getOrderNum());
+                        return zzabZzah1;
+                    })
+                    .collect(Collectors.toList())
+            );
         }
         if (dto.getZzab().getFile() != null) {
             dto.getZzab().getFile().setTableId(String.valueOf(zzab.getZzab01()));
@@ -114,6 +145,7 @@ public class ZzabService {
     @Transactional
     public void deleteById(Long id) {
         zzabSpecRepository.deleteAllByZzabSpec02(id);
+        zzabZzahRepository.deleteAllByZzab01(id);
         repository.deleteById(id);
     }
 }

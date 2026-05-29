@@ -1,7 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
-import { Row, Descriptions, Divider, Table } from 'antd';
-import { DetailDialog, DetailField, DateFormat, NumberFormat, StateText, Upload, DictionaryText, UploadFieldImage } from 'react-infosys';
+import { Row, Descriptions, Divider, Table, InputNumber } from 'antd';
+import {
+  DetailDialog,
+  DetailField,
+  DateFormat,
+  NumberFormat,
+  StateText,
+  Upload,
+  DictionaryText,
+  UploadFieldImage,
+  ListInputText,
+} from 'react-infosys';
 import useZzab from './zzab-hooks';
 
 const columns = [
@@ -36,6 +46,26 @@ const columns = [
     required: true,
   },
 ];
+const columnsZzah = [
+  {
+    title: '标题',
+    dataIndex: 'zzah02',
+  },
+  {
+    title: '地址',
+    dataIndex: 'zzah05',
+  },
+  {
+    title: '电话',
+    dataIndex: 'zzah13',
+  },
+  {
+    title: '排序',
+    dataIndex: 'px',
+    required: true,
+    input: () => <InputNumber />,
+  },
+];
 export const ZzabDetail = (props: { data: any }) => {
   const { data = {} } = props;
 
@@ -51,7 +81,7 @@ export const ZzabDetail = (props: { data: any }) => {
         <Descriptions.Item label="课程名称">{data.zzab04}</Descriptions.Item>
         <Descriptions.Item label="适合年龄">{data.zzab05}</Descriptions.Item>
         <Descriptions.Item label="时间安排">{data.zzab06}</Descriptions.Item>
-        <Descriptions.Item label="规格">{data.zzab07}</Descriptions.Item>
+        <Descriptions.Item label="联系电话">{data.zzab13}</Descriptions.Item>
         <Descriptions.Item label="价格" span={3}>
           {data.zzab08}
         </Descriptions.Item>
@@ -72,6 +102,11 @@ export const ZzabDetail = (props: { data: any }) => {
         课程规格
       </Divider>
       <Table dataSource={data.specList} columns={columns} pagination={false} size="small" rowKey="zzabSpec01" />
+
+      <Divider orientation="left" plain>
+        场地
+      </Divider>
+      <ListInputText columns={columnsZzah} value={data.zzahList} rowKey="id" scroll={{ y: 500 }} />
     </div>
   );
 };
@@ -84,6 +119,7 @@ export const ZzabDetailDialog = (props: RouteComponentProps<any>) => {
     get().then(res => {
       if (res.data && res.data.zzab) {
         res.data.zzab.specList = res.data.specList;
+        res.data.zzab.zzahList = res.data.zzahMapList;
       }
       console.log(res.data.zzab);
       setData(res.data.zzab);

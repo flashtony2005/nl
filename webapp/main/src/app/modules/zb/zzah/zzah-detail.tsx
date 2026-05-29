@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
-import {Row,Descriptions} from 'antd';
-import { DetailDialog,DetailField, DateFormat, NumberFormat, StateText, Upload, DictionaryText } from 'react-infosys';
+import { Row, Descriptions } from 'antd';
+import { DetailDialog, DetailField, DateFormat, NumberFormat, StateText, Upload, DictionaryText, UploadFieldImage } from 'react-infosys';
 import useZzah from './zzah-hooks';
 
-export const ZzahDetail = (props:{data:any}) => {
-  const {data={}} = props;
+export const ZzahDetail = (props: { data: any }) => {
+  const { data = {} } = props;
 
   return (
     <Descriptions>
@@ -13,27 +13,32 @@ export const ZzahDetail = (props:{data:any}) => {
       <Descriptions.Item label="坐标x">{data.zzah03}</Descriptions.Item>
       <Descriptions.Item label="坐标y">{data.zzah04}</Descriptions.Item>
       <Descriptions.Item label="地址">{data.zzah05}</Descriptions.Item>
+      <Descriptions.Item label="联系电话">{data.zzah13}</Descriptions.Item>
       <Descriptions.Item label="内容">{data.zzah06}</Descriptions.Item>
       <Descriptions.Item label="开放时间">{data.zzah07}</Descriptions.Item>
       <Descriptions.Item label="场地介绍">{data.zzah08}</Descriptions.Item>
       <Descriptions.Item label="收费标准">{data.zzah09}</Descriptions.Item>
       <Descriptions.Item label="注意事项">{data.zzah10}</Descriptions.Item>
-      <Descriptions.Item label="图片">{data.zzah11}</Descriptions.Item>
-      <Descriptions.Item label="状态"><StateText value={data.zzah12} /></Descriptions.Item>
+      <Descriptions.Item label="图片">
+        <UploadFieldImage value={data.zzah11} height={50} />
+      </Descriptions.Item>
+      <Descriptions.Item label="状态">
+        <StateText value={data.zzah12} />
+      </Descriptions.Item>
     </Descriptions>
-  )
-}
+  );
+};
 
 export const ZzahDetailDialog = (props: RouteComponentProps<any>) => {
   const [data, setData] = useState<any>({});
-  const {get,onDialogClose} = useZzah();
+  const { get, onDialogClose } = useZzah();
 
-  useEffect(()=>{
-    get().then(res=>setData(res.data));
-  },[get]);
+  useEffect(() => {
+    get().then(res => setData(res.data));
+  }, [get]);
 
   return (
-    <DetailDialog title="场地预约" onClose={onDialogClose} >
+    <DetailDialog title="场地预约" onClose={onDialogClose}>
       <div>
         <ZzahDetail data={data} />
         {/* <div>
@@ -42,7 +47,7 @@ export const ZzahDetailDialog = (props: RouteComponentProps<any>) => {
         </div>*/}
       </div>
     </DetailDialog>
-  )
+  );
 };
 
 export default ZzahDetailDialog;
