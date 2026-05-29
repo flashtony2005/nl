@@ -7,7 +7,18 @@ module.exports = {
   //景点介绍的id
   introduceid: 13,
   food: 11,
+  //首页轮播
   mainpage: 14,
+  //功能菜单
+  menu: 28,
+  //服务入口
+  service: 29,
+  //赛事招商/广告招募贴图
+  event: 30,
+  //体育用品贴图
+  goods: 31,
+  //真珠体育视频区
+  video: 32,
   //通知公告
   noticeid: 15,
   //必游景点

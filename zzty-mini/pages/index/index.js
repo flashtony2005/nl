@@ -1,5 +1,17 @@
 const pageHelper = require('../../utils/page_helper.js');
-import { channels, markers, router, routers, hots, articlehots, filethumbpath, filethumb512path } from '../../api/api';
+import {
+  channels,
+  markers,
+  router,
+  routers,
+  hots,
+  articlehots,
+  zzagListApi,
+  zzabListApi,
+  hotCourseApi,
+  filethumbpath,
+  filethumb512path,
+} from '../../api/api';
 import utils from '../../utils/utils';
 const { filepath, searchMarkers } = require('../../api/api');
 import { markdownToPlainTextnopic, markdownToPlainText } from '../../utils/util';
@@ -9,108 +21,42 @@ Page({
     searchinput: '',
     searchdata: [],
     danmuList: [{ text: '', color: '#ff0000', time: 1 }],
-    videourl: utils.videourl,
-    viderposterurl: utils.videourlpaper,
+    video_url: utils.video_url,
+    viderposterurl: utils.video_urlpaper,
     routerdata: [],
     hotdata: [],
     articlehots: [],
     introduces: [],
     homepage: [],
-    album: ['../../images/home/1.png', '../../images/home/2.png'],
-    // 新增课程和赛事数据
-    courseList: [
-      { id: 1, name: '课程名称', desc: '简介内容简介内容', price: 699, thumb: '/images/home/course1.png' },
-      { id: 2, name: '课程名称', desc: '简介内容简介内容', price: 699, thumb: '/images/home/course2.png' },
-      { id: 3, name: '课程名称', desc: '简介内容简介内容', price: 699, thumb: '/images/home/course3.png' },
-    ],
-    eventList: [
-      {
-        id: 1,
-        name: '2026年中山市真珠网球春季青少年网球公开赛',
-        date: '2026-10-12',
-        thumb: 'http://127.0.0.1:9000/file/api/download/Upload/Picture/marker/c5b85e1f-7acc-46f6-9dcc-bc3f5637e4e6.jpg',
-      },
-      {
-        id: 2,
-        name: '2026年中山市真珠网球春季青少年网球公开赛',
-        date: '2026-10-12',
-        thumb: 'http://127.0.0.1:9000/file/api/download/Upload/Picture/marker/c5b85e1f-7acc-46f6-9dcc-bc3f5637e4e6.jpg',
-      },
-    ],
+    album: [],
     foodchannel: utils.foodchannleset,
     famouschannle: utils.famouschannleset,
     mustvisit: utils.mustvisitset,
-    tabIndex: 0, // 默认选中第一个
-    courseList1: [
-      // 网球课
-      {
-        id: 1,
-        name: '青少年网球启蒙课',
-        desc: '适合6-12岁零基础',
-        price: '299',
-        thumb: 'http://127.0.0.1:9000/file/api/download/Upload/Picture/marker/c5b85e1f-7acc-46f6-9dcc-bc3f5637e4e6.jpg',
-      },
-      {
-        id: 2,
-        name: '成人网球进阶课',
-        desc: '专业教练一对多',
-        price: '399',
-        thumb: 'http://127.0.0.1:9000/file/api/download/Upload/Picture/marker/c5b85e1f-7acc-46f6-9dcc-bc3f5637e4e6.jpg',
-      },
-    ],
-    courseList2: [
-      // 匹克球
-      {
-        id: 3,
-        name: '匹克球体验课',
-        desc: '轻松上手 趣味运动',
-        price: '199',
-        thumb: 'http://127.0.0.1:9000/file/api/download/Upload/Picture/marker/c5b85e1f-7acc-46f6-9dcc-bc3f5637e4e6.jpg',
-      },
-      {
-        id: 4,
-        name: '匹克球团建课',
-        desc: '企业/团队专属',
-        price: '599',
-        thumb: 'http://127.0.0.1:9000/file/api/download/Upload/Picture/marker/c5b85e1f-7acc-46f6-9dcc-bc3f5637e4e6.jpg',
-      },
-    ],
-    courseList3: [
-      // 体能训练
-      {
-        id: 5,
-        name: '少儿体能提升',
-        desc: '增强体质 提高协调性',
-        price: '269',
-        thumb: 'http://127.0.0.1:9000/file/api/download/Upload/Picture/marker/c5b85e1f-7acc-46f6-9dcc-bc3f5637e4e6.jpg',
-      },
-      {
-        id: 6,
-        name: '成人综合体能',
-        desc: '减脂塑形 提升体能',
-        price: '339',
-        thumb: 'http://127.0.0.1:9000/file/api/download/Upload/Picture/marker/c5b85e1f-7acc-46f6-9dcc-bc3f5637e4e6.jpg',
-      },
-    ],
-    menuList: [
-      { icon: '../../images/home/美味餐饮.png', text: '网球培训', url: '../course/index' },
-      { icon: '../../images/home/美味餐饮.png', text: '匹克球培训', url: '../course/index' },
-      { icon: '../../images/home/美味餐饮.png', text: '体能训练', url: '../course/index' },
-      { icon: '../../images/home/美味餐饮.png', text: '农场研学', url: '../site/index' },
-      { icon: '../../images/home/美味餐饮.png', text: '团建活动', url: '../site/index' },
-      { icon: '../../images/home/美味餐饮.png', text: '找搭子', url: '../partner/index' },
-      { icon: '../../images/home/美味餐饮.png', text: '体育用品', url: '../goods/detail' },
-      { icon: '../../images/home/美味餐饮.png', text: '赛事活动', url: '../event/index' },
-    ],
+    tabList: [], // 动态tab
+    currentTabIndex: 0, // 当前选中tab
+    currentList: [], // 当前显示的课程
+    menuList: [],
+    serviceList: [],
+    eventListMain: {},
+    goodsMain: {},
+    videoMain: {},
+    zzabList: [],
+    zzagList: [],
   },
 
   onLoad: async function (options) {
-    // 保留原有的数据加载逻辑，你可以在这里调用接口替换courseList和eventList的模拟数据
+    this.getmenu(utils.menu);
+    this.getservice(utils.service);
+    this.geteventMain(utils.event);
+    this.getgoodsMain(utils.goods);
+    this.getvideoMain(utils.video);
     this.getrouter();
     this.gethots(utils.hotid);
     this.introduce(utils.introduceid);
     this.getarticlehots(utils.food);
     this.getmain(utils.mainpage);
+    this.getHotCourse();
+    this.getzzagList(5);
   },
 
   getrouter() {
@@ -173,18 +119,198 @@ Page({
     });
   },
 
+  getmenu(id) {
+    articlehots(id).then(res => {
+      if (res) {
+        let menuList = [];
+        for (let i = 0; i < res.length; i++) {
+          menuList.push({
+            text: res[i].title || '无',
+            url: res[i].thumbnail ? filepath(res[i].thumbnail.replace(/\\/g, '/')) : '',
+            path: res[i].mini_path || '',
+            isTab: res[i].mini_open_type == 'tabPage' ? true : false,
+          });
+        }
+        this.setData({ menuList });
+      }
+    });
+  },
+  getservice(id) {
+    articlehots(id).then(res => {
+      if (res) {
+        let serviceList = [];
+        for (let i = 0; i < res.length; i++) {
+          serviceList.push({
+            text: res[i].title || '无',
+            url: res[i].thumbnail ? filepath(res[i].thumbnail.replace(/\\/g, '/')) : '',
+            path: res[i].mini_path || '',
+            isTab: res[i].mini_open_type == 'tabPage' ? true : false,
+          });
+        }
+        this.setData({ serviceList });
+      }
+    });
+  },
+  geteventMain(id) {
+    articlehots(id).then(res => {
+      if (res) {
+        let eventMain = {};
+        if (res && res.length > 0) {
+          eventMain = {
+            text: res[0].title || '无',
+            url: res[0].thumbnail ? filepath(res[0].thumbnail.replace(/\\/g, '/')) : '',
+            path: res[0].mini_path || '',
+            isTab: res[0].mini_open_type == 'tabPage' ? true : false,
+          };
+        }
+        this.setData({ eventMain });
+      }
+    });
+  },
+  getgoodsMain(id) {
+    articlehots(id).then(res => {
+      if (res) {
+        let goodsMain = {};
+        if (res && res.length > 0) {
+          goodsMain = {
+            text: res[0].title || '无',
+            url: res[0].thumbnail ? filepath(res[0].thumbnail.replace(/\\/g, '/')) : '',
+            path: res[0].mini_path || '',
+            isTab: res[0].mini_open_type == 'tabPage' ? true : false,
+          };
+        }
+        this.setData({ goodsMain });
+      }
+    });
+  },
   getmain(id) {
     articlehots(id).then(res => {
-      this.setData({
+      if (res) {
+        let album = [];
+
+        for (let i = 0; i < res.length; i++) {
+          if (res[i].mini_open_type == 'video') {
+            album.push({
+              type: res[i].mini_open_type || 'image',
+              //url: 'https://kzx1.360kan.com/xxl-kzx-bj/2a81d9b2ab3ab7d8fd92a59843719727-01.mp4?sign=25bec531fec8b3bb6514f616516f7c9f&time=1779846034',
+              url: res[i].video_url ? filepath(res[i].video_url.replace(/\\/g, '/')) : '',
+              //poster:'https://picx.zhimg.com/50/v2-50a40454d5e65146ffd10cff6835829b_200x0.jpg?source=b6762063',
+              poster: res[i].thumbnail ? filepath(res[i].thumbnail.replace(/\\/g, '/')) : '',
+              path: res[i].mini_path || '',
+              isTab: res[i].mini_open_type == 'tabPage' ? true : false,
+            });
+          } else {
+            album.push({
+              type: res[i].mini_open_type || 'image',
+              //url: 'https://kzx1.360kan.com/xxl-kzx-bj/2a81d9b2ab3ab7d8fd92a59843719727-01.mp4?sign=25bec531fec8b3bb6514f616516f7c9f&time=1779846034',
+              url: res[i].thumbnail ? filepath(res[i].thumbnail.replace(/\\/g, '/')) : '',
+              //poster:'https://picx.zhimg.com/50/v2-50a40454d5e65146ffd10cff6835829b_200x0.jpg?source=b6762063',
+              path: res[i].mini_path || '',
+              isTab: res[i].mini_open_type == 'tabPage' ? true : false,
+            });
+          }
+        }
+        this.setData({ album });
+      }
+      /* this.setData({
         album: res.map(item => {
           const thumb = item.thumbnail || '';
           const formatThumb = thumb.replace(/\\/g, '/');
           return filepath(formatThumb);
         }),
-      });
+      }); */
     });
   },
+  getvideoMain(id) {
+    articlehots(id).then(res => {
+      if (res) {
+        let videoMain = {};
 
+        for (let i = 0; i < res.length; i++) {
+          if (res[i].mini_open_type == 'video') {
+            videoMain = {
+              type: res[i].mini_open_type || 'image',
+              //url: 'https://kzx1.360kan.com/xxl-kzx-bj/2a81d9b2ab3ab7d8fd92a59843719727-01.mp4?sign=25bec531fec8b3bb6514f616516f7c9f&time=1779846034',
+              url: res[i].video_url ? filepath(res[i].video_url.replace(/\\/g, '/')) : '',
+              //poster:'https://picx.zhimg.com/50/v2-50a40454d5e65146ffd10cff6835829b_200x0.jpg?source=b6762063',
+              poster: res[i].thumbnail ? filepath(res[i].thumbnail.replace(/\\/g, '/')) : '',
+              path: res[i].mini_path || '',
+              isTab: res[i].mini_open_type == 'tabPage' ? true : false,
+            };
+          } else {
+            videoMain = {
+              type: res[i].mini_open_type || 'image',
+              //url: 'https://kzx1.360kan.com/xxl-kzx-bj/2a81d9b2ab3ab7d8fd92a59843719727-01.mp4?sign=25bec531fec8b3bb6514f616516f7c9f&time=1779846034',
+              url: res[i].thumbnail ? filepath(res[i].thumbnail.replace(/\\/g, '/')) : '',
+              //poster:'https://picx.zhimg.com/50/v2-50a40454d5e65146ffd10cff6835829b_200x0.jpg?source=b6762063',
+              path: res[i].mini_path || '',
+              isTab: res[i].mini_open_type == 'tabPage' ? true : false,
+            };
+          }
+        }
+        console.log('videoMain:', videoMain);
+        this.setData({ videoMain });
+      }
+    });
+  },
+  getHotCourse() {
+    hotCourseApi().then(res => {
+      if (res) {
+        const tabList = [];
+        for (let i = 0; i < res.length; i++) {
+          for (let j = 0; j < res[i].list.length; j++) {
+            if (j < 5) {
+              res[i].list[j].imageUrl = res[i].list[j].zzab11 ? filepath(res[i].list[j].zzab11.replace(/\\/g, '/')) : '';
+            }
+          }
+          tabList.push(res[i]);
+        }
+        console.log(tabList);
+        this.setData({
+          tabList,
+          currentList: tabList[0]?.list || [],
+          currentTabIndex: 0,
+        });
+      }
+    });
+  },
+  // 切换TAB
+  switchTab(e) {
+    const index = e.currentTarget.dataset.index;
+    this.setData({
+      currentTabIndex: index,
+      currentList: this.data.tabList[index].list,
+    });
+  },
+  getzzabList(type) {
+    zzabListApi(type).then(res => {
+      if (res) {
+        let zzabList = [];
+        for (let i = 0; i < res.length; i++) {
+          if (i < 5) {
+            res[i].imageUrl = res[i].zzab11 ? filepath(res[i].zzab11.replace(/\\/g, '/')) : '';
+            zzabList.push(res[i]);
+          }
+        }
+        console.log(zzabList);
+        this.setData({ zzabList });
+      }
+    });
+  },
+  getzzagList(type) {
+    zzagListApi(type).then(res => {
+      if (res) {
+        let zzagList = [];
+        for (let i = 0; i < res.length; i++) {
+          if (i < 5) {
+            res[i].imageUrl = res[i].zzag11 ? filepath(res[i].zzag11.replace(/\\/g, '/')) : '';
+            zzagList.push(res[i]);
+          }
+        }
+        this.setData({ zzagList });
+      }
+    });
+  },
   _loadList: async function () {
     // 原有的加载逻辑，保留即可
   },
@@ -203,11 +329,16 @@ Page({
   },
   // 页面跳转（通用方法）
   goPage(e) {
-    let url = e.currentTarget.dataset.url;
-    console.log('url:' + url);
-    wx.reLaunch({
-      url: url,
-    });
+    let menu = e.currentTarget.dataset.menu;
+    if (menu.isTab) {
+      wx.switchTab({
+        url: menu.path,
+      });
+    } else {
+      wx.navigateTo({
+        url: menu.path,
+      });
+    }
   },
   // 新增跳转方法
   goCourseList() {

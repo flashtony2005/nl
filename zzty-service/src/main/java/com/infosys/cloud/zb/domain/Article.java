@@ -196,6 +196,27 @@ public class Article extends BaseEntity implements Serializable {
     @Column(name = "remarks")
     private String remarks;
 
+    /**
+     * 小程序打开方式（image，video，page）
+     */
+    @Schema(name = "小程序打开方式（image，video，page）")
+    @Column(name = "mini_open_type")
+    private String miniOpenType;
+
+    /**
+     * 小程序跳转页面
+     */
+    @Schema(name = "小程序跳转页面")
+    @Column(name = "mini_path")
+    private String miniPath;
+
+    /**
+     * 视频地址
+     */
+    @Schema(name = "视频地址")
+    @Column(name = "video_url")
+    private String videoUrl;
+
     @ManyToMany
     @JoinTable(
         name = "article_category_mapping",
@@ -395,5 +416,29 @@ public class Article extends BaseEntity implements Serializable {
 
     public void setArticleCategorys(Set<ArticleCategory> articleCategorys) {
         this.articleCategorys = articleCategorys;
+    }
+
+    public String getMiniOpenType() {
+        return miniOpenType;
+    }
+
+    public void setMiniOpenType(String miniOpenType) {
+        this.miniOpenType = miniOpenType;
+    }
+
+    public String getMiniPath() {
+        return miniPath;
+    }
+
+    public void setMiniPath(String miniPath) {
+        this.miniPath = miniPath;
+    }
+
+    public String getVideoUrl() {
+        return videoUrl;
+    }
+
+    public void setVideoUrl(String videoUrl) {
+        this.videoUrl = videoUrl;
     }
 }

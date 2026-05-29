@@ -8,6 +8,8 @@ import com.infosys.cloud.zb.config.WxxcxProperties;
 import com.infosys.cloud.zb.domain.*;
 import com.infosys.cloud.zb.repository.*;
 import com.infosys.cloud.zb.service.MarkerService;
+import com.infosys.cloud.zb.service.ZzabService;
+import com.infosys.cloud.zb.service.ZzagService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.*;
@@ -68,6 +70,15 @@ public class WebResource {
 
     @Autowired
     private WxxcxProperties wxxcxProperties;
+
+    @Autowired
+    private ZzagRepository zzagRepository;
+
+    @Autowired
+    private ZzabService zzabService;
+
+    @Autowired
+    private ZzabRepository zzabRepository;
 
     /**
      * 所有频道
@@ -397,5 +408,44 @@ public class WebResource {
             code +
             "&grant_type=authorization_code";
         return new ResponseEntity<>(url, HttpStatus.OK);
+    }
+
+    /**
+     * 热销课程列表
+     *
+     * @return 课程列表
+     */
+    @Operation(summary = "课程列表")
+    @GetMapping("/getHotCourse")
+    public ResponseEntity<List<Map>> getHotCourse() {
+        return new ResponseEntity<>(zzabService.getHotCourse(), HttpStatus.OK);
+    }
+
+    /**
+     * 课程列表
+     *
+     * @param type 1:热销
+     * @return 课程列表
+     */
+    @Operation(summary = "课程列表")
+    @GetMapping("/zzabList/{type}")
+    public ResponseEntity<List<Map>> zzabList(@PathVariable Integer type) {
+        return new ResponseEntity<>(zzabRepository.getList(type), HttpStatus.OK);
+    }
+
+    /**
+     * 课程列表
+     *
+     * @param limit 显示数量
+     * @return 课程列表
+     */
+    @Operation(summary = "课程列表")
+    @GetMapping("/zzagList/{limit}")
+    public ResponseEntity<List<Map>> zzagList(@PathVariable Integer limit) {
+        if (limit > 0) { //首页显示
+            return new ResponseEntity<>(zzagRepository.getList(limit), HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(zzagRepository.getAllList(), HttpStatus.OK);
+        }
     }
 }

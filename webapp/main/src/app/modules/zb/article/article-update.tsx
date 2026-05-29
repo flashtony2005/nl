@@ -163,6 +163,30 @@ export const ArticleUpdateDialog = (props: RouteComponentProps<any>) => {
                 </Form.Item>
               </Col>
               <Col>
+                <Form.Item label="视频" name="videoUrl" rules={[]}>
+                  <UploadField subPath="Upload/Video/article" listType="picture" />
+                </Form.Item>
+              </Col>
+              <Col>
+                <Form.Item label="小程序打开类型" name="miniOpenType" rules={[]}>
+                  <DictionarySelecter
+                    selectMinNum={0}
+                    emptyOption
+                    dictionary={[
+                      { id: 'iamge', text: '图片' },
+                      { id: 'video', text: '视频' },
+                      { id: 'page', text: '普通页面' },
+                      { id: 'tabPage', text: '导航栏页面' },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
+              <Col>
+                <Form.Item label="小程序页面" name="miniPath" rules={[]}>
+                  <Input style={{ width: '100%' }} />
+                </Form.Item>
+              </Col>
+              <Col>
                 <Form.Item label="排序编号" name="orderNumber" rules={[]}>
                   <InputNumber style={{ width: '100%' }} />
                 </Form.Item>

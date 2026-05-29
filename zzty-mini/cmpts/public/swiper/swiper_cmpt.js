@@ -4,9 +4,6 @@ Component({
     addGlobalClass: true,
   },
 
-  /**
-   * 组件的属性列表
-   */
   properties: {
     images: {
       type: Array,
@@ -58,17 +55,80 @@ Component({
     },
   },
 
-  /**
-   * 组件的初始数据
-   */
-  data: {},
+  data: {
+    canAutoplay: true,
+  },
 
-  /**
-   * 组件的方法列表
-   */
+  attached() {
+    this.setData({
+      canAutoplay: this.properties.autoplay,
+    });
+  },
+
   methods: {
-    url: function (e) {
+    handleClick(e) {
+      const item = e.currentTarget.dataset.item;
+      if (!item) return;
+
+      // 图片预览
+      if (item.type === 'image') {
+        wx.previewImage({
+          current: item.url,
+          urls: this.data.images.map(i => i.url),
+        });
+        return;
+      }
+
+      // 视频
+      if (item.type === 'video') {
+        return;
+      }
+
+      // 页面跳转（支持普通页面 + tabBar）
+      if (item.type === 'page' && item.path) {
+        if (item.isTab) {
+          // tabBar 页面
+          wx.switchTab({
+            url: item.path,
+          });
+        } else {
+          // 普通页面
+          wx.navigateTo({
+            url: item.path,
+          });
+        }
+        return;
+      }
+
       pageHelper.url(e, this);
+    },
+
+    // 视频播放 - 停止轮播
+    onVideoPlay() {
+      this.setData({ canAutoplay: false });
+    },
+
+    // 视频暂停 - 恢复轮播
+    onVideoPause() {
+      this.setData({ canAutoplay: true });
+    },
+
+    // 视频结束 - 恢复轮播
+    onVideoEnded() {
+      this.setData({ canAutoplay: true });
+    },
+
+    // 滑动轮播 - 停止所有视频
+    onSwiperChange(e) {
+      if (e.detail.source === 'touch') {
+        this.data.images.forEach((item, idx) => {
+          if (item.type === 'video') {
+            const videoContext = wx.createVideoContext(`video-${idx}`, this);
+            videoContext.pause();
+          }
+        });
+        this.setData({ canAutoplay: true });
+      }
     },
   },
 });

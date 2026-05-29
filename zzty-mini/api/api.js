@@ -98,6 +98,15 @@ export const hots = id => {
 export const articlehots = id => {
   return request.get(`${exUrl}/articleCategoryMapping/${id}`);
 };
+export const zzagListApi = type => {
+  return request.get(`${exUrl}/zzagList/${type}`);
+};
+export const zzabListApi = type => {
+  return request.get(`${exUrl}/zzabList/${type}`);
+};
+export const hotCourseApi = () => {
+  return request.get(`${exUrl}/getHotCourse`);
+};
 
 export const article = id => {
   return request.get(`${exUrl}/article/${id}`);

@@ -7,9 +7,9 @@
 
     <!-- 2. 功能图标区（8个） --> 
     <view class="menu-grid">
-      <view class="menu-item" wx:for="{{menuList}}" wx:key="text" bindtap="goPage" data-url="{{item.url}}" >
+      <view class="menu-item" wx:for="{{menuList}}" wx:key="text" bindtap="goPage" data-menu="{{item}}" >
         <view class="menu-icon">
-          <image src="{{item.icon}}" />
+          <image src="{{item.url}}" />
         </view>
         <view class="menu-text">{{item.text}}</view>
       </view>
@@ -17,21 +17,21 @@
     <!-- 3. 服务入口区（课程预约/场地预约/场地建设） -->
     <view class="service-wrap">
       <!-- 左侧大块：课程预约 -->
-      <view class="service-left" bindtap="url" data-url="课程预约地址">
-        <image class="bg-img" src="http://127.0.0.1:9000/file/api/download/Upload/Picture/zzab/5aa4948a-1716-41de-8d08-9e7d0a289243.jpg" mode="aspectFill"></image>
-        <view class="tag">课程预约</view>
+      <view class="service-left" bindtap="goPage" data-menu="{{serviceList[0]}}" data-url="{{serviceList[0].path}}">
+        <image class="bg-img" src="{{serviceList[0].url}}" mode="aspectFill"></image>
+        <view class="tag">{{serviceList[0].text}}</view>
       </view>
       <!-- 右侧两小块 -->
       <view class="service-right">
         <!-- 上：场地预约 -->
-        <view class="service-right-item" bindtap="url" data-url="场地预约地址">
-          <image class="bg-img" src="http://127.0.0.1:9000/file/api/download/Upload/Picture/zzab/5aa4948a-1716-41de-8d08-9e7d0a289243.jpg" mode="aspectFill"></image>
-          <view class="tag">场地预约</view>
+        <view class="service-right-item" bindtap="goPage" data-menu="{{serviceList[1]}}" data-url="{{serviceList[1].path}}">
+          <image class="bg-img" src="{{serviceList[1].url}}" mode="aspectFill"></image>
+          <view class="tag">{{serviceList[1].text}}</view>
         </view>
         <!-- 下：场地建设 -->
-        <view class="service-right-item" bindtap="url" data-url="场地建设地址">
-          <image class="bg-img" src="http://127.0.0.1:9000/file/api/download/Upload/Picture/zzab/5aa4948a-1716-41de-8d08-9e7d0a289243.jpg" mode="aspectFill"></image>
-          <view class="tag">场地建设</view>
+        <view class="service-right-item" bindtap="goPage" data-menu="{{serviceList[2]}}" data-url="{{serviceList[2].path}}">
+          <image class="bg-img" src="{{serviceList[2].url}}" mode="aspectFill"></image>
+          <view class="tag">{{serviceList[2].text}}</view>
         </view>
       </view>
     </view>
@@ -39,11 +39,12 @@
     <!-- 4. 赛事/广告Banner -->
     <view class="banner-wrap">
         <view class="ad-banner">
-          <image class="ad-image" src="http://127.0.0.1:9000/file/api/download/Upload/Picture/zzaa/cdbe596c-d6b4-4b84-8d48-6d4aa3752618.jpg" mode="aspectFill" />
+          <image class="ad-image" src="{{eventMain.url}}" mode="aspectFill"  bindtap="goPage" data-menu="{{eventMain}}" data-url="{{eventMain.path}}"
+          wx:if="{{eventMain.path!=null && eventMain.path!=''}}"/>
+          <image class="ad-image" src="{{eventMain.url}}" mode="aspectFill" wx:else/>
           <!-- <view class="ad-text">赛事招商/广告招募贴图</view> -->
         </view>
     </view>
-
     <!-- 5. 热销课程区 -->
     <view class="section">
       <view class="section-header">
@@ -54,71 +55,49 @@
         <view class="section-more" bindtap="goCourseList">查看全部 ></view>
       </view>
 
-      <!-- Tab切换 -->
+      <!-- Tab切换 【动态版本，样式完全不变】 -->
       <view class="tab-bar">
-        <view class="tab-item {{tabIndex==0?'active':''}}" bindtap="switchTab" data-index="0">网球课</view>
-        <view class="tab-item {{tabIndex==1?'active':''}}" bindtap="switchTab" data-index="1">匹克球</view>
-        <view class="tab-item {{tabIndex==2?'active':''}}" bindtap="switchTab" data-index="2">体能训练</view>
+        <view 
+          class="tab-item {{currentTabIndex == index ? 'active' : ''}}" 
+          wx:for="{{tabList}}" 
+          wx:key="code"
+          bindtap="switchTab" 
+          data-index="{{index}}"
+        >
+          {{item.name}}
+        </view>
       </view>
 
-      <!-- 课程列表内容（保持不变） -->
-      <view class="course-list" wx:if="{{tabIndex==0}}">
-        <view class="course-item" wx:for="{{courseList1}}" wx:key="id">
-          <image class="course-thumb" src="{{item.thumb}}" mode="aspectFill" />
+      <!-- 课程列表 【只保留一个，自动切换数据】 -->
+      <view class="course-list">
+        <view class="course-item" wx:for="{{currentList}}" wx:key="id">
+          <image class="course-thumb" src="{{item.imageUrl}}" mode="aspectFill" />
           <view class="course-info">
-            <view class="course-name">{{item.name}}</view>
-            <view class="course-desc">{{item.desc}}</view>
+            <view class="course-name ellipsis-2">{{item.zzab04}}</view>
+            <view class="course-desc ellipsis-2">{{item.zzab09}}</view>
 
             <!-- 价格 + 按钮 同一行 -->
             <view class="course-bottom-row">
-              <view class="course-price">¥{{item.price}}起</view>
-              <view class="course-btn" bindtap="goCourseDetail" data-id="{{item.id}}">查看详情</view>
+              <view class="course-price">¥{{item.zzab08}}起</view>
+              <view class="course-btn" bindtap="goCourseDetail" data-id="{{item.zzab01}}">查看详情</view>
             </view>
           </view>
         </view>
       </view>
-
-      <view class="course-list" wx:if="{{tabIndex==1}}">
-        <view class="course-item" wx:for="{{courseList2}}" wx:key="id">
-          <image class="course-thumb" src="{{item.thumb}}" mode="aspectFill" />
-          <view class="course-info">
-            <view class="course-name">{{item.name}}</view>
-            <view class="course-desc">{{item.desc}}</view>
-
-            <view class="course-bottom-row">
-              <view class="course-price">¥{{item.price}}起</view>
-              <view class="course-btn" bindtap="goCourseDetail" data-id="{{item.id}}">查看详情</view>
-            </view>
-          </view>
-        </view>
-      </view>
-
-      <view class="course-list" wx:if="{{tabIndex==2}}">
-        <view class="course-item" wx:for="{{courseList3}}" wx:key="id">
-          <image class="course-thumb" src="{{item.thumb}}" mode="aspectFill" />
-          <view class="course-info">
-            <view class="course-name">{{item.name}}</view>
-            <view class="course-desc">{{item.desc}}</view>
-
-            <view class="course-bottom-row">
-              <view class="course-price">¥{{item.price}}起</view>
-              <view class="course-btn" bindtap="goCourseDetail" data-id="{{item.id}}">查看详情</view>
-            </view>
-          </view>
-        </view>
-      </view>
-    </view>
+    </view> 
 
     <!-- 6. 体育用品Banner --> 
     <view class="banner-wrap">
         <view class="ad-banner">
-          <image class="ad-image" src="http://127.0.0.1:9000/file/api/download/Upload/Picture/zzaa/cdbe596c-d6b4-4b84-8d48-6d4aa3752618.jpg" mode="aspectFill" />
+          <image class="ad-image" src="{{goodsMain.url}}" mode="aspectFill"  bindtap="goPage" data-menu="{{goodsMain}}" data-url="{{goodsMain.path}}"
+          wx:if="{{goodsMain.path!=null && goodsMain.path!=''}}"/>
+          <image class="ad-image" src="{{goodsMain.url}}" mode="aspectFill" wx:else/>
           <!-- <view class="ad-text">体育用品贴图</view> -->
         </view>
     </view>
 
     <!-- 7. 赛事活动区 -->
-    <view class="section">
+    <view class="section" wx:if="{{zzagList && zzagList.length>0}}">
       <view class="section-header">
         <view class="section-title-wrap">
           <view class="title-line"></view>
@@ -127,14 +106,17 @@
         <view class="section-more" bindtap="goEventList">查看全部 ></view>
       </view>
       <view class="event-list">
-        <view class="event-item" wx:for="{{eventList}}" wx:key="id">
-          <image class="event-thumb" src="{{item.thumb}}" mode="aspectFill" />
+        <view class="event-item" wx:for="{{zzagList}}" wx:key="id">
+          <image class="event-thumb" src="{{item.imageUrl}}" mode="aspectFill" />
           <view class="event-info">
-            <view class="event-name">{{item.name}}</view>
+            <view class="event-name ellipsis-2">{{item.zzag02}}</view>
             <!-- 日期 + 按钮同行 -->
             <view class="event-bottom-row">
-              <view class="event-date">{{item.date}}</view>
-              <view class="event-btn" bindtap="goEventDetail" data-id="{{item.id}}">查看详情</view>
+              <view class="event-date">{{item.zzag06}}起</view>
+            </view>
+            <view class="event-bottom-row">
+              <view class="event-date">至 {{item.zzag07}}</view>
+              <view class="event-btn" bindtap="goEventDetail" data-id="{{item.zzag01}}">查看详情</view>
             </view>
           </view>
         </view>
@@ -151,8 +133,8 @@
         <video 
           id="myVideo" 
           show-center-play-btn="{{true}}" 
-          src="{{videourl}}" 
-          poster="{{viderposterurl}}" 
+          src="{{videoMain.url}}" 
+          poster="{{viderMain.poster}}" 
           controls="{{true}}"
           style="width:100%;"
           object-fit="cover"

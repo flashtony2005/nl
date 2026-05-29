@@ -23,5 +23,12 @@
   margin: 0 auto;
 }
 
- 
+ /* 两行省略 */
+.ellipsis-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; /* 只显示2行 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
  

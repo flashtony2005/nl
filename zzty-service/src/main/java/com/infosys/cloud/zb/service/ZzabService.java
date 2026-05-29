@@ -1,15 +1,17 @@
 package com.infosys.cloud.zb.service;
 
-import com.infosys.cloud.zb.domain.*;
-import com.infosys.cloud.zb.repository.*;
 import com.infosys.app.bean.SearchBean;
 import com.infosys.app.jdbc.JdbcTemplateP;
+import com.infosys.cloud.common.service.FileService;
+import com.infosys.cloud.zb.domain.*;
+import com.infosys.cloud.zb.repository.*;
+import com.infosys.cloud.zb.web.rest.dto.ZzabDTO;
+import java.util.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
+import org.springframework.util.CollectionUtils;
 
 /**
  * <p>zzab Service</p>
@@ -20,24 +22,98 @@ import java.util.*;
 @Service
 @Transactional
 public class ZzabService {
+
     private JdbcTemplateP jdbcTemplateP;
 
     private ZzabRepository repository;
+    private ZzabSpecRepository zzabSpecRepository;
+    private FileService fileService;
 
-    public ZzabService(JdbcTemplateP jdbcTemplateP, ZzabRepository repository) {
+    public ZzabService(
+        JdbcTemplateP jdbcTemplateP,
+        ZzabRepository repository,
+        ZzabSpecRepository zzabSpecRepository,
+        FileService fileService
+    ) {
         this.jdbcTemplateP = jdbcTemplateP;
         this.repository = repository;
+        this.zzabSpecRepository = zzabSpecRepository;
+        this.fileService = fileService;
     }
 
     /**
-    * 课程预约列表
-    * @param search 搜索条件
-    * @param pageable 页信息
-    * @return 课程预约清单
-    */
+     * 课程预约列表
+     * @param search 搜索条件
+     * @param pageable 页信息
+     * @return 课程预约清单
+     */
     @Transactional(readOnly = true)
     public Page findAll(List<SearchBean> search, Pageable pageable) {
         String sql = "select * from zzab";
         return jdbcTemplateP.searchForPage(sql, pageable, search);
+    }
+
+    /**
+     * 热销课程列表
+     * @return 课程预约清单
+     */
+    @Transactional(readOnly = true)
+    public List getHotCourse() {
+        List zzab02List = jdbcTemplateP.queryForList(
+            "select zzab02 code,(select name from dictionary where catalog_code='kcyylx' and code=zzab02) name " +
+            "from zzab" +
+            " where zzab12=true group by zzab02 order by zzab02 asc"
+        );
+
+        if (zzab02List == null || zzab02List.size() == 0) {
+            return new ArrayList<>();
+        }
+        for (int i = 0; i < zzab02List.size(); i++) {
+            Map map = (Map) zzab02List.get(i);
+            List zzabList = jdbcTemplateP.queryForList(
+                "select zzab01,zzab02,zzab03,zzab04,zzab05,zzab08,zzab09,zzab11 " +
+                "from zzab " +
+                "where zzab12=true and zzab02=? order by zzab01 desc limit 5",
+                map.get("code") + ""
+            );
+            map.put("list", zzabList);
+        }
+        return zzab02List;
+    }
+
+    @Transactional(readOnly = true)
+    public ZzabDTO findById(Long id) {
+        ZzabDTO dto = new ZzabDTO();
+        Zzab zzab = repository.findById(id).orElseThrow();
+        List<ZzabSpec> zzabSpecList = zzabSpecRepository.findAllByZzabSpec02OrderByZzabSpec01Asc(id);
+        dto.setSpecList(zzabSpecList);
+        dto.setZzab(zzab);
+        return dto;
+    }
+
+    @Transactional
+    public Zzab save(ZzabDTO dto) {
+        Zzab zzab = dto.getZzab();
+        repository.save(zzab);
+        if (!CollectionUtils.isEmpty(dto.getSpecList())) {
+            for (ZzabSpec spec : dto.getSpecList()) {
+                spec.setZzabSpec02(zzab.getZzab01());
+            }
+            zzabSpecRepository.saveAll(dto.getSpecList());
+        }
+        if (!CollectionUtils.isEmpty(dto.getDeleted())) {
+            zzabSpecRepository.deleteAll(dto.getDeleted());
+        }
+        if (dto.getZzab().getFile() != null) {
+            dto.getZzab().getFile().setTableId(String.valueOf(zzab.getZzab01()));
+            fileService.batchSave(dto.getZzab().getFile());
+        }
+        return zzab;
+    }
+
+    @Transactional
+    public void deleteById(Long id) {
+        zzabSpecRepository.deleteAllByZzabSpec02(id);
+        repository.deleteById(id);
     }
 }
