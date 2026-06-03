@@ -1,6 +1,7 @@
 package com.infosys.cloud.zb.repository;
 
 import com.infosys.cloud.zb.domain.ZzabZzah;
+import com.infosys.cloud.zb.domain.ZzadZzah;
 import java.util.List;
 import java.util.Map;
 import org.springframework.data.domain.Page;
@@ -19,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
  * @date: 2026-05-29 13:26:03
  */
 @Repository
-public interface ZzadZzahRepository extends JpaRepository<ZzabZzah, Integer> {
+public interface ZzadZzahRepository extends JpaRepository<ZzadZzah, Integer> {
     Page findAll(Specification spec, Pageable pageable);
 
     @Query(
@@ -33,5 +34,5 @@ public interface ZzadZzahRepository extends JpaRepository<ZzabZzah, Integer> {
     @Query(value = "delete from zzad_zzah where zzad01=?", nativeQuery = true)
     void deleteAllByZzad01(Long zzad01);
 
-    ZzabZzah findByZzad01AndZzah01(Long zzad01, Long zzah01);
+    ZzadZzah findByZzad01AndZzah01(Long zzad01, Long zzah01);
 }
