@@ -1,21 +1,50 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
-import { Form, Input, InputNumber, DatePicker } from 'antd';
+import { Form, Input, InputNumber, DatePicker, message } from 'antd';
 import { Row, Col } from 'reactstrap';
-import { UpdateDialog, useTable, StateInput, Upload, DictionarySelecter, UploadField } from 'react-infosys';
+import { UpdateDialog, useTable, StateInput, Upload, DictionarySelecter, UploadField, PopupSelecter, ListInput } from 'react-infosys';
 import moment from 'moment';
 import { tableConfig } from './zzag';
 import useZzag from './zzag-hooks';
+import { isEmpty } from 'lodash';
+import ZzahSelector from 'app/component/popup/zzah-selector';
 
 const layout = {
   labelCol: { span: 6 },
   wrapperCol: { span: 18 },
 };
+const columnsZzah = [
+  {
+    title: '标题',
+    dataIndex: 'zzah02',
+    input: text => <div>{text}</div>,
+  },
+  {
+    title: '地址',
+    dataIndex: 'zzah05',
+    input: text => <div>{text}</div>,
+  },
+  {
+    title: '电话',
+    dataIndex: 'zzah13',
+    input: text => <div>{text}</div>,
+  },
+  {
+    title: '排序',
+    dataIndex: 'px',
+    required: true,
+    width: 80,
+    input: () => <InputNumber />,
+  },
+];
 export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
   const [form] = Form.useForm();
   const [data, setData] = useState<any>({});
   const { reload } = useTable(tableConfig);
   const { get, update, onDialogClose, isNew } = useZzag();
+  const listInputZzah = useRef<{ validate: () => boolean }>();
+  const [listValueZzah, setListValueZzah] = useState<any[]>([]);
+  const [dictsZzah, setDictsZzah] = useState<any>();
   // const upload = useRef<any>();
 
   useEffect(() => {
@@ -28,6 +57,15 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
         setData(res.data);
         form.resetFields();
       });
+      get().then(res => {
+        const zzag = res.data.zzag;
+        if (zzag.zzag06) zzag.zzag06 = moment(zzag.zzag06);
+        if (zzag.zzag07) zzag.zzag07 = moment(zzag.zzag07);
+        setData(zzag);
+        setListValueZzah(res.data.zzahMapList ? res.data.zzahMapList : []);
+        console.log(res.data.zzahMapList);
+        form.resetFields();
+      });
     }
   }, [form, get, isNew]);
 
@@ -37,9 +75,20 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
       //   return false;
       // }
       const values = await form.validateFields();
+      if (isEmpty(dictsZzah.data)) {
+        message.error('请添加至少一个场地');
+        return;
+      }
+      if (!listInputZzah.current.validate()) {
+        return;
+      }
       await update({
-        ...data,
-        ...values,
+        zzag: {
+          ...data,
+          ...values,
+          //  file: upload.current.getData(),
+        },
+        zzahList: dictsZzah.data,
         //  file: upload.current.getData(),
       }).then(reload);
       return true;
@@ -47,6 +96,14 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
       return false;
     }
   };
+  const handelListChangeZzah = useCallback(
+    e => {
+      console.log('---handelListChangeZzah');
+      console.log(e);
+      setDictsZzah(e);
+    },
+    [setDictsZzah]
+  );
 
   return (
     <UpdateDialog title="赛事活动" onClose={onDialogClose} saveMethod={saveMethod}>
@@ -120,6 +177,35 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
         <h5>附件</h5>
         <Upload ref={upload} tableName="zzag" tableId={data.zzag01} showFileName />
       </div>*/}
+      <div>
+        <PopupSelecter
+          value={JSON.stringify(listValueZzah)}
+          onChange={d =>
+            setListValueZzah(
+              d
+                ? JSON.parse(d).map((e, index) => {
+                    e.px = index + 1;
+                    return e;
+                  })
+                : []
+            )
+          }
+        >
+          <ZzahSelector returnRecord={true} />
+        </PopupSelecter>
+        <h5 style={{ marginTop: '10px' }}>场地</h5>
+        <ListInput
+          columns={columnsZzah}
+          value={listValueZzah}
+          rowKey="zzah01"
+          ref={listInputZzah}
+          onChange={handelListChangeZzah}
+          canAdd={false}
+          canDelete={false}
+          style={{ marginTop: '10px' }}
+          type={listValueZzah.length === 0 ? 'text' : 'input'}
+        />
+      </div>
     </UpdateDialog>
   );
 };

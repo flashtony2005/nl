@@ -1,11 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
-import {Row,Descriptions} from 'antd';
-import { DetailDialog,DetailField, DateFormat, NumberFormat, StateText, Upload, DictionaryText } from 'react-infosys';
+import { Row, Descriptions, InputNumber, Divider } from 'antd';
+import { DetailDialog, DetailField, DateFormat, NumberFormat, StateText, Upload, DictionaryText, ListInputText } from 'react-infosys';
 import useZzad from './zzad-hooks';
 
-export const ZzadDetail = (props:{data:any}) => {
-  const {data={}} = props;
+const columnsZzah = [
+  {
+    title: '标题',
+    dataIndex: 'zzah02',
+  },
+  {
+    title: '地址',
+    dataIndex: 'zzah05',
+  },
+  {
+    title: '电话',
+    dataIndex: 'zzah13',
+  },
+  {
+    title: '排序',
+    dataIndex: 'px',
+    required: true,
+    input: () => <InputNumber />,
+  },
+];
+export const ZzadDetail = (props: { data: any }) => {
+  const { data = {} } = props;
 
   return (
     <Descriptions>
@@ -21,21 +41,32 @@ export const ZzadDetail = (props:{data:any}) => {
       <Descriptions.Item label="服务说明">{data.zzad11}</Descriptions.Item>
       <Descriptions.Item label="注意事项">{data.zzad12}</Descriptions.Item>
       <Descriptions.Item label="图片">{data.zzad13}</Descriptions.Item>
-      <Descriptions.Item label="状态"><StateText value={data.zzad14} /></Descriptions.Item>
+      <Descriptions.Item label="状态">
+        <StateText value={data.zzad14} />
+      </Descriptions.Item>
+      <Divider orientation="left" plain>
+        场地
+      </Divider>
+      <ListInputText columns={columnsZzah} value={data.zzahList} rowKey="id" scroll={{ y: 500 }} />
     </Descriptions>
-  )
-}
+  );
+};
 
 export const ZzadDetailDialog = (props: RouteComponentProps<any>) => {
   const [data, setData] = useState<any>({});
-  const {get,onDialogClose} = useZzad();
+  const { get, onDialogClose } = useZzad();
 
-  useEffect(()=>{
-    get().then(res=>setData(res.data));
-  },[get]);
+  useEffect(() => {
+    get().then(res => {
+      if (res.data && res.data.zzad) {
+        res.data.zzad.zzahList = res.data.zzahMapList;
+      }
+      setData(res.data.zzad);
+    });
+  }, [get]);
 
   return (
-    <DetailDialog title="团建活动" onClose={onDialogClose} >
+    <DetailDialog title="团建活动" onClose={onDialogClose}>
       <div>
         <ZzadDetail data={data} />
         {/* <div>
@@ -44,7 +75,7 @@ export const ZzadDetailDialog = (props: RouteComponentProps<any>) => {
         </div>*/}
       </div>
     </DetailDialog>
-  )
+  );
 };
 
 export default ZzadDetailDialog;

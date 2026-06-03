@@ -59,7 +59,7 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
       });
     } else {
       get().then(res => {
-        const zzab = res.data.zzab;
+        const zzab = res.data.zzac;
         setData(zzab);
         setListValueZzah(res.data.zzahMapList ? res.data.zzahMapList : []);
         console.log(res.data.zzahMapList);

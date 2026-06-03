@@ -1,53 +1,104 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
-import { Form, Input, InputNumber, DatePicker, Button, Modal } from 'antd';
-import {Row, Col} from 'reactstrap';
-import { UpdateDialog, useTable, StateInput, Upload, DictionarySelecter } from 'react-infosys';
+import { Form, Input, InputNumber, DatePicker, Button, Modal, message } from 'antd';
+import { Row, Col } from 'reactstrap';
+import { UpdateDialog, useTable, StateInput, Upload, DictionarySelecter, PopupSelecter, ListInput } from 'react-infosys';
 import moment from 'moment';
 import { tableConfig } from './zzad';
 import useZzad from './zzad-hooks';
+import { isEmpty } from 'lodash';
+import ZzahSelector from 'app/component/popup/zzah-selector';
 
 const layout = {
   labelCol: { span: 6 },
   wrapperCol: { span: 18 },
 };
+const columnsZzah = [
+  {
+    title: '标题',
+    dataIndex: 'zzah02',
+    input: text => <div>{text}</div>,
+  },
+  {
+    title: '地址',
+    dataIndex: 'zzah05',
+    input: text => <div>{text}</div>,
+  },
+  {
+    title: '电话',
+    dataIndex: 'zzah13',
+    input: text => <div>{text}</div>,
+  },
+  {
+    title: '排序',
+    dataIndex: 'px',
+    required: true,
+    width: 80,
+    input: () => <InputNumber />,
+  },
+];
 export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
   const [form] = Form.useForm();
   const [data, setData] = useState<any>({});
   const { reload } = useTable(tableConfig);
-  const {get,update,onDialogClose,isNew} = useZzad();
+  const { get, update, onDialogClose, isNew } = useZzad();
   // const upload = useRef<any>();
   const [isModalVisible, setIsModalVisible] = useState<any>(false);
   const [loading, setLoading] = useState<any>(true);
   const material = useRef<any>();
+  const listInputZzah = useRef<{ validate: () => boolean }>();
+  const [listValueZzah, setListValueZzah] = useState<any[]>([]);
+  const [dictsZzah, setDictsZzah] = useState<any>();
 
-  useEffect(()=>{
+  useEffect(() => {
     if (isNew()) {
       setData({});
     } else {
-      get().then(res=>{
-        setData(res.data);
+      get().then(res => {
+        const zzad = res.data.zzad;
+        setData(zzad);
+        setListValueZzah(res.data.zzahMapList ? res.data.zzahMapList : []);
+        console.log(res.data.zzahMapList);
         form.resetFields();
       });
     }
-  },[form, get, isNew]);
+  }, [form, get, isNew]);
 
-  const saveMethod = async ()=>{
+  const saveMethod = async () => {
     try {
       // if (!upload.current.isDone()) {
       //   return false;
       // }
       const values = await form.validateFields();
+      if (isEmpty(dictsZzah.data)) {
+        message.error('请添加至少一个场地');
+        return;
+      }
+      if (!listInputZzah.current.validate()) {
+        return;
+      }
       await update({
-        ...data,
-        ...values,
-      //  file: upload.current.getData(),
+        zzad: {
+          ...data,
+          ...values,
+          //  file: upload.current.getData(),
+        },
+        zzahList: dictsZzah.data,
+        //  file: upload.current.getData(),
       }).then(reload);
       return true;
-    }catch(e) {
+    } catch (e) {
       return false;
     }
   };
+  const handelListChangeZzah = useCallback(
+    e => {
+      console.log('---handelListChangeZzah');
+      console.log(e);
+      setDictsZzah(e);
+    },
+    [setDictsZzah]
+  );
 
   let map = null;
   const win: any = window;
@@ -120,130 +171,123 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
   };
 
   return (
-    <UpdateDialog title="团建活动" onClose={onDialogClose} saveMethod={saveMethod} >
+    <UpdateDialog title="团建活动" onClose={onDialogClose} saveMethod={saveMethod}>
       <div>
-        <Form form={form} {...layout} initialValues={data} ><Row xs={2}>
-          <Col><Form.Item
-            label="套餐分类"
-            name="zzad02"
-            rules={[
-                {max: 50, message: '超出套餐分类的字数:50!'},
-            ]}
-          >
-            <DictionarySelecter dictionary="tcfl" />
-          </Form.Item></Col>
-          <Col><Form.Item
-            label="套餐主题"
-            name="zzad03"
-            rules={[
-                {max: 200, message: '超出套餐主题的字数:200!'},
-            ]}
-          >
-            <Input />
-          </Form.Item></Col>
-          <Col><Form.Item
-            label="坐标x"
-          >
-            {data.zzad04}
-          </Form.Item></Col>
-          <Col><Form.Item
-            label="坐标y"
-          >
-            {data.zzad05}
-          </Form.Item></Col>
-          <Col><Form.Item
-            label="地址"
-            name="zzad06"
-            rules={[
-                {max: 200, message: '超出地址的字数:200!'},
-            ]}
-          >
-            <Input suffix={<Button type="primary" onClick={() => showMap(data.zzad04, data.zzad05)}>选择位置</Button>}/>
-          </Form.Item></Col>
-          <Modal
-            title={<div>位置{loading ?
-              <span style={{ color: 'red', marginLeft: '10px' }}>(地图载入，请稍等)</span> : ''}</div>}
-            onCancel={() => setIsModalVisible(false)}
-            visible={isModalVisible}
-            onOk={coordOk}
-          >
-            <div id="allmap" style={{ height: '55vh',marginTop:'10px' }}></div>
-          </Modal>
-          <Col><Form.Item
-            label="适合人数"
-            name="zzad07"
-            rules={[
-                {max: 50, message: '超出适合人数的字数:50!'},
-            ]}
-          >
-            <Input />
-          </Form.Item></Col>
-          <Col><Form.Item
-            label="时长"
-            name="zzad08"
-            rules={[
-                {max: 50, message: '超出时长的字数:50!'},
-            ]}
-          >
-            <Input />
-          </Form.Item></Col>
-          <Col><Form.Item
-            label="价格"
-            name="zzad09"
-            rules={[
-            ]}
-          >
-            <InputNumber style={{width: '100%'}} />
-          </Form.Item></Col>
-          <Col><Form.Item
-            label="流程安排"
-            name="zzad10"
-            rules={[
-            ]}
-          >
-            <Input />
-          </Form.Item></Col>
-          <Col><Form.Item
-            label="服务说明"
-            name="zzad11"
-            rules={[
-            ]}
-          >
-            <Input />
-          </Form.Item></Col>
-          <Col><Form.Item
-            label="注意事项"
-            name="zzad12"
-            rules={[
-            ]}
-          >
-            <Input />
-          </Form.Item></Col>
-          <Col><Form.Item
-            label="图片"
-            name="zzad13"
-            rules={[
-                {max: 100, message: '超出图片的字数:100!'},
-            ]}
-          >
-            <Input />
-          </Form.Item></Col>
-          <Col><Form.Item
-            label="状态"
-            name="zzad14"
-            rules={[
-            ]}
-          >
-            <StateInput />
-          </Form.Item></Col>
-        </Row></Form>
+        <Form form={form} {...layout} initialValues={data}>
+          <Row xs={2}>
+            <Col>
+              <Form.Item label="套餐分类" name="zzad02" rules={[{ max: 50, message: '超出套餐分类的字数:50!' }]}>
+                <DictionarySelecter dictionary="tcfl" />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="套餐主题" name="zzad03" rules={[{ max: 200, message: '超出套餐主题的字数:200!' }]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="坐标x">{data.zzad04}</Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="坐标y">{data.zzad05}</Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="地址" name="zzad06" rules={[{ max: 200, message: '超出地址的字数:200!' }]}>
+                <Input
+                  suffix={
+                    <Button type="primary" onClick={() => showMap(data.zzad04, data.zzad05)}>
+                      选择位置
+                    </Button>
+                  }
+                />
+              </Form.Item>
+            </Col>
+            <Modal
+              title={<div>位置{loading ? <span style={{ color: 'red', marginLeft: '10px' }}>(地图载入，请稍等)</span> : ''}</div>}
+              onCancel={() => setIsModalVisible(false)}
+              visible={isModalVisible}
+              onOk={coordOk}
+            >
+              <div id="allmap" style={{ height: '55vh', marginTop: '10px' }}></div>
+            </Modal>
+            <Col>
+              <Form.Item label="适合人数" name="zzad07" rules={[{ max: 50, message: '超出适合人数的字数:50!' }]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="时长" name="zzad08" rules={[{ max: 50, message: '超出时长的字数:50!' }]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="价格" name="zzad09" rules={[]}>
+                <InputNumber style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="流程安排" name="zzad10" rules={[]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="服务说明" name="zzad11" rules={[]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="注意事项" name="zzad12" rules={[]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="图片" name="zzad13" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="状态" name="zzad14" rules={[]}>
+                <StateInput />
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
       </div>
       {/* <div>
         <h5>附件</h5>
         <Upload ref={upload} tableName="zzad" tableId={data.zzad01} showFileName />
       </div>*/}
+      <div>
+        <PopupSelecter
+          value={JSON.stringify(listValueZzah)}
+          onChange={d =>
+            setListValueZzah(
+              d
+                ? JSON.parse(d).map((e, index) => {
+                    e.px = index + 1;
+                    return e;
+                  })
+                : []
+            )
+          }
+        >
+          <ZzahSelector returnRecord={true} />
+        </PopupSelecter>
+        <h5 style={{ marginTop: '10px' }}>场地</h5>
+        <ListInput
+          columns={columnsZzah}
+          value={listValueZzah}
+          rowKey="zzah01"
+          ref={listInputZzah}
+          onChange={handelListChangeZzah}
+          canAdd={false}
+          canDelete={false}
+          style={{ marginTop: '10px' }}
+          type={listValueZzah.length === 0 ? 'text' : 'input'}
+        />
+      </div>
     </UpdateDialog>
-  )
+  );
 };
 
 export default ZzadUpdateDialog;

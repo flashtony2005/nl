@@ -12,7 +12,7 @@ import java.io.Serializable;
  */
 @Schema(name = "农场研学和场地的关系")
 @Entity
-@IdClass(ZzabZzahKey.class)
+@IdClass(ZzacZzahKey.class)
 @Table(name = "zzac_zzah")
 public class ZzacZzah implements Serializable {
 
