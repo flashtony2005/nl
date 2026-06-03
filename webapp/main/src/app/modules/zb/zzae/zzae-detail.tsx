@@ -1,40 +1,87 @@
 import React, { useState, useEffect } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
-import {Row,Descriptions} from 'antd';
-import { DetailDialog,DetailField, DateFormat, NumberFormat, StateText, Upload, DictionaryText } from 'react-infosys';
+import { Row, Descriptions, Divider, InputNumber } from 'antd';
+import {
+  DetailDialog,
+  DetailField,
+  DateFormat,
+  NumberFormat,
+  StateText,
+  Upload,
+  DictionaryText,
+  UploadFieldImage,
+  ListInputText,
+} from 'react-infosys';
 import useZzae from './zzae-hooks';
 
-export const ZzaeDetail = (props:{data:any}) => {
-  const {data={}} = props;
+const columnsZzah = [
+  {
+    title: '标题',
+    dataIndex: 'zzah02',
+  },
+  {
+    title: '地址',
+    dataIndex: 'zzah05',
+  },
+  {
+    title: '电话',
+    dataIndex: 'zzah13',
+  },
+  {
+    title: '排序',
+    dataIndex: 'px',
+    required: true,
+    input: () => <InputNumber />,
+  },
+];
+export const ZzaeDetail = (props: { data: any }) => {
+  const { data = {} } = props;
 
   return (
-    <Descriptions>
-      <Descriptions.Item label="运动类型">{data.zzae02}</Descriptions.Item>
-      <Descriptions.Item label="标题">{data.zzae03}</Descriptions.Item>
-      <Descriptions.Item label="内容">{data.zzae04}</Descriptions.Item>
-      <Descriptions.Item label="坐标x">{data.zzae05}</Descriptions.Item>
-      <Descriptions.Item label="坐标y">{data.zzae06}</Descriptions.Item>
-      <Descriptions.Item label="地址">{data.zzae07}</Descriptions.Item>
-      <Descriptions.Item label="时间"><DateFormat value={data.zzae08} /></Descriptions.Item>
-      <Descriptions.Item label="人数">{data.zzae09}</Descriptions.Item>
-      <Descriptions.Item label="运动水平">{data.zzae10}</Descriptions.Item>
-      <Descriptions.Item label="注意事项">{data.zzae11}</Descriptions.Item>
-      <Descriptions.Item label="图片">{data.zzae12}</Descriptions.Item>
-      <Descriptions.Item label="状态"><StateText value={data.zzae13} /></Descriptions.Item>
-    </Descriptions>
-  )
-}
+    <>
+      <Descriptions>
+        <Descriptions.Item label="运动类型">{data.zzae02}</Descriptions.Item>
+        <Descriptions.Item label="标题">{data.zzae03}</Descriptions.Item>
+        <Descriptions.Item label="内容">{data.zzae04}</Descriptions.Item>
+        <Descriptions.Item label="坐标x">{data.zzae05}</Descriptions.Item>
+        <Descriptions.Item label="坐标y">{data.zzae06}</Descriptions.Item>
+        <Descriptions.Item label="地址">{data.zzae07}</Descriptions.Item>
+        <Descriptions.Item label="时间">
+          <DateFormat value={data.zzae08} />
+        </Descriptions.Item>
+        <Descriptions.Item label="人数">{data.zzae09}</Descriptions.Item>
+        <Descriptions.Item label="运动水平">{data.zzae10}</Descriptions.Item>
+        <Descriptions.Item label="注意事项">{data.zzae11}</Descriptions.Item>
+        <Descriptions.Item label="图片">
+          <UploadFieldImage value={data.zzae12} height={50} />
+        </Descriptions.Item>
+        <Descriptions.Item label="状态">
+          <StateText value={data.zzae13} />
+        </Descriptions.Item>
+      </Descriptions>
+      <Divider orientation="left" plain>
+        场地
+      </Divider>
+      <ListInputText columns={columnsZzah} value={data.zzahList} rowKey="id" scroll={{ y: 500 }} />
+    </>
+  );
+};
 
 export const ZzaeDetailDialog = (props: RouteComponentProps<any>) => {
   const [data, setData] = useState<any>({});
-  const {get,onDialogClose} = useZzae();
+  const { get, onDialogClose } = useZzae();
 
-  useEffect(()=>{
-    get().then(res=>setData(res.data));
-  },[get]);
+  useEffect(() => {
+    get().then(res => {
+      if (res.data && res.data.zzae) {
+        res.data.zzae.zzahList = res.data.zzahMapList;
+      }
+      setData(res.data.zzae);
+    });
+  }, [get]);
 
   return (
-    <DetailDialog title="找搭子" onClose={onDialogClose} >
+    <DetailDialog title="找搭子" onClose={onDialogClose}>
       <div>
         <ZzaeDetail data={data} />
         {/* <div>
@@ -43,7 +90,7 @@ export const ZzaeDetailDialog = (props: RouteComponentProps<any>) => {
         </div>*/}
       </div>
     </DetailDialog>
-  )
+  );
 };
 
 export default ZzaeDetailDialog;

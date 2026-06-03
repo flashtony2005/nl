@@ -1,7 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
 import { Row, Descriptions, InputNumber, Divider } from 'antd';
-import { DetailDialog, DetailField, DateFormat, NumberFormat, StateText, Upload, DictionaryText, ListInputText } from 'react-infosys';
+import {
+  DetailDialog,
+  DetailField,
+  DateFormat,
+  NumberFormat,
+  StateText,
+  Upload,
+  DictionaryText,
+  ListInputText,
+  UploadFieldImage,
+} from 'react-infosys';
 import useZzad from './zzad-hooks';
 
 const columnsZzah = [
@@ -41,7 +51,9 @@ export const ZzadDetail = (props: { data: any }) => {
         <Descriptions.Item label="流程安排">{data.zzad10}</Descriptions.Item>
         <Descriptions.Item label="服务说明">{data.zzad11}</Descriptions.Item>
         <Descriptions.Item label="注意事项">{data.zzad12}</Descriptions.Item>
-        <Descriptions.Item label="图片">{data.zzad13}</Descriptions.Item>
+        <Descriptions.Item label="图片">
+          <UploadFieldImage value={data.zzad13} height={50} />
+        </Descriptions.Item>
         <Descriptions.Item label="状态">
           <StateText value={data.zzad14} />
         </Descriptions.Item>

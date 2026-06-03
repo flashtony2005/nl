@@ -38,38 +38,40 @@ export const ZzacDetail = (props: { data: any }) => {
   const { data = {} } = props;
 
   return (
-    <Descriptions>
-      <Descriptions.Item label="项目分类">
-        <DictionaryText dictionary="xmfl" value={data.zzac02} />
-      </Descriptions.Item>
-      <Descriptions.Item label="项目主题">{data.zzac03}</Descriptions.Item>
-      <Descriptions.Item label="坐标x">{data.zzac04}</Descriptions.Item>
-      <Descriptions.Item label="坐标y">{data.zzac05}</Descriptions.Item>
-      <Descriptions.Item label="地址">{data.zzac06}</Descriptions.Item>
-      <Descriptions.Item label="适合人群">{data.zzac07}</Descriptions.Item>
-      <Descriptions.Item label="价格" span={3}>
-        {data.zzac08}
-      </Descriptions.Item>
-      <Descriptions.Item label="行程安排" span={3}>
-        {data.zzac09}
-      </Descriptions.Item>
-      <Descriptions.Item label="亮点介绍" span={3}>
-        {data.zzac10}
-      </Descriptions.Item>
-      <Descriptions.Item label="安全保障" span={3}>
-        {data.zzac11}
-      </Descriptions.Item>
-      <Descriptions.Item label="图片">
-        <UploadFieldImage value={data.zzac12} height={50} />
-      </Descriptions.Item>
-      <Descriptions.Item label="状态">
-        <StateText value={data.zzac13} />
-      </Descriptions.Item>
+    <>
+      <Descriptions>
+        <Descriptions.Item label="项目分类">
+          <DictionaryText dictionary="xmfl" value={data.zzac02} />
+        </Descriptions.Item>
+        <Descriptions.Item label="项目主题">{data.zzac03}</Descriptions.Item>
+        <Descriptions.Item label="坐标x">{data.zzac04}</Descriptions.Item>
+        <Descriptions.Item label="坐标y">{data.zzac05}</Descriptions.Item>
+        <Descriptions.Item label="地址">{data.zzac06}</Descriptions.Item>
+        <Descriptions.Item label="适合人群">{data.zzac07}</Descriptions.Item>
+        <Descriptions.Item label="价格" span={3}>
+          {data.zzac08}
+        </Descriptions.Item>
+        <Descriptions.Item label="行程安排" span={3}>
+          {data.zzac09}
+        </Descriptions.Item>
+        <Descriptions.Item label="亮点介绍" span={3}>
+          {data.zzac10}
+        </Descriptions.Item>
+        <Descriptions.Item label="安全保障" span={3}>
+          {data.zzac11}
+        </Descriptions.Item>
+        <Descriptions.Item label="图片">
+          <UploadFieldImage value={data.zzac12} height={50} />
+        </Descriptions.Item>
+        <Descriptions.Item label="状态">
+          <StateText value={data.zzac13} />
+        </Descriptions.Item>
+      </Descriptions>
       <Divider orientation="left" plain>
         场地
       </Divider>
       <ListInputText columns={columnsZzah} value={data.zzahList} rowKey="id" scroll={{ y: 500 }} />
-    </Descriptions>
+    </>
   );
 };
 

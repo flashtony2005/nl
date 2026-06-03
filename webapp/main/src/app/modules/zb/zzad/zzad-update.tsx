@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
 import { Form, Input, InputNumber, DatePicker, Button, Modal, message } from 'antd';
 import { Row, Col } from 'reactstrap';
-import { UpdateDialog, useTable, StateInput, Upload, DictionarySelecter, PopupSelecter, ListInput } from 'react-infosys';
+import { UpdateDialog, useTable, StateInput, Upload, DictionarySelecter, PopupSelecter, ListInput, UploadField } from 'react-infosys';
 import moment from 'moment';
 import { tableConfig } from './zzad';
 import useZzad from './zzad-hooks';
@@ -98,8 +98,6 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
   };
   const handelListChangeZzah = useCallback(
     e => {
-      console.log('---handelListChangeZzah');
-      console.log(e);
       setDictsZzah(e);
     },
     [setDictsZzah]
@@ -247,7 +245,7 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
             </Col>
             <Col>
               <Form.Item label="图片" name="zzad13" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
-                <Input />
+                <UploadField subPath="Upload/Picture/zzad" listType="picture" accept="image/*" />
               </Form.Item>
             </Col>
             <Col>
