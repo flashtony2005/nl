@@ -81,6 +81,11 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
       if (!listInputZzah.current.validate()) {
         return;
       }
+      const zzahData = dictsZzah.data.map(d => {
+        d.articleId = d.id;
+        d.orderNum = d.px;
+        return d;
+      });
       await update({
         zzac: {
           ...data,

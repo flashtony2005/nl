@@ -28,27 +28,29 @@ export const ZzadDetail = (props: { data: any }) => {
   const { data = {} } = props;
 
   return (
-    <Descriptions>
-      <Descriptions.Item label="套餐分类">{data.zzad02}</Descriptions.Item>
-      <Descriptions.Item label="套餐主题">{data.zzad03}</Descriptions.Item>
-      <Descriptions.Item label="坐标x">{data.zzad04}</Descriptions.Item>
-      <Descriptions.Item label="坐标y">{data.zzad05}</Descriptions.Item>
-      <Descriptions.Item label="地址">{data.zzad06}</Descriptions.Item>
-      <Descriptions.Item label="适合人数">{data.zzad07}</Descriptions.Item>
-      <Descriptions.Item label="时长">{data.zzad08}</Descriptions.Item>
-      <Descriptions.Item label="价格">{data.zzad09}</Descriptions.Item>
-      <Descriptions.Item label="流程安排">{data.zzad10}</Descriptions.Item>
-      <Descriptions.Item label="服务说明">{data.zzad11}</Descriptions.Item>
-      <Descriptions.Item label="注意事项">{data.zzad12}</Descriptions.Item>
-      <Descriptions.Item label="图片">{data.zzad13}</Descriptions.Item>
-      <Descriptions.Item label="状态">
-        <StateText value={data.zzad14} />
-      </Descriptions.Item>
+    <>
+      <Descriptions>
+        <Descriptions.Item label="套餐分类">{data.zzad02}</Descriptions.Item>
+        <Descriptions.Item label="套餐主题">{data.zzad03}</Descriptions.Item>
+        <Descriptions.Item label="坐标x">{data.zzad04}</Descriptions.Item>
+        <Descriptions.Item label="坐标y">{data.zzad05}</Descriptions.Item>
+        <Descriptions.Item label="地址">{data.zzad06}</Descriptions.Item>
+        <Descriptions.Item label="适合人数">{data.zzad07}</Descriptions.Item>
+        <Descriptions.Item label="时长">{data.zzad08}</Descriptions.Item>
+        <Descriptions.Item label="价格">{data.zzad09}</Descriptions.Item>
+        <Descriptions.Item label="流程安排">{data.zzad10}</Descriptions.Item>
+        <Descriptions.Item label="服务说明">{data.zzad11}</Descriptions.Item>
+        <Descriptions.Item label="注意事项">{data.zzad12}</Descriptions.Item>
+        <Descriptions.Item label="图片">{data.zzad13}</Descriptions.Item>
+        <Descriptions.Item label="状态">
+          <StateText value={data.zzad14} />
+        </Descriptions.Item>
+      </Descriptions>
       <Divider orientation="left" plain>
         场地
       </Divider>
       <ListInputText columns={columnsZzah} value={data.zzahList} rowKey="id" scroll={{ y: 500 }} />
-    </Descriptions>
+    </>
   );
 };
 
