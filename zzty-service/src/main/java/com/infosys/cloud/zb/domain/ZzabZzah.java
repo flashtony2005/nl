@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.io.Serializable;
 
 /**
- * <p>景点和分类的多对多关系表</p>
+ * <p>课程预约和场地预约的关系</p>
  *
  * @author: ${author}
  * @date: 2026-05-29 13:26:03

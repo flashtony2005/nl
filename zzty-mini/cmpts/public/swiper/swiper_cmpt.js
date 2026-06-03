@@ -85,7 +85,7 @@ Component({
       }
 
       // 页面跳转（支持普通页面 + tabBar）
-      if (item.type === 'page' && item.path) {
+      if ((item.type === 'page' || item.type === 'tabPage') && item.path) {
         if (item.isTab) {
           // tabBar 页面
           wx.switchTab({
@@ -100,7 +100,7 @@ Component({
         return;
       }
 
-      pageHelper.url(e, this);
+      // pageHelper.url(e, this);
     },
 
     // 视频播放 - 停止轮播

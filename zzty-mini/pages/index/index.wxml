@@ -2,12 +2,12 @@
   <view class="main">
     <!-- 1. 轮播Banner -->
     <view class="swipper">
-      <cmpt-swiper mode="aspectFill" indicatorDots="{{true}}" autoplay="{{true}}" height="400" images="{{album}}" />
+      <cmpt-swiper mode="aspectFill" indicatorDots="{{true}}" autoplay="{{true}}" height="400" images="{{main_01}}" />
     </view>
 
-    <!-- 2. 功能图标区（8个） --> 
-    <view class="menu-grid">
-      <view class="menu-item" wx:for="{{menuList}}" wx:key="text" bindtap="goPage" data-menu="{{item}}" >
+    <!-- 2. 功能图标区 --> 
+    <view class="menu-grid" wx:if="{{main_02 && main_02.length>0}}">
+      <view class="menu-item" wx:for="{{main_02}}" wx:key="text" bindtap="goPage" data-menu="{{item}}" >
         <view class="menu-icon">
           <image src="{{item.url}}" />
         </view>
@@ -17,31 +17,29 @@
     <!-- 3. 服务入口区（课程预约/场地预约/场地建设） -->
     <view class="service-wrap">
       <!-- 左侧大块：课程预约 -->
-      <view class="service-left" bindtap="goPage" data-menu="{{serviceList[0]}}" data-url="{{serviceList[0].path}}">
-        <image class="bg-img" src="{{serviceList[0].url}}" mode="aspectFill"></image>
-        <view class="tag">{{serviceList[0].text}}</view>
+      <view class="service-left" bindtap="goPage" data-menu="{{main_06[0]}}" data-url="{{main_06[0].path}}">
+        <image class="bg-img" src="{{main_06[0].url}}" mode="aspectFill"></image>
+        <view class="tag">{{main_06[0].text}}</view>
       </view>
       <!-- 右侧两小块 -->
       <view class="service-right">
         <!-- 上：场地预约 -->
-        <view class="service-right-item" bindtap="goPage" data-menu="{{serviceList[1]}}" data-url="{{serviceList[1].path}}">
-          <image class="bg-img" src="{{serviceList[1].url}}" mode="aspectFill"></image>
-          <view class="tag">{{serviceList[1].text}}</view>
+        <view class="service-right-item" bindtap="goPage" data-menu="{{main_07[0]}}" data-url="{{main_07[0].path}}">
+          <image class="bg-img" src="{{main_07[0].url}}" mode="aspectFill"></image>
+          <view class="tag">{{main_07[0].text}}</view>
         </view>
         <!-- 下：场地建设 -->
-        <view class="service-right-item" bindtap="goPage" data-menu="{{serviceList[2]}}" data-url="{{serviceList[2].path}}">
-          <image class="bg-img" src="{{serviceList[2].url}}" mode="aspectFill"></image>
-          <view class="tag">{{serviceList[2].text}}</view>
+        <view class="service-right-item" bindtap="goPage" data-menu="{{main_08[0]}}" data-url="{{main_08[0].path}}">
+          <image class="bg-img" src="{{main_08[0].url}}" mode="aspectFill"></image>
+          <view class="tag">{{main_08[0].text}}</view>
         </view>
       </view>
     </view>
 
     <!-- 4. 赛事/广告Banner -->
-    <view class="banner-wrap">
+    <view class="banner-wrap" wx:if="{{main_03 && main_03.length>0}}">
         <view class="ad-banner">
-          <image class="ad-image" src="{{eventMain.url}}" mode="aspectFill"  bindtap="goPage" data-menu="{{eventMain}}" data-url="{{eventMain.path}}"
-          wx:if="{{eventMain.path!=null && eventMain.path!=''}}"/>
-          <image class="ad-image" src="{{eventMain.url}}" mode="aspectFill" wx:else/>
+          <cmpt-swiper mode="aspectFill" indicatorDots="{{true}}" autoplay="{{true}}" height="400" images="{{main_03}}" />          
           <!-- <view class="ad-text">赛事招商/广告招募贴图</view> -->
         </view>
     </view>
@@ -55,7 +53,7 @@
         <view class="section-more" bindtap="goCourseList">查看全部 ></view>
       </view>
 
-      <!-- Tab切换 【动态版本，样式完全不变】 -->
+      <!-- Tab切换  -->
       <view class="tab-bar">
         <view 
           class="tab-item {{currentTabIndex == index ? 'active' : ''}}" 
@@ -68,15 +66,13 @@
         </view>
       </view>
 
-      <!-- 课程列表 【只保留一个，自动切换数据】 -->
+      <!-- 课程列表  -->
       <view class="course-list">
         <view class="course-item" wx:for="{{currentList}}" wx:key="id">
           <image class="course-thumb" src="{{item.imageUrl}}" mode="aspectFill" />
           <view class="course-info">
             <view class="course-name ellipsis-2">{{item.zzab04}}</view>
             <view class="course-desc ellipsis-2">{{item.zzab09}}</view>
-
-            <!-- 价格 + 按钮 同一行 -->
             <view class="course-bottom-row">
               <view class="course-price">¥{{item.zzab08}}起</view>
               <view class="course-btn" bindtap="goCourseDetail" data-id="{{item.zzab01}}">查看详情</view>
@@ -87,11 +83,9 @@
     </view> 
 
     <!-- 6. 体育用品Banner --> 
-    <view class="banner-wrap">
+    <view class="banner-wrap" wx:if="{{main_04 && main_04.length>0}}">
         <view class="ad-banner">
-          <image class="ad-image" src="{{goodsMain.url}}" mode="aspectFill"  bindtap="goPage" data-menu="{{goodsMain}}" data-url="{{goodsMain.path}}"
-          wx:if="{{goodsMain.path!=null && goodsMain.path!=''}}"/>
-          <image class="ad-image" src="{{goodsMain.url}}" mode="aspectFill" wx:else/>
+          <cmpt-swiper mode="aspectFill" indicatorDots="{{true}}" autoplay="{{true}}" height="400" images="{{main_04}}" />
           <!-- <view class="ad-text">体育用品贴图</view> -->
         </view>
     </view>
@@ -124,21 +118,13 @@
     </view>
 
     <!-- 8. 真珠体育视频区 -->
-    <view class="section">
+    <view class="section" wx:if="{{main_05 && main_05.length>0}}">
       <view class="section-title-wrap">
         <view class="title-line"></view>
         <view class="section-title">真珠体育</view>
       </view>
       <view class="video-container">
-        <video 
-          id="myVideo" 
-          show-center-play-btn="{{true}}" 
-          src="{{videoMain.url}}" 
-          poster="{{viderMain.poster}}" 
-          controls="{{true}}"
-          style="width:100%;"
-          object-fit="cover"
-        ></video>
+        <cmpt-swiper mode="aspectFill" indicatorDots="{{true}}" autoplay="{{true}}" height="400" images="{{main_05}}" /> 
       </view>
     </view>
 

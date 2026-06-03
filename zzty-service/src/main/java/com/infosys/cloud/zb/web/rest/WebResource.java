@@ -4,16 +4,17 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.infosys.app.jdbc.JdbcTemplateP;
+import com.infosys.app.service.dto.DictionaryDto;
 import com.infosys.cloud.zb.config.WxxcxProperties;
 import com.infosys.cloud.zb.domain.*;
 import com.infosys.cloud.zb.repository.*;
-import com.infosys.cloud.zb.service.MarkerService;
-import com.infosys.cloud.zb.service.ZzabService;
-import com.infosys.cloud.zb.service.ZzagService;
+import com.infosys.cloud.zb.service.*;
 import com.infosys.cloud.zb.web.rest.dto.ZzabDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.security.PermitAll;
 import java.util.*;
+import java.util.stream.Collectors;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,7 +77,22 @@ public class WebResource {
     private ZzagRepository zzagRepository;
 
     @Autowired
+    private ZzagService zzagService;
+
+    @Autowired
+    private ZzahService zzahService;
+
+    @Autowired
     private ZzabService zzabService;
+
+    @Autowired
+    private ZzaaService zzaaService;
+
+    @Autowired
+    private ZzafService zzafService;
+
+    @Autowired
+    private ZzafRepository zzafRepository;
 
     @Autowired
     private ZzabRepository zzabRepository;
@@ -412,11 +428,23 @@ public class WebResource {
     }
 
     /**
+     *首页图片或视频
+     *
+     * @param limit 显示数量
+     * @return 首页图片或视频
+     */
+    @Operation(summary = "赛事列表")
+    @GetMapping("/zzaaList/{limit}")
+    public ResponseEntity<List<Map>> zzaaList(@PathVariable Integer limit, @RequestParam(required = false) String zzaa03) {
+        return new ResponseEntity<>(zzaaService.getMainList(limit, zzaa03), HttpStatus.OK);
+    }
+
+    /**
      * 热销课程列表
      *
      * @return 课程列表
      */
-    @Operation(summary = "课程列表")
+    @Operation(summary = "热销课程列表")
     @GetMapping("/getHotCourse")
     public ResponseEntity<List<Map>> getHotCourse() {
         return new ResponseEntity<>(zzabService.getHotCourse(), HttpStatus.OK);
@@ -435,30 +463,79 @@ public class WebResource {
     }
 
     /**
-     * 课程列表
+     * 体育信息
      *
-     * @param type 1:热销
-     * @return 课程列表
+     * @param id
+     * @return 体育信息
      */
-    @Operation(summary = "课程列表")
-    @GetMapping("/zzabList/{type}")
-    public ResponseEntity<List<Map>> zzabList(@PathVariable Integer type) {
-        return new ResponseEntity<>(zzabRepository.getList(type), HttpStatus.OK);
+    @Operation(summary = "体育信息")
+    @GetMapping("/zzaf/{id}")
+    public ResponseEntity<Zzaf> zzaf(@PathVariable Long id) {
+        return new ResponseEntity<>(zzafRepository.findById(id).orElseThrow(), HttpStatus.OK);
+    }
+
+    /**
+     * 赛事信息
+     *
+     * @param id
+     * @return 赛事信息
+     */
+    @Operation(summary = "赛事信息")
+    @GetMapping("/zzag/{id}")
+    public ResponseEntity<Zzag> zzag(@PathVariable Long id) {
+        return new ResponseEntity<>(zzagRepository.findById(id).orElseThrow(), HttpStatus.OK);
     }
 
     /**
      * 课程列表
      *
-     * @param limit 显示数量
+     * @param zzab02
+     * @param zzab03
      * @return 课程列表
      */
     @Operation(summary = "课程列表")
+    @GetMapping("/zzabList/{zzab02}/{zzab03}")
+    public ResponseEntity<List<Map>> zzabList(@PathVariable String zzab02, @PathVariable String zzab03) {
+        return new ResponseEntity<>(zzabService.getList(zzab02, zzab03), HttpStatus.OK);
+    }
+
+    /**
+     *赛事列表
+     *
+     * @param limit 显示数量
+     * @return 赛事列表
+     */
+    @Operation(summary = "赛事列表")
     @GetMapping("/zzagList/{limit}")
-    public ResponseEntity<List<Map>> zzagList(@PathVariable Integer limit) {
+    public ResponseEntity<List<Map>> zzagList(@PathVariable Integer limit, @RequestParam(required = false) String zzag02) {
         if (limit > 0) { //首页显示
             return new ResponseEntity<>(zzagRepository.getList(limit), HttpStatus.OK);
         } else {
-            return new ResponseEntity<>(zzagRepository.getAllList(), HttpStatus.OK);
+            return new ResponseEntity<>(zzagService.getAllList(zzag02), HttpStatus.OK);
         }
+    }
+
+    /**
+     *场地列表
+     *
+     * @param limit 显示数量
+     * @return 场地列表
+     */
+    @Operation(summary = "场地列表")
+    @GetMapping("/zzahList/{limit}")
+    public ResponseEntity<List<Map>> zzahList(@PathVariable Integer limit, @RequestParam(required = false) String code) {
+        return new ResponseEntity<>(zzahService.getAllList(code), HttpStatus.OK);
+    }
+
+    /**
+     * 数据字典列表
+     * @param code
+     * @return
+     */
+    @Operation(summary = "数据字典列表")
+    @GetMapping("/getDict/{code}")
+    public ResponseEntity getDict(@PathVariable String code) {
+        String sql = "select * from dictionary where catalog_code=?";
+        return new ResponseEntity<>(jdbcTemplateP.queryForList(sql, code), HttpStatus.OK);
     }
 }

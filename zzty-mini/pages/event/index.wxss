@@ -32,6 +32,17 @@ page {
   width: 32rpx;
   height: 32rpx;
 }
+ 
+.clear-icon {
+  font-size: 36rpx;
+  color: #999;
+  margin-right: 16rpx;
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 /* 赛事列表 */
 .event-list {

@@ -147,7 +147,23 @@ const getLocation = () => {
     });
   });
 };
-
+/**
+ * 从 url 字符串中解析出所有参数，返回对象
+ * @param {string} url 如 /pages/site/index?tab=01&name=test
+ * @return {object} 如 { tab: '01', name: 'test' }
+ */
+function getUrlParams(url) {
+  const params = {};
+  if (!url || url.indexOf('?') === -1) return params;
+  // 截取 ? 后面的参数部分
+  const queryStr = url.split('?')[1];
+  // 拆分参数
+  queryStr.split('&').forEach(item => {
+    const [key, val] = item.split('=');
+    if (key) params[key] = decodeURIComponent(val || '');
+  });
+  return params;
+}
 module.exports = {
   getLocation,
   formatRichText,
@@ -164,4 +180,5 @@ module.exports = {
   location: '../../image/location.png',
   mapKey: '',
   miniprogram_name: '左步',
+  getUrlParams,
 };

@@ -98,14 +98,26 @@ export const hots = id => {
 export const articlehots = id => {
   return request.get(`${exUrl}/articleCategoryMapping/${id}`);
 };
-export const zzagListApi = type => {
-  return request.get(`${exUrl}/zzagList/${type}`);
+export const zzaaListApi = (limit, zzaa03) => {
+  return request.get(`${exUrl}/zzaaList/${limit || 0}?zzaa03=${zzaa03 || '0'}`);
+};
+export const zzahListApi = (limit, code) => {
+  return request.get(`${exUrl}/zzahList/${limit || 0}?code=${code || '01'}`);
+};
+export const zzagListApi = (limit, zzag02) => {
+  return request.get(`${exUrl}/zzagList/${limit || 0}?zzag02=${zzag02 || ''}`);
 };
 export const zzabApi = id => {
   return request.get(`${exUrl}/zzab/${id}`);
 };
-export const zzabListApi = type => {
-  return request.get(`${exUrl}/zzabList/${type}`);
+export const zzafApi = id => {
+  return request.get(`${exUrl}/zzaf/${id}`);
+};
+export const zzagApi = id => {
+  return request.get(`${exUrl}/zzag/${id}`);
+};
+export const zzabListApi = (zzab02, zzab03) => {
+  return request.get(`${exUrl}/zzabList/${zzab02}/${zzab03}`);
 };
 export const hotCourseApi = () => {
   return request.get(`${exUrl}/getHotCourse`);
@@ -113,6 +125,9 @@ export const hotCourseApi = () => {
 
 export const article = id => {
   return request.get(`${exUrl}/article/${id}`);
+};
+export const getDict = code => {
+  return request.get(`${exUrl}/getDict/${code}`);
 };
 export const searchMarkers = (id, key) => {
   return request.post(`${exUrl}/searchMarkers?channelId=${id}`, { keyword: key });

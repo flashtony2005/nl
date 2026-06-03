@@ -173,7 +173,7 @@ export const ArticleUpdateDialog = (props: RouteComponentProps<any>) => {
                     selectMinNum={0}
                     emptyOption
                     dictionary={[
-                      { id: 'iamge', text: '图片' },
+                      { id: 'image', text: '图片' },
                       { id: 'video', text: '视频' },
                       { id: 'page', text: '普通页面' },
                       { id: 'tabPage', text: '导航栏页面' },

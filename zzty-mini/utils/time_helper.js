@@ -35,7 +35,11 @@ function fmtDateCHN(date, fmt = 'Y-M-D') {
     if (arr.length != 2) return date;
     return fmtDateCHN(arr[0], 'M-D') + ' ' + fmtDateCHN(arr[1], 'hh:mm');
   } else {
-    if (date.includes(' ')) date = date.split(' ')[0];
+    if (date.includes(' ')) {
+      date = date.split(' ')[0];
+    } else {
+      date = date.substring(0, 10);
+    }
 
     let arr = date.split('-');
     if (fmt == 'Y-M')

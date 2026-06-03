@@ -1,33 +1,44 @@
+import { getDict, zzagListApi, filethumbpath } from '../../api/api';
 Page({
   data: {
-    eventList: [
-      {
-        id: 1,
-        img: '/images/event1.png',
-        title: '赛事名称赛事名称',
-        address: '中山市东区################',
-        status: '进行中',
-      },
-      {
-        id: 2,
-        img: '/images/event2.png',
-        title: '赛事名称赛事名称',
-        address: '中山市东区################',
-        status: '已结束',
-      },
-    ],
+    list: [],
+    zzag02: '',
   },
 
-  onLoad(options) {},
+  onLoad(options) {
+    this.getList();
+  },
 
+  getList() {
+    zzagListApi(0, this.data.zzag02).then(res => {
+      if (res) {
+        console.log(res);
+        if (res && res.length > 0) {
+          for (let i = 0; i < res.length; i++) {
+            const realPath = (res[i].zzag11 || '').replace(/\\/g, '/');
+            res[i].coverImg = filethumbpath(realPath);
+          }
+        }
+        this.setData({ list: res });
+      }
+    });
+  },
   // 搜索输入
   onSearchInput(e) {
     console.log('搜索关键词：', e.detail.value);
+    this.setData({ zzag02: e.detail.value });
   },
 
+  // 清空搜索
+  clearSearch() {
+    this.setData({
+      zzag02: '',
+      // list: [] // 如果你想清空时清空列表，打开这句
+    });
+  },
   // 执行搜索
   doSearch() {
-    wx.showToast({ title: '搜索功能', icon: 'none' });
+    this.getList();
   },
 
   // 跳转到赛事详情

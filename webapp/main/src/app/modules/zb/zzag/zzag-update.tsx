@@ -74,6 +74,11 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
               </Form.Item>
             </Col>
             <Col>
+              <Form.Item label="联系电话" name="zzag13" rules={[{ max: 200, message: '超出联系电话的字数:200!' }]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col>
               <Form.Item label="活动开始日期" name="zzag06" rules={[]}>
                 <DatePicker />
               </Form.Item>

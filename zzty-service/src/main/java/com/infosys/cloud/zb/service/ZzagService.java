@@ -1,16 +1,15 @@
 package com.infosys.cloud.zb.service;
 
-import java.util.Date;
-import com.infosys.cloud.zb.domain.*;
-import com.infosys.cloud.zb.repository.*;
 import com.infosys.app.bean.SearchBean;
 import com.infosys.app.jdbc.JdbcTemplateP;
+import com.infosys.cloud.zb.domain.*;
+import com.infosys.cloud.zb.repository.*;
+import java.util.*;
+import java.util.Date;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
 
 /**
  * <p>zzag Service</p>
@@ -21,6 +20,7 @@ import java.util.*;
 @Service
 @Transactional
 public class ZzagService {
+
     private JdbcTemplateP jdbcTemplateP;
 
     private ZzagRepository repository;
@@ -31,14 +31,25 @@ public class ZzagService {
     }
 
     /**
-    * 赛事活动列表
-    * @param search 搜索条件
-    * @param pageable 页信息
-    * @return 赛事活动清单
-    */
+     * 赛事活动列表
+     * @param search 搜索条件
+     * @param pageable 页信息
+     * @return 赛事活动清单
+     */
     @Transactional(readOnly = true)
     public Page findAll(List<SearchBean> search, Pageable pageable) {
         String sql = "select * from zzag";
         return jdbcTemplateP.searchForPage(sql, pageable, search);
+    }
+
+    @Transactional(readOnly = true)
+    public List getAllList(String zzag02) {
+        if (zzag02 != null && !"".equals(zzag02)) {
+            String sql = "select * from zzag where zzag12=true and zzag02 like ? order by zzag01 desc";
+            return jdbcTemplateP.queryForList(sql, zzag02);
+        } else {
+            String sql = "select * from zzag where zzag12=true order by zzag01 desc";
+            return jdbcTemplateP.queryForList(sql);
+        }
     }
 }

@@ -40,14 +40,14 @@
         "text": "首页"
       },
       {
-        "pagePath": "pages/course/index",
-        "text": "课程培训",
+        "pagePath": "pages/site/index",
+        "text": "场地预约",
         "iconPath": "/images/home/导览-未选中状态.png",
         "selectedIconPath": "/images/home/导览-选中状态.png"
       },
       {
-        "pagePath": "pages/site/index",
-        "text": "场地预约",
+        "pagePath": "pages/course/index",
+        "text": "课程培训",
         "iconPath": "/images/home/导览-未选中状态.png",
         "selectedIconPath": "/images/home/导览-选中状态.png"
       },

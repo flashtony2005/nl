@@ -19,7 +19,7 @@ page {
   background: #fff;
   border-radius: 16rpx;
   padding: 30rpx;
-  margin: -40rpx 0 20rpx;
+  margin: 40rpx 0 20rpx;
   position: relative;
   z-index: 2;
   box-sizing: border-box;
@@ -32,6 +32,7 @@ page {
 }
 .title-left {
   flex: 1;
+  padding-left:10rpx;
 }
 .goods-title {
   font-size: 34rpx;
@@ -91,4 +92,24 @@ page {
   font-size: 28rpx;
   color: #333;
   line-height: 1.6;
+}
+/* 底部预约按钮 */
+.footer-bar {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  background: #fff;
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+.book-btn {
+  width: 100%;
+  height: 80rpx;
+  line-height: 80rpx;
+  text-align: center;
+  background: #007aff;
+  color: #fff;
+  font-size: 30rpx;
+  border-radius: 40rpx;
 }

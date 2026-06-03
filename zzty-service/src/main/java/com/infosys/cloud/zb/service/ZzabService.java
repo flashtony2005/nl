@@ -93,6 +93,16 @@ public class ZzabService {
         return zzab02List;
     }
 
+    /**
+     * 课程列表
+     * @return 课程列表
+     */
+    @Transactional(readOnly = true)
+    public List getList(String zzab02, String zzab03) {
+        String sql = "select * from zzab where zzab12=true and zzab02=? and zzab03=? order by zzab01 desc";
+        return jdbcTemplateP.queryForList(sql, zzab02, zzab03);
+    }
+
     @Transactional(readOnly = true)
     public ZzabDTO findById(Long id) {
         ZzabDTO dto = new ZzabDTO();

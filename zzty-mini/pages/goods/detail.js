@@ -1,3 +1,5 @@
+import { zzafApi, filethumbpath } from '../../api/api';
+
 Page({
   data: {
     goodsInfo: {
@@ -11,13 +13,19 @@ Page({
 
   onLoad(options) {
     const id = options.id;
-    console.log('商品ID：', id);
+    zzafApi(id).then(res => {
+      if (res) {
+        const realPath = (res.zzaf05 || '').replace(/\\/g, '/');
+        res.coverImg = filethumbpath(realPath);
+        this.setData({ zzaf: res });
+      }
+    });
   },
 
   // 联系我们
   call() {
     wx.makePhoneCall({
-      phoneNumber: this.data.goodsInfo.phone,
+      phoneNumber: this.data.zzaf.zzaf02,
     });
   },
 });

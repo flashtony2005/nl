@@ -4,8 +4,6 @@ Page({
   data: {
     specIdx: 0, // 默认选中 10节课
     tabIdx: 0, // 默认 课程介绍
-    // 价格列表 和规格一一对应
-    priceArr: ['500元/1节课', '5000元/10节课(1h/节)', '9000元/20节课(1h/节)', '20000元/50节课(1h/节)'],
     priceText: '',
     // 课程数据
     zzab: {},
@@ -21,7 +19,18 @@ Page({
           const realPath = (res.zzab.zzab11 || '').replace(/\\/g, '/');
           res.zzab.coverImg = filethumbpath(realPath);
         }
-        this.setData({ zzab: res.zzab, specList: res.specList, priceText: res.specList[0] ? res.specList[0].zzabSpec08 : '' });
+        if (res.zzahMapList && res.zzahMapList.length > 0) {
+          for (let i = 0; i < res.zzahMapList.length; i++) {
+            const realPath = (res.zzahMapList[i].zzah11 || '').replace(/\\/g, '/');
+            res.zzahMapList[i].coverImg = filethumbpath(realPath);
+          }
+        }
+        this.setData({
+          zzab: res.zzab,
+          specList: res.specList,
+          zzahList: res.zzahMapList,
+          priceText: res.specList[0] ? res.specList[0].zzabSpec08 : '',
+        });
       }
     });
   },

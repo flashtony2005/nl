@@ -58,25 +58,25 @@
     </view>
     <view class="tab-bd">
       <view class="content intro" wx:if="{{tabIdx==0}}">
-        {{courseData.intro}}
+        {{zzab.zzab09}}
       </view>
       <view class="content site-wrap" wx:if="{{tabIdx==1}}">
-        <view class="site-item" wx:for="{{courseData.siteList}}" wx:key="idx">
-          <image class="site-img" src="{{item.img}}" mode="aspectFill"></image>
+        <view class="site-item" wx:for="{{zzahList}}" wx:key="idx">
+          <image class="site-img" src="{{item.coverImg}}" mode="aspectFill"></image>
           <view class="site-text">
-            <view class="site-name">{{item.name}}</view>
-            <view class="site-addr">{{item.addr}}</view>
+            <view class="site-name">{{item.zzah02}}</view>
+            <view class="site-addr">{{item.zzah05}}</view>
           </view>
         </view>
       </view>
       <view class="content notice" wx:if="{{tabIdx==2}}">
-        {{courseData.notice}}
+        {{zzab.zzab10}}
       </view>
     </view>
   </view>
 
   <!-- 底部固定栏：立即咨询 -->
   <view class="footer-bar">
-    <view class="buy-btn" bindtap="buy">立即咨询</view>
+    <view class="buy-btn" bindtap="contact">立即咨询</view>
   </view>
 </view>
