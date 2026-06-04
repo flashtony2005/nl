@@ -37,6 +37,11 @@ export const Zzah = (props: RouteComponentProps<any>) => {
         dataIndex: 'zzah02',
       },
       {
+        title: '类型',
+        dataIndex: 'zzah14',
+        config: { type: 'select', data: { dictionary: 'zzah_zzah14' } },
+      },
+      {
         title: '坐标x',
         dataIndex: 'zzah03',
       },
@@ -73,7 +78,7 @@ export const Zzah = (props: RouteComponentProps<any>) => {
         dataIndex: 'zzah10',
       },
       {
-        title: '图片',
+        title: '封面图',
         dataIndex: 'zzah11',
         render: text => <UploadFieldImage value={text} height={50} />,
       },

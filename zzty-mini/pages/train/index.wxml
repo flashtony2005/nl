@@ -1,0 +1,49 @@
+<view class="page">
+  <!-- 搜索框 -->
+  <view class="search-bar">
+    <input
+      class="search-input"
+      placeholder="请输入场地名称"
+      bindinput="onSearchInput"
+      value="{{zzad03}}"
+    />
+
+    <!-- 清除按钮：有值才显示 -->
+    <view
+      wx:if="{{zzad03 && zzad03.length > 0}}"
+      class="clear-icon"
+      bindtap="clearSearch"
+    >
+      ×
+    </view>
+
+    <!-- 搜索按钮 -->
+    <view class="search-icon" bindtap="doSearch">
+      <image src="../../images/search.png" mode="aspectFit"></image>
+    </view>
+  </view> 
+  <!-- 团建活动列表 -->
+  <view class="site-list" wx:if="{{list && list.length>0}}">
+    <view class="site-card" wx:for="{{list}}" wx:key="id" bindtap="goSiteDetail" data-id="{{item.zzad01}}">
+      <!-- 图片 -->
+      <image class="site-img" src="{{item.coverImg}}" mode="aspectFill"></image>
+      <!-- 信息 -->
+      <view class="site-info">
+        <view class="site-title">{{item.zzad03 || ''}}</view>
+        <!-- 地址/标签行 -->
+        <view class="info-row address-row">
+          <text>地址：{{item.zzad06 || ''}}</text>
+        </view>
+        <view class="info-row tag-row">
+          <view class="tag-item" wx:if="{{item.zzad02}}"><dictionary-text dictionary="tcfl" id-field="code" text-field="name" value="{{item.zzad02 || ''}}" /></view>
+          <view class="tag-item" wx:if="{{item.zzad07}}">{{item.zzad07 || ''}}</view>
+        </view>
+        <!-- 价格 -->
+        <view class="price-row">
+          <text class="price-text">¥{{item.zzad08 || ''}}起</text>
+        </view>
+      </view>
+    </view>
+  </view>
+  <view wx:else style="text-align: center;">暂无相关数据</view>
+</view>

@@ -25,7 +25,9 @@
     "pages/event/detail",
     "pages/partner/index",
     "pages/partner/detail",
-    "pages/goods/detail"
+    "pages/goods/detail",
+    "pages/study/index",
+    "pages/train/index"
   ],
   "tabBar": {
     "color": "#421",

@@ -5,12 +5,16 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.infosys.app.jdbc.JdbcTemplateP;
 import com.infosys.app.service.dto.DictionaryDto;
+import com.infosys.cloud.common.client.FileClient;
 import com.infosys.cloud.zb.config.WxxcxProperties;
 import com.infosys.cloud.zb.domain.*;
 import com.infosys.cloud.zb.repository.*;
 import com.infosys.cloud.zb.service.*;
 import com.infosys.cloud.zb.web.rest.dto.ZzabDTO;
+import com.infosys.cloud.zb.web.rest.dto.ZzacDTO;
+import com.infosys.cloud.zb.web.rest.dto.ZzadDTO;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
 import java.util.*;
@@ -83,10 +87,22 @@ public class WebResource {
     private ZzahService zzahService;
 
     @Autowired
+    private ZzaeService zzaeService;
+
+    @Autowired
     private ZzabService zzabService;
 
     @Autowired
+    private ZzacService zzacService;
+
+    @Autowired
+    private ZzadService zzadService;
+
+    @Autowired
     private ZzaaService zzaaService;
+
+    @Autowired
+    private ZzaeRepository zzaeRepository;
 
     @Autowired
     private ZzafService zzafService;
@@ -96,6 +112,9 @@ public class WebResource {
 
     @Autowired
     private ZzabRepository zzabRepository;
+
+    @Autowired
+    private FileClient fileClient;
 
     /**
      * 所有频道
@@ -463,6 +482,42 @@ public class WebResource {
     }
 
     /**
+     * 农场研学信息
+     *
+     * @param id
+     * @return 农场研学信息
+     */
+    @Operation(summary = "农场研学信息")
+    @GetMapping("/zzac/{id}")
+    public ResponseEntity<ZzacDTO> zzac(@PathVariable Long id) {
+        return new ResponseEntity<>(zzacService.findById(id), HttpStatus.OK);
+    }
+
+    /**
+     * 团建活动信息
+     *
+     * @param id
+     * @return 团建活动信息
+     */
+    @Operation(summary = "团建活动信息")
+    @GetMapping("/zzad/{id}")
+    public ResponseEntity<ZzadDTO> zzad(@PathVariable Long id) {
+        return new ResponseEntity<>(zzadService.findById(id), HttpStatus.OK);
+    }
+
+    /**
+     * 找搭子信息
+     *
+     * @param id
+     * @return 找搭子信息
+     */
+    @Operation(summary = "找搭子信息")
+    @GetMapping("/zzae/{id}")
+    public ResponseEntity<Zzae> zzae(@PathVariable Long id) {
+        return new ResponseEntity<>(zzaeRepository.findById(id).orElseThrow(), HttpStatus.OK);
+    }
+
+    /**
      * 体育信息
      *
      * @param id
@@ -487,6 +542,18 @@ public class WebResource {
     }
 
     /**
+     * 场地信息
+     *
+     * @param id
+     * @return 场地信息
+     */
+    @Operation(summary = "场地信息")
+    @GetMapping("/zzah/{id}")
+    public ResponseEntity<Zzah> zzah(@PathVariable Long id) {
+        return new ResponseEntity<>(zzahService.findById(id), HttpStatus.OK);
+    }
+
+    /**
      * 课程列表
      *
      * @param zzab02
@@ -497,6 +564,32 @@ public class WebResource {
     @GetMapping("/zzabList/{zzab02}/{zzab03}")
     public ResponseEntity<List<Map>> zzabList(@PathVariable String zzab02, @PathVariable String zzab03) {
         return new ResponseEntity<>(zzabService.getList(zzab02, zzab03), HttpStatus.OK);
+    }
+
+    /**
+     * 农场研学列表
+     *
+     * @param limit
+     * @param zzac03
+     * @return 农场研学列表
+     */
+    @Operation(summary = "农场研学列表")
+    @GetMapping("/zzacList/{limit}")
+    public ResponseEntity<List<Map>> zzacList(@PathVariable Integer limit, @RequestParam(required = false) String zzac03) {
+        return new ResponseEntity<>(zzacService.getList(limit, zzac03), HttpStatus.OK);
+    }
+
+    /**
+     * 团建活动列表
+     *
+     * @param limit
+     * @param zzad03
+     * @return 团建活动列表
+     */
+    @Operation(summary = "团建活动列表")
+    @GetMapping("/zzadList/{limit}")
+    public ResponseEntity<List<Map>> zzadList(@PathVariable Integer limit, @RequestParam(required = false) String zzad03) {
+        return new ResponseEntity<>(zzadService.getList(limit, zzad03), HttpStatus.OK);
     }
 
     /**
@@ -523,8 +616,28 @@ public class WebResource {
      */
     @Operation(summary = "场地列表")
     @GetMapping("/zzahList/{limit}")
-    public ResponseEntity<List<Map>> zzahList(@PathVariable Integer limit, @RequestParam(required = false) String code) {
-        return new ResponseEntity<>(zzahService.getAllList(code), HttpStatus.OK);
+    public ResponseEntity<List<Map>> zzahList(
+        @PathVariable Integer limit,
+        @RequestParam(required = false) String code,
+        @RequestParam(required = false) String zzah02
+    ) {
+        return new ResponseEntity<>(zzahService.getList(code, zzah02), HttpStatus.OK);
+    }
+
+    /**
+     *找搭子列表
+     *
+     * @param limit 显示数量
+     * @return 找搭子列表
+     */
+    @Operation(summary = "找搭子列表")
+    @GetMapping("/zzaeList/{limit}")
+    public ResponseEntity<List<Map>> zzaeList(
+        @PathVariable Integer limit,
+        @RequestParam(required = false) String code,
+        @RequestParam(required = false) String zzae03
+    ) {
+        return new ResponseEntity<>(zzaeService.getAllList(code, zzae03), HttpStatus.OK);
     }
 
     /**
@@ -537,5 +650,17 @@ public class WebResource {
     public ResponseEntity getDict(@PathVariable String code) {
         String sql = "select * from dictionary where catalog_code=?";
         return new ResponseEntity<>(jdbcTemplateP.queryForList(sql, code), HttpStatus.OK);
+    }
+
+    /**
+     * 附件列表
+     * @param table
+     * @param id
+     * @return
+     */
+    @Operation(summary = "附件列表")
+    @GetMapping("/getFileList/{table}/{id}")
+    public ResponseEntity getDict(@PathVariable String table, @PathVariable String id) {
+        return new ResponseEntity<>(fileClient.list(table, id), HttpStatus.OK);
     }
 }

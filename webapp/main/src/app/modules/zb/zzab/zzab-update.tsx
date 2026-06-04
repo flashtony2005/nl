@@ -2,16 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
 import { Form, Input, message, Divider, InputNumber } from 'antd';
 import { Row, Col } from 'reactstrap';
-import {
-  UpdateDialog,
-  useTable,
-  StateInput,
-  ListInput,
-  DictionarySelecter,
-  UploadField,
-  PopupSelecter,
-  DictionaryText,
-} from 'react-infosys';
+import { UpdateDialog, useTable, StateInput, ListInput, DictionarySelecter, UploadField, PopupSelecter, Upload } from 'react-infosys';
 import moment from 'moment';
 import { isEmpty, includes } from 'lodash';
 import { tableConfig } from './zzab';
@@ -89,7 +80,7 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
   const [listValueZzah, setListValueZzah] = useState<any[]>([]);
   const [dicts, setDicts] = useState<any>();
   const [dictsZzah, setDictsZzah] = useState<any>();
-  // const upload = useRef<any>();
+  const upload = useRef<any>();
 
   useEffect(() => {
     if (isNew()) {
@@ -111,9 +102,9 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
 
   const saveMethod = async () => {
     try {
-      // if (!upload.current.isDone()) {
-      //   return false;
-      // }
+      if (!upload.current.isDone()) {
+        return false;
+      }
       if (isEmpty(dicts.data)) {
         message.error('请添加至少一项规格');
         return;
@@ -139,7 +130,7 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
         zzab: {
           ...data,
           ...values,
-          //  file: upload.current.getData(),
+          file: upload.current.getData(),
         },
         specList: dicts.data,
         zzahList: dictsZzah.data,
@@ -239,7 +230,7 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
               </Form.Item>
             </Col>
             <Col>
-              <Form.Item label="图片" name="zzab11" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
+              <Form.Item label="封面图" name="zzab11" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
                 <UploadField subPath="Upload/Picture/zzab" listType="picture" accept="image/*" />
               </Form.Item>
             </Col>
@@ -250,6 +241,12 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
             </Col>
           </Row>
         </Form>
+      </div>
+      <Divider orientation="left" plain>
+        相关图片
+      </Divider>
+      <div>
+        <Upload ref={upload} tableName="zzab" tableId={data.zzab01} showFileName />
       </div>
       <Divider orientation="left" plain>
         课程规格
@@ -264,7 +261,9 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
           ref={listInput}
         />
       </div>
-
+      <Divider orientation="left" plain>
+        上课地点
+      </Divider>
       <div>
         <PopupSelecter
           value={JSON.stringify(listValueZzah)}
@@ -281,7 +280,6 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
         >
           <ZzahSelector returnRecord={true} />
         </PopupSelecter>
-        <h5 style={{ marginTop: '10px' }}>场地</h5>
         <ListInput
           columns={columnsZzah}
           value={listValueZzah}
@@ -294,10 +292,6 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
           type={listValueZzah.length === 0 ? 'text' : 'input'}
         />
       </div>
-      {/* <div>
-        <h5>附件</h5>
-        <Upload ref={upload} tableName="zzab" tableId={data.zzab01} showFileName />
-      </div>*/}
     </UpdateDialog>
   );
 };

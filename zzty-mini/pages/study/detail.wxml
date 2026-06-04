@@ -1,15 +1,15 @@
 <view class="page">
   <!-- 顶部大图 -->
   <view class="banner">
-    <image class="banner-img" src="{{siteData.cover}}" mode="aspectFill"></image>
+    <image class="banner-img" src="{{zzac.coverImg}}" mode="aspectFill"></image>
   </view>
 
   <!-- 基础信息卡片 -->
   <view class="info-card">
     <view class="title-row">
       <view class="title-left">
-        <view class="site-title">{{siteData.title}}</view>
-        <view class="site-address">少儿研学</view>
+        <view class="site-title">{{zzac.zzac03 || ''}}</view>
+        <view class="site-address" wx:if="{{zzac && zzac.zzac02}}"><dictionary-text dictionary="xmfl" id-field="code" text-field="name" value="{{zzac && zzac.zzac02 || ''}}" /></view>
       </view>
       <view class="action-btns">
         <view class="action-btn" bindtap="goNav">
@@ -22,36 +22,36 @@
         </view>
       </view>
     </view> 
-    <view class="site-address" style="padding-top:10rpx;">地址：{{siteData.address}}</view> 
+    <view class="site-address" style="padding-top:10rpx;">地址：{{zzac.zzac06 || ''}}</view> 
   </view>
   <!-- 信息卡片 -->
   <view class="a-info-card">
     <view class="a-card-hd">活动明细</view>
     <view class="a-info-row">
       <text class="a-lab">适合人群</text>
-      <text class="a-val">{{siteData.number}}</text>
+      <text class="a-val">{{zzac.zzac07 || ''}}</text>
     </view> 
     <view class="a-info-row">
       <text class="a-lab">价格</text>
-      <text class="a-price">{{siteData.price}}</text>
+      <text class="a-price">{{zzac.zzac08 || ''}}</text>
     </view>
   </view>
   <!-- 标签栏 -->
   <view class="tab-card">
     <view class="tab-hd">
-      <view class="tab-item {{tabIdx==0?'active':''}}" bindtap="switchTab" data-index="0">场地介绍</view>
-      <view class="tab-item {{tabIdx==1?'active':''}}" bindtap="switchTab" data-index="1">收费标准</view>
-      <view class="tab-item {{tabIdx==2?'active':''}}" bindtap="switchTab" data-index="2">注意事项</view>
+      <view class="tab-item {{tabIdx==0?'active':''}}" bindtap="switchTab" data-index="0">行程安排</view>
+      <view class="tab-item {{tabIdx==1?'active':''}}" bindtap="switchTab" data-index="1">亮点介绍</view>
+      <view class="tab-item {{tabIdx==2?'active':''}}" bindtap="switchTab" data-index="2">安全保障</view>
     </view>
     <view class="tab-bd">
       <view class="tab-content" wx:if="{{tabIdx==0}}">
-        {{siteData.intro}}
+        {{zzac.zzac09 || ''}}
       </view>
       <view class="tab-content" wx:if="{{tabIdx==1}}">
-        {{siteData.feeInfo}}
+        {{zzac.zzac10 || ''}}
       </view>
       <view class="tab-content" wx:if="{{tabIdx==2}}">
-        {{siteData.notice}}
+        {{zzac.zzac11 || ''}}
       </view>
     </view>
   </view>

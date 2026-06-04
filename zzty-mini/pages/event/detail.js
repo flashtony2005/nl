@@ -1,5 +1,6 @@
 import { zzagApi, filethumbpath } from '../../api/api';
 import { fmtDateCHN } from '../../utils/time_helper';
+import { bd09ToGCJ02 } from '../../utils/util';
 
 Page({
   data: {
@@ -29,9 +30,10 @@ Page({
   // 导航
   goNav() {
     var that = this;
+    const obj = bd09ToGCJ02(this.data.zzag.zzag04, this.data.zzag.zzag03);
     wx.openLocation({
-      latitude: parseFloat(that.data.zzag.zzag03), // 纬度
-      longitude: parseFloat(that.data.zzag.zzag04),
+      latitude: obj.lat, // 纬度
+      longitude: obj.lng,
       scale: 18, // 地图缩放级别，范围5-18，默认为18
       name: that.data.zzag.zzag05, // 位置名
       address: that.data.zzag.zzag05, // 地址的详细说明

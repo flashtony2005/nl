@@ -1,5 +1,28 @@
  
 <view class="section"> 
+  <!-- 搜索框 -->
+  <view class="search-bar">
+    <input
+      class="search-input"
+      placeholder="请输入名称"
+      bindinput="onSearchInput"
+      value="{{zzag02}}"
+    />
+
+    <!-- 清除按钮：有值才显示 -->
+    <view
+      wx:if="{{zzag02 && zzag02.length > 0}}"
+      class="clear-icon"
+      bindtap="clearSearch"
+    >
+      ×
+    </view>
+
+    <!-- 搜索按钮 -->
+    <view class="search-icon" bindtap="doSearch">
+      <image src="../../images/search.png" mode="aspectFit"></image>
+    </view>
+  </view>
   <!-- 一级Tab -->
   <view class="tab-bar">
     <view wx:for="{{kcyylx}}" wx:key="id" wx:for-index="index" class="tab-item {{tabIndex==index?'active':''}}" data-code="{{item.code}}" bindtap="switchTab" data-index="{{index}}">{{item.name}}</view> 
@@ -16,8 +39,8 @@
       <view class="course-item" wx:for="{{list}}" wx:key="id">
         <image class="course-thumb" src="{{item.coverImg}}" mode="aspectFill" />
         <view class="course-info">
-          <view class="course-name ellipsis-2">{{item.zzab04}}</view>
-          <view class="course-desc ellipsis-2">{{item.zzab09}}</view>
+          <view class="course-name ellipsis-2">{{item.zzab04 || ''}}</view>
+          <view class="course-desc ellipsis-2">{{item.zzab09 || ''}}</view>
           <view class="course-bottom-row">
             <view class="course-price">¥{{item.zzab08}}起</view>
             <view class="course-btn" bindtap="goCourseDetail" data-id="{{item.zzab01}}">查看详情</view>

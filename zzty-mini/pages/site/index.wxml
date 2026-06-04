@@ -3,7 +3,7 @@
   <view class="search-bar">
     <input
       class="search-input"
-      placeholder="请输入名称"
+      placeholder="请输入场地名称"
       bindinput="onSearchInput"
       value="{{zzah02}}"
     />
@@ -27,25 +27,22 @@
   </view> 
 
   <!-- 场地列表 -->
-  <view class="site-list">
-    <view class="site-card" wx:for="{{siteList}}" wx:key="id" bindtap="goSiteDetail" data-id="{{item.id}}" data-url="{{item.url}}">
+  <view class="site-list" wx:if="{{list && list.length>0}}">
+    <view class="site-card" wx:for="{{list}}" wx:key="id" bindtap="goSiteDetail" data-id="{{item.zzah01}}">
       <!-- 场地图片 -->
-      <image class="site-img" src="{{item.img}}" mode="aspectFill"></image>
+      <image class="site-img" src="{{item.coverImg}}" mode="aspectFill"></image>
       <!-- 场地信息 -->
       <view class="site-info">
-        <view class="site-title">{{item.title}}</view>
+        <view class="site-title">{{item.zzah02 || ''}}</view>
         <!-- 地址/标签行 -->
-        <view class="info-row address-row" wx:if="{{item.address}}">
-          <text>地址：{{item.address}}</text>
+        <view class="info-row tag-row">
+          <view class="tag-item" wx:if="{{item.zzah14}}"><dictionary-text dictionary="zzah_zzah14" id-field="code" text-field="name" value="{{item.zzah14 || ''}}" /></view> 
         </view>
-        <view class="info-row tag-row" wx:if="{{item.tags}}">
-          <view class="tag-item" wx:for="{{item.tags}}" wx:key="*this">{{item}}</view>
-        </view>
-        <!-- 价格 -->
-        <view class="price-row" wx:if="{{item.price}}">
-          <text class="price-text">¥{{item.price}}起</text>
+        <view class="info-row address-row">
+          <text>地址：{{item.zzah05 || ''}}</text>
         </view>
       </view>
     </view>
   </view>
+  <view wx:else style="text-align: center;">暂无相关数据</view>
 </view>

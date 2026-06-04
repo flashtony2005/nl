@@ -3,13 +3,6 @@ Page({
   data: {
     tabIndex: 0,
     tabCode: '01',
-    categoryList: [
-      { id: 1, name: '网球场', code: '01', icon: '../../images/home/美味餐饮.png' },
-      { id: 2, name: '匹克球场', code: '02', icon: '../../images/home/美味餐饮.png' },
-      { id: 3, name: '体能室', code: '03', icon: '../../images/home/美味餐饮.png' },
-      { id: 4, name: '团建活动', code: '04', icon: '../../images/home/美味餐饮.png' },
-      { id: 5, name: '农场研学', code: '05', icon: '../../images/home/美味餐饮.png' },
-    ],
     list: [],
     zzah02: '',
   },
@@ -18,12 +11,12 @@ Page({
     this.getList();
   },
   getList() {
-    zzahListApi(0, this.data.tabCode).then(res => {
+    zzahListApi(0, this.data.tabCode, this.data.zzah02).then(res => {
       if (res) {
         console.log(res);
         if (res && res.length > 0) {
           for (let i = 0; i < res.length; i++) {
-            const realPath = (res[i].zzah11 || '').replace(/\\/g, '/');
+            const realPath = (res[i].img || '').replace(/\\/g, '/');
             res[i].coverImg = filethumbpath(realPath);
           }
         }
@@ -58,14 +51,14 @@ Page({
       tabIndex: parseInt(index),
       tabCode: code,
     });
+    this.getList();
   },
 
   // 跳转到场地详情
   goSiteDetail(e) {
     const id = e.currentTarget.dataset.id;
-    const url = e.currentTarget.dataset.url;
-    console.log(id + ',' + url);
-    wx.navigateTo({ url: `${url}?id=${id}` });
+    console.log(id);
+    wx.navigateTo({ url: `/pages/site/detail?id=${id}` });
   },
   onShow() {
     let active = wx.getStorageSync('site_tab');

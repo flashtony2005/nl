@@ -10,6 +10,9 @@ export const ZzahDetail = (props: { data: any }) => {
   return (
     <Descriptions>
       <Descriptions.Item label="标题">{data.zzah02}</Descriptions.Item>
+      <Descriptions.Item label="类型">
+        <DictionaryText dictionary="zzah_zzah14" value={data.zzah14} />
+      </Descriptions.Item>
       <Descriptions.Item label="坐标x">{data.zzah03}</Descriptions.Item>
       <Descriptions.Item label="坐标y">{data.zzah04}</Descriptions.Item>
       <Descriptions.Item label="地址">{data.zzah05}</Descriptions.Item>
@@ -19,7 +22,7 @@ export const ZzahDetail = (props: { data: any }) => {
       <Descriptions.Item label="场地介绍">{data.zzah08}</Descriptions.Item>
       <Descriptions.Item label="收费标准">{data.zzah09}</Descriptions.Item>
       <Descriptions.Item label="注意事项">{data.zzah10}</Descriptions.Item>
-      <Descriptions.Item label="图片">
+      <Descriptions.Item label="封面图">
         <UploadFieldImage value={data.zzah11} height={50} />
       </Descriptions.Item>
       <Descriptions.Item label="状态">

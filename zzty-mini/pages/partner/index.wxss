@@ -6,6 +6,41 @@ page {
   padding: 20rpx;
 }
 
+/* 搜索框 */
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 50rpx;
+  padding: 0 20rpx; 
+  border: 1rpx solid #eee;
+}
+.search-input {
+  flex: 1;
+  height: 70rpx;
+  font-size: 28rpx;
+}
+.search-icon {
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.search-icon image {
+  width: 32rpx;
+  height: 32rpx;
+}
+.clear-icon {
+  font-size: 36rpx;
+  color: #999;
+  margin-right: 16rpx;
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 /* 顶部Tab栏 */
 .tab-bar {
   display: flex;
@@ -74,7 +109,7 @@ page {
   color: #666;
 }
 .location-icon {
-  width: 28rpx;
-  height: 28rpx;
+  width: 40rpx;
+  height: 40rpx;
   margin-right: 8rpx;
 }

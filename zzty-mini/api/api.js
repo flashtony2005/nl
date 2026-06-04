@@ -101,8 +101,11 @@ export const articlehots = id => {
 export const zzaaListApi = (limit, zzaa03) => {
   return request.get(`${exUrl}/zzaaList/${limit || 0}?zzaa03=${zzaa03 || '0'}`);
 };
-export const zzahListApi = (limit, code) => {
-  return request.get(`${exUrl}/zzahList/${limit || 0}?code=${code || '01'}`);
+export const zzahListApi = (limit, code, zzah02) => {
+  return request.get(`${exUrl}/zzahList/${limit || 0}?code=${code || '01'}&zzah02=${zzah02 || ''}`);
+};
+export const zzaeListApi = (limit, code, zzae03) => {
+  return request.get(`${exUrl}/zzaeList/${limit || 0}?code=${code || '01'}&zzae03=${zzae03 || ''}`);
 };
 export const zzagListApi = (limit, zzag02) => {
   return request.get(`${exUrl}/zzagList/${limit || 0}?zzag02=${zzag02 || ''}`);
@@ -110,14 +113,32 @@ export const zzagListApi = (limit, zzag02) => {
 export const zzabApi = id => {
   return request.get(`${exUrl}/zzab/${id}`);
 };
+export const zzacApi = id => {
+  return request.get(`${exUrl}/zzac/${id}`);
+};
+export const zzadApi = id => {
+  return request.get(`${exUrl}/zzad/${id}`);
+};
 export const zzafApi = id => {
   return request.get(`${exUrl}/zzaf/${id}`);
+};
+export const zzaeApi = id => {
+  return request.get(`${exUrl}/zzae/${id}`);
 };
 export const zzagApi = id => {
   return request.get(`${exUrl}/zzag/${id}`);
 };
+export const zzahApi = id => {
+  return request.get(`${exUrl}/zzah/${id}`);
+};
 export const zzabListApi = (zzab02, zzab03) => {
   return request.get(`${exUrl}/zzabList/${zzab02}/${zzab03}`);
+};
+export const zzacListApi = (limit, zzac03) => {
+  return request.get(`${exUrl}/zzacList/${limit}?zzac03=${zzac03}`);
+};
+export const zzadListApi = (limit, zzad03) => {
+  return request.get(`${exUrl}/zzadList/${limit}?zzad03=${zzad03}`);
 };
 export const hotCourseApi = () => {
   return request.get(`${exUrl}/getHotCourse`);
@@ -128,6 +149,9 @@ export const article = id => {
 };
 export const getDict = code => {
   return request.get(`${exUrl}/getDict/${code}`);
+};
+export const getFileList = (table, id) => {
+  return request.get(`${exUrl}/getFileList/${table}/${id}`);
 };
 export const searchMarkers = (id, key) => {
   return request.post(`${exUrl}/searchMarkers?channelId=${id}`, { keyword: key });

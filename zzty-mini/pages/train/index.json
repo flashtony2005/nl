@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "团建活动列表",
+  "usingComponents": {
+    "dictionary-text": "/cmpts/public/dictionary/dictionary-text"
+  }
+}

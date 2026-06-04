@@ -91,7 +91,7 @@ export const ZzabDetail = (props: { data: any }) => {
         <Descriptions.Item label="注意事项" span={3}>
           {data.zzab10}
         </Descriptions.Item>
-        <Descriptions.Item label="图片">
+        <Descriptions.Item label="封面图">
           <UploadFieldImage value={data.zzab11} height={50} />
         </Descriptions.Item>
         <Descriptions.Item label="状态">
@@ -99,12 +99,16 @@ export const ZzabDetail = (props: { data: any }) => {
         </Descriptions.Item>
       </Descriptions>
       <Divider orientation="left" plain>
+        相关图片
+      </Divider>
+      <Upload tableName="zzab" tableId={data.zzab01} showFileName readonly />
+      <Divider orientation="left" plain>
         课程规格
       </Divider>
       <Table dataSource={data.specList} columns={columns} pagination={false} size="small" rowKey="zzabSpec01" />
 
       <Divider orientation="left" plain>
-        场地
+        上课地点
       </Divider>
       <ListInputText columns={columnsZzah} value={data.zzahList} rowKey="id" scroll={{ y: 500 }} />
     </div>

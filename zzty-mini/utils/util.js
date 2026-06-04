@@ -164,6 +164,63 @@ function getUrlParams(url) {
   });
   return params;
 }
+/**
+ * 日期格式化（自动补0，支持自定义格式）
+ * @param {String} dateStr  2026-06-04T06:59:30.955Z / 2026-06-04 06:59:30
+ * @param {String} fmt      格式：YYYY-MM-DD HH:mm:ss（默认）
+ * YYYY=年 MM=月 DD=日 HH=时 mm=分 ss=秒
+ * @returns {String} 格式化后时间（小于10自动补0）
+ */
+function dateStrFormat(dateStr, fmt = 'YYYY-MM-DD HH:mm:ss') {
+  if (!dateStr) return '';
+
+  const date = new Date(dateStr);
+  if (isNaN(date.getTime())) return '';
+
+  const o = {
+    'M+': date.getMonth() + 1, // 月
+    'D+': date.getDate(), // 日
+    'H+': date.getHours(), // 时
+    'm+': date.getMinutes(), // 分
+    's+': date.getSeconds(), // 秒
+  };
+
+  // 替换年
+  if (/(Y+)/.test(fmt)) {
+    fmt = fmt.replace(RegExp.$1, (date.getFullYear() + '').substr(4 - RegExp.$1.length));
+  }
+
+  // 替换月/日/时/分/秒（自动补0）
+  for (let k in o) {
+    if (new RegExp(`(${k})`).test(fmt)) {
+      let str = o[k] + '';
+      fmt = fmt.replace(RegExp.$1, RegExp.$1.length === 1 ? str : padZero(str));
+    }
+  }
+
+  // 小于10补0
+  function padZero(num) {
+    return num.toString().padStart(2, '0');
+  }
+  return fmt;
+}
+/**
+ * BD09百度坐标 → GCJ02腾讯/高德坐标
+ * @param {Number} bdLng 百度经度
+ * @param {Number} bdLat 百度纬度
+ * @returns {lng,lat} 腾讯GCJ02经纬度
+ */
+function bd09ToGCJ02(bdLng, bdLat) {
+  const xPI = (3.14159265358979324 * 3000.0) / 180.0;
+  let x = bdLng - 0.0065;
+  let y = bdLat - 0.006;
+  let z = Math.sqrt(x * x + y * y) - 0.00002 * Math.sin(y * xPI);
+  let theta = Math.atan2(y, x) - 0.000003 * Math.cos(x * xPI);
+  const gcjLng = z * Math.cos(theta);
+  const gcjLat = z * Math.sin(theta);
+  return { lng: gcjLng, lat: gcjLat };
+}
+
 module.exports = {
   getLocation,
   formatRichText,
@@ -173,6 +230,8 @@ module.exports = {
   getDistance,
   getDistance2,
   formatTime,
+  dateStrFormat,
+  bd09ToGCJ02,
   // 地图
   map_bottom: ' ',
   blue_location: '../../image/blue_location.png',

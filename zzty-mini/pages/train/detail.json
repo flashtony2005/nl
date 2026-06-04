@@ -1,4 +1,6 @@
 {
-  "navigationBarTitleText": "培训详情",
-  "usingComponents": {}
+  "navigationBarTitleText": "团建活动详情",
+  "usingComponents": {
+    "dictionary-text": "/cmpts/public/dictionary/dictionary-text"
+  }
 }

@@ -1,49 +1,78 @@
+import { getDict, zzaeListApi, filethumbpath } from '../../api/api';
+import { bd09ToGCJ02 } from '../../utils/util';
 Page({
   data: {
     tabIndex: 0, // 默认选中「网球」
-    partnerList: [
-      {
-        id: 1,
-        img: '/images/partner1.png',
-        title: '标题标题标题',
-        desc: '简介内容简介内容简介内容简介内容简介内容简介内容简介内容简介内容......',
-        location: '场地名称场地名称',
-      },
-      {
-        id: 2,
-        img: '/images/partner2.png',
-        title: '标题标题标题',
-        desc: '简介内容简介内容简介内容简介内容简介内容简介内容简介内容简介内容......',
-        location: '场地名称场地名称',
-      },
-      {
-        id: 3,
-        img: '/images/partner3.png',
-        title: '标题标题标题',
-        desc: '简介内容简介内容简介内容简介内容简介内容简介内容简介内容简介内容......',
-        location: '场地名称场地名称',
-      },
-      {
-        id: 4,
-        img: '/images/partner4.png',
-        title: '标题标题标题',
-        desc: '简介内容简介内容简介内容简介内容简介内容简介内容简介内容简介内容......',
-        location: '场地名称场地名称',
-      },
+    tabCode: '01',
+    tabList: [
+      { code: '01', text: '网球' },
+      { code: '02', text: '匹克球' },
+      { code: '03', text: '体能训练' },
+      { code: '99', text: '其他' },
     ],
+    zzae03: '',
+    list: [],
+  },
+  onLoad() {
+    this.getList();
+  },
+  getList() {
+    zzaeListApi(0, this.data.tabCode, this.data.zzae03).then(res => {
+      if (res) {
+        console.log(res);
+        if (res && res.length > 0) {
+          for (let i = 0; i < res.length; i++) {
+            const realPath = (res[i].zzae12 || '').replace(/\\/g, '/');
+            res[i].coverImg = filethumbpath(realPath);
+          }
+        }
+        this.setData({ list: res });
+      }
+    });
+  },
+  // 搜索输入
+  onSearchInput(e) {
+    console.log('搜索关键词：', e.detail.value);
+    this.setData({ zzae03: e.detail.value });
   },
 
+  // 清空搜索
+  clearSearch() {
+    this.setData({
+      zzae03: '',
+      // list: [] // 如果你想清空时清空列表，打开这句
+    });
+  },
+  // 执行搜索
+  doSearch() {
+    this.getList();
+  },
   // 切换Tab
   switchTab(e) {
     const index = e.currentTarget.dataset.index;
-    this.setData({ tabIndex: index });
+    const code = e.currentTarget.dataset.code;
+    this.setData({ tabIndex: index, tabCode: code });
     // 这里可以根据 index 加载不同分类的数据
     console.log('当前选中分类：', index);
+    this.getList();
   },
 
   // 跳转到搭子详情
   goDetail(e) {
     const id = e.currentTarget.dataset.id;
     wx.navigateTo({ url: `/pages/partner/detail?id=${id}` });
+  },
+
+  // 导航
+  goNav(e) {
+    var item = e.currentTarget.dataset.item;
+    const obj = bd09ToGCJ02(item.zzae06, item.zzae05);
+    wx.openLocation({
+      latitude: obj.lat, // 纬度
+      longitude: obj.lng,
+      scale: 18, // 地图缩放级别，范围5-18，默认为18
+      name: item.zzae07, // 位置名
+      address: item.zzae07, // 地址的详细说明
+    });
   },
 });

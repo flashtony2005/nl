@@ -1,15 +1,16 @@
 <view class="page">
   <!-- 顶部大图 -->
   <view class="banner">
-    <image class="banner-img" src="{{siteData.cover}}" mode="aspectFill"></image>
+    <image class="banner-img" src="{{zzah.coverImg}}" mode="aspectFill"></image>
   </view>
 
   <!-- 基础信息卡片 -->
   <view class="info-card">
     <view class="title-row">
       <view class="title-left">
-        <view class="site-title">{{siteData.title}}</view>
-        <view class="site-address">地址：{{siteData.address}}</view>
+        <view class="site-title">{{zzah.zzah02 || ''}}</view>
+        <view class="site-address"><dictionary-text dictionary="zzah_zzah14" id-field="code" text-field="name" value="{{zzah.zzah14 || ''}}" /></view>
+        <view class="site-address">地址：{{zzah.zzah05 || ''}}</view>
       </view>
       <view class="action-btns">
         <view class="action-btn" bindtap="goNav">
@@ -24,12 +25,11 @@
     </view>
 
     <!-- 简介 -->
-    <view class="site-desc">{{siteData.desc}}</view>
-
+    <view class="site-desc">{{zzah.zzah06 || ''}}</view> 
     <!-- 开放时间 -->
     <view class="time-block">
       <view class="time-title">开放时间</view>
-      <view class="time-text">{{siteData.openTime}}</view>
+      <view class="time-text">{{zzah.zzah07 || ''}}</view>
     </view>
   </view>
 
@@ -42,19 +42,19 @@
     </view>
     <view class="tab-bd">
       <view class="tab-content" wx:if="{{tabIdx==0}}">
-        {{siteData.intro}}
+        {{zzah.zzah08 || ''}}
       </view>
       <view class="tab-content" wx:if="{{tabIdx==1}}">
-        {{siteData.feeInfo}}
+        {{zzah.zzah09 || ''}}
       </view>
       <view class="tab-content" wx:if="{{tabIdx==2}}">
-        {{siteData.notice}}
+        {{zzah.zzah10 || ''}}
       </view>
     </view>
   </view>
 
   <!-- 底部固定预约按钮 -->
   <view class="footer-bar">
-    <view class="book-btn" bindtap="bookSite">预约场地</view>
+    <view class="book-btn" bindtap="contact">立即咨询</view>
   </view>
 </view>

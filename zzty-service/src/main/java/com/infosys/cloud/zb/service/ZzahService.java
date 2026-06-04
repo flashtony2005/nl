@@ -2,9 +2,9 @@ package com.infosys.cloud.zb.service;
 
 import com.infosys.app.bean.SearchBean;
 import com.infosys.app.jdbc.JdbcTemplateP;
-import com.infosys.cloud.zb.domain.*;
-import com.infosys.cloud.zb.repository.*;
-import java.util.*;
+import com.infosys.cloud.zb.domain.Zzah;
+import com.infosys.cloud.zb.repository.ZzahRepository;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -42,8 +42,33 @@ public class ZzahService {
     }
 
     @Transactional(readOnly = true)
-    public List getAllList(String code) {
-        String sql = "";
-        return jdbcTemplateP.queryForList(sql);
+    public Zzah findById(Long id) {
+        Zzah zzah = repository.findById(id).orElseThrow();
+        return zzah;
+    }
+
+    @Transactional(readOnly = true)
+    public List getList(String code, String zzah02) {
+        List list = null;
+        String sql = "select ah.* from zzah ah  " + "where ah.zzah12=true and ah.zzah02 like ? and ah.zzah14=? order by ah.zzah01 desc";
+        list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%", code);
+        /*
+        if("01".equals(code) || "02".equals(code)|| "03".equals(code)){//网球场地、匹克球场、体能室
+            String sql = "select ab.zzab01 as id,ab.zzab04 as name,concat('"+codeName+"',',',ab.zzab05) as tags,ab.zzab08 as price,ah.zzah11 as img,ah.zzah02 as title,ah.zzah05 as address " +
+                "from zzab ab join zzab_zzah zz on zz.zzab01=ab.zzab01 join zzah ah on ah.zzah01=zz.zzah01 " +
+                "where ab.zzab12=true and ah.zzah12=true  and ah.zzah02 like ? and ab.zzab02=? order by zz.order_num asc";
+            list = jdbcTemplateP.queryForList(sql,"%"+zzah02+"%",code);
+        }else if("04".equals(code)){//团建活动
+            String sql = "select ad.zzad01 as id,ad.zzad03 as name,concat('"+codeName+"',',',ad.zzad07) as tags,ad.zzad09 as price,ah.zzah11 as img,ah.zzah02 as title,ah.zzah05 as address " +
+                "from zzad ad join zzad_zzah zz on zz.zzad01=ad.zzad01 join zzah ah on ah.zzah01=zz.zzah01 " +
+                "where ad.zzad14=true and ah.zzah12=true  and ah.zzah02 like ? order by zz.order_num asc ";
+            list = jdbcTemplateP.queryForList(sql,"%"+zzah02+"%");
+        }else if("05".equals(code)){//农场研学
+            String sql = "select ac.zzac01 as id,ac.zzac03 as name,concat('"+codeName+"',',',ac.zzac07) as tags,ac.zzac08 as price,ah.zzah11 as img,ah.zzah02 as title,ah.zzah05 as address " +
+                "from zzac ac join zzac_zzah zz on zz.zzac01=ac.zzac01 join zzah ah on ah.zzah01=zz.zzah01 " +
+                "where ac.zzac13=true and ah.zzah12=true  and ah.zzah02 like ? order by zz.order_num asc";
+            list = jdbcTemplateP.queryForList(sql,"%"+zzah02+"%");
+        }*/
+        return list;
     }
 }

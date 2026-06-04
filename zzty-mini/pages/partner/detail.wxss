@@ -39,6 +39,24 @@ page {
   color: #666;
 }
 
+.action-btns {
+  display: flex;
+  gap: 30rpx;
+}
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 24rpx;
+  width: 100rpx;
+  color: #666;
+}
+.action-icon {
+  width: 60rpx;
+  height: 60rpx;
+  margin-bottom: 6rpx; 
+  border-radius: 50%;
+}
 .avatar {
   width: 60rpx;
   height: 60rpx;

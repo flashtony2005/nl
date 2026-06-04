@@ -103,4 +103,11 @@ public class ZzacService {
         zzacZzahRepository.deleteAllByZzac01(id);
         repository.deleteById(id);
     }
+
+    @Transactional(readOnly = true)
+    public List getList(Integer limit, String zzac03) {
+        String sql = "select ac.* from zzac ac where ac.zzac13=true and ac.zzac03 like ? order by ac.zzac01 asc";
+        List list = jdbcTemplateP.queryForList(sql, "%" + zzac03 + "%");
+        return list;
+    }
 }

@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "场地详情",
-  "usingComponents": {}
+  "usingComponents": {
+    "dictionary-text": "/cmpts/public/dictionary/dictionary-text"
+  }
 }

@@ -100,4 +100,11 @@ public class ZzaeService {
         zzaeZzahRepository.deleteAllByZzae01(id);
         repository.deleteById(id);
     }
+
+    @Transactional(readOnly = true)
+    public List getAllList(String code, String zzae03) {
+        String sql = "select ae.* from zzae ae where ae.zzae13=true and ae.zzae02=? and ae.zzae03 like ? order by ae.zzae01 asc";
+        List list = jdbcTemplateP.queryForList(sql, code, "%" + zzae03 + "%");
+        return list;
+    }
 }

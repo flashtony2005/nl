@@ -20,7 +20,7 @@ export const ZzahUpdateDialog = (props: RouteComponentProps<any>) => {
 
   useEffect(() => {
     if (isNew()) {
-      setData({});
+      setData({ zzah12: true });
     } else {
       get().then(res => {
         setData(res.data);
@@ -54,6 +54,18 @@ export const ZzahUpdateDialog = (props: RouteComponentProps<any>) => {
             <Col>
               <Form.Item label="标题" name="zzah02" rules={[{ max: 100, message: '超出标题的字数:100!' }]}>
                 <Input />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item
+                label="类型"
+                name="zzah14"
+                rules={[
+                  { max: 50, message: '超出类型的字数:50!' },
+                  { required: true, message: '请输入类型!' },
+                ]}
+              >
+                <DictionarySelecter dictionary="zzah_zzah14" />
               </Form.Item>
             </Col>
             <Col>
@@ -102,7 +114,7 @@ export const ZzahUpdateDialog = (props: RouteComponentProps<any>) => {
               </Form.Item>
             </Col>
             <Col>
-              <Form.Item label="图片" name="zzah11" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
+              <Form.Item label="封面图" name="zzah11" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
                 <UploadField subPath="Upload/Picture/zzah" listType="picture" accept="image/*" />
               </Form.Item>
             </Col>

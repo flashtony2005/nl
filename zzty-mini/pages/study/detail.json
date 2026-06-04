@@ -1,4 +1,6 @@
 {
-  "navigationBarTitleText": "农场研学",
-  "usingComponents": {}
+  "navigationBarTitleText": "农场研学详情",
+  "usingComponents": {
+    "dictionary-text": "/cmpts/public/dictionary/dictionary-text"
+  }
 }

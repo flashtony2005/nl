@@ -1,7 +1,6 @@
 /* 一级Tab样式 */
 .tab-bar {
   display: flex;
-  margin: 20rpx;
 }
 .tab-item {
   font-size: 30rpx;
@@ -23,11 +22,51 @@
   bottom: 0;
   left: 0;
 }
+.section{
+  padding:20rpx;
+}
+/* 搜索框 */
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 50rpx;
+  padding: 0 20rpx;
+  margin-bottom: 30rpx;
+  border: 1rpx solid #eee;
+}
+.search-input {
+  flex: 1;
+  height: 70rpx;
+  font-size: 28rpx;
+}
+.search-icon {
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.search-icon image {
+  width: 32rpx;
+  height: 32rpx;
+}
+ 
+.clear-icon {
+  font-size: 36rpx;
+  color: #999;
+  margin-right: 16rpx;
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 /* 二级Tab（私教课/团课） */
 .sub-tab-bar {
   display: flex;
-  margin: 20rpx;
+  margin: 20rpx 0;
 }
 .sub-tab-item {
   font-size: 26rpx;
@@ -43,10 +82,7 @@
   border-color: #007aff;
 }
 
-/* 列表整体左右边距，和页面统一 */
-.course-list-wrap {
-  padding: 0 20rpx;
-}
+/* 列表整体左右边距，和页面统一 */ 
 
 .course-list {
   display: flex;
@@ -100,7 +136,8 @@
 
 .course-price {
   font-size: 30rpx;
-  color: #333;
+  color: #f53f3f;
+  font-weight: bold;
 }
 
 .course-btn {

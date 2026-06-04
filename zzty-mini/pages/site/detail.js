@@ -1,21 +1,23 @@
+import { zzahApi, filethumbpath } from '../../api/api';
+import { bd09ToGCJ02 } from '../../utils/util';
+
 Page({
   data: {
-    tabIdx: 1, // 默认选中「收费标准」
-    siteData: {
-      cover: 'http://127.0.0.1:9000/file/api/download/Upload/Picture/zzaa/cdbe596c-d6b4-4b84-8d48-6d4aa3752618.jpg',
-      title: '场地标题标题标题',
-      address: '中山市东区中山市东区中山市东区',
-      desc: '内容内容内容内容内容内容',
-      openTime: '每日08:00 ~ 22:00',
-      intro: '场地介绍的详细文字内容...',
-      feeInfo: '收费标准：\n- 工作日：XXX元/小时\n- 周末/节假日：XXX元/小时',
-      notice: '注意事项：\n1. 提前预约\n2. 遵守场地规则',
-    },
+    tabIdx: 0, // 默认选中「收费标准」
+    zzah: {},
   },
 
   onLoad(options) {
     const id = options.id;
     console.log('场地ID：', id);
+    zzahApi(id).then(res => {
+      if (res) {
+        const realPath = (res.zzah11 || '').replace(/\\/g, '/');
+        res.coverImg = filethumbpath(realPath);
+        this.setData({ zzah: res });
+        console.log(res);
+      }
+    });
   },
 
   // 切换标签
@@ -26,13 +28,21 @@ Page({
 
   // 导航
   goNav() {
-    wx.showToast({ title: '导航功能', icon: 'none' });
+    var that = this;
+    const obj = bd09ToGCJ02(this.data.zzah.zzah04, this.data.zzah.zzah03);
+    wx.openLocation({
+      latitude: obj.lat, // 纬度
+      longitude: obj.lng,
+      scale: 18, // 地图缩放级别，范围5-18，默认为18
+      name: that.data.zzah.zzah05, // 位置名
+      address: that.data.zzah.zzah05, // 地址的详细说明
+    });
   },
 
   // 联系我们
   contact() {
     wx.makePhoneCall({
-      phoneNumber: '13800138000',
+      phoneNumber: this.data.zzah.zzah13,
     });
   },
 
