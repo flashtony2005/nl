@@ -103,6 +103,10 @@ public class ZzagService {
             dto.getZzag().getFile().setTableId(String.valueOf(zzag.getZzag01()));
             fileService.batchSave(dto.getZzag().getFile());
         }
+        if (dto.getFileVideo() != null) {
+            dto.getFileVideo().setTableId(String.valueOf(zzag.getZzag01()));
+            fileService.batchSave(dto.getFileVideo());
+        }
         return zzag;
     }
 

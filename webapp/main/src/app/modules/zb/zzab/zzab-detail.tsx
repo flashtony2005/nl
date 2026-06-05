@@ -99,9 +99,13 @@ export const ZzabDetail = (props: { data: any }) => {
         </Descriptions.Item>
       </Descriptions>
       <Divider orientation="left" plain>
-        相关图片
+        视频集
       </Divider>
-      <Upload tableName="zzab" tableId={data.zzab01} showFileName readonly />
+      <Upload tableName="zzabVideo" tableId={data.zzab01} showFileName readonly />
+      <Divider orientation="left" plain>
+        图片集
+      </Divider>
+      <Upload tableName="zzabImage" tableId={data.zzab01} showFileName readonly />
       <Divider orientation="left" plain>
         课程规格
       </Divider>

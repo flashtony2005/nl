@@ -1,4 +1,4 @@
-import { zzagApi, filethumbpath } from '../../api/api';
+import { zzagApi, filethumbpath, getFileList } from '../../api/api';
 import { fmtDateCHN } from '../../utils/time_helper';
 import { bd09ToGCJ02 } from '../../utils/util';
 
@@ -6,10 +6,36 @@ Page({
   data: {
     tabIdx: 0, // 默认选中「收费标准」
     zzag: {},
+    imageList: [],
+    videoList: [],
   },
 
   onLoad(options) {
     const id = options.id;
+    Promise.all([getFileList('zzagVideo', id), getFileList('zzagImage', id)]).then(([videoRes, imageRes]) => {
+      let videoList = [];
+      if (videoRes && videoRes.length) {
+        videoList = videoRes.map(item => {
+          return {
+            ...item,
+            url: filethumbpath(item.file),
+          };
+        });
+      }
+      let imageList = [];
+      if (imageRes && imageRes.length) {
+        imageList = imageRes.map(item => {
+          return {
+            ...item,
+            url: filethumbpath(item.file),
+          };
+        });
+      }
+      this.setData({
+        videoList: videoList,
+        imageList: imageList,
+      });
+    });
     zzagApi(id).then(res => {
       if (res) {
         const realPath = (res.zzag11 || '').replace(/\\/g, '/');

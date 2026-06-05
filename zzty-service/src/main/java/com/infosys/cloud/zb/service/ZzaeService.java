@@ -92,6 +92,10 @@ public class ZzaeService {
             dto.getZzae().getFile().setTableId(String.valueOf(zzae.getZzae01()));
             fileService.batchSave(dto.getZzae().getFile());
         }
+        if (dto.getFileVideo() != null) {
+            dto.getFileVideo().setTableId(String.valueOf(zzae.getZzae01()));
+            fileService.batchSave(dto.getFileVideo());
+        }
         return zzae;
     }
 

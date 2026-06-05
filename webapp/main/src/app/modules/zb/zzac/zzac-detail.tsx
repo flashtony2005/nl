@@ -68,6 +68,14 @@ export const ZzacDetail = (props: { data: any }) => {
         </Descriptions.Item>
       </Descriptions>
       <Divider orientation="left" plain>
+        视频集
+      </Divider>
+      <Upload tableName="zzacVideo" tableId={data.zzac01} showFileName readonly />
+      <Divider orientation="left" plain>
+        图片集
+      </Divider>
+      <Upload tableName="zzacImage" tableId={data.zzac01} showFileName readonly />
+      <Divider orientation="left" plain>
         场地
       </Divider>
       <ListInputText columns={columnsZzah} value={data.zzahList} rowKey="id" scroll={{ y: 500 }} />

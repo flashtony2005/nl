@@ -1,7 +1,7 @@
 <view class="page">
   <!-- 顶部大图 -->
   <view class="banner">
-    <image class="banner-img" src="{{zzag.coverImg}}" mode="aspectFill"></image>
+    <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
   </view>
 
   <!-- 基础信息卡片 -->
@@ -21,10 +21,10 @@
           <text>联系我们</text>
         </view>
       </view>
-    </view> 
-    <view class="site-address" style="padding-top:10rpx;">活动日期：{{zzag.zzag06}} - {{zzag.zzag07}}</view> 
-    <view class="site-address" style="font-size:30rpx;font-weight:bold;padding-top:10rpx;">进行中</view> 
-  </view> 
+    </view>
+    <view class="site-address" style="padding-top:10rpx;">活动日期：{{zzag.zzag06}} - {{zzag.zzag07}}</view>
+    <view class="site-address" style="font-size:30rpx;font-weight:bold;padding-top:10rpx;">进行中</view>
+  </view>
   <!-- 标签栏 -->
   <view class="tab-card">
     <view class="tab-hd">

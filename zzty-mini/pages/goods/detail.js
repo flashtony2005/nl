@@ -1,18 +1,38 @@
-import { zzafApi, filethumbpath } from '../../api/api';
+import { zzafApi, filethumbpath, getFileList } from '../../api/api';
 
 Page({
   data: {
-    goodsInfo: {
-      cover: 'http://127.0.0.1:9000/file/api/download/Upload/Picture/marker/c5b85e1f-7acc-46f6-9dcc-bc3f5637e4e6.jpg',
-      title: '真珠体育用品',
-      phone: '0760-88888888',
-      desc: '线上线下同步，专业、便捷、高效，满足你的运动所需！',
-      detail: '内容：文字介绍或贴图',
-    },
+    zzaf: {},
+    imageList: [],
+    videoList: [],
   },
 
   onLoad(options) {
     const id = options.id;
+    Promise.all([getFileList('zzaeVideo', id), getFileList('zzaeImage', id)]).then(([videoRes, imageRes]) => {
+      let videoList = [];
+      if (videoRes && videoRes.length) {
+        videoList = videoRes.map(item => {
+          return {
+            ...item,
+            url: filethumbpath(item.file),
+          };
+        });
+      }
+      let imageList = [];
+      if (imageRes && imageRes.length) {
+        imageList = imageRes.map(item => {
+          return {
+            ...item,
+            url: filethumbpath(item.file),
+          };
+        });
+      }
+      this.setData({
+        videoList: videoList,
+        imageList: imageList,
+      });
+    });
     zzafApi(id).then(res => {
       if (res) {
         const realPath = (res.zzaf05 || '').replace(/\\/g, '/');

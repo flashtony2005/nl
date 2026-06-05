@@ -1,4 +1,5 @@
 import { zzabApi, filethumbpath, getFileList } from '../../api/api';
+const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 Page({
   data: {
     specIdx: 0,
@@ -7,14 +8,40 @@ Page({
     zzab: {},
     specList: [],
     zzahList: [],
-    fileList: [],
+    imageList: [],
+    videoList: [],
+    phoneImage: baseURL + 'content/images/phone.png',
+    addressImage: baseURL + 'content/images/address.png',
+    select_line: baseURL + 'content/images/line.png',
+    scrollViewTitle: ['课程介绍', '上课地点', '注意事项'],
   },
 
   onLoad(options) {
     let id = options.id || '';
     console.log('课程ID：', id);
-    getFileList('zzab', id).then(res => {
-      console.log(res);
+    Promise.all([getFileList('zzabVideo', id), getFileList('zzabImage', id)]).then(([videoRes, imageRes]) => {
+      let videoList = [];
+      if (videoRes && videoRes.length) {
+        videoList = videoRes.map(item => {
+          return {
+            ...item,
+            url: filethumbpath(item.file),
+          };
+        });
+      }
+      let imageList = [];
+      if (imageRes && imageRes.length) {
+        imageList = imageRes.map(item => {
+          return {
+            ...item,
+            url: filethumbpath(item.file),
+          };
+        });
+      }
+      this.setData({
+        videoList: videoList,
+        imageList: imageList,
+      });
     });
     zzabApi(id).then(res => {
       if (!res) return;

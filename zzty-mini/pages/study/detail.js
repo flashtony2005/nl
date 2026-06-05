@@ -1,14 +1,40 @@
-import { zzacApi, filethumbpath } from '../../api/api';
+import { zzacApi, filethumbpath, getFileList } from '../../api/api';
 import { bd09ToGCJ02 } from '../../utils/util';
 Page({
   data: {
     tabIdx: 0, // 默认选中「收费标准」
     zzac: {},
+    imageList: [],
+    videoList: [],
   },
 
   onLoad(options) {
     const id = options.id;
     console.log('场地ID：', id);
+    Promise.all([getFileList('zzacVideo', id), getFileList('zzacImage', id)]).then(([videoRes, imageRes]) => {
+      let videoList = [];
+      if (videoRes && videoRes.length) {
+        videoList = videoRes.map(item => {
+          return {
+            ...item,
+            url: filethumbpath(item.file),
+          };
+        });
+      }
+      let imageList = [];
+      if (imageRes && imageRes.length) {
+        imageList = imageRes.map(item => {
+          return {
+            ...item,
+            url: filethumbpath(item.file),
+          };
+        });
+      }
+      this.setData({
+        videoList: videoList,
+        imageList: imageList,
+      });
+    });
     zzacApi(id).then(res => {
       if (res && res.zzac) {
         const realPath = (res.zzac.zzac12 || '').replace(/\\/g, '/');

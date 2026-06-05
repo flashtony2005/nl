@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
-import { Form, Input, InputNumber, DatePicker } from 'antd';
+import { Form, Input, InputNumber, DatePicker, Divider } from 'antd';
 import { Row, Col } from 'reactstrap';
 import { UpdateDialog, useTable, StateInput, Upload, DictionarySelecter, UploadField } from 'react-infosys';
 import moment from 'moment';
@@ -16,14 +16,15 @@ export const ZzahUpdateDialog = (props: RouteComponentProps<any>) => {
   const [data, setData] = useState<any>({});
   const { reload } = useTable(tableConfig);
   const { get, update, onDialogClose, isNew } = useZzah();
-  // const upload = useRef<any>();
+  const upload = useRef<any>();
+  const uploadVideo = useRef<any>();
 
   useEffect(() => {
     if (isNew()) {
       setData({ zzah12: true });
     } else {
       get().then(res => {
-        setData(res.data);
+        setData(res.data.zzah);
         form.resetFields();
       });
     }
@@ -31,14 +32,17 @@ export const ZzahUpdateDialog = (props: RouteComponentProps<any>) => {
 
   const saveMethod = async () => {
     try {
-      // if (!upload.current.isDone()) {
-      //   return false;
-      // }
+      if (!upload.current.isDone()) {
+        return false;
+      }
       const values = await form.validateFields();
       await update({
-        ...data,
-        ...values,
-        //  file: upload.current.getData(),
+        zzah: {
+          ...data,
+          ...values,
+          file: upload.current.getData(),
+        },
+        fileVideo: uploadVideo.current.getData(),
       }).then(reload);
       return true;
     } catch (e) {
@@ -126,10 +130,19 @@ export const ZzahUpdateDialog = (props: RouteComponentProps<any>) => {
           </Row>
         </Form>
       </div>
-      {/* <div>
-        <h5>附件</h5>
-        <Upload ref={upload} tableName="zzah" tableId={data.zzah01} showFileName />
-      </div>*/}
+
+      <Divider orientation="left" plain>
+        视频集
+      </Divider>
+      <div>
+        <Upload ref={uploadVideo} tableName="zzahVideo" tableId={data.zzah01} showFileName />
+      </div>
+      <Divider orientation="left" plain>
+        图片集
+      </Divider>
+      <div>
+        <Upload ref={upload} tableName="zzahImage" tableId={data.zzah01} showFileName />
+      </div>
     </UpdateDialog>
   );
 };

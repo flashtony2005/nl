@@ -149,6 +149,10 @@ public class ZzabService {
             dto.getZzab().getFile().setTableId(String.valueOf(zzab.getZzab01()));
             fileService.batchSave(dto.getZzab().getFile());
         }
+        if (dto.getFileVideo() != null) {
+            dto.getFileVideo().setTableId(String.valueOf(zzab.getZzab01()));
+            fileService.batchSave(dto.getFileVideo());
+        }
         return zzab;
     }
 

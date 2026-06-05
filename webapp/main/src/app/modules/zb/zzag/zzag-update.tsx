@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
-import { Form, Input, InputNumber, DatePicker, message } from 'antd';
+import { Form, Input, InputNumber, DatePicker, message, Divider } from 'antd';
 import { Row, Col } from 'reactstrap';
 import { UpdateDialog, useTable, StateInput, Upload, DictionarySelecter, UploadField, PopupSelecter, ListInput } from 'react-infosys';
 import moment from 'moment';
@@ -45,7 +45,8 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
   const listInputZzah = useRef<{ validate: () => boolean }>();
   const [listValueZzah, setListValueZzah] = useState<any[]>([]);
   const [dictsZzah, setDictsZzah] = useState<any>();
-  // const upload = useRef<any>();
+  const upload = useRef<any>();
+  const uploadVideo = useRef<any>();
 
   useEffect(() => {
     if (isNew()) {
@@ -71,9 +72,9 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
 
   const saveMethod = async () => {
     try {
-      // if (!upload.current.isDone()) {
-      //   return false;
-      // }
+      if (!upload.current.isDone()) {
+        return false;
+      }
       const values = await form.validateFields();
       if (isEmpty(dictsZzah.data)) {
         message.error('请添加至少一个场地');
@@ -91,10 +92,10 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
         zzag: {
           ...data,
           ...values,
-          //  file: upload.current.getData(),
+          file: upload.current.getData(),
         },
         zzahList: dictsZzah.data,
-        //  file: upload.current.getData(),
+        fileVideo: uploadVideo.current.getData(),
       }).then(reload);
       return true;
     } catch (e) {
@@ -178,10 +179,22 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
           </Row>
         </Form>
       </div>
-      {/* <div>
-        <h5>附件</h5>
-        <Upload ref={upload} tableName="zzag" tableId={data.zzag01} showFileName />
-      </div>*/}
+
+      <Divider orientation="left" plain>
+        视频集
+      </Divider>
+      <div>
+        <Upload ref={uploadVideo} tableName="zzagVideo" tableId={data.zzag01} showFileName />
+      </div>
+      <Divider orientation="left" plain>
+        图片集
+      </Divider>
+      <div>
+        <Upload ref={upload} tableName="zzagImage" tableId={data.zzag01} showFileName />
+      </div>
+      <Divider orientation="left" plain>
+        场地
+      </Divider>
       <div>
         <PopupSelecter
           value={JSON.stringify(listValueZzah)}
@@ -198,7 +211,6 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
         >
           <ZzahSelector returnRecord={true} />
         </PopupSelecter>
-        <h5 style={{ marginTop: '10px' }}>场地</h5>
         <ListInput
           columns={columnsZzah}
           value={listValueZzah}

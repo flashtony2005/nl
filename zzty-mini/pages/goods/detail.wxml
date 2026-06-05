@@ -1,9 +1,9 @@
 <view class="page">
   <!-- 顶部大图 -->
-  <image class="banner-img" src="{{zzaf.coverImg}}" mode="aspectFill"></image>
+    <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
 
   <!-- 信息卡片 -->
-  <view class="info-card" style="margin-top: -40rpx;">
+  <view class="info-card" >
     <view class="title-row">
       <view class="title-left">
         <view class="goods-title">{{zzaf.zzaf06 || ''}}</view>

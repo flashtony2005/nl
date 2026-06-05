@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "体育用品",
-  "usingComponents": {}
+  "usingComponents": {
+    "banner-swiper": "/cmpts/public/banner-swiper/banner-swiper"
+  }
 }

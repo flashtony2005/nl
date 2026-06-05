@@ -1,7 +1,7 @@
 <view class="page">
   <!-- 顶部大图 -->
   <view class="banner">
-    <image class="banner-img" src="{{zzad.coverImg}}" mode="aspectFill"></image>
+    <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
   </view>
 
   <!-- 基础信息卡片 -->
@@ -21,8 +21,8 @@
           <text>联系我们</text>
         </view>
       </view>
-    </view> 
-    <view class="site-address" style="padding-top:10rpx;">地址：{{zzad.zzad06 || ''}}</view> 
+    </view>
+    <view class="site-address" style="padding-top:10rpx;">地址：{{zzad.zzad06 || ''}}</view>
   </view>
   <!-- 信息卡片 -->
   <view class="a-info-card">

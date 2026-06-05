@@ -81,6 +81,7 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
   const [dicts, setDicts] = useState<any>();
   const [dictsZzah, setDictsZzah] = useState<any>();
   const upload = useRef<any>();
+  const uploadVideo = useRef<any>();
 
   useEffect(() => {
     if (isNew()) {
@@ -135,6 +136,7 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
         specList: dicts.data,
         zzahList: dictsZzah.data,
         deleted: dicts.deleted,
+        fileVideo: uploadVideo.current.getData(),
       }).then(reload);
       return true;
     } catch (e) {
@@ -243,10 +245,16 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
         </Form>
       </div>
       <Divider orientation="left" plain>
-        相关图片
+        视频集
       </Divider>
       <div>
-        <Upload ref={upload} tableName="zzab" tableId={data.zzab01} showFileName />
+        <Upload ref={uploadVideo} tableName="zzabVideo" tableId={data.zzab01} showFileName />
+      </div>
+      <Divider orientation="left" plain>
+        图片集
+      </Divider>
+      <div>
+        <Upload ref={upload} tableName="zzabImage" tableId={data.zzab01} showFileName />
       </div>
       <Divider orientation="left" plain>
         课程规格

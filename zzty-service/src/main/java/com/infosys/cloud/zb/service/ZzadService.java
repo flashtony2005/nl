@@ -92,6 +92,10 @@ public class ZzadService {
             dto.getZzad().getFile().setTableId(String.valueOf(zzad.getZzad01()));
             fileService.batchSave(dto.getZzad().getFile());
         }
+        if (dto.getFileVideo() != null) {
+            dto.getFileVideo().setTableId(String.valueOf(zzad.getZzad01()));
+            fileService.batchSave(dto.getFileVideo());
+        }
         return zzad;
     }
 

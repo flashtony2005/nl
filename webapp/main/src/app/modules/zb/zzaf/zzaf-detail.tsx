@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
-import { Row, Descriptions } from 'antd';
+import { Row, Descriptions, Divider } from 'antd';
 import { DetailDialog, DetailField, DateFormat, NumberFormat, StateText, Upload, DictionaryText, UploadFieldImage } from 'react-infosys';
 import useZzaf from './zzaf-hooks';
 
@@ -8,15 +8,25 @@ export const ZzafDetail = (props: { data: any }) => {
   const { data = {} } = props;
 
   return (
-    <Descriptions>
-      <Descriptions.Item label="标题">{data.zzaf06}</Descriptions.Item>
-      <Descriptions.Item label="联系方式">{data.zzaf02}</Descriptions.Item>
-      <Descriptions.Item label="图片">
-        <UploadFieldImage value={data.zzaf05} height={50} />
-      </Descriptions.Item>
-      <Descriptions.Item label="相关介绍">{data.zzaf03}</Descriptions.Item>
-      <Descriptions.Item label="详情介绍">{data.zzaf04}</Descriptions.Item>
-    </Descriptions>
+    <>
+      <Descriptions>
+        <Descriptions.Item label="标题">{data.zzaf06}</Descriptions.Item>
+        <Descriptions.Item label="联系方式">{data.zzaf02}</Descriptions.Item>
+        <Descriptions.Item label="图片">
+          <UploadFieldImage value={data.zzaf05} height={50} />
+        </Descriptions.Item>
+        <Descriptions.Item label="相关介绍">{data.zzaf03}</Descriptions.Item>
+        <Descriptions.Item label="详情介绍">{data.zzaf04}</Descriptions.Item>
+      </Descriptions>
+      <Divider orientation="left" plain>
+        视频集
+      </Divider>
+      <Upload tableName="zzafVideo" tableId={data.zzaf01} showFileName readonly />
+      <Divider orientation="left" plain>
+        图片集
+      </Divider>
+      <Upload tableName="zzafImage" tableId={data.zzaf01} showFileName readonly />
+    </>
   );
 };
 
@@ -25,7 +35,7 @@ export const ZzafDetailDialog = (props: RouteComponentProps<any>) => {
   const { get, onDialogClose } = useZzaf();
 
   useEffect(() => {
-    get().then(res => setData(res.data));
+    get().then(res => setData(res.data.zzaf));
   }, [get]);
 
   return (

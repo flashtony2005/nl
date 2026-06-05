@@ -95,6 +95,10 @@ public class ZzacService {
             dto.getZzac().getFile().setTableId(String.valueOf(zzac.getZzac01()));
             fileService.batchSave(dto.getZzac().getFile());
         }
+        if (dto.getFileVideo() != null) {
+            dto.getFileVideo().setTableId(String.valueOf(zzac.getZzac01()));
+            fileService.batchSave(dto.getFileVideo());
+        }
         return zzac;
     }
 

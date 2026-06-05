@@ -1,5 +1,6 @@
 package com.infosys.cloud.zb.web.rest.dto;
 
+import com.infosys.app.file.web.rest.vm.FilesVM;
 import com.infosys.cloud.zb.domain.Zzab;
 import com.infosys.cloud.zb.domain.ZzabSpec;
 import com.infosys.cloud.zb.domain.ZzabZzah;
@@ -16,6 +17,7 @@ public class ZzabDTO implements Serializable {
     private List<ZzabZzah> zzahList;
     private List<Map> zzahMapList;
     private List<ZzabSpec> deleted;
+    protected FilesVM fileVideo;
 
     public Zzab getZzab() {
         return zzab;
@@ -55,5 +57,13 @@ public class ZzabDTO implements Serializable {
 
     public void setZzahMapList(List<Map> zzahMapList) {
         this.zzahMapList = zzahMapList;
+    }
+
+    public FilesVM getFileVideo() {
+        return fileVideo;
+    }
+
+    public void setFileVideo(FilesVM fileVideo) {
+        this.fileVideo = fileVideo;
     }
 }

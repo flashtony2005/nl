@@ -1,7 +1,7 @@
 <view class="page">
   <!-- 顶部大图 -->
   <view class="banner">
-    <image class="banner-img" src="{{zzac.coverImg}}" mode="aspectFill"></image>
+    <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
   </view>
 
   <!-- 基础信息卡片 -->
@@ -21,8 +21,8 @@
           <text>联系我们</text>
         </view>
       </view>
-    </view> 
-    <view class="site-address" style="padding-top:10rpx;">地址：{{zzac.zzac06 || ''}}</view> 
+    </view>
+    <view class="site-address" style="padding-top:10rpx;">地址：{{zzac.zzac06 || ''}}</view>
   </view>
   <!-- 信息卡片 -->
   <view class="a-info-card">
@@ -30,7 +30,7 @@
     <view class="a-info-row">
       <text class="a-lab">适合人群</text>
       <text class="a-val">{{zzac.zzac07 || ''}}</text>
-    </view> 
+    </view>
     <view class="a-info-row">
       <text class="a-lab">价格</text>
       <text class="a-price">{{zzac.zzac08 || ''}}</text>

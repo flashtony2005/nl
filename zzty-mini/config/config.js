@@ -1,5 +1,5 @@
 module.exports = {
-  baseURL: 'http://127.0.0.1:8080/',
+  baseURL: 'http://127.0.0.1:9000/',
   exUrl: 'zb/api/web',
   download: 'file/api/download/',
   thumb: 'file/api/download/thumb/256/',
