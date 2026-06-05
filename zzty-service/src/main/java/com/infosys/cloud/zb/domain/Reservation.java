@@ -1,5 +1,6 @@
 package com.infosys.cloud.zb.domain;
 
+import com.infosys.app.file.web.rest.vm.FileUploadSupport;
 import com.infosys.cloud.common.domain.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
@@ -16,7 +17,7 @@ import java.util.Date;
 @Schema(name = "预定表")
 @Entity
 @Table(name = "reservation")
-public class Reservation extends BaseEntity implements Serializable {
+public class Reservation extends FileUploadSupport implements Serializable {
 
     private static final long serialVersionUID = 1L;
 

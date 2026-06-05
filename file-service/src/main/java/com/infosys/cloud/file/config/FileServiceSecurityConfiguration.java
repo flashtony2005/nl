@@ -13,7 +13,7 @@ public class FileServiceSecurityConfiguration {
     @Order(1)
     public SecurityFilterChain fileServiceSecurityFilterChain(HttpSecurity http) throws Exception {
         return http
-            .securityMatcher("/api/download/**")
+            .securityMatcher("/api/download/**","/api/file/download/**")
             .authorizeHttpRequests(authorizeRequests -> authorizeRequests.anyRequest().permitAll())
             .build();
     }

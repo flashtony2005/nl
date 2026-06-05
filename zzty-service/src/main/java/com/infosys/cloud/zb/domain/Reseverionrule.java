@@ -1,5 +1,6 @@
 package com.infosys.cloud.zb.domain;
 
+import com.infosys.app.file.web.rest.vm.FileUploadSupport;
 import com.infosys.cloud.common.domain.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
@@ -15,7 +16,7 @@ import java.util.Date;
  */
 @Entity
 @Table(name = "reseverionrule")
-public class Reseverionrule extends BaseEntity implements Serializable {
+public class Reseverionrule extends FileUploadSupport implements Serializable {
 
     private static final long serialVersionUID = 1L;
 

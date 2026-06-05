@@ -279,20 +279,10 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
                   <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzac" />
                 </Form.Item>
               </Col>
-              {/*<Col style={{ marginLeft: '140px', marginBottom: '10px' }}>
-                <Button type="primary" onClick={onMaterial}>
-                  素材
-                </Button>
-              </Col>
               <Col xs={12}>
                 <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="亮点介绍" name="zzac10" rules={[]}>
                   <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzac" />
                 </Form.Item>
-              </Col>
-              <Col style={{ marginLeft: '140px', marginBottom: '10px' }}>
-                <Button type="primary" onClick={onMaterial}>
-                  素材
-                </Button>
               </Col>
               <Col xs={12}>
                 <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="安全保障" name="zzac11" rules={[]}>
@@ -303,7 +293,7 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
                 <Form.Item label="图片" name="zzac12" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
                   <UploadField subPath="Upload/Picture/zzac" listType="picture" accept="image/*" />
                 </Form.Item>
-              </Col>*/}
+              </Col>
               <Col>
                 <Form.Item label="状态" name="zzac13" rules={[]}>
                   <StateInput />
