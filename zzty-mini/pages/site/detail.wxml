@@ -14,11 +14,11 @@
       </view>
       <view class="action-btns">
         <view class="action-btn" bindtap="goNav">
-          <image class="action-icon" src="../../images/red_location2.png" mode="aspectFit"></image>
+          <image class="action-icon" src="{{addressImage}}" mode="aspectFit"></image>
           <text>导航</text>
         </view>
         <view class="action-btn" bindtap="contact">
-          <image class="action-icon" src="../../images/chat.png" mode="aspectFit"></image>
+          <image class="action-icon" src="{{phoneImage}}" mode="aspectFit"></image>
           <text>联系我们</text>
         </view>
       </view>
@@ -35,20 +35,28 @@
 
   <!-- 标签栏 -->
   <view class="tab-card">
-    <view class="tab-hd">
+    <view class=" {{scrollTop>450?'totop':'outer'}}">
+      <block wx:for="{{scrollViewTitle}}">
+        <view style="position: relative;" class="{{tabIdx==index?'selected':'normal'}}" data-index="{{index}}" bindtap="switchTab">{{item}}
+          <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIdx==index?'':'none'}}" src="{{select_line}}"></image>
+          <!-- <image mode="widthFix" style="width:30rpx;height: 40%;bottom: 20rpx;left: 22rpx;position: absolute; display: {{currentIndex==index?'':'none'}}" src="{{select_circle}}"></image> -->
+        </view>
+      </block> 
+    </view>
+    <!-- <view class="tab-hd">
       <view class="tab-item {{tabIdx==0?'active':''}}" bindtap="switchTab" data-index="0">场地介绍</view>
       <view class="tab-item {{tabIdx==1?'active':''}}" bindtap="switchTab" data-index="1">收费标准</view>
       <view class="tab-item {{tabIdx==2?'active':''}}" bindtap="switchTab" data-index="2">注意事项</view>
-    </view>
+    </view> -->
     <view class="tab-bd">
       <view class="tab-content" wx:if="{{tabIdx==0}}">
-        {{zzah.zzah08 || ''}}
+        <rich-text nodes="{{zzah08Data}}"></rich-text>
       </view>
       <view class="tab-content" wx:if="{{tabIdx==1}}">
-        {{zzah.zzah09 || ''}}
+        <rich-text nodes="{{zzah09Data}}"></rich-text>
       </view>
       <view class="tab-content" wx:if="{{tabIdx==2}}">
-        {{zzah.zzah10 || ''}}
+        <rich-text nodes="{{zzah10Data}}"></rich-text>
       </view>
     </view>
   </view>

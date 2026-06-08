@@ -94,6 +94,9 @@ export const ZzabDetail = (props: { data: any }) => {
         <Descriptions.Item label="封面图">
           <UploadFieldImage value={data.zzab11} height={50} />
         </Descriptions.Item>
+        <Descriptions.Item label="是否热销">
+          <DictionaryText dictionary="yesOrNo" value={data.zzab14} />
+        </Descriptions.Item>
         <Descriptions.Item label="状态">
           <StateText value={data.zzab12} />
         </Descriptions.Item>

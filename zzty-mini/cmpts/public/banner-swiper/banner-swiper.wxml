@@ -14,7 +14,7 @@
           <video src="{{item.url}}" class="media" controls></video>
         </view>
         <view wx:else class="img-wrap">
-          <image src="{{item.url}}" class="media" mode="aspectFill"></image>
+          <image src="{{item.url}}" bindtap="previewImage" data-src="{{item.url}}" class="media" mode="aspectFill"></image>
         </view>
       </swiper-item>
     </block>

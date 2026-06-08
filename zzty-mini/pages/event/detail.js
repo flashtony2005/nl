@@ -1,6 +1,7 @@
 import { zzagApi, filethumbpath, getFileList } from '../../api/api';
 import { fmtDateCHN } from '../../utils/time_helper';
-import { bd09ToGCJ02 } from '../../utils/util';
+const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
+import { bd09ToGCJ02, formatRichText } from '../../utils/util';
 
 Page({
   data: {
@@ -8,6 +9,13 @@ Page({
     zzag: {},
     imageList: [],
     videoList: [],
+    scrollViewTitle: ['详情介绍', '成绩查询', '往期精彩'],
+    phoneImage: baseURL + 'content/images/phone.png',
+    addressImage: baseURL + 'content/images/address.png',
+    select_line: baseURL + 'content/images/line.png',
+    zzag08Data: {},
+    zzag09Data: {},
+    zzag10Data: {},
   },
 
   onLoad(options) {
@@ -42,7 +50,12 @@ Page({
         res.coverImg = filethumbpath(realPath);
         res.zzag06 = fmtDateCHN(res.zzag06);
         res.zzag07 = fmtDateCHN(res.zzag07);
-        this.setData({ zzag: res });
+        this.setData({
+          zzag: res,
+          zzag08Data: res && res.zzag08 ? formatRichText(res.zzag08) : {},
+          zzag09Data: res && res.zzag09 ? formatRichText(res.zzag09) : {},
+          zzag10Data: res && res.zzag10 ? formatRichText(res.zzag10) : {},
+        });
       }
     });
   },

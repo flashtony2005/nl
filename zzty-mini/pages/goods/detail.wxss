@@ -17,7 +17,8 @@ page {
 /* 信息卡片 */
 .info-card {
   background: #fff;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
+  box-shadow: rgb(211, 207, 230) 0px 0px 5px;
   padding: 30rpx;
   margin: 20rpx 0;
   position: relative;
@@ -67,7 +68,8 @@ page {
 /* 详情介绍卡片 */
 .detail-card {
   background: #fff;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
+  box-shadow: rgb(211, 207, 230) 0px 0px 5px;
   padding: 30rpx;
   box-sizing: border-box;
 }

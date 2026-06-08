@@ -20,7 +20,7 @@ Component({
     totalImageCount: 0,
     indicatorDots: false,
     autoplay: false,
-    interval: 3000,
+    interval: 5000,
     duration: 500,
   },
 
@@ -32,12 +32,19 @@ Component({
       const imageTotal = iList.length;
       const showPagination = imageTotal >= 2;
       console.log(mediaList);
+      const movies = [];
+      if (iList && iList.length > 0) {
+        iList.forEach(item => {
+          movies.push(item.url);
+        });
+      }
       this.setData({
         mediaList,
         hasVideo,
         videoCount,
         imageTotal,
         showPagination,
+        movies,
         currentIndex: 0,
         autoplay: false,
       });
@@ -91,6 +98,14 @@ Component({
         this.setData({ currentIndex: idx });
         this.updateImagePage(idx);
       }
+    },
+    previewImage: function (event) {
+      console.log(event);
+      var current = event.target.dataset.src; // 获取当前点击的图片链接
+      wx.previewImage({
+        current: current, // 当前显示图片的链接，需要预览的图片链接列表是 imgs
+        urls: this.data.movies.map(movie => movie), // 需要预览的图片链接列表
+      });
     },
   },
 });

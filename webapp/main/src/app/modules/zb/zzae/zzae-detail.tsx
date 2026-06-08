@@ -46,12 +46,14 @@ export const ZzaeDetail = (props: { data: any }) => {
         <Descriptions.Item label="坐标x">{data.zzae05}</Descriptions.Item>
         <Descriptions.Item label="坐标y">{data.zzae06}</Descriptions.Item>
         <Descriptions.Item label="地址">{data.zzae07}</Descriptions.Item>
+        <Descriptions.Item label="联系电话">{data.zzae15}</Descriptions.Item>
         <Descriptions.Item label="时间">
           <DateFormat value={data.zzae08} />
         </Descriptions.Item>
         <Descriptions.Item label="人数">{data.zzae09}</Descriptions.Item>
         <Descriptions.Item label="运动水平">{data.zzae10}</Descriptions.Item>
         <Descriptions.Item label="注意事项">{data.zzae11}</Descriptions.Item>
+        <Descriptions.Item label="活动链接">{data.zzae14}</Descriptions.Item>
         <Descriptions.Item label="图片">
           <UploadFieldImage value={data.zzae12} height={50} />
         </Descriptions.Item>

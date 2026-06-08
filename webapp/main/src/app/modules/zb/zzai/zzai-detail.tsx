@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
-import {Row,Descriptions} from 'antd';
-import { DetailDialog,DetailField, DateFormat, NumberFormat, StateText, Upload, DictionaryText } from 'react-infosys';
+import { Row, Descriptions } from 'antd';
+import { DetailDialog, DetailField, DateFormat, NumberFormat, StateText, Upload, DictionaryText } from 'react-infosys';
 import useZzai from './zzai-hooks';
 
-export const ZzaiDetail = (props:{data:any}) => {
-  const {data={}} = props;
+export const ZzaiDetail = (props: { data: any }) => {
+  const { data = {} } = props;
 
   return (
     <Descriptions>
@@ -14,24 +14,25 @@ export const ZzaiDetail = (props:{data:any}) => {
       <Descriptions.Item label="坐标x">{data.zzai03}</Descriptions.Item>
       <Descriptions.Item label="坐标y">{data.zzai04}</Descriptions.Item>
       <Descriptions.Item label="地址">{data.zzai05}</Descriptions.Item>
+      <Descriptions.Item label="联系电话">{data.zzai10}</Descriptions.Item>
       <Descriptions.Item label="宣传标语">{data.zzai06}</Descriptions.Item>
       <Descriptions.Item label="企业介绍">{data.zzai07}</Descriptions.Item>
       <Descriptions.Item label="师资力量">{data.zzai08}</Descriptions.Item>
       <Descriptions.Item label="荣誉资质">{data.zzai09}</Descriptions.Item>
     </Descriptions>
-  )
-}
+  );
+};
 
 export const ZzaiDetailDialog = (props: RouteComponentProps<any>) => {
   const [data, setData] = useState<any>({});
-  const {get,onDialogClose} = useZzai();
+  const { get, onDialogClose } = useZzai();
 
-  useEffect(()=>{
-    get().then(res=>setData(res.data));
-  },[get]);
+  useEffect(() => {
+    get().then(res => setData(res.data));
+  }, [get]);
 
   return (
-    <DetailDialog title="企业简介" onClose={onDialogClose} >
+    <DetailDialog title="企业简介" onClose={onDialogClose}>
       <div>
         <ZzaiDetail data={data} />
         {/* <div>
@@ -40,7 +41,7 @@ export const ZzaiDetailDialog = (props: RouteComponentProps<any>) => {
         </div>*/}
       </div>
     </DetailDialog>
-  )
+  );
 };
 
 export default ZzaiDetailDialog;

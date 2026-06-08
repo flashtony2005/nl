@@ -87,6 +87,7 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
     if (isNew()) {
       setData({
         zzab12: true,
+        zzab14: '1',
       });
     } else {
       get().then(res => {
@@ -234,6 +235,11 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
             <Col>
               <Form.Item label="封面图" name="zzab11" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
                 <UploadField subPath="Upload/Picture/zzab" listType="picture" accept="image/*" />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="是否热销" name="zzab14" rules={[]}>
+                <DictionarySelecter dictionary="yesOrNo" />
               </Form.Item>
             </Col>
             <Col>

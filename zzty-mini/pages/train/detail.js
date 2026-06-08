@@ -1,5 +1,6 @@
 import { zzadApi, filethumbpath, getFileList } from '../../api/api';
-import { bd09ToGCJ02 } from '../../utils/util';
+const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
+import { bd09ToGCJ02, formatRichText } from '../../utils/util';
 
 Page({
   data: {
@@ -7,6 +8,13 @@ Page({
     zzad: { zzad02: '' },
     imageList: [],
     videoList: [],
+    scrollViewTitle: ['流程安排', '服务说明', '注意事项'],
+    phoneImage: baseURL + 'content/images/phone.png',
+    addressImage: baseURL + 'content/images/address.png',
+    select_line: baseURL + 'content/images/line.png',
+    zzad10Data: {},
+    zzad11Data: {},
+    zzad12Data: {},
   },
 
   onLoad(options) {
@@ -40,7 +48,13 @@ Page({
       if (res && res.zzad) {
         const realPath = (res.zzad.zzad13 || '').replace(/\\/g, '/');
         res.zzad.coverImg = filethumbpath(realPath);
-        this.setData({ zzad: res.zzad });
+        console.log(res.zzad && res.zzad.zzad10 ? formatRichText(res.zzad.zzad10) : {});
+        this.setData({
+          zzad: res.zzad,
+          zzad10Data: res.zzad && res.zzad.zzad10 ? formatRichText(res.zzad.zzad10) : {},
+          zzad11Data: res.zzad && res.zzad.zzad11 ? formatRichText(res.zzad.zzad11) : {},
+          zzad12Data: res.zzad && res.zzad.zzad12 ? formatRichText(res.zzad.zzad12) : {},
+        });
         console.log(res.zzad);
       }
     });

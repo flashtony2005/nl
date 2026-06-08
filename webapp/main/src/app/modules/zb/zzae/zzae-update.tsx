@@ -138,6 +138,11 @@ export const ZzaeUpdateDialog = (props: RouteComponentProps<any>) => {
               </Form.Item>
             </Col>
             <Col>
+              <Form.Item label="联系电话" name="zzae15" rules={[{ max: 200, message: '超出联系电话的字数:50!' }]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col>
               <Form.Item label="时间" name="zzae08" rules={[]}>
                 <DatePicker />
               </Form.Item>
@@ -154,6 +159,11 @@ export const ZzaeUpdateDialog = (props: RouteComponentProps<any>) => {
             </Col>
             <Col>
               <Form.Item label="注意事项" name="zzae11" rules={[]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="活动链接" name="zzae14" rules={[]}>
                 <Input />
               </Form.Item>
             </Col>

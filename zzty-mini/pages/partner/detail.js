@@ -1,18 +1,12 @@
 import { zzaeApi, filethumbpath } from '../../api/api';
-import { dateStrFormat, bd09ToGCJ02 } from '../../utils/util';
+import { dateStrFormat, bd09ToGCJ02, formatRichText } from '../../utils/util';
+const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 Page({
   data: {
-    detail: {
-      title: '标题标题',
-      desc: '发起人填写的简短介绍（三行左右）发起人填写的简短介绍（三行左右）发起人填写的简短介绍（三行左右）',
-      place: '场地名称场地名称',
-      time: '2026.10.11 10:00-12:00',
-      person: '3~4人',
-      type: '网球',
-      level: '1',
-      notice: '内容：文字介绍或贴图',
-    },
+    phoneImage: baseURL + 'content/images/phone.png',
+    addressImage: baseURL + 'content/images/address.png',
     zzae: {},
+    zzae11Data: {},
   },
 
   onLoad(options) {
@@ -22,14 +16,19 @@ Page({
         const realPath = (res.zzad12 || '').replace(/\\/g, '/');
         res.coverImg = filethumbpath(realPath);
         if (res.zzae08) res.zzae08 = dateStrFormat(res.zzae08, 'YYYY-MM-DD');
-        this.setData({ zzae: res });
+        this.setData({ zzae: res, zzae11Data: res.zzae && res.zzae.zzae11 ? formatRichText(res.zzae.zzae11) : {} });
       }
     });
   },
-
+  goMiniProgram() {
+    wx.navigateToMiniProgram({
+      shortLink: this.data.zzae.zzae14,
+      envVersion: 'release',
+    });
+  },
   contact() {
     wx.makePhoneCall({
-      phoneNumber: '13800138000',
+      phoneNumber: this.data.zzae.zzae15,
     });
   },
   // 导航

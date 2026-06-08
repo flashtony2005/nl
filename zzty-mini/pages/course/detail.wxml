@@ -1,98 +1,90 @@
-<view style="padding-bottom: 100rpx;">
-    <view style="padding: 20rpx;border-radius: 20rpx;position: relative;">
-        <view style="width: 100%; height: 380rpx;;border-radius: 20rpx; ">
-          <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
-        </view>
+<view class="page">
+  <!-- 顶部轮播图 -->
+  <view class="banner">
+    <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
+  </view>
 
-        <view class="container">
-            <view style="padding: 20rpx;"> 
-                <!-- 第一块 -->
-                <view class="first-block">
-                    <view class="text-container">
-                        <view class="title">{{zzab.zzab02 || ''}}</view>
-                        <view style="color: #585858;font-size: 24rpx;" wx:if="{{zzab && zzab.zzab03}}"><dictionary-text dictionary="kclb" id-field="code" text-field="name" value="{{zzab && zzab.zzab03 || ''}}" /></view>
-                    </view>
-                    <view class="icon-container">
-                        <image mode="widthFix" class="detail_phone" src='{{phoneImage}}' bindtap="contact"></image>
-                    </view> 
-                </view>
-            </view>
-        </view>
+  <!-- 标题 + 类型 + 联系我们(图标+文字) -->
+  <view class="title-box">
+    <view class="title-left">
+      <view class="course-title">{{zzab.zzab02 || ''}}</view>
+      <view class="course-tag" wx:if="{{zzab && zzab.zzab03}}"><dictionary-text dictionary="kclb" id-field="code" text-field="name" value="{{zzab && zzab.zzab03 || ''}}" /></view>
     </view>
+    <view class="contact-btn" bindtap="contact">
+      <!-- 此处后续替换为 电话图标 src 即可 -->
+      <image class="contact-icon" src="{{phoneImage}}"></image>
+      <text>联系我们</text>
+    </view>
+  </view>
 
-    <view style="padding: 20rpx;">
-      <!-- 课程信息卡片 -->
-      <view class="info-card">
-        <view class="card-hd">课程明细</view>
-        <view class="info-row">
-          <text class="lab">适合年龄</text>
-          <text class="val">{{zzab.zzab05 || ''}}</text>
+  <!-- 课程信息卡片 -->
+  <view class="info-card">
+    <view class="card-hd">课程明细</view>
+    <view class="info-row">
+      <text class="lab">适合年龄</text>
+      <text class="val">{{zzab.zzab05 || ''}}</text>
+    </view>
+    <view class="info-row">
+      <text class="lab">时间安排</text>
+      <text class="val">{{zzab.zzab06 || ''}}</text>
+    </view>
+    <!-- <view class="info-row spec-row">
+      <view class="lab">规格</view>
+      <view class="spec-list">
+        <view class="spec-item {{specIdx==0?'active':''}}" bindtap="changeSpec" data-index="0">1节课</view>
+        <view class="spec-item {{specIdx==1?'active':''}}" bindtap="changeSpec" data-index="1">10节课</view>
+        <view class="spec-item {{specIdx==2?'active':''}}" bindtap="changeSpec" data-index="2">20节课</view>
+        <view class="spec-item {{specIdx==3?'active':''}}" bindtap="changeSpec" data-index="3">50节课</view>
+      </view>
+    </view> -->
+    <view class="info-row">
+      <text class="lab">规格</text>
+    </view>
+    <view class="spec-list" wx:if="{{specList && specList.length > 0}}">
+      <view wx:for="{{specList}}" wx:key="key" class="spec-item {{specIdx==index?'active':''}}" bindtap="changeSpec" data-index="{{index}}">{{item.zzabSpec07}}</view> 
+    </view>
+    <view class="info-row">
+      <text class="lab">价格</text>
+      <text class="price">{{priceText || ''}}</text>
+    </view>
+  </view>
+
+  <!-- 切换标签栏 -->
+  <view class="tab-card">
+    <view class=" {{scrollTop>450?'totop':'outer'}}">
+      <block wx:for="{{scrollViewTitle}}">
+        <view style="position: relative;" class="{{tabIdx==index?'selected':'normal'}}" data-index="{{index}}" bindtap="changeTab">{{item}}
+          <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIdx==index?'':'none'}}" src="{{select_line}}"></image>
+          <!-- <image mode="widthFix" style="width:30rpx;height: 40%;bottom: 20rpx;left: 22rpx;position: absolute; display: {{currentIndex==index?'':'none'}}" src="{{select_circle}}"></image> -->
         </view>
-        <view class="info-row">
-          <text class="lab">时间安排</text>
-          <text class="val">{{zzab.zzab06 || ''}}</text>
-        </view>
-        <!-- <view class="info-row spec-row">
-          <view class="lab">规格</view>
-          <view class="spec-list">
-            <view class="spec-item {{specIdx==0?'active':''}}" bindtap="changeSpec" data-index="0">1节课</view>
-            <view class="spec-item {{specIdx==1?'active':''}}" bindtap="changeSpec" data-index="1">10节课</view>
-            <view class="spec-item {{specIdx==2?'active':''}}" bindtap="changeSpec" data-index="2">20节课</view>
-            <view class="spec-item {{specIdx==3?'active':''}}" bindtap="changeSpec" data-index="3">50节课</view>
+      </block> 
+    </view>
+    <!-- <view class="tab-hd">
+      <view class="tab-item {{tabIdx==0?'active':''}}" bindtap="changeTab" data-index="0">课程介绍</view>
+      <view class="tab-item {{tabIdx==1?'active':''}}" bindtap="changeTab" data-index="1">上课地点</view>
+      <view class="tab-item {{tabIdx==2?'active':''}}" bindtap="changeTab" data-index="2">注意事项</view>
+    </view> -->
+    <view class="tab-bd">
+      <view class="content intro" wx:if="{{tabIdx==0}}">
+        <rich-text nodes="{{zzab09Data}}"></rich-text>
+      </view>
+      <view class="content site-wrap" wx:if="{{tabIdx==1}}">
+        <view class="site-item" wx:for="{{zzahList}}" wx:key="idx">
+          <image class="site-img" src="{{item.coverImg}}" mode="aspectFill"></image>
+          <view class="site-text">
+            <view class="site-name">{{item.zzah02 || ''}}</view>
+            <view class="site-addr">{{item.zzah05 || ''}}</view>
           </view>
-        </view> -->
-        <view class="info-row">
-          <text class="lab">规格</text>
-        </view>
-        <view class="spec-list" wx:if="{{specList && specList.length > 0}}">
-          <view wx:for="{{specList}}" wx:key="key" class="spec-item {{specIdx==index?'active':''}}" bindtap="changeSpec" data-index="{{index}}">{{item.zzabSpec07}}</view> 
-        </view>
-        <view class="info-row">
-          <text class="lab">价格</text>
-          <text class="price">{{priceText || ''}}</text>
         </view>
       </view>
-
+      <view class="content notice" wx:if="{{tabIdx==2}}">
+        <rich-text nodes="{{zzab10Data}}"></rich-text>
+      </view>
     </view>
+  </view>
 
-    <view style="padding: 20rpx;">
-
-        <view style="background: #ffffff;border-radius: 20rpx;padding: 20rpx;">
-
-            <view class="outer {{scrollTop>400?'totop':''}}">
-                <block wx:for="{{scrollViewTitle}}">
-                    <view style="position: relative;" class="{{tabIdx==index?'selected':'normal'}}" data-index="{{index}}" bindtap="changeTab">{{item}}
-                        <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIdx==index?'':'none'}}" src="{{select_line}}"></image>
-                    </view>
-                </block>
-            </view>
-            <view  wx-if="{{currentIndex=='0'}}" style="color: #333333;padding:0 20rpx">
-            
-            </view>
-            <view  wx-if="{{currentIndex=='1'}}" style="color: #333333;padding:0 20rpx"> 
-              <view class="content site-wrap" wx:if="{{tabIdx==1}}">
-                <view class="site-item" wx:for="{{zzahList}}" wx:key="idx">
-                  <image class="site-img" src="{{item.coverImg}}" mode="aspectFill"></image>
-                  <view class="site-text">
-                    <view class="site-name">{{item.zzah02 || ''}}</view>
-                    <view class="site-addr">{{item.zzah05 || ''}}</view>
-                  </view>
-                </view>
-              </view>
-            <view  wx-if="{{currentIndex=='2'}}" style="color: #333333;padding:0 20rpx">
-            </view>
-        </view>
-
-    </view>
-
-
-    <view style="height: auto;position: fixed;bottom: 0rpx;width: 100%">
-        <!-- bottom: 40rpx -->
-        <view class="item-button">
-            <view class="item-button-text" bindtap="contact">
-                <text class="item-button-text-2">立即咨询</text>
-            </view>
-        </view>
-    </view> 
-</view> 
+  <!-- 底部固定栏：立即咨询 -->
+  <view class="footer-bar">
+    <view class="buy-btn" bindtap="contact">立即咨询</view>
+  </view>
 </view>

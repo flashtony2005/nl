@@ -29,7 +29,11 @@
     "pages/study/index",
     "pages/train/index",
     "pages/card/index",
-    "cmpts/public/banner-swiper/banner-swiper"
+    "cmpts/public/banner-swiper/banner-swiper",
+    "pages/site/list",
+    "pages/partner/activity",
+    "pages/company/index",
+    "pages/company/detail"
   ],
   "tabBar": {
     "color": "#421",
@@ -44,7 +48,7 @@
         "text": "首页"
       },
       {
-        "pagePath": "pages/site/index",
+        "pagePath": "pages/site/list",
         "text": "场地预约",
         "iconPath": "/images/home/导览-未选中状态.png",
         "selectedIconPath": "/images/home/导览-选中状态.png"

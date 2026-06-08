@@ -1,11 +1,19 @@
 import { zzacApi, filethumbpath, getFileList } from '../../api/api';
-import { bd09ToGCJ02 } from '../../utils/util';
+const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
+import { bd09ToGCJ02, formatRichText } from '../../utils/util';
 Page({
   data: {
     tabIdx: 0, // 默认选中「收费标准」
     zzac: {},
     imageList: [],
     videoList: [],
+    scrollViewTitle: ['行程安排', '亮点介绍', '安全保障'],
+    phoneImage: baseURL + 'content/images/phone.png',
+    addressImage: baseURL + 'content/images/address.png',
+    select_line: baseURL + 'content/images/line.png',
+    zzac09Data: {},
+    zzac10Data: {},
+    zzac11Data: {},
   },
 
   onLoad(options) {
@@ -39,7 +47,12 @@ Page({
       if (res && res.zzac) {
         const realPath = (res.zzac.zzac12 || '').replace(/\\/g, '/');
         res.zzac.coverImg = filethumbpath(realPath);
-        this.setData({ zzac: res.zzac });
+        this.setData({
+          zzac: res.zzac,
+          zzac09Data: res.zzac && res.zzac.zzac09 ? formatRichText(res.zzac.zzac09) : {},
+          zzac10Data: res.zzac && res.zzac.zzac10 ? formatRichText(res.zzac.zzac10) : {},
+          zzac11Data: res.zzac && res.zzac.zzac11 ? formatRichText(res.zzac.zzac11) : {},
+        });
         console.log(res.zzac);
       }
     });

@@ -1,2 +1,10 @@
-<!--pages/card/index.wxml-->
-<text>pages/card/index.wxml</text>
+<view class="container">
+  <!-- 长图：卡券海报 -->
+  <image 
+    class="long-img"
+    src="https://picsum.photos/750/2000"   
+    mode="widthFix"
+  bindtap="previewImg"
+    show-menu-by-longpress="true"    
+  ></image>
+</view>

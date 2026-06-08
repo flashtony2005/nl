@@ -65,6 +65,13 @@ public class Zzaf extends BaseEntity implements Serializable {
     @Column(name = "zzaf06")
     private String zzaf06;
 
+    /**
+     * 淘宝链接
+     */
+    @Schema(name = "淘宝链接")
+    @Column(name = "zzaf07")
+    private String zzaf07;
+
     public Long getZzaf01() {
         return zzaf01;
     }
@@ -111,5 +118,13 @@ public class Zzaf extends BaseEntity implements Serializable {
 
     public void setZzaf06(String zzaf06) {
         this.zzaf06 = zzaf06;
+    }
+
+    public String getZzaf07() {
+        return zzaf07;
+    }
+
+    public void setZzaf07(String zzaf07) {
+        this.zzaf07 = zzaf07;
     }
 }

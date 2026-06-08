@@ -5,6 +5,12 @@ Page({
    */
   data: {},
 
+  previewImg() {
+    wx.previewImage({
+      current: 'https://picsum.photos/750/2000',
+      urls: ['https://picsum.photos/750/2000'],
+    });
+  },
   /**
    * 生命周期函数--监听页面加载
    */

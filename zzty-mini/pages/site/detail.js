@@ -1,5 +1,6 @@
 import { zzahApi, filethumbpath, getFileList } from '../../api/api';
-import { bd09ToGCJ02 } from '../../utils/util';
+const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
+import { bd09ToGCJ02, formatRichText } from '../../utils/util';
 
 Page({
   data: {
@@ -7,6 +8,13 @@ Page({
     zzah: {},
     imageList: [],
     videoList: [],
+    scrollViewTitle: ['场地介绍', '收费标准', '注意事项'],
+    phoneImage: baseURL + 'content/images/phone.png',
+    addressImage: baseURL + 'content/images/address.png',
+    select_line: baseURL + 'content/images/line.png',
+    zzah08Data: {},
+    zzah09Data: {},
+    zzah10Data: {},
   },
 
   onLoad(options) {
@@ -40,7 +48,12 @@ Page({
       if (res) {
         const realPath = (res.zzah11 || '').replace(/\\/g, '/');
         res.coverImg = filethumbpath(realPath);
-        this.setData({ zzah: res });
+        this.setData({
+          zzah: res,
+          zzah08Data: res && res.zzah08 ? formatRichText(res.zzah08) : {},
+          zzah09Data: res && res.zzah09 ? formatRichText(res.zzah09) : {},
+          zzah10Data: res && res.zzah10 ? formatRichText(res.zzah10) : {},
+        });
         console.log(res);
       }
     });

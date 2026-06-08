@@ -1,11 +1,12 @@
 import { zzabApi, filethumbpath, getFileList } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
+import util from '../../utils/util';
 Page({
   data: {
     specIdx: 0,
     tabIdx: 0,
     priceText: '',
-    zzab: {},
+    zzab: { zzab03: '' },
     specList: [],
     zzahList: [],
     imageList: [],
@@ -14,6 +15,8 @@ Page({
     addressImage: baseURL + 'content/images/address.png',
     select_line: baseURL + 'content/images/line.png',
     scrollViewTitle: ['课程介绍', '上课地点', '注意事项'],
+    zzab09Data: {},
+    zzab10Data: {},
   },
 
   onLoad(options) {
@@ -58,6 +61,8 @@ Page({
       const list = res.specList || [];
       this.setData({
         zzab: res.zzab || {},
+        zzab09Data: res.zzab && res.zzab.zzab09 ? util.formatRichText(res.zzab.zzab09) : {},
+        zzab10Data: res.zzab && res.zzab.zzab10 ? util.formatRichText(res.zzab.zzab10) : {},
         specList: list,
         zzahList: res.zzahMapList || [],
         priceText: list.length ? list[0].zzabSpec08 : '',

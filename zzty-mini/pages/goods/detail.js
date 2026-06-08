@@ -1,10 +1,16 @@
 import { zzafApi, filethumbpath, getFileList } from '../../api/api';
+const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
+import { bd09ToGCJ02, formatRichText } from '../../utils/util';
 
 Page({
   data: {
     zzaf: {},
     imageList: [],
     videoList: [],
+    phoneImage: baseURL + 'content/images/phone.png',
+    addressImage: baseURL + 'content/images/address.png',
+    select_line: baseURL + 'content/images/line.png',
+    zzaf04Data: {},
   },
 
   onLoad(options) {
@@ -37,7 +43,10 @@ Page({
       if (res) {
         const realPath = (res.zzaf05 || '').replace(/\\/g, '/');
         res.coverImg = filethumbpath(realPath);
-        this.setData({ zzaf: res });
+        this.setData({
+          zzaf: res,
+          zzaf04Data: res && res.zzaf04 ? formatRichText(res.zzaf04) : {},
+        });
       }
     });
   },
@@ -46,6 +55,25 @@ Page({
   call() {
     wx.makePhoneCall({
       phoneNumber: this.data.zzaf.zzaf02,
+    });
+  },
+  toBuy() {
+    const zzaf07 = this.data.zzaf.zzaf07;
+    wx.setClipboardData({
+      data: zzaf07,
+      success: () => {
+        wx.showToast({
+          title: '复制成功，打开淘宝即可进入店铺',
+          icon: 'none',
+          duration: 2500,
+        });
+      },
+      fail: () => {
+        wx.showToast({
+          title: '复制失败，请重试',
+          icon: 'none',
+        });
+      },
     });
   },
 });

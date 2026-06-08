@@ -5,11 +5,11 @@
       <view class="title">{{zzae.zzae03 || ''}}</view>
       <view class="action-btns">
         <view class="action-btn" bindtap="goNav">
-          <image class="action-icon" src="../../images/red_location2.png" mode="aspectFit"></image>
+          <image class="action-icon" src="{{addressImage}}" mode="aspectFit"></image>
           <text>导航</text>
         </view>
         <view class="action-btn" bindtap="contact">
-          <image class="action-icon" src="../../images/chat.png" mode="aspectFit"></image>
+          <image class="action-icon" src="{{phoneImage}}" mode="aspectFit"></image>
           <text>联系我们</text>
         </view>
       </view>
@@ -45,6 +45,11 @@
   <!-- 注意事项 -->
   <view class="notice-card">
     <view class="card-title">注意事项</view>
-    <view class="notice-content">{{zzae.zzae11 || ''}}</view>
+    <view class="notice-content">
+      <rich-text nodes="{{zzae11Data}}"></rich-text>
+    </view>
+  </view>
+  <view class="footer-bar" wx:if="{{zzae.zzae14}}">
+    <view class="book-btn" bindtap="goMiniProgram">发起活动</view>
   </view>
 </view>

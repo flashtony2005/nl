@@ -23,7 +23,7 @@ Component({
     },
     interval: {
       type: Number,
-      value: 3000,
+      value: 5000,
     },
     duration: {
       type: Number,

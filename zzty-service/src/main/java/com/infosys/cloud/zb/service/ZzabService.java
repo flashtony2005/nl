@@ -74,7 +74,7 @@ public class ZzabService {
         List zzab02List = jdbcTemplateP.queryForList(
             "select zzab02 code,(select name from dictionary where catalog_code='kcyylx' and code=zzab02) name " +
             "from zzab" +
-            " where zzab12=true group by zzab02 order by zzab02 asc"
+            " where zzab12=true and zzab14='1' group by zzab02 order by zzab02 asc"
         );
 
         if (zzab02List == null || zzab02List.size() == 0) {
@@ -85,7 +85,7 @@ public class ZzabService {
             List zzabList = jdbcTemplateP.queryForList(
                 "select zzab01,zzab02,zzab03,zzab04,zzab05,zzab08,zzab09,zzab11 " +
                 "from zzab " +
-                "where zzab12=true and zzab02=? order by zzab01 desc limit 5",
+                "where zzab12=true and zzab02=? and zzab14='1' order by zzab01 desc limit 5",
                 map.get("code") + ""
             );
             map.put("list", zzabList);

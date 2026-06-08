@@ -10,7 +10,7 @@
         <view class="contact-info">联系方式：{{zzaf.zzaf02 || ''}}</view>
       </view>
       <view class="contact-btn" bindtap="call">
-        <image class="contact-icon" src="/images/chat.png"></image>
+        <image class="contact-icon" src="{{phoneImage}}"></image>
         <text>联系我们</text>
       </view>
     </view>
@@ -20,10 +20,10 @@
   <!-- 详情介绍卡片 -->
   <view class="detail-card">
     <view class="card-title">详情介绍</view>
-    <view class="detail-content">{{zzaf.zzaf04 || ''}}</view>
+    <view class="detail-content"><rich-text nodes="{{zzaf04Data}}"></rich-text></view>
   </view>
 </view>
   <!-- 底部固定预约按钮 -->
   <view class="footer-bar">
-    <view class="book-btn" bindtap="call">立即咨询</view>
+    <view class="book-btn" bindtap="toBuy">前往购买</view>
   </view>
