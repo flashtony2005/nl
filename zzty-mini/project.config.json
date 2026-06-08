@@ -31,4 +31,12 @@
     "editorSetting": {
         "tabIndent": "insertSpaces",
         "tabSize": 4
-  
+    },
+    "packOptions": {
+        "ignore": [],
+        "include": []
+    },
+    "appid": "wx9ed8c344913857a6",
+    "libVersion": "3.1.1",
+    "simulatorPluginLibVersion": {}
+}
