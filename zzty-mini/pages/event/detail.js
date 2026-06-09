@@ -49,6 +49,23 @@ Page({
       if (res) {
         const realPath = (res.zzag11 || '').replace(/\\/g, '/');
         res.coverImg = filethumbpath(realPath);
+        const now = new Date().getTime();
+        const startTime = new Date(res.zzag06).getTime();
+        const endTime = new Date(res.zzag07).getTime();
+        // 判断状态
+        let statusText = '';
+        let statusClass = '';
+
+        if (now < startTime) {
+          statusText = '未开始';
+          statusClass = 'status-report';
+        } else if (now >= startTime && now <= endTime) {
+          statusText = '进行中';
+          statusClass = 'status-ing';
+        } else {
+          statusText = '已结束';
+          statusClass = 'status-end';
+        }
         res.zzag06 = fmtDateCHN(res.zzag06);
         res.zzag07 = fmtDateCHN(res.zzag07);
         var md = new MarkdownIt();
@@ -60,6 +77,8 @@ Page({
           zzag08Data: res && res.zzag08 ? util.formatRichText(res.zzag08) : {},
           zzag09Data: res && res.zzag09 ? util.formatRichText(res.zzag09) : {},
           zzag10Data: res && res.zzag10 ? util.formatRichText(res.zzag10) : {},
+          statusText,
+          statusClass,
         });
       }
     });

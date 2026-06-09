@@ -33,7 +33,7 @@
       <image class="site-img" src="{{item.coverImg}}" mode="aspectFill"></image>
       <!-- 场地信息 -->
       <view class="site-info">
-        <view class="site-title">{{item.zzah02 || ''}}</view>
+        <view class="site-title ellipsis-2">{{item.zzah02 || ''}}</view>
         <!-- 地址/标签行 -->
         <view class="info-row tag-row">
           <view class="tag-item" wx:if="{{item.zzah14}}"><dictionary-text dictionary="zzah_zzah14" id-field="code" text-field="name" value="{{item.zzah14 || ''}}" /></view> 

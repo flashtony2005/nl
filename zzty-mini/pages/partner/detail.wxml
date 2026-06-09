@@ -34,7 +34,7 @@
     </view>
     <view class="row" wx:if="{{zzae && zzae.zzae02}}">
       <text class="label">运动类型</text>
-      <view class="value"><dictionary-text dictionary="kcyylx" id-field="code" text-field="name" value="{{zzae && zzae.zzae02 || ''}}" /></view>
+      <view class="value" wx:if="{{zzae && zzae.zzae02}}"><dictionary-text dictionary="kcyylx" id-field="code" text-field="name" value="{{zzae && zzae.zzae02 || ''}}" /></view>
     </view>
     <view class="row">
       <text class="label">运动水平</text>

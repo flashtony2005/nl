@@ -30,7 +30,7 @@
       <image class="site-img" src="{{item.coverImg}}" mode="aspectFill"></image>
       <!-- 信息 -->
       <view class="site-info">
-        <view class="site-title">{{item.zzac03 || ''}}</view>
+        <view class="site-title ellipsis-2">{{item.zzac03 || ''}}</view>
         <!-- 地址/标签行 -->
         <view class="info-row address-row">
           <text>地址：{{item.zzac06 || ''}}</text>

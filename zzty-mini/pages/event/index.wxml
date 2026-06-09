@@ -29,7 +29,7 @@
       <image class="event-img" src="{{item.coverImg}}" mode="aspectFill"></image>
       <view class="event-info">
         <view class="info-left">
-          <view class="event-title">{{item.zzag02 || ''}}</view>
+          <view class="event-title ellipsis-2">{{item.zzag02 || ''}}</view>
           <view class="event-address">地址：{{item.zzag05 || ''}}</view>
         </view>
         <view class="event-status {{item.status === '进行中' ? 'ongoing' : 'ended'}}">

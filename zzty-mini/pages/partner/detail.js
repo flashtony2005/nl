@@ -17,9 +17,9 @@ Page({
         const realPath = (res.zzad12 || '').replace(/\\/g, '/');
         res.coverImg = filethumbpath(realPath);
         var md = new MarkdownIt();
-        res.zzae.zzae11 = md.render(util.formatRichText(res.zzae.zzae11)).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzae11 = md.render(util.formatRichText(res.zzae11)).replace(/\/api\/file\/download/g, baseURL + download);
         if (res.zzae08) res.zzae08 = util.dateStrFormat(res.zzae08, 'YYYY-MM-DD');
-        this.setData({ zzae: res, zzae11Data: res.zzae && res.zzae.zzae11 ? util.formatRichText(res.zzae.zzae11) : {} });
+        this.setData({ zzae: res, zzae11Data: res && res.zzae11 ? util.formatRichText(res.zzae11) : {} });
       }
     });
   },

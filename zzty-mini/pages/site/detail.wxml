@@ -9,7 +9,7 @@
     <view class="title-row">
       <view class="title-left">
         <view class="site-title">{{zzah.zzah02 || ''}}</view>
-        <view class="site-address"><dictionary-text dictionary="zzah_zzah14" id-field="code" text-field="name" value="{{zzah.zzah14 || ''}}" /></view>
+        <view class="site-address" wx:if="{{zzah && zzah.zzah14}}"><dictionary-text dictionary="zzah_zzah14" id-field="code" text-field="name" value="{{zzah.zzah14 || ''}}" /></view>
         <view class="site-address">地址：{{zzah.zzah05 || ''}}</view>
       </view>
       <view class="action-btns">
