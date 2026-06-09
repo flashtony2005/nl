@@ -1,6 +1,7 @@
 import { zzabApi, filethumbpath, getFileList } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
+var MarkdownIt = require('../../utils/markdown-it.min');
 Page({
   data: {
     specIdx: 0,
@@ -59,6 +60,9 @@ Page({
         }
       }
       const list = res.specList || [];
+      var md = new MarkdownIt();
+      res.zzab.zzab09 = md.render(util.formatRichText(res.zzab.zzab09)).replace(/\/api\/file\/download/g, baseURL + download);
+      res.zzab.zzab10 = md.render(util.formatRichText(res.zzab.zzab10)).replace(/\/api\/file\/download/g, baseURL + download);
       this.setData({
         zzab: res.zzab || {},
         zzab09Data: res.zzab && res.zzab.zzab09 ? util.formatRichText(res.zzab.zzab09) : {},
@@ -88,11 +92,11 @@ Page({
     const phone = this.data.zzab?.zzab08 || '';
     if (phone) wx.makePhoneCall({ phoneNumber: phone });
   },
-
-  buy() {
-    wx.showToast({
-      title: '已提交咨询',
-      icon: 'none',
+  goZzah(e) {
+    let id = e.currentTarget.dataset.id;
+    console.log('id:' + id);
+    wx.navigateTo({
+      url: '/pages/site/detail?id=' + id,
     });
   },
 });

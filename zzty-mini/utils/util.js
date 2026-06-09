@@ -65,6 +65,7 @@ const getDistance2 = (lat1, lng1, lat2, lng2) => {
 };
 
 const formatRichText = richText => {
+  console.log(richText);
   if (richText != null) {
     let newRichText = richText.toString().replace(/<img[^>]*>/gi, function (match, capture) {
       match = match.replace(/style="[^"]+"/gi, '').replace(/style='[^']+'/gi, '');

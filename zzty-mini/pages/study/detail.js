@@ -1,6 +1,7 @@
 import { zzacApi, filethumbpath, getFileList } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
-import { bd09ToGCJ02, formatRichText } from '../../utils/util';
+import util from '../../utils/util';
+var MarkdownIt = require('../../utils/markdown-it.min');
 Page({
   data: {
     tabIdx: 0, // 默认选中「收费标准」
@@ -47,11 +48,15 @@ Page({
       if (res && res.zzac) {
         const realPath = (res.zzac.zzac12 || '').replace(/\\/g, '/');
         res.zzac.coverImg = filethumbpath(realPath);
+        var md = new MarkdownIt();
+        res.zzac.zzac09 = md.render(util.formatRichText(res.zzac.zzac09)).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzac.zzac10 = md.render(util.formatRichText(res.zzac.zzac10)).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzac.zzac11 = md.render(util.formatRichText(res.zzac.zzac11)).replace(/\/api\/file\/download/g, baseURL + download);
         this.setData({
           zzac: res.zzac,
-          zzac09Data: res.zzac && res.zzac.zzac09 ? formatRichText(res.zzac.zzac09) : {},
-          zzac10Data: res.zzac && res.zzac.zzac10 ? formatRichText(res.zzac.zzac10) : {},
-          zzac11Data: res.zzac && res.zzac.zzac11 ? formatRichText(res.zzac.zzac11) : {},
+          zzac09Data: res.zzac && res.zzac.zzac09 ? util.formatRichText(res.zzac.zzac09) : {},
+          zzac10Data: res.zzac && res.zzac.zzac10 ? util.formatRichText(res.zzac.zzac10) : {},
+          zzac11Data: res.zzac && res.zzac.zzac11 ? util.formatRichText(res.zzac.zzac11) : {},
         });
         console.log(res.zzac);
       }
@@ -67,7 +72,7 @@ Page({
   // 导航
   goNav() {
     var that = this;
-    const obj = bd09ToGCJ02(this.data.zzac.zzac05, this.data.zzac.zzac04);
+    const obj = util.bd09ToGCJ02(this.data.zzac.zzac05, this.data.zzac.zzac04);
     wx.openLocation({
       latitude: obj.lat, // 纬度
       longitude: obj.lng,

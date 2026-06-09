@@ -1,6 +1,7 @@
 import { zzaiApi, filethumbpath, getFileList } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
-import { bd09ToGCJ02, formatRichText } from '../../utils/util';
+import util from '../../utils/util';
+var MarkdownIt = require('../../utils/markdown-it.min');
 Page({
   data: {
     tabIdx: 0, // 默认选中「收费标准」
@@ -45,13 +46,17 @@ Page({
     });
     zzaiApi(id).then(res => {
       if (res) {
+        var md = new MarkdownIt();
         const realPath = (res.zzai11 || '').replace(/\\/g, '/');
         res.coverImg = filethumbpath(realPath);
+        res.zzai07 = md.render(util.formatRichText(res.zzai07)).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzai08 = md.render(util.formatRichText(res.zzai08)).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzai09 = md.render(util.formatRichText(res.zzai09)).replace(/\/api\/file\/download/g, baseURL + download);
         this.setData({
           zzai: res,
-          zzai07Data: res && res.zzai07 ? formatRichText(res.zzai07) : {},
-          zzai08Data: res && res.zzai08 ? formatRichText(res.zzai08) : {},
-          zzai09Data: res && res.zzai09 ? formatRichText(res.zzai09) : {},
+          zzai07Data: res && res.zzai07 ? util.formatRichText(res.zzai07) : {},
+          zzai08Data: res && res.zzai08 ? util.formatRichText(res.zzai08) : {},
+          zzai09Data: res && res.zzai09 ? util.formatRichText(res.zzai09) : {},
         });
         console.log(res);
       }
@@ -67,7 +72,7 @@ Page({
   // 导航
   goNav() {
     var that = this;
-    const obj = bd09ToGCJ02(this.data.zzai.zzai04, this.data.zzai.zzai03);
+    const obj = util.bd09ToGCJ02(this.data.zzai.zzai04, this.data.zzai.zzai03);
     wx.openLocation({
       latitude: obj.lat, // 纬度
       longitude: obj.lng,

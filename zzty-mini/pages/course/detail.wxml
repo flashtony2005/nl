@@ -69,7 +69,7 @@
         <rich-text nodes="{{zzab09Data}}"></rich-text>
       </view>
       <view class="content site-wrap" wx:if="{{tabIdx==1}}">
-        <view class="site-item" wx:for="{{zzahList}}" wx:key="idx">
+        <view class="site-item" wx:for="{{zzahList}}" wx:key="idx" bindtap="goZzah" data-id="{{item.zzah01}}">
           <image class="site-img" src="{{item.coverImg}}" mode="aspectFill"></image>
           <view class="site-text">
             <view class="site-name">{{item.zzah02 || ''}}</view>

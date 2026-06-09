@@ -1,6 +1,7 @@
 import { zzaeApi, filethumbpath } from '../../api/api';
-import { dateStrFormat, bd09ToGCJ02, formatRichText } from '../../utils/util';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
+import util from '../../utils/util';
+var MarkdownIt = require('../../utils/markdown-it.min');
 Page({
   data: {
     phoneImage: baseURL + 'content/images/phone.png',
@@ -15,8 +16,10 @@ Page({
       if (res) {
         const realPath = (res.zzad12 || '').replace(/\\/g, '/');
         res.coverImg = filethumbpath(realPath);
-        if (res.zzae08) res.zzae08 = dateStrFormat(res.zzae08, 'YYYY-MM-DD');
-        this.setData({ zzae: res, zzae11Data: res.zzae && res.zzae.zzae11 ? formatRichText(res.zzae.zzae11) : {} });
+        var md = new MarkdownIt();
+        res.zzae.zzae11 = md.render(util.formatRichText(res.zzae.zzae11)).replace(/\/api\/file\/download/g, baseURL + download);
+        if (res.zzae08) res.zzae08 = util.dateStrFormat(res.zzae08, 'YYYY-MM-DD');
+        this.setData({ zzae: res, zzae11Data: res.zzae && res.zzae.zzae11 ? util.formatRichText(res.zzae.zzae11) : {} });
       }
     });
   },
@@ -34,7 +37,7 @@ Page({
   // 导航
   goNav() {
     var that = this;
-    const obj = bd09ToGCJ02(this.data.zzae.zzae06, this.data.zzae.zzae05);
+    const obj = util.bd09ToGCJ02(this.data.zzae.zzae06, this.data.zzae.zzae05);
     wx.openLocation({
       latitude: obj.lat, // 纬度
       longitude: obj.lng,

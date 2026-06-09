@@ -2,7 +2,7 @@
   <!-- 长图：卡券海报 -->
   <image 
     class="long-img"
-    src="https://picsum.photos/750/2000"   
+    src="{{coverImg}}"   
     mode="widthFix"
   bindtap="previewImg"
     show-menu-by-longpress="true"    

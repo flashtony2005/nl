@@ -1,20 +1,33 @@
-// pages/card/index.js
+const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
+import { zzaaListApi, filethumbpath, getFileList } from '../../api/api';
+import util from '../../utils/util';
+var MarkdownIt = require('../../utils/markdown-it.min');
 Page({
   /**
    * 页面的初始数据
    */
-  data: {},
+  data: {
+    coverImg: '', //'https://picsum.photos/750/2000'
+  },
 
   previewImg() {
     wx.previewImage({
-      current: 'https://picsum.photos/750/2000',
-      urls: ['https://picsum.photos/750/2000'],
+      current: this.data.coverImg,
+      urls: [this.data.coverImg],
     });
   },
   /**
    * 生命周期函数--监听页面加载
    */
-  onLoad(options) {},
+  onLoad() {
+    zzaaListApi(1, '09').then(res => {
+      if (!res) return;
+      if (res && res.length > 0) {
+        const realPath = (res[0].zzaa05 || '').replace(/\\/g, '/');
+        this.setData({ coverImg: filethumbpath(realPath) });
+      }
+    });
+  },
 
   /**
    * 生命周期函数--监听页面初次渲染完成

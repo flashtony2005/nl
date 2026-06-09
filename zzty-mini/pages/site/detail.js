@@ -1,6 +1,7 @@
 import { zzahApi, filethumbpath, getFileList } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
-import { bd09ToGCJ02, formatRichText } from '../../utils/util';
+import util from '../../utils/util';
+var MarkdownIt = require('../../utils/markdown-it.min');
 
 Page({
   data: {
@@ -48,11 +49,15 @@ Page({
       if (res) {
         const realPath = (res.zzah11 || '').replace(/\\/g, '/');
         res.coverImg = filethumbpath(realPath);
+        var md = new MarkdownIt();
+        res.zzah08 = md.render(util.formatRichText(res.zzah08)).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzah09 = md.render(util.formatRichText(res.zzah09)).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzah10 = md.render(util.formatRichText(res.zzah10)).replace(/\/api\/file\/download/g, baseURL + download);
         this.setData({
           zzah: res,
-          zzah08Data: res && res.zzah08 ? formatRichText(res.zzah08) : {},
-          zzah09Data: res && res.zzah09 ? formatRichText(res.zzah09) : {},
-          zzah10Data: res && res.zzah10 ? formatRichText(res.zzah10) : {},
+          zzah08Data: res && res.zzah08 ? util.formatRichText(res.zzah08) : {},
+          zzah09Data: res && res.zzah09 ? util.formatRichText(res.zzah09) : {},
+          zzah10Data: res && res.zzah10 ? util.formatRichText(res.zzah10) : {},
         });
         console.log(res);
       }
@@ -68,7 +73,7 @@ Page({
   // 导航
   goNav() {
     var that = this;
-    const obj = bd09ToGCJ02(this.data.zzah.zzah04, this.data.zzah.zzah03);
+    const obj = util.bd09ToGCJ02(this.data.zzah.zzah04, this.data.zzah.zzah03);
     wx.openLocation({
       latitude: obj.lat, // 纬度
       longitude: obj.lng,

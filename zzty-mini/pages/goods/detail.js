@@ -1,6 +1,7 @@
 import { zzafApi, filethumbpath, getFileList } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
-import { bd09ToGCJ02, formatRichText } from '../../utils/util';
+import util from '../../utils/util';
+var MarkdownIt = require('../../utils/markdown-it.min');
 
 Page({
   data: {
@@ -43,9 +44,11 @@ Page({
       if (res) {
         const realPath = (res.zzaf05 || '').replace(/\\/g, '/');
         res.coverImg = filethumbpath(realPath);
+        var md = new MarkdownIt();
+        res.zzaf04 = md.render(util.formatRichText(res.zzaf04)).replace(/\/api\/file\/download/g, baseURL + download);
         this.setData({
           zzaf: res,
-          zzaf04Data: res && res.zzaf04 ? formatRichText(res.zzaf04) : {},
+          zzaf04Data: res && res.zzaf04 ? util.formatRichText(res.zzaf04) : {},
         });
       }
     });
