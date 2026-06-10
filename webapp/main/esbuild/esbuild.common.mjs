@@ -80,9 +80,9 @@ export const esbuildCommonOptions = {
 function ssoPage(profile) {
     switch (profile) {
         case 'test':
-            return 'https://zbadmin.infosys-cn.com'
+            return 'http://192.168.1.183:30733'
         case 'prod':
-            return 'https://zuobu.zsnews.cn'
+            return 'https://www.zhenzhutiyu.com'
         default:
             return 'http://127.0.0.1:9000'
     }
