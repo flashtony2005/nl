@@ -1,4 +1,4 @@
-import { zzaeApi, filethumbpath } from '../../api/api';
+import { zzaeApi, getFileList, filethumbpath } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
@@ -8,10 +8,36 @@ Page({
     addressImage: baseURL + 'content/images/address.png',
     zzae: {},
     zzae11Data: {},
+    imageList: [],
+    videoList: [],
   },
 
   onLoad(options) {
     const id = options.id;
+    Promise.all([getFileList('zzaeVideo', id), getFileList('zzaeImage', id)]).then(([videoRes, imageRes]) => {
+      let videoList = [];
+      if (videoRes && videoRes.length) {
+        videoList = videoRes.map(item => {
+          return {
+            ...item,
+            url: filethumbpath(item.file),
+          };
+        });
+      }
+      let imageList = [];
+      if (imageRes && imageRes.length) {
+        imageList = imageRes.map(item => {
+          return {
+            ...item,
+            url: filethumbpath(item.file),
+          };
+        });
+      }
+      this.setData({
+        videoList: videoList,
+        imageList: imageList,
+      });
+    });
     zzaeApi(id).then(res => {
       if (res) {
         const realPath = (res.zzad12 || '').replace(/\\/g, '/');

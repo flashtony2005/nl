@@ -31,7 +31,7 @@ Component({
       const hasVideo = videoCount > 0;
       const imageTotal = iList.length;
       const showPagination = imageTotal >= 2;
-      console.log(mediaList);
+      // console.log(mediaList);
       const movies = [];
       if (iList && iList.length > 0) {
         iList.forEach(item => {
@@ -100,7 +100,7 @@ Component({
       }
     },
     previewImage: function (event) {
-      console.log(event);
+      //console.log(event);
       var current = event.target.dataset.src; // 获取当前点击的图片链接
       wx.previewImage({
         current: current, // 当前显示图片的链接，需要预览的图片链接列表是 imgs

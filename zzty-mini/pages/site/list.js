@@ -5,18 +5,23 @@ Page({
     tabCode: '01',
     list: [],
     zzah02: '',
-    tabCode: '01',
-    categoryList: [
-      { id: 1, name: '网球场', code: '01', icon: '../../images/home/美味餐饮.png' },
-      { id: 2, name: '匹克球场', code: '02', icon: '../../images/home/美味餐饮.png' },
-      { id: 3, name: '体能室', code: '03', icon: '../../images/home/美味餐饮.png' },
-      { id: 4, name: '团建活动', code: '04', icon: '../../images/home/美味餐饮.png' },
-      { id: 5, name: '农场研学', code: '05', icon: '../../images/home/美味餐饮.png' },
-    ],
+    categoryList: [],
   },
 
   onLoad(options) {
-    this.getList();
+    Promise.all([getDict('xcx_cdyylx')])
+      .then(([resYy]) => {
+        this.setData({
+          categoryList: resYy || [],
+          tabIndex: 0,
+          tabCode: resYy ? resYy[0].code : '01',
+        });
+        this.getList();
+      })
+      .catch(err => {
+        console.log('字典加载异常', err);
+        this.getList();
+      });
   },
   getList() {
     zzahListApi(0, this.data.tabCode, this.data.zzah02).then(res => {

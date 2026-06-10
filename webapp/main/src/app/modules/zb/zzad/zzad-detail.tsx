@@ -40,7 +40,9 @@ export const ZzadDetail = (props: { data: any }) => {
   return (
     <>
       <Descriptions>
-        <Descriptions.Item label="套餐分类"><DictionaryText dictionary="xmfl" value={data.zzad02} /></Descriptions.Item>
+        <Descriptions.Item label="套餐分类">
+          <DictionaryText dictionary="xmfl" value={data.zzad02} />
+        </Descriptions.Item>
         <Descriptions.Item label="套餐主题">{data.zzad03}</Descriptions.Item>
         <Descriptions.Item label="坐标x">{data.zzad04}</Descriptions.Item>
         <Descriptions.Item label="坐标y">{data.zzad05}</Descriptions.Item>
@@ -48,9 +50,15 @@ export const ZzadDetail = (props: { data: any }) => {
         <Descriptions.Item label="适合人数">{data.zzad07}</Descriptions.Item>
         <Descriptions.Item label="时长">{data.zzad08}</Descriptions.Item>
         <Descriptions.Item label="价格">{data.zzad09}</Descriptions.Item>
-        <Descriptions.Item label="流程安排" span={3}>{data.zzad10}</Descriptions.Item>
-        <Descriptions.Item label="服务说明" span={3}>{data.zzad11}</Descriptions.Item>
-        <Descriptions.Item label="注意事项" span={3}>{data.zzad12}</Descriptions.Item>
+        <Descriptions.Item label="流程安排" span={3}>
+          {data.zzad10}
+        </Descriptions.Item>
+        <Descriptions.Item label="服务说明" span={3}>
+          {data.zzad11}
+        </Descriptions.Item>
+        <Descriptions.Item label="注意事项" span={3}>
+          {data.zzad12}
+        </Descriptions.Item>
         <Descriptions.Item label="图片">
           <UploadFieldImage value={data.zzad13} height={50} />
         </Descriptions.Item>
@@ -59,11 +67,11 @@ export const ZzadDetail = (props: { data: any }) => {
         </Descriptions.Item>
       </Descriptions>
       <Divider orientation="left" plain>
-        视频集
+        视频集（小程序详情顶部显示）
       </Divider>
       <Upload tableName="zzadVideo" tableId={data.zzad01} showFileName readonly />
       <Divider orientation="left" plain>
-        图片集
+        图片集（小程序详情顶部显示）
       </Divider>
       <Upload tableName="zzadImage" tableId={data.zzad01} showFileName readonly />
       <Divider orientation="left" plain>

@@ -98,9 +98,9 @@ public class ZzabService {
      * @return 课程列表
      */
     @Transactional(readOnly = true)
-    public List getList(String zzab02, String zzab03) {
-        String sql = "select * from zzab where zzab12=true and zzab02=? and zzab03=? order by zzab01 desc";
-        return jdbcTemplateP.queryForList(sql, zzab02, zzab03);
+    public List getList(String zzab02, String zzab03, String zzab04) {
+        String sql = "select * from zzab where zzab12=true and zzab02=? and zzab03=? and zzab04 like ? order by zzab01 desc";
+        return jdbcTemplateP.queryForList(sql, zzab02, zzab03, "%" + zzab04 + "%");
     }
 
     @Transactional(readOnly = true)

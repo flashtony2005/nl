@@ -234,8 +234,12 @@ public class WebResource {
      */
     @Operation(summary = "课程列表")
     @GetMapping("/zzabList/{zzab02}/{zzab03}")
-    public ResponseEntity<List<Map>> zzabList(@PathVariable String zzab02, @PathVariable String zzab03) {
-        return new ResponseEntity<>(zzabService.getList(zzab02, zzab03), HttpStatus.OK);
+    public ResponseEntity<List<Map>> zzabList(
+        @PathVariable String zzab02,
+        @PathVariable String zzab03,
+        @RequestParam(required = false) String zzab04
+    ) {
+        return new ResponseEntity<>(zzabService.getList(zzab02, zzab03, zzab04), HttpStatus.OK);
     }
 
     /**

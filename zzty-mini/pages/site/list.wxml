@@ -23,7 +23,7 @@
     </view>
   </view>
   <view class="tab-bar">
-    <view wx:for="{{categoryList}}" wx:key="id" wx:for-index="index" class="tab-item {{tabIndex==index?'active':''}}" data-code="{{item.code}}" bindtap="selectCategory" data-index="{{index}}">{{item.name}}</view> 
+    <view wx:for="{{categoryList}}" wx:key="id" wx:for-index="index" class="tab-bar-item {{tabIndex==index?'active':''}}" data-code="{{item.code}}" bindtap="selectCategory" data-index="{{index}}">{{item.name}}</view> 
   </view> 
 
   <!-- 场地列表 -->
@@ -33,13 +33,13 @@
       <image class="site-img" src="{{item.img}}" mode="aspectFill"></image>
       <!-- 场地信息 -->
       <view class="site-info">
-        <view class="site-title">{{item.title}}</view>
-        <!-- 地址/标签行 -->
-        <view class="info-row address-row" wx:if="{{item.address}}">
-          <text>地址：{{item.address}}</text>
+        <view class="site-title ellipsis-2">{{item.title}}</view>
+        <view class="info-row tag-row" style="border:0;margin:0;padding:0;" wx:if="{{item.tags}}">
+          <view class="tag-item" wx:for="{{item.tags}}" wx:if="{{item}}" wx:key="*this">{{item}}</view>
         </view>
-        <view class="info-row tag-row" wx:if="{{item.tags}}">
-          <view class="tag-item" wx:for="{{item.tags}}" wx:key="*this">{{item}}</view>
+        <!-- 地址 -->
+        <view class="info-row address-row ellipsis-2" wx:if="{{item.address}}">
+          <text>地址：{{item.address}}</text>
         </view>
         <!-- 价格 -->
         <view class="price-row" wx:if="{{item.price}}">

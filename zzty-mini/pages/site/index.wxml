@@ -21,11 +21,7 @@
     <view class="search-icon" bindtap="doSearch">
       <image src="../../images/search.png" mode="aspectFit"></image>
     </view>
-  </view>
-  <view class="tab-bar">
-    <view wx:for="{{categoryList}}" wx:key="id" wx:for-index="index" class="tab-item {{tabIndex==index?'active':''}}" data-code="{{item.code}}" bindtap="selectCategory" data-index="{{index}}">{{item.name}}</view> 
   </view> 
-
   <!-- 场地列表 -->
   <view class="site-list" wx:if="{{list && list.length>0}}">
     <view class="site-card" wx:for="{{list}}" wx:key="id" bindtap="goSiteDetail" data-id="{{item.zzah01}}">
@@ -34,9 +30,9 @@
       <!-- 场地信息 -->
       <view class="site-info">
         <view class="site-title ellipsis-2">{{item.zzah02 || ''}}</view>
-        <!-- 地址/标签行 -->
-        <view class="info-row tag-row">
-          <view class="tag-item" wx:if="{{item.zzah14}}"><dictionary-text dictionary="zzah_zzah14" id-field="code" text-field="name" value="{{item.zzah14 || ''}}" /></view> 
+        <!-- 标签行 -->
+        <view class="info-row tag-row" style="border:0;margin:0;padding:0;" wx:if="{{item.zzah14}}">
+          <view class="tag-item"><dictionary-text dictionary="zzah_zzah14" id-field="code" text-field="name" value="{{item.zzah14 || ''}}" /></view> 
         </view>
         <view class="info-row address-row">
           <text>地址：{{item.zzah05 || ''}}</text>

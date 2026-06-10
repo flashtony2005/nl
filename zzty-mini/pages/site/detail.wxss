@@ -2,10 +2,7 @@ page {
   background: #f5f5f5;
   font-size: 28rpx;
   padding-bottom: 120rpx;
-}
-.page{
-  padding:20rpx;
-}
+} 
 /* 顶部大图 */
 .banner {
   width: 100%;
@@ -22,7 +19,7 @@ page {
   margin: 20rpx 0; 
   border-radius: 20rpx;
   box-shadow: rgb(211, 207, 230) 0px 0px 5px;
-  padding: 30rpx;
+  padding: 20rpx;
   position: relative;
   z-index: 2;
 }
@@ -64,9 +61,9 @@ page {
   color: #666;
 }
 .action-icon {
-  width: 60rpx;
-  height: 60rpx;
-  margin-bottom: 6rpx;
+  width: 50rpx;
+  height: 50rpx;
+  margin-bottom: 10rpx;
   border-radius: 50%;
 }
 .site-desc {
@@ -82,7 +79,7 @@ page {
   padding: 24rpx;
 }
 .time-title {
-  font-size: 32rpx;
+  font-size: 30rpx;
   font-weight: bold;
   color: #000;
   margin-bottom: 12rpx;
@@ -134,52 +131,4 @@ page {
   color: #333;
   line-height: 1.6;
 }
-
-/* 底部预约按钮 */
-.footer-bar {
-  position: fixed;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  background: #fff;
-  padding: 20rpx;
-  box-sizing: border-box;
-}
-.book-btn {
-  width: 100%;
-  height: 80rpx;
-  line-height: 80rpx;
-  text-align: center;
-  background: #007aff;
-  color: #fff;
-  font-size: 30rpx;
-  border-radius: 40rpx;
-}
-
-.outer{
-  display: flex;
-  justify-content: space-evenly;
-  left:0;
-  right:0;
-  background: #fff;
-  border-radius: none;
-  padding: 20rpx 0;
-}
-.totop{
-  position: fixed;
-  display: flex;
-  justify-content: space-between;
-  top:0;
-  left:0;
-  right:0;
-  background: #fff;
-  border-radius: none;
-  padding:20rpx 40rpx;
-  margin:0 20rpx;
-}
-.selected{
-  /* border-bottom: 4rpx solid #776af3; */
-  font-size: 32rpx;
-   color: #333333;
-  padding-bottom:10rpx;
-}
+ 

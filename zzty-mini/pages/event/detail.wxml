@@ -1,6 +1,6 @@
 <view class="page">
   <!-- 顶部大图 -->
-  <view class="banner">
+  <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
     <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
   </view>
 
@@ -56,6 +56,6 @@
 
   <!-- 底部固定预约按钮 -->
   <view class="footer-bar">
-    <view class="book-btn" bindtap="contact">立即咨询</view>
+    <view class="footer-bar-btn" bindtap="contact">立即咨询</view>
   </view>
 </view>

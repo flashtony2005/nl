@@ -102,7 +102,7 @@ export const zzaaListApi = (limit, zzaa03) => {
   return request.get(`${exUrl}/zzaaList/${limit || 0}?zzaa03=${zzaa03 || '0'}`);
 };
 export const zzahListApi = (limit, code, zzah02) => {
-  return request.get(`${exUrl}/zzahList/${limit || 0}?code=${code || '01'}&zzah02=${zzah02 || ''}`);
+  return request.get(`${exUrl}/zzahList/${limit || 0}?code=${code || ''}&zzah02=${zzah02 || ''}`);
 };
 export const zzaeListApi = (limit, code, zzae03) => {
   return request.get(`${exUrl}/zzaeList/${limit || 0}?code=${code || '01'}&zzae03=${zzae03 || ''}`);
@@ -134,8 +134,8 @@ export const zzahApi = id => {
 export const zzaiApi = id => {
   return request.get(`${exUrl}/zzai/${id}`);
 };
-export const zzabListApi = (zzab02, zzab03) => {
-  return request.get(`${exUrl}/zzabList/${zzab02}/${zzab03}`);
+export const zzabListApi = (zzab02, zzab03, zzab04) => {
+  return request.get(`${exUrl}/zzabList/${zzab02}/${zzab03}?zzab04=${zzab04 || ''}`);
 };
 export const zzacListApi = (limit, zzac03) => {
   return request.get(`${exUrl}/zzacList/${limit}?zzac03=${zzac03}`);

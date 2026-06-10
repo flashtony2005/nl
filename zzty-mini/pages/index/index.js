@@ -68,7 +68,7 @@ Page({
     zzaaListApi(10, zzaa03).then(res => {
       if (res) {
         let album = [];
-        console.log(res);
+        //console.log(res);
         for (let i = 0; i < res.length; i++) {
           if (res[i].zzaa09 == 'video') {
             album.push({
@@ -93,10 +93,10 @@ Page({
             });
           }
         }
-        console.log(album);
+        // console.log(album);
         this.data['main_' + zzaa03] = album;
         this.setData(this.data);
-        console.log(this.data);
+        //  console.log(this.data);
       }
     });
   },
@@ -112,7 +112,7 @@ Page({
           }
           tabList.push(res[i]);
         }
-        console.log(tabList);
+        // console.log(tabList);
         this.setData({
           tabList,
           currentList: tabList[0]?.list || [],
@@ -162,7 +162,7 @@ Page({
   // 页面跳转（通用方法）
   goPage(e) {
     let menu = e.currentTarget.dataset.menu;
-    console.log(menu);
+    // console.log(menu);
     if (menu.isTab) {
       let params = getUrlParams(menu.path);
       if (params) {

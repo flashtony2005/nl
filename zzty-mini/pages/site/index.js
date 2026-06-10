@@ -2,7 +2,6 @@ import { getDict, zzahListApi, filethumbpath } from '../../api/api';
 Page({
   data: {
     tabIndex: 0,
-    tabCode: '01',
     list: [],
     zzah02: '',
   },
@@ -11,7 +10,7 @@ Page({
     this.getList();
   },
   getList() {
-    zzahListApi(0, this.data.tabCode, this.data.zzah02).then(res => {
+    zzahListApi(0, '', this.data.zzah02).then(res => {
       if (res) {
         console.log(res);
         if (res && res.length > 0) {
@@ -42,34 +41,11 @@ Page({
     this.getList();
   },
 
-  // 选择分类
-  selectCategory(e) {
-    const index = e.currentTarget.dataset.index;
-    const code = e.currentTarget.dataset.code;
-    console.log('index', index + ',' + code);
-    this.setData({
-      tabIndex: parseInt(index),
-      tabCode: code,
-    });
-    this.getList();
-  },
-
   // 跳转到场地详情
   goSiteDetail(e) {
     const id = e.currentTarget.dataset.id;
     console.log(id);
     wx.navigateTo({ url: `/pages/site/detail?id=${id}` });
   },
-  onShow() {
-    let active = wx.getStorageSync('site_tab');
-    if (active && active !== '') {
-      const index = this.data.categoryList.findIndex(item => item.code == active);
-      this.setData({
-        tabIndex: index,
-        tabCode: active,
-      });
-      this.getList();
-      wx.removeStorageSync('site_tab'); //用完删除，防止缓存遗留
-    }
-  },
+  onShow() {},
 });

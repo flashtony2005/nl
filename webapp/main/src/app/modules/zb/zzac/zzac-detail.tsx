@@ -68,11 +68,11 @@ export const ZzacDetail = (props: { data: any }) => {
         </Descriptions.Item>
       </Descriptions>
       <Divider orientation="left" plain>
-        视频集
+        视频集（小程序详情顶部显示）
       </Divider>
       <Upload tableName="zzacVideo" tableId={data.zzac01} showFileName readonly />
       <Divider orientation="left" plain>
-        图片集
+        图片集（小程序详情顶部显示）
       </Divider>
       <Upload tableName="zzacImage" tableId={data.zzac01} showFileName readonly />
       <Divider orientation="left" plain>

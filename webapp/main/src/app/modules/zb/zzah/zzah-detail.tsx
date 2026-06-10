@@ -18,11 +18,21 @@ export const ZzahDetail = (props: { data: any }) => {
         <Descriptions.Item label="坐标y">{data.zzah04}</Descriptions.Item>
         <Descriptions.Item label="地址">{data.zzah05}</Descriptions.Item>
         <Descriptions.Item label="联系电话">{data.zzah13}</Descriptions.Item>
-        <Descriptions.Item label="内容" span={3}>{data.zzah06}</Descriptions.Item>
-        <Descriptions.Item label="开放时间" span={3}>{data.zzah07}</Descriptions.Item>
-        <Descriptions.Item label="场地介绍" span={3}>{data.zzah08}</Descriptions.Item>
-        <Descriptions.Item label="收费标准" span={3}>{data.zzah09}</Descriptions.Item>
-        <Descriptions.Item label="注意事项" span={3}>{data.zzah10}</Descriptions.Item>
+        <Descriptions.Item label="内容" span={3}>
+          {data.zzah06}
+        </Descriptions.Item>
+        <Descriptions.Item label="开放时间" span={3}>
+          {data.zzah07}
+        </Descriptions.Item>
+        <Descriptions.Item label="场地介绍" span={3}>
+          {data.zzah08}
+        </Descriptions.Item>
+        <Descriptions.Item label="收费标准" span={3}>
+          {data.zzah09}
+        </Descriptions.Item>
+        <Descriptions.Item label="注意事项" span={3}>
+          {data.zzah10}
+        </Descriptions.Item>
         <Descriptions.Item label="封面图">
           <UploadFieldImage value={data.zzah11} height={50} />
         </Descriptions.Item>
@@ -31,11 +41,11 @@ export const ZzahDetail = (props: { data: any }) => {
         </Descriptions.Item>
       </Descriptions>
       <Divider orientation="left" plain>
-        视频集
+        视频集（小程序详情顶部显示）
       </Divider>
       <Upload tableName="zzahVideo" tableId={data.zzah01} showFileName readonly />
       <Divider orientation="left" plain>
-        图片集
+        图片集（小程序详情顶部显示）
       </Divider>
       <Upload tableName="zzahImage" tableId={data.zzah01} showFileName readonly />
     </>

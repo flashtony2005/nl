@@ -8,14 +8,31 @@ Page({
     kclb: [],
     zzab02: '0',
     zzab03: '0',
+    zzab04: '',
     tabIndex: 0,
     subTabIndex: 0,
     list: [],
   },
 
+  // 搜索输入
+  onSearchInput(e) {
+    console.log('搜索关键词：', e.detail.value);
+    this.setData({ zzab04: e.detail.value });
+  },
+
+  // 清空搜索
+  clearSearch() {
+    this.setData({
+      zzab04: '',
+      // list: [] // 如果你想清空时清空列表，打开这句
+    });
+  },
+  // 执行搜索
+  doSearch() {
+    this.getList();
+  },
   // 新增Tab切换方法
   switchTab(e) {
-    console.log(e);
     this.setData({
       tabIndex: parseInt(e.currentTarget.dataset.index),
       zzab02: e.currentTarget.dataset.code,
@@ -24,7 +41,6 @@ Page({
     this.getList();
   },
   switchSubTab(e) {
-    console.log(e);
     this.setData({
       subTabIndex: parseInt(e.currentTarget.dataset.index),
       zzab03: e.currentTarget.dataset.code,
@@ -34,7 +50,7 @@ Page({
   // 页面跳转（通用方法）
   goCourseDetail(e) {
     let id = e.currentTarget.dataset.id;
-    console.log('id:' + id);
+    // console.log('id:' + id);
     wx.navigateTo({
       url: '/pages/course/detail?id=' + id,
     });
@@ -46,8 +62,6 @@ Page({
   onLoad(options) {
     Promise.all([getDict('kcyylx'), getDict('kclb')])
       .then(([resYy, resLb]) => {
-        console.log(resYy);
-        console.log(resLb);
         this.setData({
           kcyylx: resYy || [],
           kclb: resLb || [],
@@ -64,9 +78,8 @@ Page({
       });
   },
   getList() {
-    zzabListApi(this.data.zzab02, this.data.zzab03).then(res => {
+    zzabListApi(this.data.zzab02, this.data.zzab03, this.data.zzab04).then(res => {
       if (res) {
-        console.log(res);
         if (res && res.length > 0) {
           for (let i = 0; i < res.length; i++) {
             const realPath = (res[i].zzab11 || '').replace(/\\/g, '/');

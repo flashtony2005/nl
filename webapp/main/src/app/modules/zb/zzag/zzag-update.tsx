@@ -209,7 +209,13 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
               <Form.Item label="坐标y">{data.zzag04}</Form.Item>
             </Col>
             <Col xs={12}>
-              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="地址" name="zzag05" rules={[{ max: 200, message: '超出地址的字数:200!' }]}>
+              <Form.Item
+                labelCol={{ span: 3 }}
+                wrapperCol={{ span: 21 }}
+                label="地址"
+                name="zzag05"
+                rules={[{ max: 200, message: '超出地址的字数:200!' }]}
+              >
                 <Input
                   suffix={
                     <Button type="primary" onClick={() => showMap(data.zzag03, data.zzag04)}>
@@ -277,13 +283,13 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
       </div>
 
       <Divider orientation="left" plain>
-        视频集
+        视频集（小程序详情顶部显示）
       </Divider>
       <div>
         <Upload ref={uploadVideo} tableName="zzagVideo" tableId={data.zzag01} showFileName />
       </div>
       <Divider orientation="left" plain>
-        图片集
+        图片集（小程序详情顶部显示）
       </Divider>
       <div>
         <Upload ref={upload} tableName="zzagImage" tableId={data.zzag01} showFileName />

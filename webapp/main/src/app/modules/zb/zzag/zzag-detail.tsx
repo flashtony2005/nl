@@ -51,9 +51,15 @@ export const ZzagDetail = (props: { data: any }) => {
         <Descriptions.Item label="活动结束日期" span={3}>
           <DateFormat value={data.zzag07} />
         </Descriptions.Item>
-        <Descriptions.Item label="详情介绍" span={3}>{data.zzag08}</Descriptions.Item>
-        <Descriptions.Item label="成绩查询" span={3}>{data.zzag09}</Descriptions.Item>
-        <Descriptions.Item label="往期精彩" span={3}>{data.zzag10}</Descriptions.Item>
+        <Descriptions.Item label="详情介绍" span={3}>
+          {data.zzag08}
+        </Descriptions.Item>
+        <Descriptions.Item label="成绩查询" span={3}>
+          {data.zzag09}
+        </Descriptions.Item>
+        <Descriptions.Item label="往期精彩" span={3}>
+          {data.zzag10}
+        </Descriptions.Item>
         <Descriptions.Item label="图片">
           <UploadFieldImage value={data.zzag11} height={50} />
         </Descriptions.Item>
@@ -62,11 +68,11 @@ export const ZzagDetail = (props: { data: any }) => {
         </Descriptions.Item>
       </Descriptions>
       <Divider orientation="left" plain>
-        视频集
+        视频集（小程序详情顶部显示）
       </Divider>
       <Upload tableName="zzagVideo" tableId={data.zzag01} showFileName readonly />
       <Divider orientation="left" plain>
-        图片集
+        图片集（小程序详情顶部显示）
       </Divider>
       <Upload tableName="zzagImage" tableId={data.zzag01} showFileName readonly />
       <Divider orientation="left" plain>

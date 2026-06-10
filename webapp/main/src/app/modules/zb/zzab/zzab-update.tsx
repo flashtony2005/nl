@@ -17,27 +17,31 @@ const columns = [
   {
     title: '规格名称',
     dataIndex: 'zzabSpec07',
+    required: true,
   },
   {
     title: '课程价格',
     dataIndex: 'zzabSpec03',
     required: true,
-    width: 100,
+    width: 140,
   },
   {
     title: '课程节数',
     dataIndex: 'zzabSpec04',
-    width: 100,
+    width: 140,
+    required: true,
   },
   {
     title: '单节时长',
     dataIndex: 'zzabSpec05',
     width: 140,
+    required: true,
   },
   {
     title: '时长单位',
     dataIndex: 'zzabSpec06',
     width: 140,
+    required: true,
   },
   {
     title: '价格显示',
@@ -251,13 +255,13 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
         </Form>
       </div>
       <Divider orientation="left" plain>
-        视频集
+        视频集（小程序详情顶部显示）
       </Divider>
       <div>
         <Upload ref={uploadVideo} tableName="zzabVideo" tableId={data.zzab01} showFileName />
       </div>
       <Divider orientation="left" plain>
-        图片集
+        图片集（小程序详情顶部显示）
       </Divider>
       <div>
         <Upload ref={upload} tableName="zzabImage" tableId={data.zzab01} showFileName />

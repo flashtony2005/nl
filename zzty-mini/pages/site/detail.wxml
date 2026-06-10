@@ -1,6 +1,6 @@
 <view class="page">
-  <!-- 顶部大图 -->
-  <view class="banner">
+  <!-- 顶部大图 --> 
+  <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
     <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
   </view>
 
@@ -10,7 +10,6 @@
       <view class="title-left">
         <view class="site-title">{{zzah.zzah02 || ''}}</view>
         <view class="site-address" wx:if="{{zzah && zzah.zzah14}}"><dictionary-text dictionary="zzah_zzah14" id-field="code" text-field="name" value="{{zzah.zzah14 || ''}}" /></view>
-        <view class="site-address">地址：{{zzah.zzah05 || ''}}</view>
       </view>
       <view class="action-btns">
         <view class="action-btn" bindtap="goNav">
@@ -23,9 +22,10 @@
         </view>
       </view>
     </view>
+    <view class="site-address">地址：{{zzah.zzah05 || ''}}</view>
 
     <!-- 简介 -->
-    <view class="site-desc">{{zzah.zzah06 || ''}}</view>
+    <view class="site-desc" style="margin-top:40rpx">{{zzah.zzah06 || ''}}</view>
     <!-- 开放时间 -->
     <view class="time-block">
       <view class="time-title">开放时间</view>
@@ -63,6 +63,6 @@
 
   <!-- 底部固定预约按钮 -->
   <view class="footer-bar">
-    <view class="book-btn" bindtap="contact">立即咨询</view>
+    <view class="footer-bar-btn" bindtap="contact">立即咨询</view>
   </view>
 </view>

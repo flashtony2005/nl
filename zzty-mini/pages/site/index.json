@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "场地列表",
+  "navigationBarTitleText": "场地建设列表",
   "usingComponents": {
     "dictionary-text": "/cmpts/public/dictionary/dictionary-text"
   }

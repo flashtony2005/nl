@@ -1,6 +1,6 @@
 <view class="page">
   <!-- 顶部轮播图 -->
-  <view class="banner">
+  <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
     <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
   </view>
 
@@ -10,9 +10,9 @@
       <view class="course-title">{{zzab.zzab02 || ''}}</view>
       <view class="course-tag" wx:if="{{zzab && zzab.zzab03}}"><dictionary-text dictionary="kclb" id-field="code" text-field="name" value="{{zzab && zzab.zzab03 || ''}}" /></view>
     </view>
-    <view class="contact-btn" bindtap="contact">
+    <view class="action-btn" bindtap="contact">
       <!-- 此处后续替换为 电话图标 src 即可 -->
-      <image class="contact-icon" src="{{phoneImage}}"></image>
+      <image class="action-icon" src="{{phoneImage}}"></image>
       <text>联系我们</text>
     </view>
   </view>
@@ -85,6 +85,6 @@
 
   <!-- 底部固定栏：立即咨询 -->
   <view class="footer-bar">
-    <view class="buy-btn" bindtap="contact">立即咨询</view>
+    <view class="footer-bar-btn" bindtap="contact">立即咨询</view>
   </view>
 </view>

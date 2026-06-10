@@ -55,15 +55,15 @@ public class ZzahService {
         list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%", code);*/
 
         Map<String, Object> map = Map.of("01", "网球课", "02", "匹克球", "03", "体能训练", "04", "团建活动", "05", "农场研学");
-        String codeName = map.get(code).toString();
+        String codeName = map.get(code) != null ? map.get(code).toString() : "";
         if ("01".equals(code) || "02".equals(code) || "03".equals(code)) { //网球场地、匹克球场、体能室
             String sql =
-                "select ab.zzab01 as id,ab.zzab04 as name,concat('" +
+                "select ah.zzah01 as id,ah.zzah02 as name,concat('" +
                 codeName +
-                "',',',ab.zzab05) as tags," +
-                "ab.zzab08 as price,ah.zzah11 as img,ah.zzah02 as title,ah.zzah05 as address,'/pages/course/detail' as url " +
-                "from zzab ab join zzab_zzah zz on zz.zzab01=ab.zzab01 join zzah ah on ah.zzah01=zz.zzah01 " +
-                "where ab.zzab12=true and ah.zzah12=true  and ah.zzah02 like ? and ab.zzab02=? order by zz.order_num asc";
+                "',',') as tags," +
+                "'' as price,ah.zzah11 as img,ah.zzah02 as title,ah.zzah05 as address,'/pages/site/detail' as url " +
+                "from zzah ah  " +
+                "where ah.zzah12=true  and ah.zzah02 like ? and ah.zzah14=? order by ah.zzah01 desc";
             list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%", code);
         } else if ("04".equals(code)) { //团建活动
             String sql =
@@ -82,6 +82,9 @@ public class ZzahService {
                 "ac.zzac08 as price,ah.zzah11 as img,ah.zzah02 as title,ah.zzah05 as address ,'/pages/study/detail' as url " +
                 "from zzac ac join zzac_zzah zz on zz.zzac01=ac.zzac01 join zzah ah on ah.zzah01=zz.zzah01 " +
                 "where ac.zzac13=true and ah.zzah12=true  and ah.zzah02 like ? order by zz.order_num asc";
+            list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%");
+        } else { //场地
+            String sql = "select ah.* from zzah ah  " + "where ah.zzah12=true  and ah.zzah02 like ? order by ah.zzah01 desc";
             list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%");
         }
         return list;

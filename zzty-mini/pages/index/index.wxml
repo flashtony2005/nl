@@ -56,7 +56,7 @@
       <!-- Tab切换  -->
       <view class="tab-bar">
         <view 
-          class="tab-item {{currentTabIndex == index ? 'active' : ''}}" 
+          class="tab-bar-item {{currentTabIndex == index ? 'active' : ''}}" 
           wx:for="{{tabList}}" 
           wx:key="code"
           bindtap="switchTab" 

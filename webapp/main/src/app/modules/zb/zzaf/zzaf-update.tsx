@@ -91,7 +91,13 @@ export const ZzafUpdateDialog = (props: RouteComponentProps<any>) => {
               </Form.Item>
             </Col>
             <Col xs={12}>
-              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="相关介绍" name="zzaf03" rules={[{ max: 200, message: '超出相关介绍的字数:200!' }]}>
+              <Form.Item
+                labelCol={{ span: 3 }}
+                wrapperCol={{ span: 21 }}
+                label="相关介绍"
+                name="zzaf03"
+                rules={[{ max: 200, message: '超出相关介绍的字数:200!' }]}
+              >
                 <Input.TextArea rows={5} />
               </Form.Item>
             </Col>
@@ -109,13 +115,13 @@ export const ZzafUpdateDialog = (props: RouteComponentProps<any>) => {
         </Form>
       </div>
       <Divider orientation="left" plain>
-        视频集
+        视频集（小程序详情顶部显示）
       </Divider>
       <div>
         <Upload ref={uploadVideo} tableName="zzafVideo" tableId={data.zzaf01} showFileName />
       </div>
       <Divider orientation="left" plain>
-        图片集
+        图片集（小程序详情顶部显示）
       </Divider>
       <div>
         <Upload ref={upload} tableName="zzafImage" tableId={data.zzaf01} showFileName />

@@ -1,6 +1,8 @@
 <view class="page">
-  <!-- 顶部大图 -->
+  <!-- 顶部大图 --> 
+  <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
     <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
+  </view>
 
   <!-- 信息卡片 -->
   <view class="info-card" >
@@ -25,5 +27,5 @@
 </view>
   <!-- 底部固定预约按钮 -->
   <view class="footer-bar">
-    <view class="book-btn" bindtap="toBuy">前往购买</view>
+    <view class="footer-bar-btn" bindtap="toBuy">前往购买</view>
   </view>

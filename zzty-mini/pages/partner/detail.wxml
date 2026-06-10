@@ -1,4 +1,8 @@
 <view class="page">
+  <!-- 顶部大图 --> 
+  <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
+    <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
+  </view>
   <!-- 标题+简介+联系客服 -->
   <view class="info-card">
     <view class="header">
@@ -50,6 +54,6 @@
     </view>
   </view>
   <view class="footer-bar" wx:if="{{zzae.zzae14}}">
-    <view class="book-btn" bindtap="goMiniProgram">发起活动</view>
+    <view class="footer-bar-btn" bindtap="goMiniProgram">发起活动</view>
   </view>
 </view>

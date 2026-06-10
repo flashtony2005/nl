@@ -24,7 +24,7 @@
   </view>
   <!-- 分类Tab栏 -->
   <view class="tab-bar">
-    <view wx:for="{{tabList}}" wx:key="code" wx:for-index="index" class="tab-item {{tabIndex==index?'active':''}}" bindtap="switchTab" data-index="{{index}}" data-code="{{item.code}}">{{item.text}}</view>
+    <view wx:for="{{tabList}}" wx:key="code" wx:for-index="index" class="tab-bar-item {{tabIndex==index?'active':''}}" bindtap="switchTab" data-index="{{index}}" data-code="{{item.code}}">{{item.text}}</view>
   </view>
 
   <!-- 搭子列表 -->

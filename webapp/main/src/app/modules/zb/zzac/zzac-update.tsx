@@ -305,13 +305,13 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
       </div>
 
       <Divider orientation="left" plain>
-        视频集
+        视频集（小程序详情顶部显示）
       </Divider>
       <div>
         <Upload ref={uploadVideo} tableName="zzacVideo" tableId={data.zzac01} showFileName />
       </div>
       <Divider orientation="left" plain>
-        图片集
+        图片集（小程序详情顶部显示）
       </Divider>
       <div>
         <Upload ref={upload} tableName="zzacImage" tableId={data.zzac01} showFileName />
