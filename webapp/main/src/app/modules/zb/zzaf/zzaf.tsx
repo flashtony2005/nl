@@ -33,6 +33,10 @@ export const Zzaf = (props: RouteComponentProps<any>) => {
         ),
       },
       {
+        title: 'ID',
+        dataIndex: 'zzaf01',
+      },
+      {
         title: '联系方式',
         dataIndex: 'zzaf02',
       },

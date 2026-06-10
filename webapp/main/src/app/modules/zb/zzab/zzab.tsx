@@ -33,6 +33,10 @@ export const Zzab = (props: RouteComponentProps<any>) => {
         ),
       },
       {
+        title: 'ID',
+        dataIndex: 'zzab01',
+      },
+      {
         title: '类型',
         dataIndex: 'zzab02',
         config: { type: 'select', data: { dictionary: 'kcyylx' } },

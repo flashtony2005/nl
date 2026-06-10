@@ -33,6 +33,10 @@ export const Zzah = (props: RouteComponentProps<any>) => {
         ),
       },
       {
+        title: 'ID',
+        dataIndex: 'zzah01',
+      },
+      {
         title: '标题',
         dataIndex: 'zzah02',
       },
