@@ -33,10 +33,6 @@ export const Zzaa = (props: RouteComponentProps<any>) => {
         ),
       },
       {
-        title: 'ID',
-        dataIndex: 'zzaa01',
-      },
-      {
         title: '标题',
         dataIndex: 'zzaa02',
       },
@@ -67,6 +63,10 @@ export const Zzaa = (props: RouteComponentProps<any>) => {
         title: '状态',
         dataIndex: 'zzaa08',
         config: { type: 'state' },
+      },
+      {
+        title: 'ID',
+        dataIndex: 'zzaa01',
       },
     ],
     [props.match.url]

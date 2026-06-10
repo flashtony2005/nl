@@ -64,6 +64,7 @@ export const ZzaeDetail = (props: { data: any }) => {
         <Descriptions.Item label="状态">
           <StateText value={data.zzae13} />
         </Descriptions.Item>
+        <Descriptions.Item label="ID">{data.zzae01}</Descriptions.Item>
       </Descriptions>
       <Divider orientation="left" plain>
         视频集（小程序详情顶部显示）

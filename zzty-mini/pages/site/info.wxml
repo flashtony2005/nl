@@ -1,0 +1,47 @@
+<view class="page">
+  <!-- 顶部大图 -->
+  <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
+    <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
+  </view>
+
+  <!-- 基础信息卡片 -->
+  <view class="info-card"  wx:if="{{zzaj.zzaj05 || zzaj.zzaj02}}">
+    <view class="title-row">
+      <view class="title-left">
+        <view class="site-title" wx:if="{{zzaj.zzaj02}}">{{zzaj.zzaj02 || ''}}</view>  
+        <view class="site-address" style="padding-top:10rpx;" wx:if="{{zzaj.zzaj05}}">地址：{{zzaj.zzaj05 || ''}}</view>
+      </view>
+      <view class="action-btns" wx:if="{{zzaj.zzaj03 && zzaj.zzaj04}}" >
+        <view class="action-btn" bindtap="goNav">
+          <image class="action-icon" src="{{addressImage}}" mode="aspectFit"></image>
+          <text>导航</text>
+        </view> 
+      </view>
+    </view> 
+  </view> 
+  <!-- 标签栏 -->
+  <view class="tab-card">
+    <view class=" {{scrollTop>450?'totop':'outer'}}">
+      <block wx:for="{{scrollViewTitle}}">
+        <view style="position: relative;" class="{{tabIdx==index?'selected':'normal'}}" data-index="{{index}}" bindtap="switchTab">{{item}}
+          <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIdx==index?'':'none'}}" src="{{select_line}}"></image>
+          <!-- <image mode="widthFix" style="width:30rpx;height: 40%;bottom: 20rpx;left: 22rpx;position: absolute; display: {{currentIndex==index?'':'none'}}" src="{{select_circle}}"></image> -->
+        </view>
+      </block> 
+    </view>
+   <!--  <view class="tab-hd">
+      <view class="tab-item {{tabIdx==0?'active':''}}" bindtap="switchTab" data-index="0">行程安排</view>
+      <view class="tab-item {{tabIdx==1?'active':''}}" bindtap="switchTab" data-index="1">亮点介绍</view>
+      <view class="tab-item {{tabIdx==2?'active':''}}" bindtap="switchTab" data-index="2">安全保障</view>
+    </view> -->
+    <view class="tab-bd">
+      <view class="tab-content" wx:if="{{tabIdx==0}}">
+        <rich-text nodes="{{zzaj06Data}}"></rich-text>
+      </view>
+      <view class="tab-content" wx:if="{{tabIdx==1}}">
+        <rich-text nodes="{{zzaj07Data}}"></rich-text>
+      </view>
+    </view>
+  </view>
+ 
+</view>

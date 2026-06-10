@@ -33,10 +33,6 @@ export const Zzae = (props: RouteComponentProps<any>) => {
         ),
       },
       {
-        title: 'ID',
-        dataIndex: 'zzae01',
-      },
-      {
         title: '运动类型',
         dataIndex: 'zzae02',
         config: { type: 'select', data: { dictionary: 'ydlx' } },
@@ -87,6 +83,10 @@ export const Zzae = (props: RouteComponentProps<any>) => {
         title: '状态',
         dataIndex: 'zzae13',
         config: { type: 'state' },
+      },
+      {
+        title: 'ID',
+        dataIndex: 'zzae01',
       },
     ],
     [props.match.url]

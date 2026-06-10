@@ -33,10 +33,6 @@ export const Zzac = (props: RouteComponentProps<any>) => {
         ),
       },
       {
-        title: 'ID',
-        dataIndex: 'zzac01',
-      },
-      {
         title: '项目分类',
         dataIndex: 'zzac02',
         config: { type: 'select', data: { dictionary: 'xmfl' } },
@@ -70,6 +66,10 @@ export const Zzac = (props: RouteComponentProps<any>) => {
         title: '状态',
         dataIndex: 'zzac13',
         config: { type: 'state' },
+      },
+      {
+        title: 'ID',
+        dataIndex: 'zzac01',
       },
     ],
     [props.match.url]

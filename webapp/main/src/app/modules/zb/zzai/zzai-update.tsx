@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
 import { Form, Input, InputNumber, DatePicker, Button, Modal } from 'antd';
-import {Row, Col} from 'reactstrap';
+import { Row, Col } from 'reactstrap';
 import { UpdateDialog, useTable, StateInput, Upload, DictionarySelecter } from 'react-infosys';
 import moment from 'moment';
 import { tableConfig } from './zzai';
@@ -18,24 +18,24 @@ export const ZzaiUpdateDialog = (props: RouteComponentProps<any>) => {
   const [form] = Form.useForm();
   const [data, setData] = useState<any>({});
   const { reload } = useTable(tableConfig);
-  const {get,update,onDialogClose,isNew} = useZzai();
+  const { get, update, onDialogClose, isNew } = useZzai();
   // const upload = useRef<any>();
   const [isModalVisible, setIsModalVisible] = useState<any>(false);
   const [loading, setLoading] = useState<any>(true);
   const material = useRef<any>();
 
-  useEffect(()=>{
+  useEffect(() => {
     if (isNew()) {
       setData({});
     } else {
-      get().then(res=>{
+      get().then(res => {
         setData(res.data);
         form.resetFields();
       });
     }
-  },[form, get, isNew]);
+  }, [form, get, isNew]);
 
-  const saveMethod = async ()=>{
+  const saveMethod = async () => {
     try {
       // if (!upload.current.isDone()) {
       //   return false;
@@ -44,10 +44,10 @@ export const ZzaiUpdateDialog = (props: RouteComponentProps<any>) => {
       await update({
         ...data,
         ...values,
-      //  file: upload.current.getData(),
+        //  file: upload.current.getData(),
       }).then(reload);
       return true;
-    }catch(e) {
+    } catch (e) {
       return false;
     }
   };
@@ -128,78 +128,84 @@ export const ZzaiUpdateDialog = (props: RouteComponentProps<any>) => {
   };
 
   return (
-    <UpdateDialog title="企业简介" onClose={onDialogClose} saveMethod={saveMethod} >
+    <UpdateDialog title="企业简介" onClose={onDialogClose} saveMethod={saveMethod}>
       <div>
-        <Form form={form} {...layout} initialValues={data} ><Row xs={2}>
-          <Col><Form.Item
-            label="企业名称"
-            name="zzai02"
-            rules={[
-                {max: 100, message: '超出企业名称的字数:100!'},
-            ]}
-          >
-            <Input />
-          </Form.Item></Col>
-          <Col>
-            <Form.Item label="坐标x">{data.zzai03}</Form.Item>
-          </Col>
-          <Col>
-            <Form.Item label="坐标y">{data.zzai04}</Form.Item>
-          </Col>
-          <Col xs={12}>
-            <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="地址" name="zzai05" rules={[{ max: 200, message: '超出地址的字数:200!' }]}>
-              <Input
-                suffix={
-                  <Button type="primary" onClick={() => showMap(data.zzai03, data.zzai04)}>
-                    选择位置
-                  </Button>
-                }
-              />
-            </Form.Item>
-          </Col>
-          <Modal
-            title={<div>位置{loading ? <span style={{ color: 'red', marginLeft: '10px' }}>(地图载入，请稍等)</span> : ''}</div>}
-            onCancel={() => setIsModalVisible(false)}
-            visible={isModalVisible}
-            onOk={coordOk}
-          >
-            <div id="allmap" style={{ height: '55vh', marginTop: '10px' }}></div>
-          </Modal>
-          <Col>
-            <Form.Item label="联系电话" name="zzai10" rules={[{ max: 200, message: '超出联系电话的字数:200!' }]}>
-              <Input />
-            </Form.Item>
-          </Col>
-          <Col xs={12}><Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }}
-            label="宣传标语"
-            name="zzai06"
-            rules={[
-                {max: 500, message: '超出宣传标语的字数:500!'},
-            ]}
-          >
-            <Input.TextArea rows={5} />
-          </Form.Item></Col>
-          <Col style={{ marginLeft: '140px', marginBottom: '10px' }}>
-            <Button type="primary" onClick={onMaterial}>
-              素材
-            </Button>
-          </Col>
-          <Col xs={12}>
-            <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="企业介绍" name="zzai07" rules={[]}>
-              <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzai" />
-            </Form.Item>
-          </Col>
-          <Col xs={12}>
-            <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="师资力量" name="zzai08" rules={[]}>
-              <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzai" />
-            </Form.Item>
-          </Col>
-          <Col xs={12}>
-            <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="荣誉资质" name="zzai09" rules={[]}>
-              <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzai" />
-            </Form.Item>
-          </Col>
-        </Row></Form>
+        <Form form={form} {...layout} initialValues={data}>
+          <Row xs={2}>
+            <Col>
+              <Form.Item label="企业名称" name="zzai02" rules={[{ max: 100, message: '超出企业名称的字数:100!' }]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="坐标x">{data.zzai03}</Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="坐标y">{data.zzai04}</Form.Item>
+            </Col>
+            <Col xs={12}>
+              <Form.Item
+                labelCol={{ span: 3 }}
+                wrapperCol={{ span: 21 }}
+                label="地址"
+                name="zzai05"
+                rules={[{ max: 200, message: '超出地址的字数:200!' }]}
+              >
+                <Input
+                  suffix={
+                    <Button type="primary" onClick={() => showMap(data.zzai03, data.zzai04)}>
+                      选择位置
+                    </Button>
+                  }
+                />
+              </Form.Item>
+            </Col>
+            <Modal
+              title={<div>位置{loading ? <span style={{ color: 'red', marginLeft: '10px' }}>(地图载入，请稍等)</span> : ''}</div>}
+              onCancel={() => setIsModalVisible(false)}
+              visible={isModalVisible}
+              onOk={coordOk}
+            >
+              <div id="allmap" style={{ height: '55vh', marginTop: '10px' }}></div>
+            </Modal>
+            <Col>
+              <Form.Item label="联系电话" name="zzai10" rules={[{ max: 50, message: '超出联系电话的字数:50!' }]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col xs={12}>
+              <Form.Item
+                labelCol={{ span: 3 }}
+                wrapperCol={{ span: 21 }}
+                label="宣传标语"
+                name="zzai06"
+                rules={[{ max: 500, message: '超出宣传标语的字数:500!' }]}
+              >
+                <Input.TextArea rows={5} />
+              </Form.Item>
+            </Col>
+            <Col style={{ marginLeft: '140px', marginBottom: '10px' }}>
+              <Button type="primary" onClick={onMaterial}>
+                素材
+              </Button>
+            </Col>
+            <Col xs={12}>
+              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="企业介绍" name="zzai07" rules={[]}>
+                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzai" />
+              </Form.Item>
+            </Col>
+            <Col xs={12}>
+              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="师资力量" name="zzai08" rules={[]}>
+                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzai" />
+              </Form.Item>
+            </Col>
+            <Col xs={12}>
+              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="荣誉资质" name="zzai09" rules={[]}>
+                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzai" />
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
       </div>
       {/* <div>
         <h5>附件</h5>
@@ -207,7 +213,7 @@ export const ZzaiUpdateDialog = (props: RouteComponentProps<any>) => {
       </div>*/}
       <Material ref={material} id={props.match.params.id} type="2" tableName="zzai" />
     </UpdateDialog>
-  )
+  );
 };
 
 export default ZzaiUpdateDialog;

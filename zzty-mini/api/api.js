@@ -134,6 +134,9 @@ export const zzahApi = id => {
 export const zzaiApi = id => {
   return request.get(`${exUrl}/zzai/${id}`);
 };
+export const zzajApi = id => {
+  return request.get(`${exUrl}/zzaj/${id}`);
+};
 export const zzabListApi = (zzab02, zzab03, zzab04) => {
   return request.get(`${exUrl}/zzabList/${zzab02}/${zzab03}?zzab04=${zzab04 || ''}`);
 };

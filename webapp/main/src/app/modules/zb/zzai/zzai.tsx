@@ -33,12 +33,12 @@ export const Zzai = (props: RouteComponentProps<any>) => {
         ),
       },
       {
-        title: 'ID',
-        dataIndex: 'zzai01',
-      },
-      {
         title: '企业名称',
         dataIndex: 'zzai02',
+      },
+      {
+        title: '联系电话',
+        dataIndex: 'zzai10',
       },
       {
         title: '坐标x',
@@ -67,6 +67,10 @@ export const Zzai = (props: RouteComponentProps<any>) => {
       {
         title: '荣誉资质',
         dataIndex: 'zzai09',
+      },
+      {
+        title: 'ID',
+        dataIndex: 'zzai01',
       },
     ],
     [props.match.url]

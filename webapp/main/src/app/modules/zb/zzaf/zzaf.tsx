@@ -33,10 +33,6 @@ export const Zzaf = (props: RouteComponentProps<any>) => {
         ),
       },
       {
-        title: 'ID',
-        dataIndex: 'zzaf01',
-      },
-      {
         title: '联系方式',
         dataIndex: 'zzaf02',
       },
@@ -52,6 +48,10 @@ export const Zzaf = (props: RouteComponentProps<any>) => {
         title: '图片',
         dataIndex: 'zzaf05',
         render: text => <UploadFieldImage value={text} height={50} />,
+      },
+      {
+        title: 'ID',
+        dataIndex: 'zzaf01',
       },
     ],
     [props.match.url]

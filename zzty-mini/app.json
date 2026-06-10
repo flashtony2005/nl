@@ -33,7 +33,8 @@
     "pages/site/list",
     "pages/partner/activity",
     "pages/company/index",
-    "pages/company/detail"
+    "pages/company/detail",
+    "pages/site/info"
   ],
   "tabBar": {
     "color": "#421",

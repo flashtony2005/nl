@@ -33,10 +33,6 @@ export const Zzag = (props: RouteComponentProps<any>) => {
         ),
       },
       {
-        title: 'ID',
-        dataIndex: 'zzag01',
-      },
-      {
         title: '标题名称',
         dataIndex: 'zzag02',
       },
@@ -83,6 +79,10 @@ export const Zzag = (props: RouteComponentProps<any>) => {
         title: '状态',
         dataIndex: 'zzag12',
         config: { type: 'state' },
+      },
+      {
+        title: 'ID',
+        dataIndex: 'zzag01',
       },
     ],
     [props.match.url]

@@ -1,12 +1,6 @@
 import React from 'react';
 import { Switch } from 'react-router-dom';
 import { ErrorBoundaryRoute, PageNotFound } from 'react-infosys';
-import channel from './channel';
-import marker from './marker';
-import router from './router';
-import article from './article';
-import article_category from './article_category';
-import reservation from './reservation';
 import zzaa from './zzaa';
 import zzab from './zzab';
 import zzac from './zzac';
@@ -16,6 +10,7 @@ import zzaf from './zzaf';
 import zzag from './zzag';
 import zzah from './zzah';
 import zzai from './zzai';
+import zzaj from './zzaj';
 
 const DefaultPage = () => {
   return <h1>真珠体育</h1>;
@@ -32,6 +27,7 @@ const Routes = ({ match }) => (
       <ErrorBoundaryRoute path={`${match.url}/zzag`} component={zzag} />
       <ErrorBoundaryRoute path={`${match.url}/zzah`} component={zzah} />
       <ErrorBoundaryRoute path={`${match.url}/zzai`} component={zzai} />
+      <ErrorBoundaryRoute path={`${match.url}/zzaj`} component={zzaj} />
       <ErrorBoundaryRoute path={match.url} exact component={DefaultPage} />
       <ErrorBoundaryRoute component={PageNotFound} />
     </Switch>

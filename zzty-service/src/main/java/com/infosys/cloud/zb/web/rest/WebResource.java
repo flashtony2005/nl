@@ -51,6 +51,9 @@ public class WebResource {
     private ZzaiRepository zzaiRepository;
 
     @Autowired
+    private ZzajRepository zzajRepository;
+
+    @Autowired
     private ZzagService zzagService;
 
     @Autowired
@@ -211,6 +214,18 @@ public class WebResource {
     @GetMapping("/zzai/{id}")
     public ResponseEntity<Zzai> zzai(@PathVariable Long id) {
         return new ResponseEntity<>(zzaiRepository.findById(id).orElseThrow(), HttpStatus.OK);
+    }
+
+    /**
+     * 场地建设
+     *
+     * @param id
+     * @return 场地建设
+     */
+    @Operation(summary = "场地建设")
+    @GetMapping("/zzaj/{id}")
+    public ResponseEntity<Zzaj> zzaj(@PathVariable Long id) {
+        return new ResponseEntity<>(zzajRepository.findById(id).orElseThrow(), HttpStatus.OK);
     }
 
     /**
