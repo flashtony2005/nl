@@ -23,12 +23,6 @@ const DefaultPage = () => {
 const Routes = ({ match }) => (
   <div>
     <Switch>
-      <ErrorBoundaryRoute path={`${match.url}/channel`} component={channel} />
-      <ErrorBoundaryRoute path={`${match.url}/marker`} component={marker} />
-      <ErrorBoundaryRoute path={`${match.url}/router`} component={router} />
-      <ErrorBoundaryRoute path={`${match.url}/article`} component={article} />
-      <ErrorBoundaryRoute path={`${match.url}/article_category`} component={article_category} />
-      <ErrorBoundaryRoute path={`${match.url}/reservation`} component={reservation} />
       <ErrorBoundaryRoute path={`${match.url}/zzaa`} component={zzaa} />
       <ErrorBoundaryRoute path={`${match.url}/zzab`} component={zzab} />
       <ErrorBoundaryRoute path={`${match.url}/zzac`} component={zzac} />

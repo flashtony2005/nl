@@ -40,7 +40,7 @@ export const ZzadDetail = (props: { data: any }) => {
   return (
     <>
       <Descriptions>
-        <Descriptions.Item label="套餐分类">{data.zzad02}</Descriptions.Item>
+        <Descriptions.Item label="套餐分类"><DictionaryText dictionary="xmfl" value={data.zzad02} /></Descriptions.Item>
         <Descriptions.Item label="套餐主题">{data.zzad03}</Descriptions.Item>
         <Descriptions.Item label="坐标x">{data.zzad04}</Descriptions.Item>
         <Descriptions.Item label="坐标y">{data.zzad05}</Descriptions.Item>
@@ -48,9 +48,9 @@ export const ZzadDetail = (props: { data: any }) => {
         <Descriptions.Item label="适合人数">{data.zzad07}</Descriptions.Item>
         <Descriptions.Item label="时长">{data.zzad08}</Descriptions.Item>
         <Descriptions.Item label="价格">{data.zzad09}</Descriptions.Item>
-        <Descriptions.Item label="流程安排">{data.zzad10}</Descriptions.Item>
-        <Descriptions.Item label="服务说明">{data.zzad11}</Descriptions.Item>
-        <Descriptions.Item label="注意事项">{data.zzad12}</Descriptions.Item>
+        <Descriptions.Item label="流程安排" span={3}>{data.zzad10}</Descriptions.Item>
+        <Descriptions.Item label="服务说明" span={3}>{data.zzad11}</Descriptions.Item>
+        <Descriptions.Item label="注意事项" span={3}>{data.zzad12}</Descriptions.Item>
         <Descriptions.Item label="图片">
           <UploadFieldImage value={data.zzad13} height={50} />
         </Descriptions.Item>

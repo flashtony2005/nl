@@ -48,12 +48,12 @@ export const ZzagDetail = (props: { data: any }) => {
         <Descriptions.Item label="活动开始日期">
           <DateFormat value={data.zzag06} />
         </Descriptions.Item>
-        <Descriptions.Item label="活动结束日期">
+        <Descriptions.Item label="活动结束日期" span={3}>
           <DateFormat value={data.zzag07} />
         </Descriptions.Item>
-        <Descriptions.Item label="详情介绍">{data.zzag08}</Descriptions.Item>
-        <Descriptions.Item label="成绩查询">{data.zzag09}</Descriptions.Item>
-        <Descriptions.Item label="往期精彩">{data.zzag10}</Descriptions.Item>
+        <Descriptions.Item label="详情介绍" span={3}>{data.zzag08}</Descriptions.Item>
+        <Descriptions.Item label="成绩查询" span={3}>{data.zzag09}</Descriptions.Item>
+        <Descriptions.Item label="往期精彩" span={3}>{data.zzag10}</Descriptions.Item>
         <Descriptions.Item label="图片">
           <UploadFieldImage value={data.zzag11} height={50} />
         </Descriptions.Item>

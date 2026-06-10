@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
-import { Form, Input, InputNumber, DatePicker, Divider } from 'antd';
+import { Form, Input, InputNumber, DatePicker, Divider, Button } from 'antd';
 import { Row, Col } from 'reactstrap';
 import { UpdateDialog, useTable, StateInput, Upload, DictionarySelecter, UploadField } from 'react-infosys';
 import moment from 'moment';
 import { tableConfig } from './zzaf';
 import useZzaf from './zzaf-hooks';
+import MdEditor from 'app/component/markdown-editor';
+import { toast } from 'react-toastify';
+import Material from 'app/component/material';
 
 const layout = {
   labelCol: { span: 6 },
@@ -18,6 +21,7 @@ export const ZzafUpdateDialog = (props: RouteComponentProps<any>) => {
   const { get, update, onDialogClose, isNew } = useZzaf();
   const upload = useRef<any>();
   const uploadVideo = useRef<any>();
+  const material = useRef<any>();
 
   useEffect(() => {
     if (isNew()) {
@@ -48,6 +52,11 @@ export const ZzafUpdateDialog = (props: RouteComponentProps<any>) => {
     } catch (e) {
       return false;
     }
+  };
+
+  const onMaterial = () => {
+    if (isNew()) toast.info('请先保存数据再上传素材');
+    else material.current.show();
   };
 
   return (
@@ -81,14 +90,19 @@ export const ZzafUpdateDialog = (props: RouteComponentProps<any>) => {
                 <UploadField subPath="Upload/Picture/zzaf" listType="picture" accept="image/*" />
               </Form.Item>
             </Col>
-            <Col>
-              <Form.Item label="相关介绍" name="zzaf03" rules={[{ max: 200, message: '超出相关介绍的字数:200!' }]}>
-                <Input />
+            <Col xs={12}>
+              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="相关介绍" name="zzaf03" rules={[{ max: 200, message: '超出相关介绍的字数:200!' }]}>
+                <Input.TextArea rows={5} />
               </Form.Item>
             </Col>
-            <Col>
-              <Form.Item label="详情介绍" name="zzaf04" rules={[]}>
-                <Input />
+            <Col style={{ marginLeft: '140px', marginBottom: '10px' }}>
+              <Button type="primary" onClick={onMaterial}>
+                素材
+              </Button>
+            </Col>
+            <Col xs={12}>
+              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="详情介绍" name="zzaf04" rules={[]}>
+                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzaf" />
               </Form.Item>
             </Col>
           </Row>
@@ -106,6 +120,7 @@ export const ZzafUpdateDialog = (props: RouteComponentProps<any>) => {
       <div>
         <Upload ref={upload} tableName="zzafImage" tableId={data.zzaf01} showFileName />
       </div>
+      <Material ref={material} id={props.match.params.id} type="2" tableName="zzaf" />
     </UpdateDialog>
   );
 };

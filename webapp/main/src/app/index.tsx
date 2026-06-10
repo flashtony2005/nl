@@ -20,6 +20,7 @@ import localizedFormat from 'dayjs/plugin/localizedFormat';
 import 'numeral/locales';
 import { loadIcons } from 'app/config/icon-loader';
 import { BASE_PATH } from 'app/config/constants';
+import 'moment/locale/zh-cn';
 
 const devTools = process.env.NODE_ENV === 'development' ? <DevTools /> : null;
 

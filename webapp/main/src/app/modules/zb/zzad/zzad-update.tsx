@@ -8,6 +8,9 @@ import { tableConfig } from './zzad';
 import useZzad from './zzad-hooks';
 import { isEmpty } from 'lodash';
 import ZzahSelector from 'app/component/popup/zzah-selector';
+import MdEditor from 'app/component/markdown-editor';
+import { toast } from 'react-toastify';
+import Material from 'app/component/material';
 
 const layout = {
   labelCol: { span: 6 },
@@ -174,6 +177,11 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
     setIsModalVisible(false);
   };
 
+  const onMaterial = () => {
+    if (isNew()) toast.info('请先保存数据再上传素材');
+    else material.current.show();
+  };
+
   return (
     <UpdateDialog title="团建活动" onClose={onDialogClose} saveMethod={saveMethod}>
       <div>
@@ -195,8 +203,8 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
             <Col>
               <Form.Item label="坐标y">{data.zzad05}</Form.Item>
             </Col>
-            <Col>
-              <Form.Item label="地址" name="zzad06" rules={[{ max: 200, message: '超出地址的字数:200!' }]}>
+            <Col xs={12}>
+              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="地址" name="zzad06" rules={[{ max: 200, message: '超出地址的字数:200!' }]}>
                 <Input
                   suffix={
                     <Button type="primary" onClick={() => showMap(data.zzad04, data.zzad05)}>
@@ -229,19 +237,24 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
                 <InputNumber style={{ width: '100%' }} />
               </Form.Item>
             </Col>
-            <Col>
-              <Form.Item label="流程安排" name="zzad10" rules={[]}>
-                <Input />
+            <Col style={{ marginLeft: '140px', marginBottom: '10px' }}>
+              <Button type="primary" onClick={onMaterial}>
+                素材
+              </Button>
+            </Col>
+            <Col xs={12}>
+              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="流程安排" name="zzad10" rules={[]}>
+                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzad" />
               </Form.Item>
             </Col>
-            <Col>
-              <Form.Item label="服务说明" name="zzad11" rules={[]}>
-                <Input />
+            <Col xs={12}>
+              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="服务说明" name="zzad11" rules={[]}>
+                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzad" />
               </Form.Item>
             </Col>
-            <Col>
-              <Form.Item label="注意事项" name="zzad12" rules={[]}>
-                <Input />
+            <Col xs={12}>
+              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="注意事项" name="zzad12" rules={[]}>
+                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzad" />
               </Form.Item>
             </Col>
             <Col>
@@ -288,6 +301,7 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
         >
           <ZzahSelector returnRecord={true} />
         </PopupSelecter>
+        <h5 style={{ marginTop: '10px' }}>场地</h5>
         <ListInput
           columns={columnsZzah}
           value={listValueZzah}
@@ -300,6 +314,7 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
           type={listValueZzah.length === 0 ? 'text' : 'input'}
         />
       </div>
+      <Material ref={material} id={props.match.params.id} type="2" tableName="zzad" />
     </UpdateDialog>
   );
 };

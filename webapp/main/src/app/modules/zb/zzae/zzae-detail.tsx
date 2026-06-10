@@ -40,7 +40,7 @@ export const ZzaeDetail = (props: { data: any }) => {
   return (
     <>
       <Descriptions>
-        <Descriptions.Item label="运动类型">{data.zzae02}</Descriptions.Item>
+        <Descriptions.Item label="运动类型"><DictionaryText dictionary="xmfl" value={data.zzae02} /></Descriptions.Item>
         <Descriptions.Item label="标题">{data.zzae03}</Descriptions.Item>
         <Descriptions.Item label="内容">{data.zzae04}</Descriptions.Item>
         <Descriptions.Item label="坐标x">{data.zzae05}</Descriptions.Item>
@@ -52,7 +52,7 @@ export const ZzaeDetail = (props: { data: any }) => {
         </Descriptions.Item>
         <Descriptions.Item label="人数">{data.zzae09}</Descriptions.Item>
         <Descriptions.Item label="运动水平">{data.zzae10}</Descriptions.Item>
-        <Descriptions.Item label="注意事项">{data.zzae11}</Descriptions.Item>
+        <Descriptions.Item label="注意事项" span={3}>{data.zzae11}</Descriptions.Item>
         <Descriptions.Item label="活动链接">{data.zzae14}</Descriptions.Item>
         <Descriptions.Item label="图片">
           <UploadFieldImage value={data.zzae12} height={50} />

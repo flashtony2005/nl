@@ -1,6 +1,5 @@
 package com.infosys.cloud.zb.repository;
 
-import com.infosys.cloud.zb.domain.MarkerCategoryMapping;
 import com.infosys.cloud.zb.domain.ZzabZzah;
 import java.util.List;
 import java.util.Map;

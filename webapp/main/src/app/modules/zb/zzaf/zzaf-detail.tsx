@@ -16,8 +16,8 @@ export const ZzafDetail = (props: { data: any }) => {
         <Descriptions.Item label="图片">
           <UploadFieldImage value={data.zzaf05} height={50} />
         </Descriptions.Item>
-        <Descriptions.Item label="相关介绍">{data.zzaf03}</Descriptions.Item>
-        <Descriptions.Item label="详情介绍">{data.zzaf04}</Descriptions.Item>
+        <Descriptions.Item label="相关介绍" span={3}>{data.zzaf03}</Descriptions.Item>
+        <Descriptions.Item label="详情介绍" span={3}>{data.zzaf04}</Descriptions.Item>
       </Descriptions>
       <Divider orientation="left" plain>
         视频集

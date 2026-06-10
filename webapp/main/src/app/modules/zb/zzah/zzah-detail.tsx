@@ -18,11 +18,11 @@ export const ZzahDetail = (props: { data: any }) => {
         <Descriptions.Item label="坐标y">{data.zzah04}</Descriptions.Item>
         <Descriptions.Item label="地址">{data.zzah05}</Descriptions.Item>
         <Descriptions.Item label="联系电话">{data.zzah13}</Descriptions.Item>
-        <Descriptions.Item label="内容">{data.zzah06}</Descriptions.Item>
-        <Descriptions.Item label="开放时间">{data.zzah07}</Descriptions.Item>
-        <Descriptions.Item label="场地介绍">{data.zzah08}</Descriptions.Item>
-        <Descriptions.Item label="收费标准">{data.zzah09}</Descriptions.Item>
-        <Descriptions.Item label="注意事项">{data.zzah10}</Descriptions.Item>
+        <Descriptions.Item label="内容" span={3}>{data.zzah06}</Descriptions.Item>
+        <Descriptions.Item label="开放时间" span={3}>{data.zzah07}</Descriptions.Item>
+        <Descriptions.Item label="场地介绍" span={3}>{data.zzah08}</Descriptions.Item>
+        <Descriptions.Item label="收费标准" span={3}>{data.zzah09}</Descriptions.Item>
+        <Descriptions.Item label="注意事项" span={3}>{data.zzah10}</Descriptions.Item>
         <Descriptions.Item label="封面图">
           <UploadFieldImage value={data.zzah11} height={50} />
         </Descriptions.Item>

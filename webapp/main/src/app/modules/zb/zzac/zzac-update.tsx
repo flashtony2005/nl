@@ -196,161 +196,159 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
   };
 
   return (
-    <>
-      <UpdateDialog title="农场研学" onClose={onDialogClose} saveMethod={saveMethod}>
-        <div>
-          <Form form={form} {...layout} initialValues={data}>
-            <Row xs={2}>
-              <Col>
-                <Form.Item
-                  label="项目分类"
-                  name="zzac02"
-                  rules={[
-                    { max: 50, message: '超出项目分类的字数:50!' },
-                    { required: true, message: '请输入项目分类!' },
-                  ]}
-                >
-                  <DictionarySelecter dictionary="xmfl" />
-                </Form.Item>
-              </Col>
-              <Col>
-                <Form.Item
-                  label="项目主题"
-                  name="zzac03"
-                  rules={[
-                    { max: 200, message: '超出项目主题的字数:200!' },
-                    { required: true, message: '请输入项目主题!' },
-                  ]}
-                >
-                  <Input />
-                </Form.Item>
-              </Col>
-              <Col>
-                <Form.Item label="坐标x" rules={[]}>
-                  {data.zzac04}
-                </Form.Item>
-              </Col>
-              <Col>
-                <Form.Item label="坐标y" rules={[]}>
-                  {data.zzac05}
-                </Form.Item>
-              </Col>
-              <Col xs={12}>
-                <Form.Item
-                  labelCol={{ span: 3 }}
-                  wrapperCol={{ span: 21 }}
-                  label="地址"
-                  name="zzac06"
-                  rules={[{ max: 200, message: '超出地址的字数:200!' }]}
-                >
-                  <Input
-                    suffix={
-                      <Button type="primary" onClick={() => showMap(data.zzac04, data.zzac05)}>
-                        选择位置
-                      </Button>
-                    }
-                  />
-                </Form.Item>
-              </Col>
-              <Modal
-                title={<div>位置{loading ? <span style={{ color: 'red', marginLeft: '10px' }}>(地图载入，请稍等)</span> : ''}</div>}
-                onCancel={() => setIsModalVisible(false)}
-                visible={isModalVisible}
-                onOk={coordOk}
+    <UpdateDialog title="农场研学" onClose={onDialogClose} saveMethod={saveMethod}>
+      <div>
+        <Form form={form} {...layout} initialValues={data}>
+          <Row xs={2}>
+            <Col>
+              <Form.Item
+                label="项目分类"
+                name="zzac02"
+                rules={[
+                  { max: 50, message: '超出项目分类的字数:50!' },
+                  { required: true, message: '请输入项目分类!' },
+                ]}
               >
-                {/*<Input.Search placeholder="输入搜索关键词" onSearch={onSearch} />*/}
-                <div id="allmap" style={{ height: '55vh', marginTop: '10px' }}></div>
-              </Modal>
-              <Col>
-                <Form.Item label="适合人群" name="zzac07" rules={[{ max: 100, message: '超出适合人群的字数:100!' }]}>
-                  <Input />
-                </Form.Item>
-              </Col>
-              <Col>
-                <Form.Item label="价格" name="zzac08" rules={[]}>
-                  <InputNumber style={{ width: '100%' }} />
-                </Form.Item>
-              </Col>
-              <Col style={{ marginLeft: '140px', marginBottom: '10px' }}>
-                <Button type="primary" onClick={onMaterial}>
-                  素材
-                </Button>
-              </Col>
-              <Col xs={12}>
-                <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="行程安排" name="zzac09" rules={[]}>
-                  <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzac" />
-                </Form.Item>
-              </Col>
-              <Col xs={12}>
-                <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="亮点介绍" name="zzac10" rules={[]}>
-                  <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzac" />
-                </Form.Item>
-              </Col>
-              <Col xs={12}>
-                <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="安全保障" name="zzac11" rules={[]}>
-                  <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzac" />
-                </Form.Item>
-              </Col>
-              <Col>
-                <Form.Item label="图片" name="zzac12" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
-                  <UploadField subPath="Upload/Picture/zzac" listType="picture" accept="image/*" />
-                </Form.Item>
-              </Col>
-              <Col>
-                <Form.Item label="状态" name="zzac13" rules={[]}>
-                  <StateInput />
-                </Form.Item>
-              </Col>
-            </Row>
-          </Form>
-        </div>
+                <DictionarySelecter dictionary="xmfl" />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item
+                label="项目主题"
+                name="zzac03"
+                rules={[
+                  { max: 200, message: '超出项目主题的字数:200!' },
+                  { required: true, message: '请输入项目主题!' },
+                ]}
+              >
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="坐标x" rules={[]}>
+                {data.zzac04}
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="坐标y" rules={[]}>
+                {data.zzac05}
+              </Form.Item>
+            </Col>
+            <Col xs={12}>
+              <Form.Item
+                labelCol={{ span: 3 }}
+                wrapperCol={{ span: 21 }}
+                label="地址"
+                name="zzac06"
+                rules={[{ max: 200, message: '超出地址的字数:200!' }]}
+              >
+                <Input
+                  suffix={
+                    <Button type="primary" onClick={() => showMap(data.zzac04, data.zzac05)}>
+                      选择位置
+                    </Button>
+                  }
+                />
+              </Form.Item>
+            </Col>
+            <Modal
+              title={<div>位置{loading ? <span style={{ color: 'red', marginLeft: '10px' }}>(地图载入，请稍等)</span> : ''}</div>}
+              onCancel={() => setIsModalVisible(false)}
+              visible={isModalVisible}
+              onOk={coordOk}
+            >
+              {/*<Input.Search placeholder="输入搜索关键词" onSearch={onSearch} />*/}
+              <div id="allmap" style={{ height: '55vh', marginTop: '10px' }}></div>
+            </Modal>
+            <Col>
+              <Form.Item label="适合人群" name="zzac07" rules={[{ max: 100, message: '超出适合人群的字数:100!' }]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="价格" name="zzac08" rules={[]}>
+                <InputNumber style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+            <Col style={{ marginLeft: '140px', marginBottom: '10px' }}>
+              <Button type="primary" onClick={onMaterial}>
+                素材
+              </Button>
+            </Col>
+            <Col xs={12}>
+              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="行程安排" name="zzac09" rules={[]}>
+                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzac" />
+              </Form.Item>
+            </Col>
+            <Col xs={12}>
+              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="亮点介绍" name="zzac10" rules={[]}>
+                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzac" />
+              </Form.Item>
+            </Col>
+            <Col xs={12}>
+              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="安全保障" name="zzac11" rules={[]}>
+                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzac" />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="图片" name="zzac12" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
+                <UploadField subPath="Upload/Picture/zzac" listType="picture" accept="image/*" />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="状态" name="zzac13" rules={[]}>
+                <StateInput />
+              </Form.Item>
+            </Col>
+          </Row>
+        </Form>
+      </div>
 
-        <Divider orientation="left" plain>
-          视频集
-        </Divider>
-        <div>
-          <Upload ref={uploadVideo} tableName="zzacVideo" tableId={data.zzac01} showFileName />
-        </div>
-        <Divider orientation="left" plain>
-          图片集
-        </Divider>
-        <div>
-          <Upload ref={upload} tableName="zzacImage" tableId={data.zzac01} showFileName />
-        </div>
-        <Divider orientation="left" plain>
-          场地
-        </Divider>
-        <div>
-          <PopupSelecter
-            value={JSON.stringify(listValueZzah)}
-            onChange={d =>
-              setListValueZzah(
-                d
-                  ? JSON.parse(d).map((e, index) => {
-                      e.px = index + 1;
-                      return e;
-                    })
-                  : []
-              )
-            }
-          >
-            <ZzahSelector returnRecord={true} />
-          </PopupSelecter>
-          <ListInput
-            columns={columnsZzah}
-            value={listValueZzah}
-            rowKey="zzah01"
-            ref={listInputZzah}
-            onChange={handelListChangeZzah}
-            canAdd={false}
-            canDelete={false}
-            style={{ marginTop: '10px' }}
-            type={listValueZzah.length === 0 ? 'text' : 'input'}
-          />
-        </div>
-      </UpdateDialog>
+      <Divider orientation="left" plain>
+        视频集
+      </Divider>
+      <div>
+        <Upload ref={uploadVideo} tableName="zzacVideo" tableId={data.zzac01} showFileName />
+      </div>
+      <Divider orientation="left" plain>
+        图片集
+      </Divider>
+      <div>
+        <Upload ref={upload} tableName="zzacImage" tableId={data.zzac01} showFileName />
+      </div>
+      <Divider orientation="left" plain>
+        场地
+      </Divider>
+      <div>
+        <PopupSelecter
+          value={JSON.stringify(listValueZzah)}
+          onChange={d =>
+            setListValueZzah(
+              d
+                ? JSON.parse(d).map((e, index) => {
+                    e.px = index + 1;
+                    return e;
+                  })
+                : []
+            )
+          }
+        >
+          <ZzahSelector returnRecord={true} />
+        </PopupSelecter>
+        <ListInput
+          columns={columnsZzah}
+          value={listValueZzah}
+          rowKey="zzah01"
+          ref={listInputZzah}
+          onChange={handelListChangeZzah}
+          canAdd={false}
+          canDelete={false}
+          style={{ marginTop: '10px' }}
+          type={listValueZzah.length === 0 ? 'text' : 'input'}
+        />
+      </div>
       <Material ref={material} id={props.match.params.id} type="2" tableName="zzac" />
-    </>
+    </UpdateDialog>
   );
 };
 
