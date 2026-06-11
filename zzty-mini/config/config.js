@@ -12,11 +12,11 @@ function url() {
     case 'develop': //本地环境
       return 'http://127.0.0.1:9000/';
     case 'trial': //体验版环境
-      return 'https://court.wantaiwy.com';
+      return 'https://www.zhenzhutiyu.com/';
     case 'release': //线上环境
-      return 'https://court.wantaiwy.com';
+      return 'https://www.zhenzhutiyu.com/';
     default:
-      return 'https://court.wantaiwy.com';
+      return 'https://www.zhenzhutiyu.com/';
   }
 }
 export class RequestConfig {

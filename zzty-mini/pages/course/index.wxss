@@ -4,9 +4,8 @@
 }
 .tab-bar-item {
   font-size: 30rpx;
-  color: #999;
   margin-right: 40rpx;
-  padding: 10rpx 0;
+  padding: 20rpx 0;
   position: relative;
 }
 .tab-bar-item.active {

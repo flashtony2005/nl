@@ -37,9 +37,9 @@ spring:
     activate:
       on-profile: prod
 page:
-  home: https://zuobu.zsnews.cn/
-  sso: https://zuobu.zsnews.cn
-  login: https://zuobu.zsnews.cn/login
+  home: https://www.zhenzhutiyu.com/
+  sso: https://www.zhenzhutiyu.com
+  login: https://www.zhenzhutiyu.com/login
 ---
 spring:
   config:

@@ -8,8 +8,8 @@
   <view class="info-card"  wx:if="{{zzaj.zzaj05 || zzaj.zzaj02}}">
     <view class="title-row">
       <view class="title-left">
-        <view class="site-title" wx:if="{{zzaj.zzaj02}}">{{zzaj.zzaj02 || ''}}</view>  
-        <view class="site-address" style="padding-top:10rpx;" wx:if="{{zzaj.zzaj05}}">地址：{{zzaj.zzaj05 || ''}}</view>
+        <view class="title-text" wx:if="{{zzaj.zzaj02}}">{{zzaj.zzaj02 || ''}}</view>  
+        <view class="title-tag" style="padding-top:10rpx;" wx:if="{{zzaj.zzaj05}}">地址：{{zzaj.zzaj05 || ''}}</view>
       </view>
       <view class="action-btns" wx:if="{{zzaj.zzaj03 && zzaj.zzaj04}}" >
         <view class="action-btn" bindtap="goNav">

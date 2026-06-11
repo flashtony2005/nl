@@ -15,6 +15,7 @@ import {
 import utils from '../../utils/utils';
 const { filepath, searchMarkers } = require('../../api/api');
 import { markdownToPlainTextnopic, markdownToPlainText, getUrlParams } from '../../utils/util';
+const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 
 Page({
   data: {
@@ -50,6 +51,7 @@ Page({
     videoMain: {},
     zzabList: [],
     zzagList: [],
+    select_line: baseURL + 'content/images/line.png',
   },
 
   onLoad: async function (options) {

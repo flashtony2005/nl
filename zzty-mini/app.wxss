@@ -59,23 +59,23 @@ page view{
 .title-left {
   flex: 1;
 }
-.course-title {
+.title-text {
   font-size: 34rpx;
   font-weight: bold;
   color: #000;
   line-height: 1.3;
 }
-.course-tag { 
+.title-tag { 
   color: #999;
   padding:20rpx 0;
 }
-.course-tag text{  
+.title-tag text{  
   color: #007aff;
   background-color: #f0f4f8;
   border: #76a1cf solid 1rpx;
   width: auto;
   padding: 6rpx 8rpx;
-  font-size: 22rpx;
+  font-size: 24rpx;
   margin-right:10rpx;
 }
 
@@ -114,19 +114,13 @@ page view{
   display: flex;
   justify-content: space-between;
   margin-bottom: 20rpx;
-}
-.site-title {
-  font-size: 34rpx;
-  font-weight: bold;
-  color: #000;
-  line-height: 1.4;
-}
-.site-address {
+} 
+.title-address {
   font-size: 26rpx;
   color: #666;
   margin-top: 10rpx;
 }
-.site-address text{ 
+.title-address text{ 
   padding:20rpx;
   color: #007aff;
   background-color: #f0f4f8;
@@ -255,7 +249,7 @@ page view{
   padding: 24rpx;
 }
 .time-title {
-  font-size: 32rpx;
+  font-size: 30rpx;
   font-weight: bold;
   color: #000;
   margin-bottom: 12rpx;
@@ -376,6 +370,6 @@ page view{
 .selected{
   /* border-bottom: 4rpx solid #776af3; */
   font-size: 32rpx;
-   color: #333333;
+   color: #007aff;
   padding-bottom:10rpx;
 }

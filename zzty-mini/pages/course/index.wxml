@@ -24,8 +24,10 @@
     </view>
   </view>
   <!-- 一级Tab -->
-  <view class="tab-bar">
-    <view wx:for="{{kcyylx}}" wx:key="id" wx:for-index="index" class="tab-bar-item {{tabIndex==index?'active':''}}" data-code="{{item.code}}" bindtap="switchTab" data-index="{{index}}">{{item.name}}</view> 
+  <view class="tab-bar"> 
+    <view wx:for="{{kcyylx}}" wx:key="id" wx:for-index="index" class="tab-bar-item {{tabIndex==index?'selected':'normal'}}" data-code="{{item.code}}" bindtap="switchTab" data-index="{{index}}">{{item.name}}
+      <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIndex==index?'':'none'}}" src="{{select_line}}"></image>
+    </view> 
   </view>
 
   <!-- 二级Tab -->

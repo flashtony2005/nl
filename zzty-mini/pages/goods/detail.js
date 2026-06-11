@@ -12,6 +12,8 @@ Page({
     addressImage: baseURL + 'content/images/address.png',
     select_line: baseURL + 'content/images/line.png',
     zzaf04Data: {},
+    tabIdx: 0,
+    scrollViewTitle: ['详情介绍'],
   },
 
   onLoad(options) {

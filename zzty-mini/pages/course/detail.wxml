@@ -7,14 +7,19 @@
   <!-- 标题 + 类型 + 联系我们(图标+文字) -->
   <view class="title-box">
     <view class="title-left">
-      <view class="course-title">{{zzab.zzab02 || ''}}</view>
-      <view class="course-tag" wx:if="{{zzab && zzab.zzab03}}"><dictionary-text dictionary="kclb" id-field="code" text-field="name" value="{{zzab && zzab.zzab03 || ''}}" /></view>
+      <view class="title-text">{{zzab.zzab02 || ''}}</view>
+      <view class="title-tag" wx:if="{{zzab && zzab.zzab03}}"><dictionary-text dictionary="kclb" id-field="code" text-field="name" value="{{zzab && zzab.zzab03 || ''}}" /></view>
     </view>
-    <view class="action-btn" bindtap="contact">
-      <!-- 此处后续替换为 电话图标 src 即可 -->
-      <image class="action-icon" src="{{phoneImage}}"></image>
-      <text>联系我们</text>
-    </view>
+      <view class="action-btns">
+        <!-- <view class="action-btn" bindtap="goNav">
+          <image class="action-icon" src="{{addressImage}}" mode="aspectFit"></image>
+          <text>导航</text>
+        </view> -->
+        <view class="action-btn" bindtap="contact">
+          <image class="action-icon" src="{{phoneImage}}" mode="aspectFit"></image>
+          <text>联系我们</text>
+        </view>
+      </view> 
   </view>
 
   <!-- 课程信息卡片 -->

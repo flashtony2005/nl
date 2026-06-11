@@ -1,4 +1,5 @@
 import { getDict, zzabListApi, filethumbpath } from '../../api/api';
+const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 Page({
   /**
    * 页面的初始数据
@@ -12,6 +13,7 @@ Page({
     tabIndex: 0,
     subTabIndex: 0,
     list: [],
+    select_line: baseURL + 'content/images/line.png',
   },
 
   // 搜索输入

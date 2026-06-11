@@ -1,4 +1,5 @@
 import { getDict, zzahListApi, filethumbpath } from '../../api/api';
+const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 Page({
   data: {
     tabIndex: 0,
@@ -6,6 +7,7 @@ Page({
     list: [],
     zzah02: '',
     categoryList: [],
+    select_line: baseURL + 'content/images/line.png',
   },
 
   onLoad(options) {
@@ -59,7 +61,7 @@ Page({
   },
 
   // 选择分类
-  selectCategory(e) {
+  switchTab(e) {
     const index = e.currentTarget.dataset.index;
     const code = e.currentTarget.dataset.code;
     console.log('index', index + ',' + code);

@@ -8,8 +8,8 @@
   <view class="info-card">
     <view class="title-row">
       <view class="title-left">
-        <view class="site-title">{{zzad.zzad03 || ''}}</view>
-        <view class="site-address" wx:if="{{zzad && zzad.zzad02}}"><dictionary-text dictionary="tcfl" id-field="code" text-field="name" value="{{zzad && zzad.zzad02 || ''}}" /></view>
+        <view class="title-text">{{zzad.zzad03 || ''}}</view>
+        <view class="title-tag" wx:if="{{zzad && zzad.zzad02}}"><dictionary-text dictionary="tcfl" id-field="code" text-field="name" value="{{zzad && zzad.zzad02 || ''}}" /></view>
       </view>
       <view class="action-btns">
         <view class="action-btn" bindtap="goNav">
@@ -22,7 +22,7 @@
         </view>
       </view>
     </view>
-    <view class="site-address" style="padding-top:10rpx;">地址：{{zzad.zzad06 || ''}}</view>
+    <view class="title-address" style="padding-top:10rpx;">地址：{{zzad.zzad06 || ''}}</view>
   </view>
   <!-- 信息卡片 -->
   <view class="a-info-card">

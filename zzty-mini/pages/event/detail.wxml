@@ -8,8 +8,8 @@
   <view class="info-card">
     <view class="title-row">
       <view class="title-left">
-        <view class="site-title">{{zzag.zzag02 || ''}}</view>
-        <view class="site-address">地址：{{zzag.zzag05 || ''}}</view>
+        <view class="title-text">{{zzag.zzag02 || ''}}</view>
+        <view class="title-tag">地址：{{zzag.zzag05 || ''}}</view>
       </view>
       <view class="action-btns">
         <view class="action-btn" bindtap="goNav">
@@ -22,7 +22,7 @@
         </view>
       </view>
     </view>
-    <view class="site-address" style="padding-top:10rpx;">活动日期：{{zzag.zzag06}} - {{zzag.zzag07}}</view>
+    <view class="title-address" style="padding-top:10rpx;">活动日期：{{zzag.zzag06}} - {{zzag.zzag07}}</view>
     <view style="font-size:30rpx;font-weight:bold;padding-top:30rpx;"><text class="{{statusClass}}">{{statusText}}</text></view>
   </view>
   <!-- 标签栏 -->

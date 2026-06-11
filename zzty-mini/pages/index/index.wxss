@@ -144,13 +144,13 @@
 .tab-bar {
   display: flex;
   margin-bottom: 20rpx;
+  padding-bottom: 20rpx;
   border-bottom: 1rpx solid #eee;
 }
 .tab-bar-item {
-  font-size: 30rpx;
-  color: #666;
+  font-size: 30rpx; 
   margin-right: 40rpx;
-  padding: 10rpx 0;
+  padding: 20rpx 0;
   position: relative;
 }
 .tab-bar-item.active {
