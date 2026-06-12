@@ -57,7 +57,7 @@ Page({
   },
 
   // 联系我们
-  call() {
+  contact() {
     wx.makePhoneCall({
       phoneNumber: this.data.zzaf.zzaf02,
     });

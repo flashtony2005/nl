@@ -10,13 +10,13 @@ function url() {
   let version = __wxConfig.envVersion;
   switch (version) {
     case 'develop': //本地环境
-      return 'http://127.0.0.1:9000/';
+      return 'https://zhenzhutiyu.com/';
     case 'trial': //体验版环境
-      return 'https://www.zhenzhutiyu.com/';
+      return 'https://zhenzhutiyu.com/';
     case 'release': //线上环境
-      return 'https://www.zhenzhutiyu.com/';
+      return 'https://zhenzhutiyu.com/';
     default:
-      return 'https://www.zhenzhutiyu.com/';
+      return 'https://zhenzhutiyu.com/';
   }
 }
 export class RequestConfig {

@@ -119,7 +119,6 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
         return;
       }
       const values = await form.validateFields();
-      let saveData = null;
       if (isEmpty(dictsZzah.data)) {
         message.error('请添加至少一个场地');
         return;

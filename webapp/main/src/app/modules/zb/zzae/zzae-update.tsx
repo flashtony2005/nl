@@ -198,9 +198,15 @@ export const ZzaeUpdateDialog = (props: RouteComponentProps<any>) => {
                 <Input />
               </Form.Item>
             </Col>
-            <Col>
-              <Form.Item label="内容" name="zzae04" rules={[{ max: 200, message: '超出内容的字数:200!' }]}>
-                <Input />
+            <Col xs={12}>
+              <Form.Item
+                labelCol={{ span: 3 }}
+                wrapperCol={{ span: 21 }}
+                label="内容"
+                name="zzae04"
+                rules={[{ max: 200, message: '超出内容的字数:200!' }]}
+              >
+                <Input.TextArea rows={5} />
               </Form.Item>
             </Col>
             <Col>
