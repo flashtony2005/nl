@@ -28,9 +28,9 @@ spring:
     activate:
       on-profile: test
 page:
-  home: https://zbadmin.infosys-cn.com/
-  sso: https://zbadmin.infosys-cn.com
-  login: https://zbadmin.infosys-cn.com/login
+  home: http://192.168.1.183:30733/
+  sso: http://192.168.1.183:30733
+  login: http://192.168.1.183:30733/login
 ---
 spring:
   config:
