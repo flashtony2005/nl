@@ -38,6 +38,6 @@ public class CaptchaService {
     }
 
     public static boolean match(String captcha, HttpServletRequest request) {
-        return StringUtils.isNotEmpty(captcha) && captcha.equals(request.getSession().getAttribute(SESSION_KEY));
+        return StringUtils.isNotEmpty(captcha) && captcha.equalsIgnoreCase((String) request.getSession().getAttribute(SESSION_KEY));
     }
 }
