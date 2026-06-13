@@ -1,5 +1,6 @@
 import { getDict, zzaeListApi, filethumbpath } from '../../api/api';
 import { bd09ToGCJ02 } from '../../utils/util';
+const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 Page({
   data: {
     tabIndex: 0, // 默认选中「网球」
@@ -10,6 +11,7 @@ Page({
       { code: '03', text: '体能训练' },
       { code: '99', text: '其他' },
     ],
+    select_line: baseURL + 'content/images/line.png',
     zzae03: '',
     list: [],
   },

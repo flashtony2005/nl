@@ -39,13 +39,14 @@ export const Zzaf = (props: RouteComponentProps<any>) => {
       {
         title: '相关介绍',
         dataIndex: 'zzaf03',
+        ellipsis: true,
       },
-      {
+      /*{
         title: '详情介绍',
         dataIndex: 'zzaf04',
-      },
+      },*/
       {
-        title: '图片',
+        title: '封面图',
         dataIndex: 'zzaf05',
         render: text => <UploadFieldImage value={text} height={50} />,
       },

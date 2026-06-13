@@ -34,7 +34,8 @@
     "pages/partner/activity",
     "pages/company/index",
     "pages/company/detail",
-    "pages/site/info"
+    "pages/site/info",
+    "cmpts/public/custom-nav/custom-nav"
   ],
   "tabBar": {
     "color": "#421",

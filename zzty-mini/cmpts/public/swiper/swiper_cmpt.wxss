@@ -5,3 +5,9 @@
 .swiper-item-images {
   width: 100%;  
 } 
+.swiper image{
+  border-radius: 20rpx;
+}
+.swiper video{
+  border-radius: 20rpx;
+}

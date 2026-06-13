@@ -243,6 +243,16 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
                 <InputNumber style={{ width: '100%' }} />
               </Form.Item>
             </Col>
+            <Col>
+              <Form.Item label="封面图" name="zzad13" rules={[{ max: 100, message: '超出封面图的字数:100!' }]}>
+                <UploadField subPath="Upload/Picture/zzad" listType="picture" accept="image/*" />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="状态" name="zzad14" rules={[]}>
+                <StateInput />
+              </Form.Item>
+            </Col>
             <Col style={{ marginLeft: '140px', marginBottom: '10px' }}>
               <Button type="primary" onClick={onMaterial}>
                 素材
@@ -261,16 +271,6 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="注意事项" name="zzad12" rules={[]}>
                 <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzad" />
-              </Form.Item>
-            </Col>
-            <Col>
-              <Form.Item label="图片" name="zzad13" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
-                <UploadField subPath="Upload/Picture/zzad" listType="picture" accept="image/*" />
-              </Form.Item>
-            </Col>
-            <Col>
-              <Form.Item label="状态" name="zzad14" rules={[]}>
-                <StateInput />
               </Form.Item>
             </Col>
           </Row>

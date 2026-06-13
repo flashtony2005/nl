@@ -49,20 +49,73 @@ Page({
         const realPath = (res.zzac.zzac12 || '').replace(/\\/g, '/');
         res.zzac.coverImg = filethumbpath(realPath);
         var md = new MarkdownIt();
-        res.zzac.zzac09 = md.render(util.formatRichText(res.zzac.zzac09)).replace(/\/api\/file\/download/g, baseURL + download);
-        res.zzac.zzac10 = md.render(util.formatRichText(res.zzac.zzac10)).replace(/\/api\/file\/download/g, baseURL + download);
-        res.zzac.zzac11 = md.render(util.formatRichText(res.zzac.zzac11)).replace(/\/api\/file\/download/g, baseURL + download);
+        // 重写图片输出规则
+        md.renderer.rules.image = function (tokens, idx) {
+          const token = tokens[idx];
+          const src = token.attrGet('src');
+          const alt = token.content || '';
+          return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
+        };
+        res.zzac.zzac09 = md.render(util.formatRichText(res.zzac.zzac09 || '')).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzac.zzac10 = md.render(util.formatRichText(res.zzac.zzac10 || '')).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzac.zzac11 = md.render(util.formatRichText(res.zzac.zzac11 || '')).replace(/\/api\/file\/download/g, baseURL + download);
+        const imgList = this.extractImgList(res.zzac.zzac09);
+        const imgList2 = this.extractImgList(res.zzac.zzac10);
+        const imgList3 = this.extractImgList(res.zzac.zzac11);
         this.setData({
           zzac: res.zzac,
-          zzac09Data: res.zzac && res.zzac.zzac09 ? util.formatRichText(res.zzac.zzac09) : {},
-          zzac10Data: res.zzac && res.zzac.zzac10 ? util.formatRichText(res.zzac.zzac10) : {},
-          zzac11Data: res.zzac && res.zzac.zzac11 ? util.formatRichText(res.zzac.zzac11) : {},
+          imgList,
+          imgList2,
+          imgList3,
+          zzac09Data: res.zzac && res.zzac.zzac09 ? res.zzac.zzac09 : {},
+          zzac10Data: res.zzac && res.zzac.zzac10 ? res.zzac.zzac10 : {},
+          zzac11Data: res.zzac && res.zzac.zzac11 ? res.zzac.zzac11 : {},
         });
         console.log(res.zzac);
+        setTimeout(() => {
+          this.getTabCardHeight();
+        }, 300);
       }
     });
   },
 
+  extractImgList(html) {
+    if (!html) return [];
+    const reg = /<img.*?src=["']([^"']+)["']/gi;
+    const arr = [];
+    let match;
+    while ((match = reg.exec(html)) !== null) {
+      arr.push(match[1]);
+    }
+    return arr;
+  },
+  previewMdImage() {
+    const list = this.data.imgList;
+    if (!list || list.length === 0) return;
+    wx.previewImage({
+      urls: list,
+      current: list[0],
+      showmenu: true,
+    });
+  },
+  previewMdImage2() {
+    const list = this.data.imgList2;
+    if (!list || list.length === 0) return;
+    wx.previewImage({
+      urls: list,
+      current: list[0],
+      showmenu: true,
+    });
+  },
+  previewMdImage3() {
+    const list = this.data.imgList3;
+    if (!list || list.length === 0) return;
+    wx.previewImage({
+      urls: list,
+      current: list[0],
+      showmenu: true,
+    });
+  },
   // 切换标签
   switchTab(e) {
     const idx = Number(e.currentTarget.dataset.index);
@@ -93,5 +146,21 @@ Page({
   // 预约场地
   bookSite() {
     wx.showToast({ title: '预约提交成功', icon: 'success' });
+  },
+  //监听页面滚动
+  onPageScroll: function (e) {
+    console.log(e);
+    const top = e.scrollTop;
+    this.setData({
+      scrollTop: top,
+      // currentIndex:top>1250?'2':top>1050?'1':'0'
+    });
+  },
+  // 点击回到顶部
+  scrollToTop() {
+    wx.pageScrollTo({
+      scrollTop: 0,
+      duration: 300,
+    });
   },
 });

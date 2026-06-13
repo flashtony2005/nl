@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, createContext } from 'react';
 import { Link, RouteComponentProps, useLocation } from 'react-router-dom';
 import { Space, Divider } from 'antd';
 import { Button, Row, Col } from 'reactstrap';
-import { Table, TableConfig, useTable, TableToolBar } from 'react-infosys';
+import { Table, TableConfig, useTable, TableToolBar, UploadFieldImage } from 'react-infosys';
 
 export const tableConfig = createContext(null);
 export const defaultConfig = {
@@ -66,6 +66,11 @@ export const Zzac = (props: RouteComponentProps<any>) => {
         title: '状态',
         dataIndex: 'zzac13',
         config: { type: 'state' },
+      },
+      {
+        title: '封面图',
+        dataIndex: 'zzac12',
+        render: text => <UploadFieldImage value={text} height={50} />,
       },
       {
         title: 'ID',

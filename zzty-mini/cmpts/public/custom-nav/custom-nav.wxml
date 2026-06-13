@@ -1,0 +1,19 @@
+<!-- 整个导航容器，包含状态栏占位 -->
+<view class="nav-wrap" style="padding-top:{{statusBarHeight}}px;background:#fff">
+  <view class="nav-inner" style="height:{{navHeight}}px">
+    <!-- 左侧区域：返回箭头 + Logo图片 + 文字名称 -->
+    <view class="nav-left">
+      <!-- 返回箭头 -->
+      <!-- <view wx:if="{{showBack}}" class="back-btn" bindtap="handleBack">
+        <image src="/images/back.png" class="back-icon" mode="aspectFit"></image>
+      </view> -->
+      <!-- Logo图片 + 品牌名称 -->
+      <view class="logo-box">
+        <image src="{{logoSrc}}" class="logo-img" mode="aspectFit"></image>
+        <text class="logo-text">{{logoName}}</text>
+      </view>
+    </view>
+    <!-- 中间页面标题（可选） -->
+    <view class="nav-title">{{title}}</view>
+  </view>
+</view>

@@ -55,8 +55,9 @@ export const Zzai = (props: RouteComponentProps<any>) => {
       {
         title: '宣传标语',
         dataIndex: 'zzai06',
+        ellipsis: true,
       },
-      {
+      /*{
         title: '企业介绍',
         dataIndex: 'zzai07',
       },
@@ -67,7 +68,7 @@ export const Zzai = (props: RouteComponentProps<any>) => {
       {
         title: '荣誉资质',
         dataIndex: 'zzai09',
-      },
+      },*/
       {
         title: 'ID',
         dataIndex: 'zzai01',

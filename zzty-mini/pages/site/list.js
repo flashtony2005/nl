@@ -33,9 +33,6 @@ Page({
           for (let i = 0; i < res.length; i++) {
             const realPath = (res[i].img || '').replace(/\\/g, '/');
             res[i].coverImg = filethumbpath(realPath);
-            if (res[i].tags) {
-              res[i].tags = res[i].tags.split(',');
-            }
           }
         }
         this.setData({ list: res });
@@ -57,6 +54,10 @@ Page({
   },
   // 执行搜索
   doSearch() {
+    this.setData({
+      tabIndex: '-1',
+      tabCode: '00',
+    });
     this.getList();
   },
 

@@ -351,7 +351,7 @@ page view{
   justify-content: space-evenly;
   left:0;
   right:0;
-  background: #fff;
+ /*  background: #fff; */
   border-radius: none;
   padding: 20rpx 0;
 }
@@ -366,10 +366,40 @@ page view{
   border-radius: none;
   padding:20rpx 40rpx;
   margin:0 20rpx;
+  z-index:9999;
 }
 .selected{
   /* border-bottom: 4rpx solid #776af3; */
   font-size: 32rpx;
    color: #007aff;
-  padding-bottom:10rpx;
+  padding-bottom:20rpx;
+}/* 置顶按钮悬浮右下角，避开底部咨询栏 */
+.back-top {
+  position: fixed;
+  right: 30rpx;
+  bottom: 160rpx;
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.15);
+  z-index: 998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.back-top image {
+  width: 80rpx;
+  height: 80rpx;
+}
+/* 报告中 */
+.status-report {
+  color: #1677ff; 
+}
+/* 进行中 */
+.status-ing {
+  color: #00b42a; 
+}
+/* 已结束 */
+.status-end {
+  color: #ff4d4f; 
 }

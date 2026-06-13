@@ -86,7 +86,7 @@ export const ZzafUpdateDialog = (props: RouteComponentProps<any>) => {
               </Form.Item>
             </Col>
             <Col>
-              <Form.Item label="图片" name="zzaf05" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
+              <Form.Item label="封面图" name="zzaf05" rules={[{ max: 100, message: '超出封面图的字数:100!' }]}>
                 <UploadField subPath="Upload/Picture/zzaf" listType="picture" accept="image/*" />
               </Form.Item>
             </Col>

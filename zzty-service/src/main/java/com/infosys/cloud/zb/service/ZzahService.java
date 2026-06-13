@@ -58,31 +58,42 @@ public class ZzahService {
         String codeName = map.get(code) != null ? map.get(code).toString() : "";
         if ("01".equals(code) || "02".equals(code) || "03".equals(code)) { //网球场地、匹克球场、体能室
             String sql =
-                "select ah.zzah01 as id,ah.zzah02 as name,concat('" +
-                codeName +
-                "',',') as tags," +
+                "select ah.zzah01 as id,ah.zzah14 as tags, '' as tags2," +
                 "'' as price,ah.zzah11 as img,ah.zzah02 as title,ah.zzah05 as address,'/pages/site/detail' as url " +
                 "from zzah ah  " +
                 "where ah.zzah12=true  and ah.zzah02 like ? and ah.zzah14=? order by ah.zzah01 desc";
             list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%", code);
         } else if ("04".equals(code)) { //团建活动
             String sql =
-                "select ad.zzad01 as id,ad.zzad03 as name,concat('" +
-                codeName +
-                "',',',ad.zzad07) as tags," +
-                "ad.zzad09 as price,ah.zzah11 as img,ah.zzah02 as title,ah.zzah05 as address,'/pages/train/detail' as url " +
-                "from zzad ad join zzad_zzah zz on zz.zzad01=ad.zzad01 join zzah ah on ah.zzah01=zz.zzah01 " +
-                "where ad.zzad14=true and ah.zzah12=true  and ah.zzah02 like ? order by zz.order_num asc ";
+                "select ad.zzad01 as id,'04' as tags, ad.zzad07 as tags2," +
+                "ad.zzad09 as price,ad.zzad13 as img,ad.zzad03 as title,ad.zzad06 as address,'/pages/train/detail' as url " +
+                "from zzad ad  " +
+                "where ad.zzad14=true and  ad.zzad03 like ? order by ad.zzad01 desc ";
             list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%");
         } else if ("05".equals(code)) { //农场研学
             String sql =
-                "select ac.zzac01 as id,ac.zzac03 as name,concat('" +
-                codeName +
-                "',',',ac.zzac07) as tags," +
-                "ac.zzac08 as price,ah.zzah11 as img,ah.zzah02 as title,ah.zzah05 as address ,'/pages/study/detail' as url " +
-                "from zzac ac join zzac_zzah zz on zz.zzac01=ac.zzac01 join zzah ah on ah.zzah01=zz.zzah01 " +
-                "where ac.zzac13=true and ah.zzah12=true  and ah.zzah02 like ? order by zz.order_num asc";
-            list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%");
+                "select ac.zzac01 as id,'05' as tags, ac.zzac07 as tags2," +
+                "ac.zzac08 as price,ac.zzac12 as img,ac.zzac03 as title,ac.zzac06 as address ,'/pages/study/detail' as url " +
+                "from zzac ac " +
+                "where ac.zzac13=true an ac.zzac03 like ? order by ac.zzac01 desc";
+            list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%", "%" + zzah02 + "%", "%" + zzah02 + "%");
+        } else if ("00".equals(code)) { //所有
+            String sql =
+                "select ah.zzah01 as id,ah.zzah14 as tags, '' as tags2," +
+                "'' as price,ah.zzah11 as img,ah.zzah02 as title,ah.zzah05 as address,'/pages/site/detail' as url " +
+                "from zzah ah  " +
+                "where ah.zzah12=true  and ah.zzah02 like ?" +
+                " union " +
+                "select ad.zzad01 as id,'04' as tags, ad.zzad07 as tags2," +
+                "ad.zzad09 as price,ad.zzad13 as img,ad.zzad03 as title,ad.zzad06 as address,'/pages/train/detail' as url " +
+                "from zzad ad  " +
+                "where ad.zzad14=true and  ad.zzad03 like ? " +
+                " union " +
+                "select ac.zzac01 as id,'05' as tags, ac.zzac07 as tags2," +
+                "ac.zzac08 as price,ac.zzac12 as img,ac.zzac03 as title,ac.zzac06 as address ,'/pages/study/detail' as url " +
+                "from zzac ac " +
+                "where ac.zzac13=true and ac.zzac03 like ? order by title asc";
+            list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%", "%" + zzah02 + "%", "%" + zzah02 + "%");
         } else { //场地
             String sql = "select ah.* from zzah ah  " + "where ah.zzah12=true  and ah.zzah02 like ? order by ah.zzah01 desc";
             list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%");

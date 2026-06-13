@@ -54,15 +54,15 @@ export const ZzaeDetail = (props: { data: any }) => {
         </Descriptions.Item>
         <Descriptions.Item label="人数">{data.zzae09}</Descriptions.Item>
         <Descriptions.Item label="运动水平">{data.zzae10}</Descriptions.Item>
-        <Descriptions.Item label="注意事项" span={3}>
-          {data.zzae11}
-        </Descriptions.Item>
         <Descriptions.Item label="活动链接">{data.zzae14}</Descriptions.Item>
-        <Descriptions.Item label="图片">
+        <Descriptions.Item label="封面图">
           <UploadFieldImage value={data.zzae12} height={50} />
         </Descriptions.Item>
         <Descriptions.Item label="状态">
           <StateText value={data.zzae13} />
+        </Descriptions.Item>
+        <Descriptions.Item label="注意事项" span={3}>
+          {data.zzae11}
         </Descriptions.Item>
         <Descriptions.Item label="ID">{data.zzae01}</Descriptions.Item>
       </Descriptions>

@@ -3,21 +3,6 @@ page {
   font-size: 28rpx;
   padding-bottom: 120rpx;
 } 
-/* 报告中 */
-.status-report {
-  color: #1677ff;
-  background: #e6f7ff;
-}
-/* 进行中 */
-.status-ing {
-  color: #00b42a;
-  background: #e6ffed;
-}
-/* 已结束 */
-.status-end {
-  color: #ff4d4f;
-  background: #fff1f0;
-}
 
 /* 通用样式 */
 .status {

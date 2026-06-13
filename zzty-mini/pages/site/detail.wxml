@@ -34,8 +34,8 @@
   </view>
 
   <!-- 标签栏 -->
-  <view class="tab-card">
-    <view class=" {{scrollTop>450?'totop':'outer'}}">
+  <view id="tabCardWrap" class="tab-card">
+    <view class=" {{scrollTop>tabCardHeight?'totop':'outer'}}">
       <block wx:for="{{scrollViewTitle}}">
         <view style="position: relative;" class="{{tabIdx==index?'selected':'normal'}}" data-index="{{index}}" bindtap="switchTab">{{item}}
           <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIdx==index?'':'none'}}" src="{{select_line}}"></image>
@@ -49,13 +49,13 @@
       <view class="tab-item {{tabIdx==2?'active':''}}" bindtap="switchTab" data-index="2">注意事项</view>
     </view> -->
     <view class="tab-bd">
-      <view class="tab-content" wx:if="{{tabIdx==0}}">
+      <view class="tab-content" wx:if="{{tabIdx==0}}" bindtap="previewMdImage">
         <rich-text nodes="{{zzah08Data}}"></rich-text>
       </view>
-      <view class="tab-content" wx:if="{{tabIdx==1}}">
+      <view class="tab-content" wx:if="{{tabIdx==1}}" bindtap="previewMdImage2">
         <rich-text nodes="{{zzah09Data}}"></rich-text>
       </view>
-      <view class="tab-content" wx:if="{{tabIdx==2}}">
+      <view class="tab-content" wx:if="{{tabIdx==2}}" bindtap="previewMdImage3">
         <rich-text nodes="{{zzah10Data}}"></rich-text>
       </view>
     </view>
@@ -66,3 +66,8 @@
     <view class="footer-bar-btn" bindtap="contact">立即咨询</view>
   </view>
 </view>
+
+  <!-- 置顶按钮：滚动超过tab-card顶部距离才显示 -->
+  <view wx:if="{{scrollTop > tabCardHeight}}" class="back-top" bindtap="scrollToTop">
+    <image src="/images/top.png" mode="aspectFit"></image>
+  </view>

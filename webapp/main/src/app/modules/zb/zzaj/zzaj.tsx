@@ -52,14 +52,14 @@ export const Zzaj = (props: RouteComponentProps<any>) => {
         title: '地址',
         dataIndex: 'zzaj05',
       },
-      {
+      /*{
         title: '球场建设',
         dataIndex: 'zzaj06',
       },
       {
         title: '工程展示',
         dataIndex: 'zzaj07',
-      },
+      },*/
       {
         title: 'ID',
         dataIndex: 'zzaj01',

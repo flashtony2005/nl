@@ -58,7 +58,7 @@ export const Zzag = (props: RouteComponentProps<any>) => {
         dataIndex: 'zzag07',
         config: { type: 'date' },
       },
-      {
+      /*{
         title: '详情介绍',
         dataIndex: 'zzag08',
       },
@@ -69,9 +69,9 @@ export const Zzag = (props: RouteComponentProps<any>) => {
       {
         title: '往期精彩',
         dataIndex: 'zzag10',
-      },
+      },*/
       {
-        title: '图片',
+        title: '封面图',
         dataIndex: 'zzag11',
         render: text => <UploadFieldImage value={text} height={50} />,
       },

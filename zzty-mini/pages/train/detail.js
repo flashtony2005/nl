@@ -50,20 +50,73 @@ Page({
         const realPath = (res.zzad.zzad13 || '').replace(/\\/g, '/');
         res.zzad.coverImg = filethumbpath(realPath);
         var md = new MarkdownIt();
-        res.zzad.zzad10 = md.render(util.formatRichText(res.zzad.zzad10)).replace(/\/api\/file\/download/g, baseURL + download);
-        res.zzad.zzad11 = md.render(util.formatRichText(res.zzad.zzad11)).replace(/\/api\/file\/download/g, baseURL + download);
-        res.zzad.zzad12 = md.render(util.formatRichText(res.zzad.zzad12)).replace(/\/api\/file\/download/g, baseURL + download);
+        // 重写图片输出规则
+        md.renderer.rules.image = function (tokens, idx) {
+          const token = tokens[idx];
+          const src = token.attrGet('src');
+          const alt = token.content || '';
+          return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
+        };
+        res.zzad.zzad10 = md.render(util.formatRichText(res.zzad.zzad10 || '')).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzad.zzad11 = md.render(util.formatRichText(res.zzad.zzad11 || '')).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzad.zzad12 = md.render(util.formatRichText(res.zzad.zzad12 || '')).replace(/\/api\/file\/download/g, baseURL + download);
+        const imgList = this.extractImgList(res.zzad.zzad10);
+        const imgList2 = this.extractImgList(res.zzad.zzad11);
+        const imgList3 = this.extractImgList(res.zzad.zzad12);
         this.setData({
           zzad: res.zzad,
-          zzad10Data: res.zzad && res.zzad.zzad10 ? util.formatRichText(res.zzad.zzad10) : {},
-          zzad11Data: res.zzad && res.zzad.zzad11 ? util.formatRichText(res.zzad.zzad11) : {},
-          zzad12Data: res.zzad && res.zzad.zzad12 ? util.formatRichText(res.zzad.zzad12) : {},
+          imgList,
+          imgList2,
+          imgList3,
+          zzad10Data: res.zzad && res.zzad.zzad10 ? res.zzad.zzad10 : {},
+          zzad11Data: res.zzad && res.zzad.zzad11 ? res.zzad.zzad11 : {},
+          zzad12Data: res.zzad && res.zzad.zzad12 ? res.zzad.zzad12 : {},
         });
         console.log(res.zzad);
+        setTimeout(() => {
+          this.getTabCardHeight();
+        }, 300);
       }
     });
   },
 
+  extractImgList(html) {
+    if (!html) return [];
+    const reg = /<img.*?src=["']([^"']+)["']/gi;
+    const arr = [];
+    let match;
+    while ((match = reg.exec(html)) !== null) {
+      arr.push(match[1]);
+    }
+    return arr;
+  },
+  previewMdImage() {
+    const list = this.data.imgList;
+    if (!list || list.length === 0) return;
+    wx.previewImage({
+      urls: list,
+      current: list[0],
+      showmenu: true,
+    });
+  },
+  previewMdImage2() {
+    const list = this.data.imgList2;
+    if (!list || list.length === 0) return;
+    wx.previewImage({
+      urls: list,
+      current: list[0],
+      showmenu: true,
+    });
+  },
+  previewMdImage3() {
+    const list = this.data.imgList3;
+    if (!list || list.length === 0) return;
+    wx.previewImage({
+      urls: list,
+      current: list[0],
+      showmenu: true,
+    });
+  },
   // 切换标签
   switchTab(e) {
     const idx = Number(e.currentTarget.dataset.index);
@@ -94,5 +147,45 @@ Page({
   // 预约场地
   bookSite() {
     wx.showToast({ title: '预约提交成功', icon: 'success' });
+  },
+  //监听页面滚动
+  onPageScroll: function (e) {
+    const top = e.scrollTop;
+    this.setData({
+      scrollTop: top,
+      // currentIndex:top>1250?'2':top>1050?'1':'0'
+    });
+  },
+  onReady() {
+    // 页面初次渲染完成获取高度
+    this.getTabCardHeight();
+  },
+
+  // 获取tab-card高度方法
+  getTabCardHeight() {
+    const query = wx.createSelectorQuery();
+    // 获取tab-card位置
+    query.select('#tabCardWrap').boundingClientRect();
+    // 获取当前页面滚动距离
+    query.selectViewport().scrollOffset();
+    query.exec(res => {
+      const rect = res[0];
+      const scrollInfo = res[1];
+      if (!rect) return;
+      // rect.top：当前tab-card距离可视窗口顶部
+      // scrollInfo.scrollTop：页面已经向上滚动了多少
+      // 相加 = 页面最顶部到tab-card顶部的固定总高度
+      const totalTop = rect.top + scrollInfo.scrollTop;
+      this.setData({
+        tabCardHeight: totalTop,
+      });
+    });
+  },
+  // 点击回到顶部
+  scrollToTop() {
+    wx.pageScrollTo({
+      scrollTop: 0,
+      duration: 300,
+    });
   },
 });

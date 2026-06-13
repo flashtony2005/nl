@@ -60,12 +60,13 @@ export const Zzah = (props: RouteComponentProps<any>) => {
       {
         title: '内容',
         dataIndex: 'zzah06',
+        ellipsis: true,
       },
       {
         title: '开放时间',
         dataIndex: 'zzah07',
       },
-      {
+      /*{
         title: '场地介绍',
         dataIndex: 'zzah08',
       },
@@ -76,7 +77,7 @@ export const Zzah = (props: RouteComponentProps<any>) => {
       {
         title: '注意事项',
         dataIndex: 'zzah10',
-      },
+      },*/
       {
         title: '封面图',
         dataIndex: 'zzah11',

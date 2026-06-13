@@ -43,10 +43,37 @@ Page({
         const realPath = (res.zzad12 || '').replace(/\\/g, '/');
         res.coverImg = filethumbpath(realPath);
         var md = new MarkdownIt();
-        res.zzae11 = md.render(util.formatRichText(res.zzae11)).replace(/\/api\/file\/download/g, baseURL + download);
+        // 重写图片输出规则
+        md.renderer.rules.image = function (tokens, idx) {
+          const token = tokens[idx];
+          const src = token.attrGet('src');
+          const alt = token.content || '';
+          return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
+        };
+        res.zzae11 = md.render(util.formatRichText(res.zzae11 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         if (res.zzae08) res.zzae08 = util.dateStrFormat(res.zzae08, 'YYYY-MM-DD');
-        this.setData({ zzae: res, zzae11Data: res && res.zzae11 ? util.formatRichText(res.zzae11) : {} });
+        const imgList = this.extractImgList(res.zzae11);
+        this.setData({ zzae: res, imgList, zzae11Data: res && res.zzae11 ? res.zzae11 : {} });
       }
+    });
+  },
+  extractImgList(html) {
+    if (!html) return [];
+    const reg = /<img.*?src=["']([^"']+)["']/gi;
+    const arr = [];
+    let match;
+    while ((match = reg.exec(html)) !== null) {
+      arr.push(match[1]);
+    }
+    return arr;
+  },
+  previewMdImage() {
+    const list = this.data.imgList;
+    if (!list || list.length === 0) return;
+    wx.previewImage({
+      urls: list,
+      current: list[0],
+      showmenu: true,
     });
   },
   goMiniProgram() {

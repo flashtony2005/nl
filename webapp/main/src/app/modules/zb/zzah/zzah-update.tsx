@@ -199,6 +199,16 @@ export const ZzahUpdateDialog = (props: RouteComponentProps<any>) => {
                 <Input />
               </Form.Item>
             </Col>
+            <Col>
+              <Form.Item label="封面图" name="zzah11" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
+                <UploadField subPath="Upload/Picture/zzah" listType="picture" accept="image/*" />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="状态" name="zzah12" rules={[]}>
+                <StateInput />
+              </Form.Item>
+            </Col>
             <Col style={{ marginLeft: '140px', marginBottom: '10px' }}>
               <Button type="primary" onClick={onMaterial}>
                 素材
@@ -217,16 +227,6 @@ export const ZzahUpdateDialog = (props: RouteComponentProps<any>) => {
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="注意事项" name="zzah10" rules={[]}>
                 <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzah" />
-              </Form.Item>
-            </Col>
-            <Col>
-              <Form.Item label="封面图" name="zzah11" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
-                <UploadField subPath="Upload/Picture/zzah" listType="picture" accept="image/*" />
-              </Form.Item>
-            </Col>
-            <Col>
-              <Form.Item label="状态" name="zzah12" rules={[]}>
-                <StateInput />
               </Form.Item>
             </Col>
           </Row>

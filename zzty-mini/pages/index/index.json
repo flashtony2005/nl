@@ -1,9 +1,10 @@
 {
   "usingComponents": {
+    "dictionary-text": "/cmpts/public/dictionary/dictionary-text",
     "cmpt-swiper": "/cmpts/public/swiper/swiper_cmpt",
-    "router": "/cmpts/router/router"
+    "router": "/cmpts/router/router",
+    "custom-nav": "/cmpts/public/custom-nav/custom-nav"
   },
-  "enablePullDownRefresh": true,
   "navigationStyle": "custom",
   "navigationBarTitleText": "首页"
 }

@@ -32,8 +32,8 @@
           <view class="event-title ellipsis-2">{{item.zzag02 || ''}}</view>
           <view class="event-address">地址：{{item.zzag05 || ''}}</view>
         </view>
-        <view class="event-status {{item.status === '进行中' ? 'ongoing' : 'ended'}}">
-          {{item.status}}
+        <view class="event-status {{item.statusClass}}">
+          {{item.statusText}}
         </view>
       </view>
     </view>

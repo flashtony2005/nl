@@ -6,6 +6,10 @@ App({
     logs.unshift(Date.now());
     wx.setStorageSync('logs', logs);
 
+    // 同步方式获取状态栏高度
+    const systemInfo = wx.getSystemInfoSync();
+    this.globalData.statusBarHeight = systemInfo.statusBarHeight;
+    console.log(systemInfo.statusBarHeight); // 状态栏的高度，单位px
     // 登录
     wx.login({
       success: res => {
@@ -21,5 +25,6 @@ App({
   globalData: {
     userInfo: null,
     filepath: 'file/api/download/',
+    statusBarHeight: 0,
   },
 });

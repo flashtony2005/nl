@@ -1,4 +1,5 @@
 const pageHelper = require('../../utils/page_helper.js');
+var app = getApp();
 import {
   channels,
   markers,
@@ -19,6 +20,8 @@ const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/conf
 
 Page({
   data: {
+    logoSrc: baseURL + 'content/images/mini_logo.png',
+    index_bg: `${baseURL}content/images/index_bg.png`,
     searchinput: '',
     searchdata: [],
     main_01: [],
@@ -52,9 +55,15 @@ Page({
     zzabList: [],
     zzagList: [],
     select_line: baseURL + 'content/images/line.png',
+    statueHeight: 0,
   },
 
   onLoad: async function (options) {
+    console.log('statusBarHeight:' + app.globalData.statusBarHeight);
+    var statueHeight = app.globalData.statusBarHeight;
+    this.setData({
+      statueHeight: statueHeight,
+    });
     this.getZzaaList('01');
     this.getZzaaList('02');
     this.getZzaaList('03');
@@ -126,6 +135,7 @@ Page({
   // 切换TAB
   switchTab(e) {
     const index = e.currentTarget.dataset.index;
+    console.log(index);
     this.setData({
       currentTabIndex: index,
       currentList: this.data.tabList[index].list,
@@ -205,11 +215,5 @@ Page({
     wx.switchTab({
       url: e.currentTarget.dataset.url,
     });
-  },
-
-  // Tab切换
-  switchTab(e) {
-    let index = e.currentTarget.dataset.index;
-    this.setData({ tabIndex: index });
   },
 });

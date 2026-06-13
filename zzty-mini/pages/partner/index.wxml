@@ -1,6 +1,6 @@
 <view class="page">
   <!-- 搜索框 -->
-  <view class="search-bar">
+  <view class="search-bar" style="display: none;">
     <input
       class="search-input"
       placeholder="请输入标题"
@@ -22,10 +22,12 @@
       <image src="../../images/search.png" mode="aspectFit"></image>
     </view>
   </view>
-  <!-- 分类Tab栏 -->
+  <!-- 分类Tab栏 --> 
   <view class="tab-bar">
-    <view wx:for="{{tabList}}" wx:key="code" wx:for-index="index" class="tab-bar-item {{tabIndex==index?'active':''}}" bindtap="switchTab" data-index="{{index}}" data-code="{{item.code}}">{{item.text}}</view>
-  </view>
+    <view wx:for="{{tabList}}" wx:key="id" wx:for-index="index" class="tab-bar-item {{tabIndex==index?'selected':'normal'}}" data-code="{{item.code}}" bindtap="switchTab" data-index="{{index}}">{{item.text}}
+      <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIndex==index?'':'none'}}" src="{{select_line}}"></image>
+    </view>  
+  </view> 
 
   <!-- 搭子列表 -->
   <view class="partner-list" wx:if="{{list && list.length>0}}">
@@ -45,3 +47,6 @@
   </view>
   <view wx:else style="text-align: center;">暂无相关数据</view>
 </view>
+  <view class="footer-bar" >
+    <view class="footer-bar-btn" bindtap="goMiniProgram">我要加入</view>
+  </view>

@@ -51,6 +51,12 @@ export const ZzacDetail = (props: { data: any }) => {
         <Descriptions.Item label="价格" span={3}>
           {data.zzac08}
         </Descriptions.Item>
+        <Descriptions.Item label="封面图">
+          <UploadFieldImage value={data.zzac12} height={50} />
+        </Descriptions.Item>
+        <Descriptions.Item label="状态">
+          <StateText value={data.zzac13} />
+        </Descriptions.Item>
         <Descriptions.Item label="行程安排" span={3}>
           {data.zzac09}
         </Descriptions.Item>
@@ -59,12 +65,6 @@ export const ZzacDetail = (props: { data: any }) => {
         </Descriptions.Item>
         <Descriptions.Item label="安全保障" span={3}>
           {data.zzac11}
-        </Descriptions.Item>
-        <Descriptions.Item label="图片">
-          <UploadFieldImage value={data.zzac12} height={50} />
-        </Descriptions.Item>
-        <Descriptions.Item label="状态">
-          <StateText value={data.zzac13} />
         </Descriptions.Item>
         <Descriptions.Item label="ID">{data.zzac01}</Descriptions.Item>
       </Descriptions>

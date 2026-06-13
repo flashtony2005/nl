@@ -14,9 +14,24 @@ Page({
       if (res) {
         console.log(res);
         if (res && res.length > 0) {
+          const now = new Date().getTime();
           for (let i = 0; i < res.length; i++) {
             const realPath = (res[i].zzag11 || '').replace(/\\/g, '/');
             res[i].coverImg = filethumbpath(realPath);
+            const startTime = new Date(res[i].zzag06).getTime();
+            const endDate = new Date(res[i].zzag07);
+            endDate.setHours(23, 59, 59, 999);
+            const endTime = endDate.getTime();
+            if (now < startTime) {
+              res[i].statusText = '未开始';
+              res[i].statusClass = 'status-report';
+            } else if (now >= startTime && now <= endTime) {
+              res[i].statusText = '进行中';
+              res[i].statusClass = 'status-ing';
+            } else {
+              res[i].statusText = '已结束';
+              res[i].statusClass = 'status-end';
+            }
           }
         }
         this.setData({ list: res });

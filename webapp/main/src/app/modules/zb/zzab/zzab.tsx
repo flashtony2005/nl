@@ -62,14 +62,14 @@ export const Zzab = (props: RouteComponentProps<any>) => {
         title: '价格',
         dataIndex: 'zzab08',
       },
-      {
+      /*{
         title: '课程介绍',
         dataIndex: 'zzab09',
       },
       {
         title: '注意事项',
         dataIndex: 'zzab10',
-      },
+      },*/
       {
         title: '封面图',
         dataIndex: 'zzab11',
