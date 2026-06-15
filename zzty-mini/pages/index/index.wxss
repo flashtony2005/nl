@@ -49,7 +49,7 @@ page{
     position: relative;
   }
   .venue-image {
-    width: 260rpx; /* 图片宽度 */
+    width: 200rpx; /* 图片宽度 */
     height: 200rpx; /* 图片高度 */
     margin-right: 10px; /* 图片和文字之间的间距 */
     border-radius: 15rpx;
@@ -168,6 +168,7 @@ page{
 .menu-icon image {
   width: 100rpx;
   height: 100rpx;
+  border-radius: 50rpx;
 }
 
 .menu-text {

@@ -48,5 +48,5 @@
   <view wx:else style="text-align: center;">暂无相关数据</view>
 </view>
   <view class="footer-bar" >
-    <view class="footer-bar-btn" bindtap="goMiniProgram">我要加入</view>
+    <view class="footer-bar-btn" bindtap="contact">发起活动</view>
   </view>

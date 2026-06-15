@@ -1,5 +1,5 @@
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
-import { zzaaListApi, filethumbpath, getFileList } from '../../api/api';
+import { zzaaListApi, filethumbpath, filepath, getFileList } from '../../api/api';
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
 Page({
@@ -11,9 +11,13 @@ Page({
   },
 
   previewImg() {
-    wx.previewImage({
+    /* wx.previewImage({
       current: this.data.coverImg,
       urls: [this.data.coverImg],
+    }); */
+    wx.navigateToMiniProgram({
+      shortLink: this.data.url,
+      envVersion: 'release',
     });
   },
   /**
@@ -24,7 +28,8 @@ Page({
       if (!res) return;
       if (res && res.length > 0) {
         const realPath = (res[0].zzaa05 || '').replace(/\\/g, '/');
-        this.setData({ coverImg: filethumbpath(realPath) });
+        this.setData({ coverImg: filepath(realPath), url: res[0].zzaa07 });
+        console.log(this.data.coverImg);
       }
     });
   },

@@ -126,6 +126,7 @@ public class ZzabService {
         if (!CollectionUtils.isEmpty(dto.getDeleted())) {
             zzabSpecRepository.deleteAll(dto.getDeleted());
         }
+        zzabZzahRepository.deleteAllByZzab01(zzab.getZzab01());
         if (!CollectionUtils.isEmpty(dto.getZzahList())) {
             zzabZzahRepository.saveAll(
                 dto

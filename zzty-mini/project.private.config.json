@@ -3,7 +3,7 @@
     "projectname": "map3",
     "setting": {
         "compileHotReLoad": true,
-        "urlCheck": true,
+        "urlCheck": false,
         "bigPackageSizeSupport": true,
         "skylineRenderEnable": false,
         "coverView": true,

@@ -1,4 +1,4 @@
-import { getDict, zzaeListApi, filethumbpath } from '../../api/api';
+import { zzaaListApi, zzaeListApi, filethumbpath } from '../../api/api';
 import { bd09ToGCJ02 } from '../../utils/util';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 Page({
@@ -13,10 +13,12 @@ Page({
     ],
     select_line: baseURL + 'content/images/line.png',
     zzae03: '',
+    phone: '',
     list: [],
   },
   onLoad() {
     this.getList();
+    this.getZzaaList('10');
   },
   getList() {
     zzaeListApi(0, this.data.tabCode, this.data.zzae03).then(res => {
@@ -29,6 +31,13 @@ Page({
           }
         }
         this.setData({ list: res });
+      }
+    });
+  },
+  getZzaaList(zzaa03) {
+    zzaaListApi(10, zzaa03).then(res => {
+      if (res && res.length > 0) {
+        this.setData({ phone: res[0].zzaa07 });
       }
     });
   },
@@ -75,6 +84,11 @@ Page({
       scale: 18, // 地图缩放级别，范围5-18，默认为18
       name: item.zzae07, // 位置名
       address: item.zzae07, // 地址的详细说明
+    });
+  },
+  contact() {
+    wx.makePhoneCall({
+      phoneNumber: this.data.phone,
     });
   },
 });

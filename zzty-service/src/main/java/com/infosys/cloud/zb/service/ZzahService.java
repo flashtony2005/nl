@@ -75,8 +75,8 @@ public class ZzahService {
                 "select ac.zzac01 as id,'05' as tags, ac.zzac07 as tags2," +
                 "ac.zzac08 as price,ac.zzac12 as img,ac.zzac03 as title,ac.zzac06 as address ,'/pages/study/detail' as url " +
                 "from zzac ac " +
-                "where ac.zzac13=true an ac.zzac03 like ? order by ac.zzac01 desc";
-            list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%", "%" + zzah02 + "%", "%" + zzah02 + "%");
+                "where ac.zzac13=true and ac.zzac03 like ? order by ac.zzac01 desc";
+            list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%");
         } else if ("00".equals(code)) { //所有
             String sql =
                 "select ah.zzah01 as id,ah.zzah14 as tags, '' as tags2," +

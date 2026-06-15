@@ -96,7 +96,7 @@
 }
 
 .course-thumb {
-  width: 220rpx;
+  width: 200rpx;
   height: 200rpx;
   border-radius: 12rpx;
   object-fit: cover;

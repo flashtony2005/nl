@@ -69,6 +69,7 @@ public class ZzaeService {
     public Zzae save(ZzaeDTO dto) {
         Zzae zzae = dto.getZzae();
         Zzae newEntity = repository.save(zzae);
+        zzaeZzahRepository.deleteAllByZzae01(zzae.getZzae01());
         if (!CollectionUtils.isEmpty(dto.getZzahList())) {
             zzaeZzahRepository.saveAll(
                 dto

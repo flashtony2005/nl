@@ -80,6 +80,7 @@ public class ZzagService {
     public Zzag save(ZzagDTO dto) {
         Zzag zzag = dto.getZzag();
         Zzag newEntity = repository.save(zzag);
+        zzagZzahRepository.deleteAllByZzag01(zzag.getZzag01());
         if (!CollectionUtils.isEmpty(dto.getZzahList())) {
             zzagZzahRepository.saveAll(
                 dto

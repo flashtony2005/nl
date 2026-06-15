@@ -28,28 +28,38 @@
     </view>  
   </view> 
 
-  <!-- 场地列表 -->
-  <view class="site-list" wx:if="{{list && list.length>0}}">
-    <view class="site-card" wx:for="{{list}}" wx:key="id" bindtap="goSiteDetail" data-id="{{item.id}}" data-url="{{item.url}}">
-      <!-- 场地图片 -->
-      <image class="site-img" src="{{item.coverImg}}" mode="aspectFill"></image>
-      <!-- 场地信息 -->
-      <view class="site-info">
-        <view class="site-title ellipsis-2">{{item.title}}</view>
-        <view class="info-row tag-row" style="border:0;margin:0;padding:0;" wx:if="{{item.tags}}">
-          <view class="tag-item" wx:if="{{item.tags}}"><dictionary-text dictionary="xcx_cdyylx" id-field="code" text-field="name" value="{{item && item.tags || ''}}" /></view>
-          <view class="tag-item" wx:if="{{item.tags2}}">{{item.tags2}}</view>
+  <!-- 场地列表 --> 
+  <view class="bottom-page">  
+    <view class="venue-list" wx:if="{{list && list.length>0}}">
+      <block wx:for="{{list}}" wx:key="index">
+        <view class="venue-detail"  data-url="{{item.url}}"bindtap="goSiteDetail" data-id="{{item.id}}">
+          <view style="display: flex;flex-direction: column;height: 340rpx;">
+            <image mode="widthFix" class="venue-image"  src="{{item.coverImg}}"></image>
+          </view>
+          <view class="venue-item">
+            <view class="venue-info">
+              <view style="display: flex;justify-content: space-between;align-items: center;">
+                <view class="venue-text-tittle">{{item.title}}</view>
+                <view class="venue-text" style="display: flex;align-items: center;">场地详情<image mode="widthFix" class=" icon-class" src="{{now_right_0}}"></image>
+                </view>
+              </view>
+              <view class="info-row tag-row" style="border:0;margin:0;padding:10rpx 0;" wx:if="{{item.tags}}">
+                <view class="tag-item" wx:if="{{item.tags}}"><dictionary-text dictionary="xcx_cdyylx" id-field="code" text-field="name" value="{{item && item.tags || ''}}" /></view>
+                <view class="tag-item" wx:if="{{item.tags2}}">{{item.tags2}}</view>
+              </view>
+              <view class="venue-text venue-address" style="font-size:24rpx;">地址：{{item.address}}</view>
+            </view>
+            <!-- 价格 -->
+            <view class="price-row" wx:if="{{item.price}}">
+              <text class="price-text">¥{{item.price}}起</text>
+            </view>
+          </view>
+
         </view>
-        <!-- 地址 -->
-        <view class="info-row address-row ellipsis-2" wx:if="{{item.address}}">
-          <text>地址：{{item.address}}</text>
-        </view>
-        <!-- 价格 -->
-        <view class="price-row" wx:if="{{item.price}}">
-          <text class="price-text">¥{{item.price}}起</text>
-        </view>
-      </view>
-    </view>
+
+      </block>
+    </view> 
+    <view wx:else style="text-align: center;">暂无相关数据</view>
+
   </view>
-  <view wx:else style="text-align: center;">暂无相关数据</view>
 </view>

@@ -8,6 +8,7 @@ Page({
     zzah02: '',
     categoryList: [],
     select_line: baseURL + 'content/images/line.png',
+    now_right_0: baseURL + 'content/images/now_right_0.png',
   },
 
   onLoad(options) {
