@@ -74,7 +74,7 @@ Component({
       if (item.type === 'image') {
         wx.previewImage({
           current: item.url,
-          urls: this.data.images.filter(i => i.type === 'image').map(i => i.url),
+          urls: this.data.images.filter(i => i.type === 'image').map(i => i.previewUrl),
         });
         return;
       }

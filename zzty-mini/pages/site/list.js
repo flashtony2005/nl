@@ -1,4 +1,4 @@
-import { getDict, zzahListApi, filethumbpath } from '../../api/api';
+import { getDict, zzahListApi, filethumb512path, filethumbpath } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 Page({
   data: {
@@ -33,7 +33,7 @@ Page({
         if (res && res.length > 0) {
           for (let i = 0; i < res.length; i++) {
             const realPath = (res[i].img || '').replace(/\\/g, '/');
-            res[i].coverImg = filethumbpath(realPath);
+            res[i].coverImg = filethumb512path(realPath);
           }
         }
         this.setData({ list: res });

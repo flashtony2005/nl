@@ -3,7 +3,6 @@
     "pages/index/index",
     "pages/map/map",
     "pages/service/index",
-    "pages/Forward/index",
     "pages/map/instruction/instruction",
     "pages/index/marker/markerlist",
     "pages/index/router/router",
@@ -29,13 +28,11 @@
     "pages/study/index",
     "pages/train/index",
     "pages/card/index",
-    "cmpts/public/banner-swiper/banner-swiper",
     "pages/site/list",
     "pages/partner/activity",
     "pages/company/index",
     "pages/company/detail",
-    "pages/site/info",
-    "cmpts/public/custom-nav/custom-nav"
+    "pages/site/info"
   ],
   "tabBar": {
     "color": "#421",

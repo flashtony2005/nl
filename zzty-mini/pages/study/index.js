@@ -1,4 +1,4 @@
-import { getDict, zzacListApi, filethumbpath } from '../../api/api';
+import { getDict, zzacListApi, filethumb512path, filethumbpath } from '../../api/api';
 Page({
   data: {
     list: [],
@@ -15,7 +15,7 @@ Page({
         if (res && res.length > 0) {
           for (let i = 0; i < res.length; i++) {
             const realPath = (res[i].zzac12 || '').replace(/\\/g, '/');
-            res[i].coverImg = filethumbpath(realPath);
+            res[i].coverImg = filethumb512path(realPath);
           }
         }
         this.setData({ list: res });

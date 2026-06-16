@@ -21,7 +21,7 @@ const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/conf
 Page({
   data: {
     logoSrc: baseURL + 'content/images/mini_logo.png',
-    index_bg: `${baseURL}content/images/index_bg.png`,
+    index_bg: `${baseURL}content/images/index_bg.png?t=` + new Date().getTime(),
     searchinput: '',
     searchdata: [],
     main_01: [],
@@ -32,18 +32,12 @@ Page({
     main_06: [],
     main_07: [],
     main_08: [],
-    danmuList: [{ text: '', color: '#ff0000', time: 1 }],
-    video_url: utils.video_url,
-    viderposterurl: utils.video_urlpaper,
     routerdata: [],
     hotdata: [],
     articlehots: [],
     introduces: [],
     homepage: [],
     album: [],
-    foodchannel: utils.foodchannleset,
-    famouschannle: utils.famouschannleset,
-    mustvisit: utils.mustvisitset,
     tabList: [], // 动态tab
     currentTabIndex: 0, // 当前选中tab
     currentList: [], // 当前显示的课程
@@ -86,9 +80,10 @@ Page({
               text: res[i].zzaa02,
               type: res[i].zzaa09 || 'image',
               //url: 'https://kzx1.360kan.com/xxl-kzx-bj/2a81d9b2ab3ab7d8fd92a59843719727-01.mp4?sign=25bec531fec8b3bb6514f616516f7c9f&time=1779846034',
-              url: res[i].zzaa06 ? filepath(res[i].zzaa06.replace(/\\/g, '/')) : '',
+              url: res[i].zzaa06 ? filethumb512path(res[i].zzaa06.replace(/\\/g, '/')) : '',
+              previewUrl: res[i].zzaa06 ? filepath(res[i].zzaa06.replace(/\\/g, '/')) : '',
               //poster:'https://picx.zhimg.com/50/v2-50a40454d5e65146ffd10cff6835829b_200x0.jpg?source=b6762063',
-              poster: res[i].zzaa05 ? filepath(res[i].zzaa05.replace(/\\/g, '/')) : '',
+              poster: res[i].zzaa05 ? filethumb512path(res[i].zzaa05.replace(/\\/g, '/')) : '',
               path: res[i].zzaa07 || '',
               isTab: res[i].zzaa09 == 'tabPage' ? true : false,
             });
@@ -97,7 +92,8 @@ Page({
               text: res[i].zzaa02,
               type: res[i].zzaa09 || 'image',
               //url: 'https://kzx1.360kan.com/xxl-kzx-bj/2a81d9b2ab3ab7d8fd92a59843719727-01.mp4?sign=25bec531fec8b3bb6514f616516f7c9f&time=1779846034',
-              url: res[i].zzaa05 ? filepath(res[i].zzaa05.replace(/\\/g, '/')) : '',
+              url: res[i].zzaa05 ? filethumb512path(res[i].zzaa05.replace(/\\/g, '/')) : '',
+              previewUrl: res[i].zzaa05 ? filepath(res[i].zzaa05.replace(/\\/g, '/')) : '',
               //poster:'https://picx.zhimg.com/50/v2-50a40454d5e65146ffd10cff6835829b_200x0.jpg?source=b6762063',
               path: res[i].zzaa07 || '',
               isTab: res[i].zzaa09 == 'tabPage' ? true : false,
@@ -118,7 +114,7 @@ Page({
         for (let i = 0; i < res.length; i++) {
           for (let j = 0; j < res[i].list.length; j++) {
             if (j < 5) {
-              res[i].list[j].imageUrl = res[i].list[j].zzab11 ? filepath(res[i].list[j].zzab11.replace(/\\/g, '/')) : '';
+              res[i].list[j].imageUrl = res[i].list[j].zzab11 ? filethumbpath(res[i].list[j].zzab11.replace(/\\/g, '/')) : '';
             }
           }
           tabList.push(res[i]);
@@ -147,7 +143,7 @@ Page({
         let zzagList = [];
         for (let i = 0; i < res.length; i++) {
           if (i < 5) {
-            res[i].imageUrl = res[i].zzag11 ? filepath(res[i].zzag11.replace(/\\/g, '/')) : '';
+            res[i].imageUrl = res[i].zzag11 ? filethumbpath(res[i].zzag11.replace(/\\/g, '/')) : '';
             zzagList.push(res[i]);
           }
         }

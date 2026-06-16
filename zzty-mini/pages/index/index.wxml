@@ -92,7 +92,7 @@
   <!-- 6. 体育用品Banner --> 
   <view class="banner-wrap" wx:if="{{main_04 && main_04.length>0}}">
       <view class="ad-banner">
-        <cmpt-swiper mode="aspectFill" indicatorDots="{{true}}" autoplay="{{true}}" height="400" images="{{main_04}}" />
+        <cmpt-swiper mode="aspectFill" indicatorDots="{{main_04.length>1}}" autoplay="{{true}}" height="400" images="{{main_04}}" />
         <!-- <view class="ad-text">体育用品贴图</view> -->
       </view>
   </view>

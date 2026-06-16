@@ -28,7 +28,7 @@
   <!-- 标签栏 -->
   <view id="tabCardWrap" class="tab-card">
     <view class=" {{scrollTop>tabCardHeight?'totop':'outer'}}">
-      <block wx:for="{{scrollViewTitle}}">
+      <block wx:for="{{scrollViewTitle}}" wx:key="id">
         <view style="position: relative;" class="{{tabIdx==index?'selected':'normal'}}" data-index="{{index}}" bindtap="switchTab">{{item}}
           <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIdx==index?'':'none'}}" src="{{select_line}}"></image>
           <!-- <image mode="widthFix" style="width:30rpx;height: 40%;bottom: 20rpx;left: 22rpx;position: absolute; display: {{currentIndex==index?'':'none'}}" src="{{select_circle}}"></image> -->

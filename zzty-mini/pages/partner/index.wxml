@@ -28,25 +28,28 @@
       <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIndex==index?'':'none'}}" src="{{select_line}}"></image>
     </view>  
   </view> 
+ 
+  <!-- 列表外层容器 控制左右边距 -->
+  <view class="venue-list">
+    <view wx:if="{{list && list.length>0}}">  
+      <view class="venue-item"  wx:for="{{list}}" wx:key="id"  bindtap="goDetail" data-id="{{item.zzae01}}">
+        <image class="venue-image" src="{{item.coverImg}}" mode="aspectFill" ></image>
+        <view class="venue-info">
+          <view>
+            <view class="venue-address venue-text-tittle">{{item.zzae03 || ''}}</view>
+            <view class="normal eellipsis-2">{{item.zzae04 || ''}}</view>
+          </view>
 
-  <!-- 搭子列表 -->
-  <view class="partner-list" wx:if="{{list && list.length>0}}">
-    <view class="partner-card" wx:for="{{list}}" wx:key="id" bindtap="goDetail" data-id="{{item.zzae01}}">
-      <!-- 左侧图片 -->
-      <image class="card-img" src="{{item.coverImg}}" mode="aspectFill"></image>
-      <!-- 右侧内容 -->
-      <view class="card-content">
-        <view class="card-title ellipsis-2">{{item.zzae03 || ''}}</view>
-        <view class="card-desc ellipsis-2">{{item.zzae04 || ''}}</view>
-        <view class="card-location">
-          <image class="location-icon" catchtap="goNav" data-item="{{item}}" src="../../images/Marker.png"></image>
-          <text>{{item.zzae07 || ''}}</text>
-        </view>
+          <view class="venue-text">
+            <image class="location-icon" catchtap="goNav" data-item="{{item}}" src="../../images/Marker.png"></image>
+            {{item.zzae07 || ''}}
+          </view>
+        </view> 
       </view>
-    </view>
-  </view>
-  <view wx:else style="text-align: center;">暂无相关数据</view>
+    </view>  
+    <view wx:else style="text-align: center;">暂无相关数据</view>
+  </view> 
 </view>
-  <view class="footer-bar" >
-    <view class="footer-bar-btn" bindtap="contact">发起活动</view>
-  </view>
+<view class="footer-bar" >
+  <view class="footer-bar-btn" bindtap="contact">发起活动</view>
+</view>

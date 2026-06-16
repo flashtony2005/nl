@@ -1,4 +1,4 @@
-import { zzaiApi, filethumbpath, getFileList } from '../../api/api';
+import { zzaiApi, filepath, filethumb512path, getFileList } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
@@ -26,7 +26,7 @@ Page({
         videoList = videoRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -35,7 +35,7 @@ Page({
         imageList = imageRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -55,7 +55,7 @@ Page({
           return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
         };
         const realPath = (res.zzai11 || '').replace(/\\/g, '/');
-        res.coverImg = filethumbpath(realPath);
+        res.coverImg = filepath(realPath);
         res.zzai07 = md.render(util.formatRichText(res.zzai07 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzai08 = md.render(util.formatRichText(res.zzai08 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzai09 = md.render(util.formatRichText(res.zzai09 || '')).replace(/\/api\/file\/download/g, baseURL + download);

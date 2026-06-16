@@ -1,4 +1,4 @@
-import { zzafApi, filethumbpath, getFileList } from '../../api/api';
+import { zzafApi, filepath, filethumb512path, getFileList } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
@@ -11,7 +11,7 @@ Page({
     phoneImage: baseURL + 'content/images/phone.png',
     addressImage: baseURL + 'content/images/address.png',
     select_line: baseURL + 'content/images/line.png',
-    zzaf04Data: {},
+    zzaf04Data: '',
     tabIdx: 0,
     scrollViewTitle: ['详情介绍'],
   },
@@ -24,7 +24,7 @@ Page({
         videoList = videoRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -33,7 +33,7 @@ Page({
         imageList = imageRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -45,7 +45,7 @@ Page({
     zzafApi(id).then(res => {
       if (res) {
         const realPath = (res.zzaf05 || '').replace(/\\/g, '/');
-        res.coverImg = filethumbpath(realPath);
+        //res.coverImg = filethumbpath(realPath);
         var md = new MarkdownIt();
         // 重写图片输出规则
         md.renderer.rules.image = function (tokens, idx) {
@@ -114,7 +114,6 @@ Page({
   },
   //监听页面滚动
   onPageScroll: function (e) {
-    console.log(e);
     const top = e.scrollTop;
     this.setData({
       scrollTop: top,

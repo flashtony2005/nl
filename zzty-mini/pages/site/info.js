@@ -1,4 +1,4 @@
-import { zzajApi, filethumbpath, getFileList } from '../../api/api';
+import { zzajApi, filepath, getFileList, filethumb512path } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
@@ -12,8 +12,8 @@ Page({
     phoneImage: baseURL + 'content/images/phone.png',
     addressImage: baseURL + 'content/images/address.png',
     select_line: baseURL + 'content/images/line.png',
-    zzaj07Data: {},
-    zzaj06Data: {},
+    zzaj07Data: '',
+    zzaj06Data: '',
   },
 
   onLoad(options) {
@@ -25,7 +25,7 @@ Page({
         videoList = videoRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -34,7 +34,7 @@ Page({
         imageList = imageRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -54,7 +54,7 @@ Page({
           return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
         };
         const realPath = (res.zzaj09 || '').replace(/\\/g, '/');
-        res.coverImg = filethumbpath(realPath);
+        //res.coverImg = filethumbpath(realPath);
         res.zzaj07 = md.render(util.formatRichText(res.zzaj07 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzaj06 = md.render(util.formatRichText(res.zzaj06 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         const imgList = this.extractImgList(res.zzaj06);
@@ -135,7 +135,6 @@ Page({
   },
   //监听页面滚动
   onPageScroll: function (e) {
-    console.log(e);
     const top = e.scrollTop;
     this.setData({
       scrollTop: top,

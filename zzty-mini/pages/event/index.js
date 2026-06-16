@@ -1,4 +1,4 @@
-import { getDict, zzagListApi, filethumbpath } from '../../api/api';
+import { getDict, zzagListApi, filethumb512path } from '../../api/api';
 Page({
   data: {
     list: [],
@@ -17,7 +17,7 @@ Page({
           const now = new Date().getTime();
           for (let i = 0; i < res.length; i++) {
             const realPath = (res[i].zzag11 || '').replace(/\\/g, '/');
-            res[i].coverImg = filethumbpath(realPath);
+            res[i].coverImg = filethumb512path(realPath);
             const startTime = new Date(res[i].zzag06).getTime();
             const endDate = new Date(res[i].zzag07);
             endDate.setHours(23, 59, 59, 999);

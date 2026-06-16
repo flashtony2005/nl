@@ -1,4 +1,4 @@
-import { zzacApi, filethumbpath, getFileList } from '../../api/api';
+import { zzacApi, filethumbpath, filethumb512path, getFileList } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
@@ -12,9 +12,9 @@ Page({
     phoneImage: baseURL + 'content/images/phone.png',
     addressImage: baseURL + 'content/images/address.png',
     select_line: baseURL + 'content/images/line.png',
-    zzac09Data: {},
-    zzac10Data: {},
-    zzac11Data: {},
+    zzac09Data: '',
+    zzac10Data: '',
+    zzac11Data: '',
   },
 
   onLoad(options) {
@@ -26,7 +26,7 @@ Page({
         videoList = videoRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -35,7 +35,7 @@ Page({
         imageList = imageRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -47,7 +47,7 @@ Page({
     zzacApi(id).then(res => {
       if (res && res.zzac) {
         const realPath = (res.zzac.zzac12 || '').replace(/\\/g, '/');
-        res.zzac.coverImg = filethumbpath(realPath);
+        // res.zzac.coverImg = filethumbpath(realPath);
         var md = new MarkdownIt();
         // 重写图片输出规则
         md.renderer.rules.image = function (tokens, idx) {
@@ -135,6 +135,30 @@ Page({
     });
   },
 
+  onReady() {
+    // 页面初次渲染完成获取高度
+    this.getTabCardHeight();
+  },
+  // 获取tab-card高度方法
+  getTabCardHeight() {
+    const query = wx.createSelectorQuery();
+    // 获取tab-card位置
+    query.select('#tabCardWrap').boundingClientRect();
+    // 获取当前页面滚动距离
+    query.selectViewport().scrollOffset();
+    query.exec(res => {
+      const rect = res[0];
+      const scrollInfo = res[1];
+      if (!rect) return;
+      // rect.top：当前tab-card距离可视窗口顶部
+      // scrollInfo.scrollTop：页面已经向上滚动了多少
+      // 相加 = 页面最顶部到tab-card顶部的固定总高度
+      const totalTop = rect.top + scrollInfo.scrollTop;
+      this.setData({
+        tabCardHeight: totalTop,
+      });
+    });
+  },
   // 联系我们
   contact() {
     console.log(this.data.zzac.zzac14);
@@ -149,7 +173,6 @@ Page({
   },
   //监听页面滚动
   onPageScroll: function (e) {
-    console.log(e);
     const top = e.scrollTop;
     this.setData({
       scrollTop: top,

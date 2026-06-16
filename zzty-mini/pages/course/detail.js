@@ -1,4 +1,4 @@
-import { zzabApi, filethumbpath, getFileList } from '../../api/api';
+import { zzabApi, filepath, filethumbpath, filethumb512path, getFileList } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
@@ -16,8 +16,8 @@ Page({
     addressImage: baseURL + 'content/images/address.png',
     select_line: baseURL + 'content/images/line.png',
     scrollViewTitle: ['课程介绍', '上课地点', '注意事项'],
-    zzab09Data: {},
-    zzab10Data: {},
+    zzab09Data: '',
+    zzab10Data: '',
   },
 
   onLoad(options) {
@@ -29,7 +29,7 @@ Page({
         videoList = videoRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -38,7 +38,7 @@ Page({
         imageList = imageRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -51,7 +51,7 @@ Page({
       if (!res) return;
       if (res.zzab && res.zzab.zzab11) {
         const realPath = (res.zzab.zzab11 || '').replace(/\\/g, '/');
-        res.zzab.coverImg = filethumbpath(realPath);
+        res.zzab.coverImg = filepath(realPath);
       }
       if (res.zzahMapList && res.zzahMapList.length > 0) {
         for (let i = 0; i < res.zzahMapList.length; i++) {

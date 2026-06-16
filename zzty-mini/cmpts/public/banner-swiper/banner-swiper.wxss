@@ -26,6 +26,6 @@
   padding: 6rpx 16rpx;
   border-radius: 8rpx;
 }
-.tip-tag .active{
+.tip-tag .tag-item.active{
   color: #e4f126;
 }

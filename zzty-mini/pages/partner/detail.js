@@ -1,4 +1,4 @@
-import { zzaeApi, getFileList, filethumbpath } from '../../api/api';
+import { zzaeApi, getFileList, filethumb512path, filepath } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
@@ -7,7 +7,7 @@ Page({
     phoneImage: baseURL + 'content/images/phone.png',
     addressImage: baseURL + 'content/images/address.png',
     zzae: {},
-    zzae11Data: {},
+    zzae11Data: '',
     imageList: [],
     videoList: [],
   },
@@ -20,7 +20,7 @@ Page({
         videoList = videoRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -29,7 +29,7 @@ Page({
         imageList = imageRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -41,7 +41,7 @@ Page({
     zzaeApi(id).then(res => {
       if (res) {
         const realPath = (res.zzad12 || '').replace(/\\/g, '/');
-        res.coverImg = filethumbpath(realPath);
+        //res.coverImg = filepath(realPath);
         var md = new MarkdownIt();
         // 重写图片输出规则
         md.renderer.rules.image = function (tokens, idx) {

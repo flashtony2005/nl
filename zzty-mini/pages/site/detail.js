@@ -1,4 +1,4 @@
-import { zzahApi, filethumbpath, getFileList } from '../../api/api';
+import { zzahApi, filethumbpath, filethumb512path, getFileList } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
@@ -13,9 +13,9 @@ Page({
     phoneImage: baseURL + 'content/images/phone.png',
     addressImage: baseURL + 'content/images/address.png',
     select_line: baseURL + 'content/images/line.png',
-    zzah08Data: {},
-    zzah09Data: {},
-    zzah10Data: {},
+    zzah08Data: '',
+    zzah09Data: '',
+    zzah10Data: '',
   },
 
   onLoad(options) {
@@ -27,7 +27,7 @@ Page({
         videoList = videoRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -36,7 +36,7 @@ Page({
         imageList = imageRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -149,7 +149,6 @@ Page({
   },
   //监听页面滚动
   onPageScroll: function (e) {
-    console.log(e);
     const top = e.scrollTop;
     this.setData({
       scrollTop: top,

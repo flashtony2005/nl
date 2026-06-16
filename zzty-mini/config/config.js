@@ -2,10 +2,8 @@ module.exports = {
   baseURL: url(), //'http://127.0.0.1:9000/',
   exUrl: 'zb/api/web',
   download: 'file/api/download/',
-  //thumb: 'file/api/download/thumb/256/',
-  thumb: 'file/api/download/',
-  //thumb512: 'file/api/download/thumb/512/',
-  thumb512: 'file/api/download/',
+  thumb: 'file/api/download/thumb/256/',
+  thumb512: 'file/api/download/thumb/512/',
 };
 function url() {
   console.log('envVersion', __wxConfig.envVersion);

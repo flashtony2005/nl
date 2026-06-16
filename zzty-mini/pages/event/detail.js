@@ -1,4 +1,4 @@
-import { zzagApi, filethumbpath, getFileList } from '../../api/api';
+import { zzagApi, filethumbpath, filethumb512path, getFileList } from '../../api/api';
 import { fmtDateCHN } from '../../utils/time_helper';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
@@ -14,9 +14,9 @@ Page({
     phoneImage: baseURL + 'content/images/phone.png',
     addressImage: baseURL + 'content/images/address.png',
     select_line: baseURL + 'content/images/line.png',
-    zzag08Data: {},
-    zzag09Data: {},
-    zzag10Data: {},
+    zzag08Data: '',
+    zzag09Data: '',
+    zzag10Data: '',
   },
 
   onLoad(options) {
@@ -27,7 +27,7 @@ Page({
         videoList = videoRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -36,7 +36,7 @@ Page({
         imageList = imageRes.map(item => {
           return {
             ...item,
-            url: filethumbpath(item.file),
+            url: filethumb512path(item.file),
           };
         });
       }
@@ -48,7 +48,7 @@ Page({
     zzagApi(id).then(res => {
       if (res) {
         const realPath = (res.zzag11 || '').replace(/\\/g, '/');
-        res.coverImg = filethumbpath(realPath);
+        //res.coverImg = filethumbpath(realPath);
         const now = new Date().getTime();
         const startTime = new Date(res.zzag06).getTime();
         const endDate = new Date(res.zzag07);
@@ -171,7 +171,6 @@ Page({
   },
   //监听页面滚动
   onPageScroll: function (e) {
-    console.log(e);
     const top = e.scrollTop;
     this.setData({
       scrollTop: top,
