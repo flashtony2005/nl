@@ -11,7 +11,7 @@
   </head>
   <body class="text-center">
     <form class="form-signin" th:action="@{/login}" method="post" onsubmit="return onSignIn(this)">
-      <img class="mb-5" th:src="|${prefix}/assets/image/logo.png|" alt="" width="316" height="72" />
+      <img class="mb-5" th:src="|${prefix}/assets/image/logo.png|" alt="" width="60%" height="60%" />
       <div th:if="${param.error}" class="alert alert-danger">用户名或密码错误</div>
       <div th:if="${param.logout}" class="alert alert-success">退出登录成功</div>
       <div th:if="${param.captcha}" class="alert alert-danger">校验码错误</div>
