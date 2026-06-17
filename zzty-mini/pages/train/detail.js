@@ -2,6 +2,7 @@ import { zzadApi, filepath, filethumb512path, getFileList } from '../../api/api'
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
+var WxParse = require('../../wxParse/wxParse.js');
 
 Page({
   data: {
@@ -51,26 +52,29 @@ Page({
         //res.zzad.coverImg = filepath(realPath);
         var md = new MarkdownIt();
         // 重写图片输出规则
-        md.renderer.rules.image = function (tokens, idx) {
+        /* md.renderer.rules.image = function (tokens, idx) {
           const token = tokens[idx];
           const src = token.attrGet('src');
           const alt = token.content || '';
           return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
-        };
+        }; */
         res.zzad.zzad10 = md.render(util.formatRichText(res.zzad.zzad10 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzad.zzad11 = md.render(util.formatRichText(res.zzad.zzad11 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzad.zzad12 = md.render(util.formatRichText(res.zzad.zzad12 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        const imgList = this.extractImgList(res.zzad.zzad10);
+        WxParse.wxParse('zzad10Data', 'html', res.zzad.zzad10.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzad11Data', 'html', res.zzad.zzad11.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzad12Data', 'html', res.zzad.zzad12.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        /* const imgList = this.extractImgList(res.zzad.zzad10);
         const imgList2 = this.extractImgList(res.zzad.zzad11);
-        const imgList3 = this.extractImgList(res.zzad.zzad12);
+        const imgList3 = this.extractImgList(res.zzad.zzad12); */
         this.setData({
           zzad: res.zzad,
-          imgList,
+          /* imgList,
           imgList2,
           imgList3,
           zzad10Data: res.zzad && res.zzad.zzad10 ? res.zzad.zzad10 : {},
           zzad11Data: res.zzad && res.zzad.zzad11 ? res.zzad.zzad11 : {},
-          zzad12Data: res.zzad && res.zzad.zzad12 ? res.zzad.zzad12 : {},
+          zzad12Data: res.zzad && res.zzad.zzad12 ? res.zzad.zzad12 : {}, */
         });
         console.log(res.zzad);
         setTimeout(() => {
@@ -138,9 +142,9 @@ Page({
 
   // 联系我们
   contact() {
-    console.log(this.data.zzad.zzad14);
+    console.log(this.data.zzad.zzad15);
     wx.makePhoneCall({
-      phoneNumber: this.data.zzad.zzad14,
+      phoneNumber: this.data.zzad.zzad15,
     });
   },
 
@@ -186,6 +190,16 @@ Page({
     wx.pageScrollTo({
       scrollTop: 0,
       duration: 300,
+    });
+  },
+  previewGoodsDetailPic(e) {
+    console.log(e);
+    const previewUrl = e.currentTarget.dataset.src;
+    const idx = e.currentTarget.dataset.idx;
+    wx.previewImage({
+      urls: [previewUrl],
+      current: previewUrl,
+      showmenu: true,
     });
   },
 });

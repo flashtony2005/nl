@@ -1,3 +1,4 @@
+<import src="../../wxParse/wxParse.wxml" />
 <view class="page">
   <!-- 顶部大图 --> 
   <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
@@ -12,13 +13,13 @@
         <view class="title-tag" wx:if="{{zzah && zzah.zzah14}}"><dictionary-text dictionary="zzah_zzah14" id-field="code" text-field="name" value="{{zzah.zzah14 || ''}}" /></view>
       </view>
       <view class="action-btns">
-        <view class="action-btn" bindtap="goNav">
+        <view class="action-btn2" bindtap="goNav">
           <image class="action-icon" src="{{addressImage}}" mode="aspectFit"></image>
           <text>导航</text>
         </view>
         <view class="action-btn" bindtap="contact">
           <image class="action-icon" src="{{phoneImage}}" mode="aspectFit"></image>
-          <text>联系我们</text>
+          <text>电话</text>
         </view>
       </view>
     </view>
@@ -27,9 +28,16 @@
     <!-- 简介 -->
     <view class="site-desc" style="margin-top:40rpx">{{zzah.zzah06 || ''}}</view>
     <!-- 开放时间 -->
-    <view class="time-block">
+    <!-- <view class="time-block">
       <view class="time-title">开放时间</view>
       <view class="time-text">{{zzah.zzah07 || ''}}</view>
+    </view> -->
+    <view class="third-block">
+      <image class="background-image" mode="widthFix" src='{{detail_centre_2}}'></image>
+      <text class="reminder">开放时段</text> 
+      <view class="schedule">
+      <template is="wxParse" data="{{wxParseData:zzah07Data.nodes}}" />
+      </view>
     </view>
   </view>
 
@@ -49,14 +57,17 @@
       <view class="tab-item {{tabIdx==2?'active':''}}" bindtap="switchTab" data-index="2">注意事项</view>
     </view> -->
     <view class="tab-bd">
-      <view class="tab-content" wx:if="{{tabIdx==0}}" bindtap="previewMdImage">
-        <rich-text nodes="{{zzah08Data}}"></rich-text>
+      <view class="tab-content" wx:if="{{tabIdx==0}}">
+        <!-- <rich-text nodes="{{zzah08Data}}"></rich-text> --> 
+        <template is="wxParse" data="{{wxParseData:zzah08Data.nodes}}" />
       </view>
-      <view class="tab-content" wx:if="{{tabIdx==1}}" bindtap="previewMdImage2">
-        <rich-text nodes="{{zzah09Data}}"></rich-text>
+      <view class="tab-content" wx:if="{{tabIdx==1}}">
+        <!-- <rich-text nodes="{{zzah09Data}}"></rich-text> -->
+        <template is="wxParse" data="{{wxParseData:zzah09Data.nodes}}" />
       </view>
-      <view class="tab-content" wx:if="{{tabIdx==2}}" bindtap="previewMdImage3">
-        <rich-text nodes="{{zzah10Data}}"></rich-text>
+      <view class="tab-content" wx:if="{{tabIdx==2}}">
+        <!-- <rich-text nodes="{{zzah10Data}}"></rich-text> -->
+        <template is="wxParse" data="{{wxParseData:zzah10Data.nodes}}" />
       </view>
     </view>
   </view>

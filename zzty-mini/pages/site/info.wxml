@@ -1,3 +1,4 @@
+<import src="../../wxParse/wxParse.wxml" />
 <view class="page">
   <!-- 顶部大图 -->
   <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
@@ -35,11 +36,13 @@
       <view class="tab-item {{tabIdx==2?'active':''}}" bindtap="switchTab" data-index="2">安全保障</view>
     </view> -->
     <view class="tab-bd">
-      <view class="tab-content" wx:if="{{tabIdx==0}}" bindtap="previewMdImage">
-        <rich-text nodes="{{zzaj06Data}}"></rich-text>
+      <view class="tab-content" wx:if="{{tabIdx==0}}">
+        <!-- <rich-text nodes="{{zzaj06Data}}"></rich-text> -->
+        <template is="wxParse" data="{{wxParseData:zzaj06Data.nodes}}" />
       </view>
-      <view class="tab-content" wx:if="{{tabIdx==1}}" bindtap="previewMdImage2">
-        <rich-text nodes="{{zzaj07Data}}"></rich-text>
+      <view class="tab-content" wx:if="{{tabIdx==1}}">
+       <!--  <rich-text nodes="{{zzaj07Data}}"></rich-text> -->
+        <template is="wxParse" data="{{wxParseData:zzaj07Data.nodes}}" />
       </view>
     </view>
   </view>

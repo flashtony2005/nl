@@ -2,6 +2,7 @@ import { zzajApi, filepath, getFileList, filethumb512path } from '../../api/api'
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
+var WxParse = require('../../wxParse/wxParse.js');
 Page({
   data: {
     tabIdx: 0, // 默认选中「收费标准」
@@ -47,24 +48,26 @@ Page({
       if (res) {
         var md = new MarkdownIt();
         // 重写图片输出规则
-        md.renderer.rules.image = function (tokens, idx) {
+        /* md.renderer.rules.image = function (tokens, idx) {
           const token = tokens[idx];
           const src = token.attrGet('src');
           const alt = token.content || '';
           return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
-        };
+        }; */
         const realPath = (res.zzaj09 || '').replace(/\\/g, '/');
         //res.coverImg = filethumbpath(realPath);
         res.zzaj07 = md.render(util.formatRichText(res.zzaj07 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzaj06 = md.render(util.formatRichText(res.zzaj06 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        const imgList = this.extractImgList(res.zzaj06);
-        const imgList2 = this.extractImgList(res.zzaj07);
+        WxParse.wxParse('zzaj07Data', 'html', res.zzaj07.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzaj06Data', 'html', res.zzaj06.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        /*  const imgList = this.extractImgList(res.zzaj06);
+        const imgList2 = this.extractImgList(res.zzaj07); */
         this.setData({
           zzaj: res,
-          imgList,
+          /* imgList,
           imgList2,
           zzaj07Data: res && res.zzaj07 ? util.formatRichText(res.zzaj07) : {},
-          zzaj06Data: res && res.zzaj06 ? util.formatRichText(res.zzaj06) : {},
+          zzaj06Data: res && res.zzaj06 ? util.formatRichText(res.zzaj06) : {}, */
         });
         console.log(res);
         setTimeout(() => {
@@ -171,6 +174,16 @@ Page({
     wx.pageScrollTo({
       scrollTop: 0,
       duration: 300,
+    });
+  },
+  previewGoodsDetailPic(e) {
+    console.log(e);
+    const previewUrl = e.currentTarget.dataset.src;
+    const idx = e.currentTarget.dataset.idx;
+    wx.previewImage({
+      urls: [previewUrl],
+      current: previewUrl,
+      showmenu: true,
     });
   },
 });

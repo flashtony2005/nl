@@ -2,6 +2,7 @@ import { zzabApi, filepath, filethumbpath, filethumb512path, getFileList } from 
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
+var WxParse = require('../../wxParse/wxParse.js');
 Page({
   data: {
     specIdx: 0,
@@ -21,6 +22,7 @@ Page({
   },
 
   onLoad(options) {
+    let that = this;
     let id = options.id || '';
     console.log('课程ID：', id);
     Promise.all([getFileList('zzabVideo', id), getFileList('zzabImage', id)]).then(([videoRes, imageRes]) => {
@@ -42,7 +44,7 @@ Page({
           };
         });
       }
-      this.setData({
+      that.setData({
         videoList: videoList,
         imageList: imageList,
       });
@@ -62,29 +64,31 @@ Page({
       const list = res.specList || [];
       var md = new MarkdownIt();
       // 重写图片输出规则
-      md.renderer.rules.image = function (tokens, idx) {
+      /* md.renderer.rules.image = function (tokens, idx) {
         const token = tokens[idx];
         const src = token.attrGet('src');
         const alt = token.content || '';
         return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
-      };
+      }; */
       res.zzab.zzab09 = md.render(util.formatRichText(res.zzab.zzab09 || '')).replace(/\/api\/file\/download/g, baseURL + download);
       res.zzab.zzab10 = md.render(util.formatRichText(res.zzab.zzab10 || '')).replace(/\/api\/file\/download/g, baseURL + download);
       // 分别提取两段的图片数组
-      const img09List = this.extractImgList(res.zzab.zzab09);
-      const img10List = this.extractImgList(res.zzab.zzab10);
-      this.setData({
+      /* const img09List = that.extractImgList(res.zzab.zzab09);
+      const img10List = that.extractImgList(res.zzab.zzab10);  */
+      WxParse.wxParse('zzab09Data', 'html', res.zzab.zzab09.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), that, 5);
+      WxParse.wxParse('zzab10Data', 'html', res.zzab.zzab10.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), that, 5);
+      that.setData({
         zzab: res.zzab || {},
-        zzab09Data: res.zzab.zzab09,
+        /*  zzab09Data: res.zzab.zzab09,
         zzab10Data: res.zzab.zzab10,
         img09List: img09List, // 课程介绍图片数组
-        img10List: img10List, // 注意事项图片数组
+        img10List: img10List, // 注意事项图片数组 */
         specList: list,
         zzahList: res.zzahMapList || [],
         priceText: list.length ? list[0].zzabSpec08 : '',
       });
       setTimeout(() => {
-        this.getTabCardHeight();
+        that.getTabCardHeight();
       }, 300);
     });
   },

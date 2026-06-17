@@ -2,6 +2,7 @@ import { zzaiApi, filepath, filethumb512path, getFileList } from '../../api/api'
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
+var WxParse = require('../../wxParse/wxParse.js');
 Page({
   data: {
     tabIdx: 0, // 默认选中「收费标准」
@@ -48,28 +49,31 @@ Page({
       if (res) {
         var md = new MarkdownIt();
         // 重写图片输出规则
-        md.renderer.rules.image = function (tokens, idx) {
+        /*  md.renderer.rules.image = function (tokens, idx) {
           const token = tokens[idx];
           const src = token.attrGet('src');
           const alt = token.content || '';
           return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
-        };
+        }; */
         const realPath = (res.zzai11 || '').replace(/\\/g, '/');
         res.coverImg = filepath(realPath);
         res.zzai07 = md.render(util.formatRichText(res.zzai07 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzai08 = md.render(util.formatRichText(res.zzai08 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzai09 = md.render(util.formatRichText(res.zzai09 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        const imgList = this.extractImgList(res.zzai07);
+        /* const imgList = this.extractImgList(res.zzai07);
         const imgList2 = this.extractImgList(res.zzai08);
-        const imgList3 = this.extractImgList(res.zzai09);
+        const imgList3 = this.extractImgList(res.zzai09); */
+        WxParse.wxParse('zzai07Data', 'html', res.zzai07.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzai08Data', 'html', res.zzai08.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzai09Data', 'html', res.zzai09.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
         this.setData({
           zzai: res,
-          imgList,
+          /* imgList,
           imgList2,
           imgList3,
           zzai07Data: res && res.zzai07 ? res.zzai07 : {},
           zzai08Data: res && res.zzai08 ? res.zzai08 : {},
-          zzai09Data: res && res.zzai09 ? res.zzai09 : {},
+          zzai09Data: res && res.zzai09 ? res.zzai09 : {}, */
         });
         console.log(res);
         setTimeout(() => {
@@ -186,6 +190,16 @@ Page({
     wx.pageScrollTo({
       scrollTop: 0,
       duration: 300,
+    });
+  },
+  previewGoodsDetailPic(e) {
+    console.log(e);
+    const previewUrl = e.currentTarget.dataset.src;
+    const idx = e.currentTarget.dataset.idx;
+    wx.previewImage({
+      urls: [previewUrl],
+      current: previewUrl,
+      showmenu: true,
     });
   },
 });

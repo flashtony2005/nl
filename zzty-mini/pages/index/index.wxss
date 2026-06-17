@@ -49,8 +49,8 @@ page{
     position: relative;
   }
   .venue-image {
-    width: 200rpx; /* 图片宽度 */
-    height: 200rpx; /* 图片高度 */
+    width: 180rpx; /* 图片宽度 */
+    height: 180rpx; /* 图片高度 */
     margin-right: 10px; /* 图片和文字之间的间距 */
     border-radius: 15rpx;
   }
@@ -117,7 +117,7 @@ page{
   .normal{
     font-size: 28rpx;
     color: #999999;
-    padding-bottom:15rpx;
+    padding-bottom:20rpx;
   }
   .outer{
     display: flex;
@@ -357,7 +357,7 @@ page{
 }
 
 .event-thumb {
-  width: 220rpx;
+  width: 180rpx;
   height: 180rpx;
   border-radius: 16rpx;
   object-fit: cover;

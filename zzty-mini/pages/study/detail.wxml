@@ -1,3 +1,4 @@
+<import src="../../wxParse/wxParse.wxml" />
 <view class="page">
   <!-- 顶部大图 -->
   <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
@@ -18,7 +19,7 @@
         </view>
         <view class="action-btn" bindtap="contact">
           <image class="action-icon" src="{{phoneImage}}" mode="aspectFit"></image>
-          <text>联系我们</text>
+          <text>电话</text>
         </view>
       </view>
     </view>
@@ -52,14 +53,17 @@
       <view class="tab-item {{tabIdx==2?'active':''}}" bindtap="switchTab" data-index="2">安全保障</view>
     </view> -->
     <view class="tab-bd">
-      <view class="tab-content" wx:if="{{tabIdx==0}}" bindtap="previewMdImage">
-        <rich-text nodes="{{zzac09Data}}"></rich-text>
+      <view class="tab-content" wx:if="{{tabIdx==0}}">
+        <!-- <rich-text nodes="{{zzac09Data}}"></rich-text> -->
+        <template is="wxParse" data="{{wxParseData:zzac09Data.nodes}}" />
       </view>
-      <view class="tab-content" wx:if="{{tabIdx==1}}" bindtap="previewMdImage2">
-        <rich-text nodes="{{zzac10Data}}"></rich-text>
+      <view class="tab-content" wx:if="{{tabIdx==1}}">
+        <!-- <rich-text nodes="{{zzac10Data}}"></rich-text> -->
+        <template is="wxParse" data="{{wxParseData:zzac10Data.nodes}}" />
       </view>
-      <view class="tab-content" wx:if="{{tabIdx==2}}" bindtap="previewMdImage3">
-        <rich-text nodes="{{zzac11Data}}"></rich-text>
+      <view class="tab-content" wx:if="{{tabIdx==2}}">
+        <!-- <rich-text nodes="{{zzac11Data}}"></rich-text> -->
+        <template is="wxParse" data="{{wxParseData:zzac11Data.nodes}}" />
       </view>
     </view>
   </view>

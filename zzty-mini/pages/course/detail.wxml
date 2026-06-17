@@ -1,3 +1,4 @@
+<import src="../../wxParse/wxParse.wxml" />
 <view class="page">
   <!-- 顶部轮播图 -->
   <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
@@ -7,7 +8,7 @@
   <!-- 标题 + 类型 + 联系我们(图标+文字) -->
   <view class="title-box">
     <view class="title-left">
-      <view class="title-text">{{zzab.zzab02 || ''}}</view>
+      <view class="title-text">{{zzab.zzab04 || ''}}</view>
       <view class="title-tag" wx:if="{{zzab && zzab.zzab03}}"><dictionary-text dictionary="kclb" id-field="code" text-field="name" value="{{zzab && zzab.zzab03 || ''}}" /></view>
     </view>
       <view class="action-btns">
@@ -17,7 +18,7 @@
         </view> -->
         <view class="action-btn" bindtap="contact">
           <image class="action-icon" src="{{phoneImage}}" mode="aspectFit"></image>
-          <text>联系我们</text>
+          <text>电话</text>
         </view>
       </view> 
   </view>
@@ -70,8 +71,10 @@
       <view class="tab-item {{tabIdx==2?'active':''}}" bindtap="changeTab" data-index="2">注意事项</view>
     </view> -->
     <view class="tab-bd">
-      <view class="content intro" wx:if="{{tabIdx==0}}" bindtap="previewMdImage">
-        <rich-text nodes="{{zzab09Data}}"></rich-text>
+      <view class="content intro" wx:if="{{tabIdx==0}}">
+        <!-- <rich-text nodes="{{zzab09Data2}}"></rich-text> -->
+        <template is="wxParse" data="{{wxParseData:zzab09Data.nodes}}" />
+        
       </view>
       <view class="content site-wrap" wx:if="{{tabIdx==1}}">
         <view class="site-item" wx:for="{{zzahList}}" wx:key="idx" bindtap="goZzah" data-id="{{item.zzah01}}">
@@ -82,8 +85,9 @@
           </view>
         </view>
       </view>
-      <view class="content notice" wx:if="{{tabIdx==2}}" bindtap="previewMdImage2">
-        <rich-text nodes="{{zzab10Data}}"></rich-text>
+      <view class="content notice" wx:if="{{tabIdx==2}}">
+       <!--  <rich-text nodes="{{zzab10Data}}"></rich-text> -->
+        <template is="wxParse" data="{{wxParseData:zzab10Data.nodes}}" />
       </view>
     </view>
   </view>

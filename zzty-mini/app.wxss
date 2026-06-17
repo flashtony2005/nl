@@ -38,6 +38,7 @@ page view{
 /* 顶部大图 */
 .banner {
   width: 100%;
+  margin-top: 20rpx;
 }
 .banner-img {
   width: 100%;
@@ -53,7 +54,7 @@ page view{
   align-items: center;     
   margin: 20rpx 0rpx;
   border-radius: 20rpx;
-  padding: 20rpx;
+  padding: 30rpx;
   box-shadow: rgb(211, 207, 230) 0px 0px 5px;
 } 
 .title-left {
@@ -74,7 +75,8 @@ page view{
   background-color: #f0f4f8;
   border: #76a1cf solid 1rpx;
   width: auto;
-  padding: 6rpx 8rpx;
+  border-radius: 20rpx;
+  padding: 6rpx 20rpx;
   font-size: 24rpx;
   margin-right:10rpx;
 }
@@ -106,7 +108,7 @@ page view{
   margin: 20rpx 0rpx;
   border-radius: 20rpx;
   box-shadow: rgb(211, 207, 230) 0px 0px 5px;
-  padding: 20rpx;
+  padding: 30rpx;
   position: relative;
   z-index: 2;
 }
@@ -132,18 +134,26 @@ page view{
 }
 .action-btns {
   display: flex;
-  gap: 30rpx;
+  gap: 20rpx;
 }
 .action-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-size: 24rpx;
-  width: 100rpx;
+  font-size: 22rpx;
+  width: 80rpx;
+  color: #666;
+}
+.action-btn2 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 22rpx;
+  width: 50rpx;
   color: #666;
 }
 .action-icon {
-  width: 50rpx;
+  width: 40rpx;
   height: 50rpx;
   margin-bottom: 10rpx;
   border-radius: 50%;
@@ -166,7 +176,7 @@ page view{
 .spec-item {
   padding: 6rpx 16rpx;
   border: 1rpx solid #ccc;
-  border-radius: 6rpx;
+  border-radius: 16rpx;
   color: #666;
   font-size: 28rpx;
 }
@@ -312,13 +322,13 @@ page view{
   background: #007aff;
 }
 .tab-bd {
-  padding: 28rpx;
+  padding: 28rpx 40rpx;
 }
-.content {
+/* .content {
   color: #666;
   line-height: 1.6;
   font-size: 26rpx;
-}
+} */
   
 /* 底部固定按钮 */
 .footer-bar {
@@ -331,7 +341,7 @@ page view{
   display: flex;
   align-items: center;
   border-top: 1rpx solid #eee;
-  padding: 60rpx 40rpx 40rpx 40rpx;
+  padding: 55rpx 60rpx;
   box-sizing: border-box;
 }
 .footer-bar-btn {
@@ -401,4 +411,30 @@ page view{
 /* 已结束 */
 .status-end {
   color: #ff4d4f; 
+}
+
+.third-block {
+  position: relative;
+  margin-top: 20px;
+}
+.background-image {
+  width: 100%;
+  height: 170rpx; /* 设置背景图高度 */
+}
+
+.reminder {
+  position: absolute;
+  top: 20rpx;
+  left: 20px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #333333; /* 文字颜色 */
+}
+
+.schedule {
+  position: absolute;
+  bottom: 25rpx;
+  left: 20px;
+  font-size: 14px;
+  color: #858585; /* 文字颜色 */
 }

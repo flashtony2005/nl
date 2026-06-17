@@ -1,3 +1,4 @@
+<import src="../../wxParse/wxParse.wxml" />
 <view class="page">
   <!-- 顶部大图 --> 
   <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
@@ -18,7 +19,7 @@
         </view> -->
         <view class="action-btn" bindtap="contact">
           <image class="action-icon" src="{{phoneImage}}" mode="aspectFit"></image>
-          <text>联系我们</text>
+          <text>电话</text>
         </view>
       </view>
     </view>
@@ -35,8 +36,9 @@
       </block> 
     </view> 
     <view class="tab-bd">
-      <view class="tab-content" wx:if="{{tabIdx==0}}" bindtap="previewMdImage">
-        <rich-text nodes="{{zzaf04Data}}"></rich-text>
+      <view class="tab-content" wx:if="{{tabIdx==0}}">
+        <!-- <rich-text nodes="{{zzaf04Data}}"></rich-text> -->
+        <template is="wxParse" data="{{wxParseData:zzaf04Data.nodes}}" />
       </view> 
     </view>
   </view>

@@ -67,6 +67,10 @@ export const Zzad = (props: RouteComponentProps<any>) => {
         config: { type: 'number' },
       },
       {
+        title: '联系电话',
+        dataIndex: 'zzad15',
+      },
+      {
         title: '封面图',
         dataIndex: 'zzad13',
         render: text => <UploadFieldImage value={text} height={50} />,

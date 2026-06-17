@@ -37,7 +37,7 @@ page {
 
 .action-btns {
   display: flex;
-  gap: 30rpx;
+  gap: 20rpx;
 } 
 .avatar {
   width: 60rpx;

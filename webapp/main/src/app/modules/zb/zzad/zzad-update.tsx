@@ -244,6 +244,11 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
               </Form.Item>
             </Col>
             <Col>
+              <Form.Item label="联系电话" name="zzad15" rules={[{ max: 50, message: '超出联系电话的字数:50!' }]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col>
               <Form.Item label="封面图" name="zzad13" rules={[{ max: 100, message: '超出封面图的字数:100!' }]}>
                 <UploadField subPath="Upload/Picture/zzad" listType="picture" accept="image/*" />
               </Form.Item>

@@ -2,6 +2,7 @@ import { zzafApi, filepath, filethumb512path, getFileList } from '../../api/api'
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
+var WxParse = require('../../wxParse/wxParse.js');
 
 Page({
   data: {
@@ -48,19 +49,20 @@ Page({
         //res.coverImg = filethumbpath(realPath);
         var md = new MarkdownIt();
         // 重写图片输出规则
-        md.renderer.rules.image = function (tokens, idx) {
+        /*  md.renderer.rules.image = function (tokens, idx) {
           const token = tokens[idx];
           const src = token.attrGet('src');
           const alt = token.content || '';
           return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
-        };
+        }; */
         res.zzaf04 = md.render(util.formatRichText(res.zzaf04 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         let htmlStr = util.formatRichText(res.zzaf04 || '');
-        const imgStore = this.extractImgList(htmlStr);
+        /*  const imgStore = this.extractImgList(htmlStr); */
+        WxParse.wxParse('zzaf04Data', 'html', htmlStr.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
         this.setData({
           zzaf: res,
-          zzaf04Data: htmlStr,
-          mdImgList: imgStore, // 存当前所有图片
+          /* zzaf04Data: htmlStr,
+          mdImgList: imgStore, // 存当前所有图片 */
         });
         setTimeout(() => {
           this.getTabCardHeight();
@@ -150,6 +152,16 @@ Page({
     wx.pageScrollTo({
       scrollTop: 0,
       duration: 300,
+    });
+  },
+  previewGoodsDetailPic(e) {
+    console.log(e);
+    const previewUrl = e.currentTarget.dataset.src;
+    const idx = e.currentTarget.dataset.idx;
+    wx.previewImage({
+      urls: [previewUrl],
+      current: previewUrl,
+      showmenu: true,
     });
   },
 });

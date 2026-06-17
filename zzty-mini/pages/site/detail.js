@@ -2,6 +2,7 @@ import { zzahApi, filethumbpath, filethumb512path, getFileList } from '../../api
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
+var WxParse = require('../../wxParse/wxParse.js');
 
 Page({
   data: {
@@ -13,6 +14,7 @@ Page({
     phoneImage: baseURL + 'content/images/phone.png',
     addressImage: baseURL + 'content/images/address.png',
     select_line: baseURL + 'content/images/line.png',
+    detail_centre_2: baseURL + 'content/images/detail_centre_2.png',
     zzah08Data: '',
     zzah09Data: '',
     zzah10Data: '',
@@ -49,28 +51,33 @@ Page({
       if (res) {
         const realPath = (res.zzah11 || '').replace(/\\/g, '/');
         res.coverImg = filethumbpath(realPath);
+        let text = res.zzah09;
         var md = new MarkdownIt();
         // 重写图片输出规则
-        md.renderer.rules.image = function (tokens, idx) {
+        /*  md.renderer.rules.image = function (tokens, idx) {
           const token = tokens[idx];
           const src = token.attrGet('src');
           const alt = token.content || '';
           return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
-        };
+        }; */
         res.zzah08 = md.render(util.formatRichText(res.zzah08 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzah09 = md.render(util.formatRichText(res.zzah09 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzah10 = md.render(util.formatRichText(res.zzah10 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        const imgList = this.extractImgList(res.zzah08);
+        /* const imgList = this.extractImgList(res.zzah08);
         const imgList2 = this.extractImgList(res.zzah09);
-        const imgList3 = this.extractImgList(res.zzah10);
+        const imgList3 = this.extractImgList(res.zzah10); */
+        WxParse.wxParse('zzah07Data', 'html', res.zzah07.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzah08Data', 'html', res.zzah08.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzah09Data', 'html', res.zzah09.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzah10Data', 'html', res.zzah10.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
         this.setData({
           zzah: res,
-          imgList,
+          /* imgList,
           imgList2,
-          imgList3,
-          zzah08Data: res && res.zzah08 ? res.zzah08 : {},
-          zzah09Data: res && res.zzah09 ? res.zzah09 : {},
-          zzah10Data: res && res.zzah10 ? res.zzah10 : {},
+          imgList3, */
+          //zzah08Data: res && res.zzah08 ? res.zzah08 : '',
+          //zzah09Data: res && res.zzah09 ? res.zzah09 : '',
+          //zzah10Data: res && res.zzah10 ? res.zzah10 : ',
         });
         console.log(res);
         setTimeout(() => {
@@ -185,6 +192,16 @@ Page({
     wx.pageScrollTo({
       scrollTop: 0,
       duration: 300,
+    });
+  },
+  previewGoodsDetailPic(e) {
+    console.log(e);
+    const previewUrl = e.currentTarget.dataset.src;
+    const idx = e.currentTarget.dataset.idx;
+    wx.previewImage({
+      urls: [previewUrl],
+      current: previewUrl,
+      showmenu: true,
     });
   },
 });

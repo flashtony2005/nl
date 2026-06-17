@@ -2,6 +2,7 @@ import { zzaeApi, getFileList, filethumb512path, filepath } from '../../api/api'
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
+var WxParse = require('../../wxParse/wxParse.js');
 Page({
   data: {
     phoneImage: baseURL + 'content/images/phone.png',
@@ -44,16 +45,21 @@ Page({
         //res.coverImg = filepath(realPath);
         var md = new MarkdownIt();
         // 重写图片输出规则
-        md.renderer.rules.image = function (tokens, idx) {
+        /* md.renderer.rules.image = function (tokens, idx) {
           const token = tokens[idx];
           const src = token.attrGet('src');
           const alt = token.content || '';
           return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
-        };
+        }; */
         res.zzae11 = md.render(util.formatRichText(res.zzae11 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         if (res.zzae08) res.zzae08 = util.dateStrFormat(res.zzae08, 'YYYY-MM-DD');
-        const imgList = this.extractImgList(res.zzae11);
-        this.setData({ zzae: res, imgList, zzae11Data: res && res.zzae11 ? res.zzae11 : {} });
+        /* const imgList = this.extractImgList(res.zzae11); */
+        WxParse.wxParse('zzae11Data', 'html', res.zzae11.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        this.setData({
+          zzae: res,
+          /* imgList, 
+          zzae11Data: res && res.zzae11 ? res.zzae11 : {}  */
+        });
       }
     });
   },
@@ -97,6 +103,16 @@ Page({
       scale: 18, // 地图缩放级别，范围5-18，默认为18
       name: that.data.zzae.zzae07, // 位置名
       address: that.data.zzae.zzae07, // 地址的详细说明
+    });
+  },
+  previewGoodsDetailPic(e) {
+    console.log(e);
+    const previewUrl = e.currentTarget.dataset.src;
+    const idx = e.currentTarget.dataset.idx;
+    wx.previewImage({
+      urls: [previewUrl],
+      current: previewUrl,
+      showmenu: true,
     });
   },
 });
