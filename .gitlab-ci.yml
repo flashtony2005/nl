@@ -10,6 +10,18 @@ variables:
     options:
       - staging
       - production
+  BUILD_JAR:
+    value: "yes"
+    description: "是否构建jar文件"
+    options:
+      - "yes"
+      - "no"
+  BUILD_HTML:
+    value: "yes"
+    description: "是否构建html文件"
+    options:
+      - "yes"
+      - "no"
 
 .build-gradle-job:
   stage: build
