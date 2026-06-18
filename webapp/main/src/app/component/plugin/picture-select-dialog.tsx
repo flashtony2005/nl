@@ -25,7 +25,7 @@ export const PicturesWallDialog = forwardRef((props: PicturesWallProps, ref) => 
         }))
       );
     });
-  }, []);
+  }, [visible]);
 
   useImperativeHandle(ref, () => ({
     show: () => setVisible(true),
@@ -34,14 +34,23 @@ export const PicturesWallDialog = forwardRef((props: PicturesWallProps, ref) => 
 
   const itemRender = (originNode, file) => {
     return (
-      <div onClick={() => props.onSelect(file)} style={{ cursor: 'pointer' }}>
-        <img className="img-thumbnail" src={file.url} />
+      <div onClick={() => props.onSelect(file)} style={{ cursor: 'pointer',height:'104px' }}>
+        <img className="img-thumbnail" src={file.url} style={{width:'100%',height:'100%',padding:'8px',objectFit:'contain'}} />
       </div>
     );
   };
 
   const handleCancel = () => {
     setVisible(false);
+  };
+
+  const handlePreview = async file => {
+    if (!file.url && !file.preview) {
+      file.preview = await getBase64(file.originFileObj);
+    }
+    setPreviewImage(file.url || file.preview);
+    setPreviewVisible(true);
+    setPreviewTitle(file.name || file.url.substring(file.url.lastIndexOf('/') + 1));
   };
 
   return (
@@ -57,7 +66,7 @@ export const PicturesWallDialog = forwardRef((props: PicturesWallProps, ref) => 
         </Button>,
       ]}
     >
-      <Upload listType="picture-card" fileList={fileList} itemRender={itemRender}></Upload>
+      <Upload listType="picture-card" fileList={fileList} itemRender={itemRender} onPreview={handlePreview}></Upload>
     </Modal>
   );
 });

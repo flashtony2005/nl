@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
-import { Form, Input, message, Divider, InputNumber } from 'antd';
+import { Form, Input, message, Divider, InputNumber, Button } from 'antd';
 import { Row, Col } from 'reactstrap';
 import { UpdateDialog, useTable, StateInput, ListInput, DictionarySelecter, UploadField, PopupSelecter, Upload } from 'react-infosys';
 import moment from 'moment';
@@ -8,6 +8,9 @@ import { isEmpty, includes } from 'lodash';
 import { tableConfig } from './zzab';
 import useZzab from './zzab-hooks';
 import ZzahSelector from 'app/component/popup/zzah-selector';
+import MdEditor from 'app/component/markdown-editor';
+import Material from 'app/component/material';
+import { toast } from 'react-toastify';
 
 const layout = {
   labelCol: { span: 6 },
@@ -86,6 +89,7 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
   const [dictsZzah, setDictsZzah] = useState<any>();
   const upload = useRef<any>();
   const uploadVideo = useRef<any>();
+  const material = useRef<any>();
 
   useEffect(() => {
     if (isNew()) {
@@ -164,6 +168,11 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
     [setDictsZzah]
   );
 
+  const onMaterial = () => {
+    if (isNew()) toast.info('请先保存数据再上传素材');
+    else material.current.show();
+  };
+
   return (
     <UpdateDialog title="课程预约" onClose={onDialogClose} saveMethod={saveMethod}>
       <div>
@@ -225,14 +234,19 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
                 <Input />
               </Form.Item>
             </Col>
+            <Col style={{ marginLeft: '140px', marginBottom: '10px' }}>
+              <Button type="primary" onClick={onMaterial}>
+                素材
+              </Button>
+            </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="课程介绍" name="zzab09" rules={[]}>
-                <Input.TextArea rows={5} />
+                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzab" />
               </Form.Item>
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="注意事项" name="zzab10" rules={[]}>
-                <Input.TextArea rows={5} />
+                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzab" />
               </Form.Item>
             </Col>
             <Col>
@@ -309,6 +323,7 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
           type={listValueZzah.length === 0 ? 'text' : 'input'}
         />
       </div>
+      <Material ref={material} id={props.match.params.id} type="2" tableName="zzab" />
     </UpdateDialog>
   );
 };

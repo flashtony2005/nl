@@ -69,8 +69,8 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
         if (zzag.zzag06) zzag.zzag06 = moment(zzag.zzag06);
         if (zzag.zzag07) zzag.zzag07 = moment(zzag.zzag07);
         setData(zzag);
-        setListValueZzah(res.data.zzahMapList ? res.data.zzahMapList : []);
-        console.log(res.data.zzahMapList);
+        /*setListValueZzah(res.data.zzahMapList ? res.data.zzahMapList : []);
+        console.log(res.data.zzahMapList);*/
         form.resetFields();
       });
     }
@@ -82,7 +82,7 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
         return false;
       }
       const values = await form.validateFields();
-      if (isEmpty(dictsZzah.data)) {
+      /*if (isEmpty(dictsZzah.data)) {
         message.error('请添加至少一个场地');
         return;
       }
@@ -93,14 +93,14 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
         d.articleId = d.id;
         d.orderNum = d.px;
         return d;
-      });
+      });*/
       await update({
         zzag: {
           ...data,
           ...values,
           file: upload.current.getData(),
         },
-        zzahList: dictsZzah.data,
+      //  zzahList: dictsZzah.data,
         fileVideo: uploadVideo.current.getData(),
       }).then(reload);
       return true;
@@ -294,7 +294,7 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
       <div>
         <Upload ref={upload} tableName="zzagImage" tableId={data.zzag01} showFileName />
       </div>
-      <Divider orientation="left" plain>
+      {/*<Divider orientation="left" plain>
         场地
       </Divider>
       <div>
@@ -324,7 +324,7 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
           style={{ marginTop: '10px' }}
           type={listValueZzah.length === 0 ? 'text' : 'input'}
         />
-      </div>
+      </div>*/}
       <Material ref={material} id={props.match.params.id} type="2" tableName="zzag" />
     </UpdateDialog>
   );

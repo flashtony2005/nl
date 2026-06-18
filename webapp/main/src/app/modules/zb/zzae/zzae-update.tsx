@@ -56,7 +56,9 @@ export const ZzaeUpdateDialog = (props: RouteComponentProps<any>) => {
 
   useEffect(() => {
     if (isNew()) {
-      setData({});
+      setData({
+        zzae13:true,
+      });
     } else {
       get().then(res => {
         const zzae = res.data.zzae;

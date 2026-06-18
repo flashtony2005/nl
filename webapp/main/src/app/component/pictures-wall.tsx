@@ -122,6 +122,7 @@ export const PicturesWall = forwardRef((props: PicturesWallProps, ref) => {
         onChange={handleChange}
         onRemove={handleRemove}
         //  beforeUpload={handleBeforeUpload}
+        multiple
       >
         {uploadButton}
       </Upload>

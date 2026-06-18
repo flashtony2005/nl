@@ -1,5 +1,6 @@
 package com.infosys.cloud.file.web.rest;
 
+import com.infosys.app.config.duplicatesubmit.PermitDuplicateSubmit;
 import com.infosys.app.util.PathUtil;
 import com.infosys.cloud.file.domain.File;
 import com.infosys.cloud.file.repository.FileRepository;
@@ -56,6 +57,7 @@ public class FileOperationResource {
      */
     @Operation(summary = "上传文件并保存")
     @PostMapping("/api/file/upload/save")
+    @PermitDuplicateSubmit
     public ResponseEntity<File> upload(@RequestParam MultipartFile file, @ModelAttribute File fileData) throws IOException {
         String filename = service.upload(file, fileData.getTableName());
         fileData.setStoreName(filename.replaceAll("\\\\", "/"));

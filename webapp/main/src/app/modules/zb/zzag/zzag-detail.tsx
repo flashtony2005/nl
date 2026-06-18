@@ -76,10 +76,10 @@ export const ZzagDetail = (props: { data: any }) => {
         图片集（小程序详情顶部显示）
       </Divider>
       <Upload tableName="zzagImage" tableId={data.zzag01} showFileName readonly />
-      <Divider orientation="left" plain>
+      {/*<Divider orientation="left" plain>
         场地
       </Divider>
-      <ListInputText columns={columnsZzah} value={data.zzahList} rowKey="id" scroll={{ y: 500 }} />
+      <ListInputText columns={columnsZzah} value={data.zzahList} rowKey="id" scroll={{ y: 500 }} />*/}
     </>
   );
 };
