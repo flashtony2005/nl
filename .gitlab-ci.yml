@@ -45,7 +45,7 @@ build-staging-gradle-job:
   extends: .build-gradle-job
   only:
     variables:
-      - $DEPLOY_ENVIRONMENT == "staging"
+      - $DEPLOY_ENVIRONMENT == "staging" && $BUILD_JAR == "yes"
   before_script:
     - export PROFILES=test
     - export TARGET_PATH=$TEMP_DIR/
@@ -55,7 +55,7 @@ build-staging-npm-job:
   image: node:16
   only:
     variables:
-      - $DEPLOY_ENVIRONMENT == "staging"
+      - $DEPLOY_ENVIRONMENT == "staging" && $BUILD_HTML == "yes"
     changes:
       - webapp/main/**/*
   script:
@@ -71,7 +71,7 @@ build-staging-npm-job:
   image: portainer/kubectl-shell:latest
   only:
     variables:
-      - $DEPLOY_ENVIRONMENT == "staging"
+      - $DEPLOY_ENVIRONMENT == "staging" && $BUILD_JAR == "yes"
   script:
     - kubectl delete pod --namespace=$NAME_SPACE -l app=$SERVICE_NAME
 
@@ -93,7 +93,7 @@ build-production-gradle-job:
   extends: .build-gradle-job
   only:
     variables:
-      - $DEPLOY_ENVIRONMENT == "production"
+      - $DEPLOY_ENVIRONMENT == "production" && $BUILD_JAR == "yes"
   before_script:
     - export PROFILES=prod
     - export TARGET_PATH=$PROD_DIR/
@@ -106,7 +106,7 @@ build-production-npm-job:
   image: node:16
   only:
     variables:
-      - $DEPLOY_ENVIRONMENT == "production"
+      - $DEPLOY_ENVIRONMENT == "production" && $BUILD_HTML == "yes"
     changes:
       - webapp/main/**/*
   script:
