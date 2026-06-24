@@ -16,7 +16,6 @@ export const ZzaiDetail = (props: { data: any }) => {
       <Descriptions.Item label="联系电话" span={2}>
         {data.zzai10}
       </Descriptions.Item>
-      <Descriptions.Item label="ID">{data.zzai01}</Descriptions.Item>
       <Descriptions.Item label="宣传标语" span={3}>
         {data.zzai06}
       </Descriptions.Item>
@@ -29,6 +28,7 @@ export const ZzaiDetail = (props: { data: any }) => {
       <Descriptions.Item label="荣誉资质" span={3}>
         {data.zzai09}
       </Descriptions.Item>
+      <Descriptions.Item label="ID">{data.zzai01}</Descriptions.Item>
     </Descriptions>
   );
 };

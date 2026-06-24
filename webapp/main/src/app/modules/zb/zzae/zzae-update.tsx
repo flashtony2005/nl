@@ -64,8 +64,8 @@ export const ZzaeUpdateDialog = (props: RouteComponentProps<any>) => {
         const zzae = res.data.zzae;
         if (zzae.zzae08) zzae.zzae08 = moment(zzae.zzae08);
         setData(zzae);
-        setListValueZzah(res.data.zzahMapList ? res.data.zzahMapList : []);
-        console.log(res.data.zzahMapList);
+        /*setListValueZzah(res.data.zzahMapList ? res.data.zzahMapList : []);
+        console.log(res.data.zzahMapList);*/
         form.resetFields();
       });
     }
@@ -77,7 +77,7 @@ export const ZzaeUpdateDialog = (props: RouteComponentProps<any>) => {
         return false;
       }
       const values = await form.validateFields();
-      if (isEmpty(dictsZzah.data)) {
+      /*if (isEmpty(dictsZzah.data)) {
         message.error('请添加至少一个场地');
         return;
       }
@@ -88,14 +88,14 @@ export const ZzaeUpdateDialog = (props: RouteComponentProps<any>) => {
         d.articleId = d.id;
         d.orderNum = d.px;
         return d;
-      });
+      });*/
       await update({
         zzae: {
           ...data,
           ...values,
           file: upload.current.getData(),
         },
-        zzahList: dictsZzah.data,
+      //  zzahList: dictsZzah.data,
         fileVideo: uploadVideo.current.getData(),
       }).then(reload);
       return true;
@@ -302,7 +302,7 @@ export const ZzaeUpdateDialog = (props: RouteComponentProps<any>) => {
       <div>
         <Upload ref={upload} tableName="zzaeImage" tableId={data.zzae01} showFileName />
       </div>
-      <Divider orientation="left" plain>
+      {/*<Divider orientation="left" plain>
         场地
       </Divider>
       <div>
@@ -332,7 +332,7 @@ export const ZzaeUpdateDialog = (props: RouteComponentProps<any>) => {
           style={{ marginTop: '10px' }}
           type={listValueZzah.length === 0 ? 'text' : 'input'}
         />
-      </div>
+      </div>*/}
       <Material ref={material} id={props.match.params.id} type="2" tableName="zzae" />
     </UpdateDialog>
   );

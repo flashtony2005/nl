@@ -48,7 +48,7 @@ export const ZzagDetail = (props: { data: any }) => {
         <Descriptions.Item label="活动开始日期">
           <DateFormat value={data.zzag06} />
         </Descriptions.Item>
-        <Descriptions.Item label="活动结束日期" span={3}>
+        <Descriptions.Item label="活动结束日期">
           <DateFormat value={data.zzag07} />
         </Descriptions.Item>
         <Descriptions.Item label="封面图">

@@ -58,7 +58,7 @@ export const ZzaeDetail = (props: { data: any }) => {
         <Descriptions.Item label="封面图">
           <UploadFieldImage value={data.zzae12} height={50} />
         </Descriptions.Item>
-        <Descriptions.Item label="状态">
+        <Descriptions.Item label="状态" span={3}>
           <StateText value={data.zzae13} />
         </Descriptions.Item>
         <Descriptions.Item label="注意事项" span={3}>
@@ -74,10 +74,10 @@ export const ZzaeDetail = (props: { data: any }) => {
         图片集（小程序详情顶部显示）
       </Divider>
       <Upload tableName="zzaeImage" tableId={data.zzae01} showFileName readonly />
-      <Divider orientation="left" plain>
+      {/*<Divider orientation="left" plain>
         场地
       </Divider>
-      <ListInputText columns={columnsZzah} value={data.zzahList} rowKey="id" scroll={{ y: 500 }} />
+      <ListInputText columns={columnsZzah} value={data.zzahList} rowKey="id" scroll={{ y: 500 }} />*/}
     </>
   );
 };

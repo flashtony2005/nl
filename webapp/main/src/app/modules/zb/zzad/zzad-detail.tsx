@@ -51,10 +51,10 @@ export const ZzadDetail = (props: { data: any }) => {
         <Descriptions.Item label="时长">{data.zzad08}</Descriptions.Item>
         <Descriptions.Item label="价格">{data.zzad09}</Descriptions.Item>
         <Descriptions.Item label="联系电话">{data.zzad15}</Descriptions.Item>
-        <Descriptions.Item label="封面衅">
+        <Descriptions.Item label="封面图">
           <UploadFieldImage value={data.zzad13} height={50} />
         </Descriptions.Item>
-        <Descriptions.Item label="状态">
+        <Descriptions.Item label="状态" span={2}>
           <StateText value={data.zzad14} />
         </Descriptions.Item>
         <Descriptions.Item label="流程安排" span={3}>

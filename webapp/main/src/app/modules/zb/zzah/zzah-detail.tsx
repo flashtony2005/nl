@@ -21,7 +21,7 @@ export const ZzahDetail = (props: { data: any }) => {
         <Descriptions.Item label="内容" span={3}>
           {data.zzah06}
         </Descriptions.Item>
-        <Descriptions.Item label="开放时间" span={3}>
+        <Descriptions.Item label="开放时间">
           {data.zzah07}
         </Descriptions.Item>
         <Descriptions.Item label="封面图">

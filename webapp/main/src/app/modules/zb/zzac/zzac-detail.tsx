@@ -48,7 +48,7 @@ export const ZzacDetail = (props: { data: any }) => {
         <Descriptions.Item label="坐标y">{data.zzac05}</Descriptions.Item>
         <Descriptions.Item label="地址">{data.zzac06}</Descriptions.Item>
         <Descriptions.Item label="适合人群">{data.zzac07}</Descriptions.Item>
-        <Descriptions.Item label="价格" span={3}>
+        <Descriptions.Item label="价格">
           {data.zzac08}
         </Descriptions.Item>
         <Descriptions.Item label="封面图">
