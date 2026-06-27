@@ -11,6 +11,8 @@ import ZzahSelector from 'app/component/popup/zzah-selector';
 import MdEditor from 'app/component/markdown-editor';
 import Material from 'app/component/material';
 import { toast } from 'react-toastify';
+import HtmlEditor from 'app/component/html-editor';
+import './zzab-update.scss';
 
 const layout = {
   labelCol: { span: 6 },
@@ -241,12 +243,12 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="课程介绍" name="zzab09" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzab" />
+                <HtmlEditor id={props.match.params.id} tableName="zzab" />
               </Form.Item>
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="注意事项" name="zzab10" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzab" />
+                <HtmlEditor id={props.match.params.id} tableName="zzab" />
               </Form.Item>
             </Col>
             <Col>

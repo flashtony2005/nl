@@ -9,6 +9,7 @@ import useZzaj from './zzaj-hooks';
 import { toast } from 'react-toastify';
 import MdEditor from 'app/component/markdown-editor';
 import Material from 'app/component/material';
+import HtmlEditor from 'app/component/html-editor';
 
 const layout = {
   labelCol: { span: 6 },
@@ -180,12 +181,12 @@ export const ZzajUpdateDialog = (props: RouteComponentProps<any>) => {
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="球场建设" name="zzaj06" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzaj" />
+                <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzaj" />
               </Form.Item>
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="工程展示" name="zzaj07" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzaj" />
+                <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzaj" />
               </Form.Item>
             </Col>
           </Row>

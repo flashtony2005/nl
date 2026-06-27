@@ -11,6 +11,7 @@ import ZzahSelector from 'app/component/popup/zzah-selector';
 import MdEditor from 'app/component/markdown-editor';
 import { toast } from 'react-toastify';
 import Material from 'app/component/material';
+import HtmlEditor from 'app/component/html-editor';
 
 const layout = {
   labelCol: { span: 6 },
@@ -100,7 +101,7 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
           ...values,
           file: upload.current.getData(),
         },
-      //  zzahList: dictsZzah.data,
+        //  zzahList: dictsZzah.data,
         fileVideo: uploadVideo.current.getData(),
       }).then(reload);
       return true;
@@ -265,17 +266,17 @@ export const ZzagUpdateDialog = (props: RouteComponentProps<any>) => {
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="详情介绍" name="zzag08" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzag" />
+                <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzag" />
               </Form.Item>
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="成绩查询" name="zzag09" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzag" />
+                <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzag" />
               </Form.Item>
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="往期精彩" name="zzag10" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzag" />
+                <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzag" />
               </Form.Item>
             </Col>
           </Row>

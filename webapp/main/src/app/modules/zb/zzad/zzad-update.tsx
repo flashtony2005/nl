@@ -11,6 +11,7 @@ import ZzahSelector from 'app/component/popup/zzah-selector';
 import MdEditor from 'app/component/markdown-editor';
 import { toast } from 'react-toastify';
 import Material from 'app/component/material';
+import HtmlEditor from 'app/component/html-editor';
 
 const layout = {
   labelCol: { span: 6 },
@@ -265,17 +266,17 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="流程安排" name="zzad10" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzad" />
+                <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzad" />
               </Form.Item>
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="服务说明" name="zzad11" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzad" />
+                <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzad" />
               </Form.Item>
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="注意事项" name="zzad12" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzad" />
+                <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzad" />
               </Form.Item>
             </Col>
           </Row>

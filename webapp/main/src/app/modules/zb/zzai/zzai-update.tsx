@@ -9,6 +9,7 @@ import useZzai from './zzai-hooks';
 import { toast } from 'react-toastify';
 import MdEditor from 'app/component/markdown-editor';
 import Material from 'app/component/material';
+import HtmlEditor from 'app/component/html-editor';
 
 const layout = {
   labelCol: { span: 6 },
@@ -191,17 +192,17 @@ export const ZzaiUpdateDialog = (props: RouteComponentProps<any>) => {
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="企业介绍" name="zzai07" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzai" />
+                <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzai" />
               </Form.Item>
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="师资力量" name="zzai08" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzai" />
+                <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzai" />
               </Form.Item>
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="荣誉资质" name="zzai09" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzai" />
+                <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzai" />
               </Form.Item>
             </Col>
           </Row>

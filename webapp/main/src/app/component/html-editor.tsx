@@ -5,6 +5,7 @@ import htmlToDraft from 'html-to-draftjs';
 import { Editor } from 'react-draft-wysiwyg';
 import 'react-draft-wysiwyg/dist/react-draft-wysiwyg.css';
 import PictureSelectPlugin from './plugin/html-picture-select-plugin';
+import { myBlockRenderer } from './customBlockRenderFunc.tsx';
 
 interface EditorProps {
   value?: string;
@@ -44,7 +45,10 @@ const HtmlEditor = ({ value, onChange, ...rest }: EditorProps) => {
       editorState={editorState}
       onEditorStateChange={onEditorStateChange}
       localization={{ locale: 'zh' }}
-      toolbarCustomButtons={[<PictureSelectPlugin key="PictureSelectPlugin" config={{ id: rest.id, type: 2 }} />]}
+      toolbarCustomButtons={[
+        <PictureSelectPlugin key="PictureSelectPlugin" config={{ id: rest.id, type: 2, tableName: rest.tableName }} />,
+      ]}
+      customBlockRenderFunc={myBlockRenderer}
     />
   );
 };

@@ -11,6 +11,7 @@ import { toast } from 'react-toastify';
 import Material from 'app/component/material';
 import { isEmpty } from 'lodash';
 import ZzahSelector from 'app/component/popup/zzah-selector';
+import HtmlEditor from 'app/component/html-editor';
 
 const layout = {
   labelCol: { span: 6 },
@@ -287,17 +288,17 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="行程安排" name="zzac09" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzac" />
+                <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzac" />
               </Form.Item>
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="亮点介绍" name="zzac10" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzac" />
+                <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzac" />
               </Form.Item>
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="安全保障" name="zzac11" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzac" />
+                <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzac" />
               </Form.Item>
             </Col>
           </Row>

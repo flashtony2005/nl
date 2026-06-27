@@ -17,10 +17,10 @@ export const ZzajDetail = (props: { data: any }) => {
         {data.zzaj08}
       </Descriptions.Item>
       <Descriptions.Item label="球场建设" span={3}>
-        {data.zzaj06}
+        <span dangerouslySetInnerHTML={{ __html: data.zzaj06 }} />
       </Descriptions.Item>
       <Descriptions.Item label="工程展示" span={3}>
-        {data.zzaj07}
+        <span dangerouslySetInnerHTML={{ __html: data.zzaj07 }} />
       </Descriptions.Item>
       <Descriptions.Item label="ID">{data.zzaj01}</Descriptions.Item>
     </Descriptions>

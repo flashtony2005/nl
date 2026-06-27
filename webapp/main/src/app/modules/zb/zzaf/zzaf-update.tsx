@@ -9,6 +9,7 @@ import useZzaf from './zzaf-hooks';
 import MdEditor from 'app/component/markdown-editor';
 import { toast } from 'react-toastify';
 import Material from 'app/component/material';
+import HtmlEditor from 'app/component/html-editor';
 
 const layout = {
   labelCol: { span: 6 },
@@ -108,7 +109,7 @@ export const ZzafUpdateDialog = (props: RouteComponentProps<any>) => {
             </Col>
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="详情介绍" name="zzaf04" rules={[]}>
-                <MdEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzaf" />
+                <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzaf" />
               </Form.Item>
             </Col>
           </Row>

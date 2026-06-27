@@ -58,13 +58,13 @@ export const ZzadDetail = (props: { data: any }) => {
           <StateText value={data.zzad14} />
         </Descriptions.Item>
         <Descriptions.Item label="流程安排" span={3}>
-          {data.zzad10}
+          <span dangerouslySetInnerHTML={{ __html: data.zzad10 }} />
         </Descriptions.Item>
         <Descriptions.Item label="服务说明" span={3}>
-          {data.zzad11}
+          <span dangerouslySetInnerHTML={{ __html: data.zzad11 }} />
         </Descriptions.Item>
         <Descriptions.Item label="注意事项" span={3}>
-          {data.zzad12}
+          <span dangerouslySetInnerHTML={{ __html: data.zzad12 }} />
         </Descriptions.Item>
         <Descriptions.Item label="ID">{data.zzad01}</Descriptions.Item>
       </Descriptions>

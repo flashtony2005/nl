@@ -21,9 +21,7 @@ export const ZzahDetail = (props: { data: any }) => {
         <Descriptions.Item label="内容" span={3}>
           {data.zzah06}
         </Descriptions.Item>
-        <Descriptions.Item label="开放时间">
-          {data.zzah07}
-        </Descriptions.Item>
+        <Descriptions.Item label="开放时间">{data.zzah07}</Descriptions.Item>
         <Descriptions.Item label="封面图">
           <UploadFieldImage value={data.zzah11} height={50} />
         </Descriptions.Item>
@@ -31,13 +29,13 @@ export const ZzahDetail = (props: { data: any }) => {
           <StateText value={data.zzah12} />
         </Descriptions.Item>
         <Descriptions.Item label="场地介绍" span={3}>
-          {data.zzah08}
+          <span dangerouslySetInnerHTML={{ __html: data.zzah08 }} />
         </Descriptions.Item>
         <Descriptions.Item label="收费标准" span={3}>
-          {data.zzah09}
+          <span dangerouslySetInnerHTML={{ __html: data.zzah09 }} />
         </Descriptions.Item>
         <Descriptions.Item label="注意事项" span={3}>
-          {data.zzah10}
+          <span dangerouslySetInnerHTML={{ __html: data.zzah10 }} />
         </Descriptions.Item>
         <Descriptions.Item label="ID">{data.zzah01}</Descriptions.Item>
       </Descriptions>

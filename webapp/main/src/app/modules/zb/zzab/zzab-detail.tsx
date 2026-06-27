@@ -86,10 +86,10 @@ export const ZzabDetail = (props: { data: any }) => {
           {data.zzab08}
         </Descriptions.Item>
         <Descriptions.Item label="课程介绍" span={3}>
-          {data.zzab09}
+          <span dangerouslySetInnerHTML={{ __html: data.zzab09 }} />
         </Descriptions.Item>
         <Descriptions.Item label="注意事项" span={3}>
-          {data.zzab10}
+          <span dangerouslySetInnerHTML={{ __html: data.zzab10 }} />
         </Descriptions.Item>
         <Descriptions.Item label="封面图">
           <UploadFieldImage value={data.zzab11} height={50} />
