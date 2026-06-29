@@ -1,13 +1,5 @@
 import React, { Component } from 'react';
 
-interface Props {
-  contentState: any;
-  block: any;
-  blockProps: any;
-}
-
-interface Sate {}
-
 export const myBlockRenderer = (contentBlock: any): any => {
   const type = contentBlock.getType();
 
@@ -23,9 +15,9 @@ export const myBlockRenderer = (contentBlock: any): any => {
   }
 };
 
-class Media extends Component<Props, Sate> {
+class Media extends Component {
   render() {
-    const { block, contentState } = this.props;
+    const { block, contentState } = this.props as any;
     const data = contentState.getEntity(block.getEntityAt(0)).getData();
     const emptyHtml = ' ';
     return (
