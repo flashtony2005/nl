@@ -26,7 +26,18 @@
     <view class="title-address">地址：{{zzah.zzah05 || ''}}</view>
 
     <!-- 简介 -->
-    <view class="site-desc" style="margin-top:40rpx">{{zzah.zzah06 || ''}}</view>
+    <view class="site-desc" style="margin-top:40rpx">
+      <!-- 用于测量完整高度的隐藏节点 -->
+      <view class="text-measure" wx:if="{{zzah && zzah.zzah06}}" id="measureText"><template is="wxParse" data="{{wxParseData:zzah06Data.nodes}}" /></view>
+      <!-- 展示文本 -->
+      <view class="{{isFold ? 'text-clamp' : ''}} text-content">
+        <template is="wxParse" data="{{wxParseData:zzah06Data.nodes}}" />
+      </view>
+      <!-- 仅超长文本显示按钮 -->
+      <view wx:if="{{needToggle}}" class="toggle" bindtap="toggleText">
+        {{isFold ? '展开' : '收起'}}
+      </view>
+    </view>
     <!-- 开放时间 -->
     <!-- <view class="time-block">
       <view class="time-title">开放时间</view>

@@ -42,7 +42,7 @@
         <image class="course-thumb" src="{{item.coverImg}}" mode="aspectFill" />
         <view class="course-info">
           <view class="course-name ellipsis-2">{{item.zzab04 || ''}}</view>
-          <view class="course-desc ellipsis-2">{{item.zzab09 || ''}}</view>
+          <!-- <view class="course-desc ellipsis-2">{{item.zzab09 || ''}}</view> -->
           <view class="course-bottom-row">
             <view class="course-price">¥{{item.zzab08}}起</view>
             <view class="course-btn">查看详情</view>

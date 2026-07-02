@@ -438,3 +438,26 @@ page view{
   font-size: 14px;
   color: #858585; /* 文字颜色 */
 }
+
+/* 测量文本：绝对定位隐藏，不占用布局 */
+.text-measure {
+  position: absolute;
+  visibility: hidden;
+  z-index: -99;
+}
+.text-content {
+  line-height: 1.4;
+  font-size: 28rpx;
+}
+/* 折叠两行 */
+.text-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.toggle {
+  color: #0066ff;
+  margin-top: 12rpx;
+  text-align: right;
+}

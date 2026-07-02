@@ -18,6 +18,8 @@ Page({
     zzah08Data: '',
     zzah09Data: '',
     zzah10Data: '',
+    isFold: true, // 是否折叠
+    needToggle: false, // 是否需要显示展开按钮
   },
 
   onLoad(options) {
@@ -66,6 +68,7 @@ Page({
         /* const imgList = this.extractImgList(res.zzah08);
         const imgList2 = this.extractImgList(res.zzah09);
         const imgList3 = this.extractImgList(res.zzah10); */
+        WxParse.wxParse('zzah06Data', 'html', res.zzah06.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
         WxParse.wxParse('zzah07Data', 'html', res.zzah07.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
         WxParse.wxParse('zzah08Data', 'html', res.zzah08.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
         WxParse.wxParse('zzah09Data', 'html', res.zzah09.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
@@ -165,6 +168,7 @@ Page({
   onReady() {
     // 页面初次渲染完成获取高度
     this.getTabCardHeight();
+    this.getTextHeight();
   },
 
   // 获取tab-card高度方法
@@ -202,6 +206,32 @@ Page({
       urls: [previewUrl],
       current: previewUrl,
       showmenu: true,
+    });
+  },
+
+  // 获取文本高度对比
+  getTextHeight() {
+    const query = this.createSelectorQuery();
+    setTimeout(() => {
+      query
+        .select('#measureText')
+        .boundingClientRect(res => {
+          if (!res) return;
+          // 单行高度 = 行高 * 字体，这里两行高度
+          const line2Height = 2 * 39.2; // line-height:1.4 * 28rpx = 39.2rpx
+          const realHeight = res.height;
+          // 实际高度大于两行高度，显示按钮
+          if (realHeight > line2Height) {
+            this.setData({ needToggle: true });
+          }
+        })
+        .exec();
+    }, 100);
+  },
+  // 切换展开收起
+  toggleText() {
+    this.setData({
+      isFold: !this.data.isFold,
     });
   },
 });
