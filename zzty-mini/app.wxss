@@ -11,7 +11,7 @@ page {
 page view{
   font-size: 28rpx;
 }
- 
+
 
 .myimg{
 
@@ -33,7 +33,7 @@ page view{
 
 
 .page{
-  padding: 0 20rpx 140rpx 20rpx;
+  padding: 0 20rpx 100rpx 20rpx;
 }
 /* 顶部大图 */
 .banner {
@@ -48,15 +48,15 @@ page view{
 
 /* 标题区域 左右布局 */
 .title-box {
-  background: #fff; 
+  background: #fff;
   display: flex;
   justify-content: space-between;
-  align-items: center;     
+  align-items: center;
   margin: 20rpx 0rpx;
   border-radius: 20rpx;
   padding: 30rpx;
   box-shadow: rgb(211, 207, 230) 0px 0px 5px;
-} 
+}
 .title-left {
   flex: 1;
 }
@@ -66,11 +66,11 @@ page view{
   color: #000;
   line-height: 1.3;
 }
-.title-tag { 
+.title-tag {
   color: #999;
   padding:20rpx 0;
 }
-.title-tag text{  
+.title-tag text{
   color: #007aff;
   background-color: #f0f4f8;
   border: #76a1cf solid 1rpx;
@@ -100,7 +100,7 @@ page view{
   font-size: 28rpx;
   font-weight: bold;
   color: #000;
-  margin-bottom: 20rpx; 
+  margin-bottom: 20rpx;
 }
 /* 基础信息卡片 */
 .info-card {
@@ -116,13 +116,14 @@ page view{
   display: flex;
   justify-content: space-between;
   margin-bottom: 20rpx;
-} 
+  border-bottom: 1px solid #f6f6f6;
+}
 .title-address {
-  font-size: 26rpx;
+  font-size: 28rpx;
   color: #666;
   margin-top: 10rpx;
 }
-.title-address text{ 
+.title-address text{
   padding:20rpx;
   color: #007aff;
   background-color: #f0f4f8;
@@ -141,7 +142,7 @@ page view{
   flex-direction: column;
   align-items: center;
   font-size: 22rpx;
-  width: 80rpx;
+  width: 60rpx;
   color: #666;
 }
 .action-btn2 {
@@ -153,7 +154,7 @@ page view{
   color: #666;
 }
 .action-icon {
-  width: 40rpx;
+  width: 35rpx;
   height: 50rpx;
   margin-bottom: 10rpx;
   border-radius: 50%;
@@ -188,7 +189,7 @@ page view{
 .price {
   flex: 1;
   color: #666;
-  font-size: 28rpx; 
+  font-size: 28rpx;
   text-align: right;
 }
 /* 活动明细卡片 */
@@ -288,7 +289,7 @@ page view{
 
 /* 标签卡片 */
 .tab-card {
-  background: #fff; 
+  background: #fff;
   border-radius: 20rpx;
   box-shadow: rgb(211, 207, 230) 0px 0px 5px;
   margin:20rpx 0;
@@ -322,14 +323,14 @@ page view{
   background: #007aff;
 }
 .tab-bd {
-  padding: 28rpx 40rpx;
+  padding: 28rpx;
 }
 /* .content {
   color: #666;
   line-height: 1.6;
   font-size: 26rpx;
 } */
-  
+
 /* 底部固定按钮 */
 .footer-bar {
   position: fixed;
@@ -382,7 +383,14 @@ page view{
   font-size: 32rpx;
    color: #007aff;
   padding-bottom:20rpx;
-}/* 置顶按钮悬浮右下角，避开底部咨询栏 */
+}
+.normal{
+  border-bottom: 4rpx solid #FFF;
+  font-size: 28rpx;
+  color: #999999;
+  padding-bottom:10rpx;
+}
+/* 置顶按钮悬浮右下角，避开底部咨询栏 */
 .back-top {
   position: fixed;
   right: 30rpx;
@@ -402,15 +410,15 @@ page view{
 }
 /* 报告中 */
 .status-report {
-  color: #1677ff; 
+  color: #1677ff;
 }
 /* 进行中 */
 .status-ing {
-  color: #00b42a; 
+  color: #00b42a;
 }
 /* 已结束 */
 .status-end {
-  color: #ff4d4f; 
+  color: #ff4d4f;
 }
 
 .third-block {
@@ -433,7 +441,7 @@ page view{
 
 .schedule {
   position: absolute;
-  bottom: 25rpx;
+  top: 80rpx;
   left: 20px;
   font-size: 14px;
   color: #858585; /* 文字颜色 */

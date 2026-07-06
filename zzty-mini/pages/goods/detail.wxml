@@ -1,6 +1,6 @@
 <import src="../../wxParse/wxParse.wxml" />
 <view class="page">
-  <!-- 顶部大图 --> 
+  <!-- 顶部大图 -->
   <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
     <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
   </view>
@@ -24,7 +24,7 @@
       </view>
     </view>
     <view class="title-address">{{zzaf.zzaf03 || ''}}</view>
-  </view> 
+  </view>
 
 <view id="tabCardWrap" class="tab-card">
     <view class=" {{scrollTop>tabCardHeight?'outer':'outer'}}">
@@ -33,13 +33,13 @@
           <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIdx==index?'':'none'}}" src="{{select_line}}"></image>
           <!-- <image mode="widthFix" style="width:30rpx;height: 40%;bottom: 20rpx;left: 22rpx;position: absolute; display: {{currentIndex==index?'':'none'}}" src="{{select_circle}}"></image> -->
         </view>
-      </block> 
-    </view> 
+      </block>
+    </view>
     <view class="tab-bd">
-      <view class="tab-content" wx:if="{{tabIdx==0}}">
+      <view class="tab-content" hidden="{{tabIdx!=0}}">
         <!-- <rich-text nodes="{{zzaf04Data}}"></rich-text> -->
         <template is="wxParse" data="{{wxParseData:zzaf04Data.nodes}}" />
-      </view> 
+      </view>
     </view>
   </view>
   <!-- 底部固定预约按钮 -->

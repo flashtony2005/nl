@@ -1,6 +1,6 @@
 <import src="../../wxParse/wxParse.wxml" />
 <view class="page">
-  <!-- 顶部大图 --> 
+  <!-- 顶部大图 -->
   <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
     <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
   </view>
@@ -19,7 +19,8 @@
         </view>
       </view>
     </view>
-    <view class="desc">{{zzae.zzae04 || ''}}</view>
+    <view class="desc">
+      <template is="wxParse" data="{{wxParseData:zzae04Data.nodes}}" /></view>
   </view>
 
   <!-- 活动详情 -->

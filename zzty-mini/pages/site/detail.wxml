@@ -1,6 +1,6 @@
 <import src="../../wxParse/wxParse.wxml" />
 <view class="page">
-  <!-- 顶部大图 --> 
+  <!-- 顶部大图 -->
   <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
     <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
   </view>
@@ -45,7 +45,7 @@
     </view> -->
     <view class="third-block">
       <image class="background-image" mode="widthFix" src='{{detail_centre_2}}'></image>
-      <text class="reminder">开放时段</text> 
+      <text class="reminder">开放时段</text>
       <view class="schedule">
       <template is="wxParse" data="{{wxParseData:zzah07Data.nodes}}" />
       </view>
@@ -60,7 +60,7 @@
           <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIdx==index?'':'none'}}" src="{{select_line}}"></image>
           <!-- <image mode="widthFix" style="width:30rpx;height: 40%;bottom: 20rpx;left: 22rpx;position: absolute; display: {{currentIndex==index?'':'none'}}" src="{{select_circle}}"></image> -->
         </view>
-      </block> 
+      </block>
     </view>
     <!-- <view class="tab-hd">
       <view class="tab-item {{tabIdx==0?'active':''}}" bindtap="switchTab" data-index="0">场地介绍</view>
@@ -69,7 +69,7 @@
     </view> -->
     <view class="tab-bd">
       <view class="tab-content" wx:if="{{tabIdx==0}}">
-        <!-- <rich-text nodes="{{zzah08Data}}"></rich-text> --> 
+        <!-- <rich-text nodes="{{zzah08Data}}"></rich-text> -->
         <template is="wxParse" data="{{wxParseData:zzah08Data.nodes}}" />
       </view>
       <view class="tab-content" wx:if="{{tabIdx==1}}">

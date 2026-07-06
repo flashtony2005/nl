@@ -63,6 +63,7 @@ Page({
         /* const imgList = this.extractImgList(res.zzai07);
         const imgList2 = this.extractImgList(res.zzai08);
         const imgList3 = this.extractImgList(res.zzai09); */
+        WxParse.wxParse('zzai06Data', 'html', res.zzai06.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
         WxParse.wxParse('zzai07Data', 'html', res.zzai07.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
         WxParse.wxParse('zzai08Data', 'html', res.zzai08.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
         WxParse.wxParse('zzai09Data', 'html', res.zzai09.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);

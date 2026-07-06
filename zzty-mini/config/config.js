@@ -4,6 +4,7 @@ module.exports = {
   download: 'file/api/download/',
   thumb: 'file/api/download/thumb/256/',
   thumb512: 'file/api/download/thumb/512/',
+  thumb512_2: 'file/api/download/thumb/512',
 };
 function url() {
   console.log('envVersion', __wxConfig.envVersion);

@@ -3,6 +3,7 @@ import { fmtDateCHN } from '../../utils/time_helper';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
+var WxParse = require('../../wxParse/wxParse.js');
 
 Page({
   data: {
@@ -72,26 +73,29 @@ Page({
         res.zzag07 = fmtDateCHN(res.zzag07);
         var md = new MarkdownIt();
         // 重写图片输出规则
-        md.renderer.rules.image = function (tokens, idx) {
+        /* md.renderer.rules.image = function (tokens, idx) {
           const token = tokens[idx];
           const src = token.attrGet('src');
           const alt = token.content || '';
           return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
-        };
+        }; */
         res.zzag08 = md.render(util.formatRichText(res.zzag08 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzag09 = md.render(util.formatRichText(res.zzag09 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzag10 = md.render(util.formatRichText(res.zzag10 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        const imgList = this.extractImgList(res.zzag08);
+        /* const imgList = this.extractImgList(res.zzag08);
         const imgList2 = this.extractImgList(res.zzag09);
-        const imgList3 = this.extractImgList(res.zzag10);
+        const imgList3 = this.extractImgList(res.zzag10); */
+        WxParse.wxParse('zzag08Data', 'html', res.zzag08.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzag09Data', 'html', res.zzag09.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzag10Data', 'html', res.zzag10.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
         this.setData({
           zzag: res,
-          imgList,
+          /* imgList,
           imgList2,
           imgList3,
           zzag08Data: res && res.zzag08 ? res.zzag08 : {},
           zzag09Data: res && res.zzag09 ? res.zzag09 : {},
-          zzag10Data: res && res.zzag10 ? res.zzag10 : {},
+          zzag10Data: res && res.zzag10 ? res.zzag10 : {}, */
           statusText,
           statusClass,
         });
@@ -207,6 +211,16 @@ Page({
     wx.pageScrollTo({
       scrollTop: 0,
       duration: 300,
+    });
+  },
+  previewGoodsDetailPic(e) {
+    console.log(e);
+    const previewUrl = e.currentTarget.dataset.src;
+    const idx = e.currentTarget.dataset.idx;
+    wx.previewImage({
+      urls: [previewUrl],
+      current: previewUrl,
+      showmenu: true,
     });
   },
 });

@@ -42,26 +42,26 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "iconPath": "/images/home/首页-未选中状态.png",
-        "selectedIconPath": "/images/home/首页-选中状态.png",
+        "iconPath": "/images/home/1-1.png",
+        "selectedIconPath": "/images/home/1-2.png",
         "text": "首页"
       },
       {
         "pagePath": "pages/site/list",
         "text": "场地预约",
-        "iconPath": "/images/home/导览-未选中状态.png",
-        "selectedIconPath": "/images/home/导览-选中状态.png"
+        "iconPath": "/images/home/2-1.png",
+        "selectedIconPath": "/images/home/2-2.png"
       },
       {
         "pagePath": "pages/course/index",
         "text": "课程培训",
-        "iconPath": "/images/home/导览-未选中状态.png",
-        "selectedIconPath": "/images/home/导览-选中状态.png"
+        "iconPath": "/images/home/3-1.png",
+        "selectedIconPath": "/images/home/3-2.png"
       },
       {
         "pagePath": "pages/card/index",
-        "iconPath": "images/home/未选中-我的.png",
-        "selectedIconPath": "images/home/我的-选中状态.png",
+        "iconPath": "images/home/4-1.png",
+        "selectedIconPath": "images/home/4-2.png",
         "text": "停车券"
       }
     ]

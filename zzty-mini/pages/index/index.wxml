@@ -87,23 +87,21 @@
           <view>查看详情</view>
         </view>
       </view> 
-    </block>  -->
-    <view class="event-list">
-      <view class="event-item" wx:for="{{currentList}}" wx:key="id" bindtap="goCourseDetail" data-id="{{item.zzab01}}">
-        <image class="event-thumb" src="{{item.imageUrl}}" mode="aspectFill" />
-        <view class="event-info">
-          <view>
-            <view class="venue-address venue-text-tittle">{{item.zzab04 || ''}}</view>
-            <view class="normal" wx:if="{{item.zzab03}}"><dictionary-text dictionary="kclb" id-field="code" text-field="name" value="{{item.zzab03 || ''}}" /></view>
-          </view>
-          <!-- 日期 + 按钮同行 --> 
-          <view class="event-bottom-row">
-            <view class="event-date">￥{{item.zzab08 || ''}}起</view>
-            <view class="event-btn">查看详情</view>
-          </view>
+    </block>  --> 
+    <view class="event-item" wx:for="{{currentList}}" wx:key="id" bindtap="goCourseDetail" data-id="{{item.zzab01}}">
+      <image class="event-thumb" src="{{item.imageUrl}}" mode="aspectFill" />
+      <view class="event-info">
+        <view>
+          <view class="venue-address venue-text-tittle">{{item.zzab04 || ''}}</view>
+          <view class="normal" wx:if="{{item.zzab03}}"><dictionary-text dictionary="kclb" id-field="code" text-field="name" value="{{item.zzab03 || ''}}" /></view>
+        </view>
+        <!-- 日期 + 按钮同行 --> 
+        <view class="event-bottom-row">
+          <view class="event-date">￥{{item.zzab08 || ''}}起</view>
+          <view class="event-btn">查看详情</view>
         </view>
       </view>
-    </view>
+    </view>  
   </view>
   <!-- 6. 体育用品Banner --> 
   <view class="banner-wrap" wx:if="{{main_04 && main_04.length>0}}">

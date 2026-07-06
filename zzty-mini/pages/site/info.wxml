@@ -9,17 +9,17 @@
   <view class="info-card"  wx:if="{{zzaj.zzaj05 || zzaj.zzaj02}}">
     <view class="title-row">
       <view class="title-left">
-        <view class="title-text" wx:if="{{zzaj.zzaj02}}">{{zzaj.zzaj02 || ''}}</view>  
+        <view class="title-text" wx:if="{{zzaj.zzaj02}}">{{zzaj.zzaj02 || ''}}</view>
         <view class="title-tag" style="padding-top:10rpx;" wx:if="{{zzaj.zzaj05}}">地址：{{zzaj.zzaj05 || ''}}</view>
       </view>
       <view class="action-btns" wx:if="{{zzaj.zzaj03 && zzaj.zzaj04}}" >
         <view class="action-btn" bindtap="goNav">
           <image class="action-icon" src="{{addressImage}}" mode="aspectFit"></image>
           <text>导航</text>
-        </view> 
+        </view>
       </view>
-    </view> 
-  </view> 
+    </view>
+  </view>
   <!-- 标签栏 -->
   <view id="tabCardWrap" class="tab-card">
     <view class=" {{scrollTop>tabCardHeight?'totop':'outer'}}">
@@ -28,7 +28,7 @@
           <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIdx==index?'':'none'}}" src="{{select_line}}"></image>
           <!-- <image mode="widthFix" style="width:30rpx;height: 40%;bottom: 20rpx;left: 22rpx;position: absolute; display: {{currentIndex==index?'':'none'}}" src="{{select_circle}}"></image> -->
         </view>
-      </block> 
+      </block>
     </view>
    <!--  <view class="tab-hd">
       <view class="tab-item {{tabIdx==0?'active':''}}" bindtap="switchTab" data-index="0">行程安排</view>
@@ -36,17 +36,17 @@
       <view class="tab-item {{tabIdx==2?'active':''}}" bindtap="switchTab" data-index="2">安全保障</view>
     </view> -->
     <view class="tab-bd">
-      <view class="tab-content" wx:if="{{tabIdx==0}}">
+      <view class="tab-content" hidden="{{tabIdx!=0}}">
         <!-- <rich-text nodes="{{zzaj06Data}}"></rich-text> -->
         <template is="wxParse" data="{{wxParseData:zzaj06Data.nodes}}" />
       </view>
-      <view class="tab-content" wx:if="{{tabIdx==1}}">
+      <view class="tab-content" hidden="{{tabIdx!=1}}">
        <!--  <rich-text nodes="{{zzaj07Data}}"></rich-text> -->
         <template is="wxParse" data="{{wxParseData:zzaj07Data.nodes}}" />
       </view>
     </view>
   </view>
- 
+
 </view>
 
   <!-- 置顶按钮：滚动超过tab-card顶部距离才显示 -->

@@ -23,13 +23,13 @@
     </view>
   </view>
   <view class="tab-bar">
-    <view wx:for="{{categoryList}}" wx:key="id" wx:for-index="index" class="tab-bar-item {{tabIndex==index?'selected':'normal'}}" data-code="{{item.code}}" bindtap="switchTab" data-index="{{index}}">{{item.name}}
+    <view wx:for="{{categoryList}}" wx:key="id" wx:for-index="index" class="tab-bar-item {{tabIndex==index?'selected':''}}" data-code="{{item.code}}" bindtap="switchTab" data-index="{{index}}">{{item.name}}
       <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIndex==index?'':'none'}}" src="{{select_line}}"></image>
-    </view>  
-  </view> 
+    </view>
+  </view>
 
-  <!-- 场地列表 --> 
-  <view class="bottom-page">  
+  <!-- 场地列表 -->
+  <view class="bottom-page">
     <view class="venue-list" wx:if="{{list && list.length>0}}">
       <block wx:for="{{list}}" wx:key="index">
         <view class="venue-detail"  data-url="{{item.url}}"bindtap="goSiteDetail" data-id="{{item.id}}">
@@ -58,7 +58,7 @@
         </view>
 
       </block>
-    </view> 
+    </view>
     <view wx:else style="text-align: center;">暂无相关数据</view>
 
   </view>

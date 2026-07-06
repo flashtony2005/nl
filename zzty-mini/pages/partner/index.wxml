@@ -22,16 +22,16 @@
       <image src="../../images/search.png" mode="aspectFit"></image>
     </view>
   </view>
-  <!-- 分类Tab栏 --> 
+  <!-- 分类Tab栏 -->
   <view class="tab-bar">
-    <view wx:for="{{tabList}}" wx:key="id" wx:for-index="index" class="tab-bar-item {{tabIndex==index?'selected':'normal'}}" data-code="{{item.code}}" bindtap="switchTab" data-index="{{index}}">{{item.text}}
+    <view wx:for="{{tabList}}" wx:key="id" wx:for-index="index" class="tab-bar-item {{tabIndex==index?'selected':''}}" data-code="{{item.code}}" bindtap="switchTab" data-index="{{index}}">{{item.text}}
       <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIndex==index?'':'none'}}" src="{{select_line}}"></image>
-    </view>  
-  </view> 
- 
+    </view>
+  </view>
+
   <!-- 列表外层容器 控制左右边距 -->
   <view class="venue-list">
-    <view wx:if="{{list && list.length>0}}">  
+    <view wx:if="{{list && list.length>0}}">
       <view class="venue-item"  wx:for="{{list}}" wx:key="id"  bindtap="goDetail" data-id="{{item.zzae01}}">
         <image class="venue-image" src="{{item.coverImg}}" mode="aspectFill" ></image>
         <view class="venue-info">
@@ -44,11 +44,11 @@
             <image class="location-icon" catchtap="goNav" data-item="{{item}}" src="../../images/Marker.png"></image>
             {{item.zzae07 || ''}}
           </view>
-        </view> 
+        </view>
       </view>
-    </view>  
+    </view>
     <view wx:else style="text-align: center;">暂无相关数据</view>
-  </view> 
+  </view>
 </view>
 <view class="footer-bar" >
   <view class="footer-bar-btn" bindtap="contact">发起活动</view>
