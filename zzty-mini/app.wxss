@@ -447,12 +447,6 @@ page view{
   color: #858585; /* 文字颜色 */
 }
 
-/* 测量文本：绝对定位隐藏，不占用布局 */
-.text-measure {
-  position: absolute;
-  visibility: hidden;
-  z-index: -99;
-}
 .text-content {
   line-height: 1.4;
   font-size: 28rpx;
@@ -460,12 +454,19 @@ page view{
 /* 折叠两行 */
 .text-clamp {
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  position: relative; /* 定位基准 */
 }
 .toggle {
-  color: #0066ff;
-  margin-top: 12rpx;
-  text-align: right;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 3.3em; /* 覆盖省略号的宽度 */
+  height: 1.3em; /* 约一行高度 */
+  background: #fff; /* 白底遮挡 */
+}
+.toggle1 {
+  color: #007aff;
 }

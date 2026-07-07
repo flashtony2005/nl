@@ -1,6 +1,6 @@
 <import src="../../wxParse/wxParse.wxml" />
 <view class="page">
-  <!-- 顶部大图 -->
+  <!-- 顶部大图 --> 
   <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
     <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
   </view>
@@ -27,15 +27,14 @@
 
     <!-- 简介 -->
     <view class="site-desc" style="margin-top:40rpx">
-      <!-- 用于测量完整高度的隐藏节点 -->
-      <view class="text-measure" wx:if="{{zzah && zzah.zzah06}}" id="measureText"><template is="wxParse" data="{{wxParseData:zzah06Data.nodes}}" /></view>
       <!-- 展示文本 -->
-      <view class="{{isFold ? 'text-clamp' : ''}} text-content">
-        <template is="wxParse" data="{{wxParseData:zzah06Data.nodes}}" />
-      </view>
-      <!-- 仅超长文本显示按钮 -->
-      <view wx:if="{{needToggle}}" class="toggle" bindtap="toggleText">
-        {{isFold ? '展开' : '收起'}}
+      <view class="{{isFold ? 'text-clamp' : ''}} text-content" id="wrap">
+        <text id="txt"><template is="wxParse" data="{{wxParseData:zzah06Data.nodes}}" /></text>
+        <!-- 仅超长文本显示按钮 -->
+        <text wx:if="{{needToggle}}" class="toggle" bindtap="toggleText">
+          <text class="toggle1">{{isFold ? '...展开' : ''}}</text>
+        </text>
+        <text class="toggle1" bindtap="toggleText">{{!isFold ? '收起' : ''}}</text>
       </view>
     </view>
     <!-- 开放时间 -->
@@ -45,7 +44,7 @@
     </view> -->
     <view class="third-block">
       <image class="background-image" mode="widthFix" src='{{detail_centre_2}}'></image>
-      <text class="reminder">开放时段</text>
+      <text class="reminder">开放时段</text> 
       <view class="schedule">
       <template is="wxParse" data="{{wxParseData:zzah07Data.nodes}}" />
       </view>
@@ -60,7 +59,7 @@
           <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIdx==index?'':'none'}}" src="{{select_line}}"></image>
           <!-- <image mode="widthFix" style="width:30rpx;height: 40%;bottom: 20rpx;left: 22rpx;position: absolute; display: {{currentIndex==index?'':'none'}}" src="{{select_circle}}"></image> -->
         </view>
-      </block>
+      </block> 
     </view>
     <!-- <view class="tab-hd">
       <view class="tab-item {{tabIdx==0?'active':''}}" bindtap="switchTab" data-index="0">场地介绍</view>
@@ -69,7 +68,7 @@
     </view> -->
     <view class="tab-bd">
       <view class="tab-content" wx:if="{{tabIdx==0}}">
-        <!-- <rich-text nodes="{{zzah08Data}}"></rich-text> -->
+        <!-- <rich-text nodes="{{zzah08Data}}"></rich-text> --> 
         <template is="wxParse" data="{{wxParseData:zzah08Data.nodes}}" />
       </view>
       <view class="tab-content" wx:if="{{tabIdx==1}}">

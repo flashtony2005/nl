@@ -168,7 +168,7 @@ Page({
   onReady() {
     // 页面初次渲染完成获取高度
     this.getTabCardHeight();
-    this.getTextHeight();
+    this.checkTextOver();
   },
 
   // 获取tab-card高度方法
@@ -209,23 +209,21 @@ Page({
     });
   },
 
-  // 获取文本高度对比
-  getTextHeight() {
-    const query = this.createSelectorQuery();
+  // 判断文字是否超出限制行数
+  checkTextOver() {
     setTimeout(() => {
-      query
-        .select('#measureText')
-        .boundingClientRect(res => {
-          if (!res) return;
-          // 单行高度 = 行高 * 字体，这里两行高度
-          const line2Height = 2 * 39.2; // line-height:1.4 * 28rpx = 39.2rpx
-          const realHeight = res.height;
-          // 实际高度大于两行高度，显示按钮
-          if (realHeight > line2Height) {
-            this.setData({ needToggle: true });
-          }
-        })
-        .exec();
+      const query = wx.createSelectorQuery().in(this);
+      query.select('#wrap').boundingClientRect();
+      query.select('#txt').boundingClientRect();
+      query.exec(res => {
+        const wrapH = res[0].height;
+        const txtH = res[1].height;
+        if (txtH > wrapH) {
+          this.setData({ needToggle: true });
+        } else {
+          this.setData({ needToggle: false });
+        }
+      });
     }, 100);
   },
   // 切换展开收起
