@@ -116,7 +116,6 @@ page view{
   display: flex;
   justify-content: space-between;
   margin-bottom: 20rpx;
-  border-bottom: 1px solid #f6f6f6;
 }
 .title-address {
   font-size: 28rpx;
