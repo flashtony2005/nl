@@ -231,5 +231,8 @@ Page({
     this.setData({
       isFold: !this.data.isFold,
     });
+    setTimeout(() => {
+      this.getTabCardHeight();
+    }, 300);
   },
 });
