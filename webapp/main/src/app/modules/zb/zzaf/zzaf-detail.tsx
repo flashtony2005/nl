@@ -20,7 +20,7 @@ export const ZzafDetail = (props: { data: any }) => {
           {data.zzaf03}
         </Descriptions.Item>
         <Descriptions.Item label="详情介绍" span={3}>
-          <span dangerouslySetInnerHTML={{ __html: data.zzaf04 }} />
+          <span dangerouslySetInnerHTML={{ __html: data.zzaf04 }} className="content-html" />
         </Descriptions.Item>
         <Descriptions.Item label="ID">{data.zzaf01}</Descriptions.Item>
       </Descriptions>

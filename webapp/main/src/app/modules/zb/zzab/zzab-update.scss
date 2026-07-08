@@ -10,3 +10,16 @@
   border-bottom: 1px solid #e0e0e0;
   background-color: #f5f5f5;
 }
+
+/* 编辑器内图片 */
+.DraftEditor-root img {
+  max-width: 100% !important;
+  height: auto !important;
+  display: block;
+}
+
+.content-html img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}

@@ -29,13 +29,13 @@ export const ZzahDetail = (props: { data: any }) => {
           <StateText value={data.zzah12} />
         </Descriptions.Item>
         <Descriptions.Item label="场地介绍" span={3}>
-          <span dangerouslySetInnerHTML={{ __html: data.zzah08 }} />
+          <span dangerouslySetInnerHTML={{ __html: data.zzah08 }} className="content-html" />
         </Descriptions.Item>
         <Descriptions.Item label="收费标准" span={3}>
-          <span dangerouslySetInnerHTML={{ __html: data.zzah09 }} />
+          <span dangerouslySetInnerHTML={{ __html: data.zzah09 }} className="content-html" />
         </Descriptions.Item>
         <Descriptions.Item label="注意事项" span={3}>
-          <span dangerouslySetInnerHTML={{ __html: data.zzah10 }} />
+          <span dangerouslySetInnerHTML={{ __html: data.zzah10 }} className="content-html" />
         </Descriptions.Item>
         <Descriptions.Item label="ID">{data.zzah01}</Descriptions.Item>
       </Descriptions>

@@ -62,7 +62,7 @@ export const ZzaeDetail = (props: { data: any }) => {
           <StateText value={data.zzae13} />
         </Descriptions.Item>
         <Descriptions.Item label="注意事项" span={3}>
-          <span dangerouslySetInnerHTML={{ __html: data.zzae11 }} />
+          <span dangerouslySetInnerHTML={{ __html: data.zzae11 }} className="content-html" />
         </Descriptions.Item>
         <Descriptions.Item label="ID">{data.zzae01}</Descriptions.Item>
       </Descriptions>

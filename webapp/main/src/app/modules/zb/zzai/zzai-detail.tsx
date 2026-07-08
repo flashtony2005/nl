@@ -20,13 +20,13 @@ export const ZzaiDetail = (props: { data: any }) => {
         {data.zzai06}
       </Descriptions.Item>
       <Descriptions.Item label="企业介绍" span={3}>
-        <span dangerouslySetInnerHTML={{ __html: data.zzai07 }} />
+        <span dangerouslySetInnerHTML={{ __html: data.zzai07 }} className="content-html" />
       </Descriptions.Item>
       <Descriptions.Item label="师资力量" span={3}>
-        <span dangerouslySetInnerHTML={{ __html: data.zzai08 }} />
+        <span dangerouslySetInnerHTML={{ __html: data.zzai08 }} className="content-html" />
       </Descriptions.Item>
       <Descriptions.Item label="荣誉资质" span={3}>
-        <span dangerouslySetInnerHTML={{ __html: data.zzai09 }} />
+        <span dangerouslySetInnerHTML={{ __html: data.zzai09 }} className="content-html" />
       </Descriptions.Item>
       <Descriptions.Item label="ID">{data.zzai01}</Descriptions.Item>
     </Descriptions>
