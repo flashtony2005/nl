@@ -136,7 +136,7 @@ Page({
   },
 
   contact() {
-    const phone = this.data.zzab?.zzab08 || '';
+    const phone = this.data.zzab?.zzab13 || '';
     if (phone) wx.makePhoneCall({ phoneNumber: phone });
   },
   goZzah(e) {
@@ -185,6 +185,16 @@ Page({
     wx.pageScrollTo({
       scrollTop: 0,
       duration: 300,
+    });
+  },
+  previewGoodsDetailPic(e) {
+    console.log(e);
+    const previewUrl = e.currentTarget.dataset.src;
+    const idx = e.currentTarget.dataset.idx;
+    wx.previewImage({
+      urls: [previewUrl],
+      current: previewUrl,
+      showmenu: true,
     });
   },
 });

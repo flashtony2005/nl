@@ -367,7 +367,7 @@ page view{
 .totop{
   position: fixed;
   display: flex;
-  justify-content: space-between;
+  justify-content: space-evenly;
   top:0;
   left:0;
   right:0;
