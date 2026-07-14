@@ -1,4 +1,4 @@
-import { zzahApi, filethumbpath, filethumb512path, getFileList } from '../../api/api';
+import { zzahApi, filepath, filethumbpath, filethumb512path, getFileList } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
@@ -31,7 +31,7 @@ Page({
         videoList = videoRes.map(item => {
           return {
             ...item,
-            url: filethumb512path(item.file),
+            url: filepath(item.file),
           };
         });
       }

@@ -28,7 +28,7 @@ Page({
         videoList = videoRes.map(item => {
           return {
             ...item,
-            url: filethumb512path(item.file),
+            url: filepath(item.file),
           };
         });
       }
