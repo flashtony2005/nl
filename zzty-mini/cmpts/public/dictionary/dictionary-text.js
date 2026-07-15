@@ -50,11 +50,11 @@ Component({
     },
   },
 
-  // observers: {
-  //   'value,dictList,idField,textField,emptyText': function () {
-  //     this.renderText();
-  //   }
-  // },
+  observers: {
+    'value,dictList,idField,textField,emptyText': function () {
+      this.renderText();
+    },
+  },
 
   methods: {
     getRequestUrl() {
