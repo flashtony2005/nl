@@ -85,9 +85,9 @@ Page({
         /* const imgList = this.extractImgList(res.zzag08);
         const imgList2 = this.extractImgList(res.zzag09);
         const imgList3 = this.extractImgList(res.zzag10); */
-        WxParse.wxParse('zzag08Data', 'html', res.zzag08.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzag09Data', 'html', res.zzag09.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzag10Data', 'html', res.zzag10.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzag08Data', 'html', res.zzag08.replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzag09Data', 'html', res.zzag09.replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzag10Data', 'html', res.zzag10.replace(/\n/g, '<br/>'), this, 5);
         this.setData({
           zzag: res,
           /* imgList,

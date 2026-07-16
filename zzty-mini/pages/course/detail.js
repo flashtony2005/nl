@@ -75,8 +75,8 @@ Page({
       // 分别提取两段的图片数组
       /* const img09List = that.extractImgList(res.zzab.zzab09);
       const img10List = that.extractImgList(res.zzab.zzab10);  */
-      WxParse.wxParse('zzab09Data', 'html', res.zzab.zzab09.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), that, 5);
-      WxParse.wxParse('zzab10Data', 'html', res.zzab.zzab10.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), that, 5);
+      WxParse.wxParse('zzab09Data', 'html', res.zzab.zzab09.replace(/\n/g, '<br/>'), that, 5);
+      WxParse.wxParse('zzab10Data', 'html', res.zzab.zzab10.replace(/\n/g, '<br/>'), that, 5);
       that.setData({
         zzab: res.zzab || {},
         /*  zzab09Data: res.zzab.zzab09,

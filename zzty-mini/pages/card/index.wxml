@@ -4,7 +4,9 @@
     class="long-img"
     src="{{coverImg}}"   
     mode="widthFix"
-  bindtap="previewImg"
     show-menu-by-longpress="true"    
   ></image>
+  <view class="footer-bar1">
+    <view class="footer-bar-btn" bindtap="previewImg">领取停车券</view>
+  </view>
 </view>

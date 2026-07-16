@@ -60,9 +60,9 @@ Page({
         res.zzac.zzac09 = md.render(util.formatRichText(res.zzac.zzac09 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzac.zzac10 = md.render(util.formatRichText(res.zzac.zzac10 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzac.zzac11 = md.render(util.formatRichText(res.zzac.zzac11 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        WxParse.wxParse('zzac09Data', 'html', res.zzac.zzac09.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzac10Data', 'html', res.zzac.zzac10.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzac11Data', 'html', res.zzac.zzac11.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzac09Data', 'html', res.zzac.zzac09.replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzac10Data', 'html', res.zzac.zzac10.replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzac11Data', 'html', res.zzac.zzac11.replace(/\n/g, '<br/>'), this, 5);
         /* const imgList = this.extractImgList(res.zzac.zzac09);
         const imgList2 = this.extractImgList(res.zzac.zzac10);
         const imgList3 = this.extractImgList(res.zzac.zzac11); */

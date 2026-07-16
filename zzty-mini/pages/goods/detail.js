@@ -58,7 +58,7 @@ Page({
         res.zzaf04 = md.render(util.formatRichText(res.zzaf04 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         let htmlStr = util.formatRichText(res.zzaf04 || '');
         /*  const imgStore = this.extractImgList(htmlStr); */
-        WxParse.wxParse('zzaf04Data', 'html', htmlStr.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzaf04Data', 'html', htmlStr.replace(/\n/g, '<br/>'), this, 5);
         this.setData({
           zzaf: res,
           /* zzaf04Data: htmlStr,

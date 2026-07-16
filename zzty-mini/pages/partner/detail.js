@@ -1,4 +1,4 @@
-import { zzaeApi, getFileList, filepath, filethumb512path, filepath } from '../../api/api';
+import { zzaeApi, getFileList, filepath, filethumb512path } from '../../api/api';
 const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
 import util from '../../utils/util';
 var MarkdownIt = require('../../utils/markdown-it.min');
@@ -54,8 +54,8 @@ Page({
         res.zzae11 = md.render(util.formatRichText(res.zzae11 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         if (res.zzae08) res.zzae08 = util.dateStrFormat(res.zzae08, 'YYYY-MM-DD');
         /* const imgList = this.extractImgList(res.zzae11); */
-        WxParse.wxParse('zzae04Data', 'html', res.zzae04.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzae11Data', 'html', res.zzae11.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzae04Data', 'html', res.zzae04.replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzae11Data', 'html', res.zzae11.replace(/\n/g, '<br/>'), this, 5);
         this.setData({
           zzae: res,
           /* imgList,

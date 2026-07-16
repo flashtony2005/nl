@@ -68,11 +68,11 @@ Page({
         /* const imgList = this.extractImgList(res.zzah08);
         const imgList2 = this.extractImgList(res.zzah09);
         const imgList3 = this.extractImgList(res.zzah10); */
-        WxParse.wxParse('zzah06Data', 'html', res.zzah06.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzah07Data', 'html', res.zzah07.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzah08Data', 'html', res.zzah08.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzah09Data', 'html', res.zzah09.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzah10Data', 'html', res.zzah10.replace(/ /g, '&nbsp;').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzah06Data', 'html', (res.zzah06 || '').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzah07Data', 'html', (res.zzah07 || '').replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzah08Data', 'html', res.zzah08.replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzah09Data', 'html', res.zzah09.replace(/\n/g, '<br/>'), this, 5);
+        WxParse.wxParse('zzah10Data', 'html', res.zzah10.replace(/\n/g, '<br/>'), this, 5);
         this.setData({
           zzah: res,
           /* imgList,
