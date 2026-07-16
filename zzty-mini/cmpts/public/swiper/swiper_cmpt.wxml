@@ -41,7 +41,7 @@
       controls
       poster="{{item.poster || ''}}"
       class="swiper-item-images"
-      autoplay="true"
+      autoplay
     />
 
     <!-- 跳转页面 -->
