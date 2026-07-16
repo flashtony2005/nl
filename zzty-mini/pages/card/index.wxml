@@ -1,12 +1,13 @@
 <view class="container">
   <!-- 长图：卡券海报 -->
-  <image 
+  <image
     class="long-img"
-    src="{{coverImg}}"   
+    src="{{coverImg}}"
     mode="widthFix"
-    show-menu-by-longpress="true"    
+  bindtap="previewImg"
+    show-menu-by-longpress="true"
   ></image>
   <view class="footer-bar1">
-    <view class="footer-bar-btn" bindtap="previewImg">领取停车券</view>
+    <view class="footer-bar-btn" bindtap="lqtcq">领取停车券</view>
   </view>
 </view>

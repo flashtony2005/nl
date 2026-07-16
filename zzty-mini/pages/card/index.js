@@ -11,10 +11,12 @@ Page({
   },
 
   previewImg() {
-    /* wx.previewImage({
+    wx.previewImage({
       current: this.data.coverImg,
       urls: [this.data.coverImg],
-    }); */
+    });
+  },
+  lqtcq() {
     wx.navigateToMiniProgram({
       shortLink: this.data.url,
       envVersion: 'release',
