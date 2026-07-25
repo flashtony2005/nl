@@ -34,7 +34,7 @@
       <block wx:for="{{list}}" wx:key="index">
         <view class="venue-detail"  data-url="{{item.url}}"bindtap="goSiteDetail" data-id="{{item.id}}">
           <view style="display: flex;flex-direction: column;height: 340rpx;">
-            <image mode="aspectFit" class="venue-image"  src="{{item.coverImg}}"></image>
+            <image mode="aspectFill" class="venue-image"  src="{{item.coverImg}}"></image>
           </view>
           <view class="venue-item">
             <view class="venue-info">

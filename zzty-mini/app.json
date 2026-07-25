@@ -75,20 +75,10 @@
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents",
-  "requiredBackgroundModes": ["location"],
   "plugins": {
     "routePlan": {
       "version": "1.0.18",
       "provider": "wx50b5593e81dd937a"
-    }
-  },
-  "requiredPrivateInfos": ["chooseLocation", "getLocation", "startLocationUpdate", "startLocationUpdateBackground", "onLocationChange"],
-  "permission": {
-    "scope.userInfo": {
-      "desc": "请授权"
-    },
-    "scope.userLocation": {
-      "desc": "你的位置信息将用于小程序位置接口的效果展示"
     }
   }
 }
