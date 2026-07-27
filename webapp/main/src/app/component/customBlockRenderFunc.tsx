@@ -18,7 +18,9 @@ export const myBlockRenderer = (contentBlock: any): any => {
 class Media extends Component {
   render() {
     const { block, contentState } = this.props as any;
-    const data = contentState.getEntity(block.getEntityAt(0)).getData();
+    const entityKey = block.getEntityAt(0);
+    if (!entityKey) return null;
+    const data = contentState.getEntity(entityKey).getData();
     const emptyHtml = ' ';
     return (
       <div>
