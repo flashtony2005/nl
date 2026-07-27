@@ -80,7 +80,7 @@ Page({
               text: res[i].zzaa02,
               type: res[i].zzaa09 || 'image',
               //url: 'https://kzx1.360kan.com/xxl-kzx-bj/2a81d9b2ab3ab7d8fd92a59843719727-01.mp4?sign=25bec531fec8b3bb6514f616516f7c9f&time=1779846034',
-              url: res[i].zzaa06 ? filethumb512path(res[i].zzaa06.replace(/\\/g, '/')) : '',
+              url: res[i].zzaa06 ? filepath(res[i].zzaa06.replace(/\\/g, '/')) : '',
               previewUrl: res[i].zzaa06 ? filepath(res[i].zzaa06.replace(/\\/g, '/')) : '',
               //poster:'https://picx.zhimg.com/50/v2-50a40454d5e65146ffd10cff6835829b_200x0.jpg?source=b6762063',
               poster: res[i].zzaa05 ? filethumb512path(res[i].zzaa05.replace(/\\/g, '/')) : '',
@@ -210,6 +210,19 @@ Page({
   toMap: function (e) {
     wx.switchTab({
       url: e.currentTarget.dataset.url,
+    });
+  },
+  goTest: function () {
+    wx.openChannelsActivity({
+      finderUserName: 'sphDYI18a84uBfv', // 视频号 sph 开头ID（视频号助手后台复制）
+      feedId: 'export/UzFfBgAAxNmABDs7JzWBjMzT4DCaS_V0qz2SKoFDemEp_KmMvQ', // 单条动态feedId
+      success(res) {
+        console.log('打开视频号成功', res);
+      },
+      fail(err) {
+        console.error('打开失败', err);
+        wx.showToast({ title: '跳转失败', icon: 'none' });
+      },
     });
   },
 });
