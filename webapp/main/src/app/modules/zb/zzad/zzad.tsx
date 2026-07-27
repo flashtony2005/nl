@@ -71,11 +71,6 @@ export const Zzad = (props: RouteComponentProps<any>) => {
         dataIndex: 'zzad15',
       },
       {
-        title: '封面图',
-        dataIndex: 'zzad13',
-        render: text => <UploadFieldImage value={text} height={50} />,
-      },
-      {
         title: '状态',
         dataIndex: 'zzad14',
         config: { type: 'state' },

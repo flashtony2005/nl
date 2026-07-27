@@ -68,11 +68,6 @@ export const Zzac = (props: RouteComponentProps<any>) => {
         config: { type: 'state' },
       },
       {
-        title: '封面图',
-        dataIndex: 'zzac12',
-        render: text => <UploadFieldImage value={text} height={50} />,
-      },
-      {
         title: 'ID',
         dataIndex: 'zzac01',
       },

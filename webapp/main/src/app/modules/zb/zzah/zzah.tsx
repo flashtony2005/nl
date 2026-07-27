@@ -66,23 +66,6 @@ export const Zzah = (props: RouteComponentProps<any>) => {
         title: '开放时间',
         dataIndex: 'zzah07',
       },
-      /*{
-        title: '场地介绍',
-        dataIndex: 'zzah08',
-      },
-      {
-        title: '收费标准',
-        dataIndex: 'zzah09',
-      },
-      {
-        title: '注意事项',
-        dataIndex: 'zzah10',
-      },*/
-      {
-        title: '封面图',
-        dataIndex: 'zzah11',
-        render: text => <UploadFieldImage value={text} height={50} />,
-      },
       {
         title: '状态',
         dataIndex: 'zzah12',

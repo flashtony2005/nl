@@ -70,15 +70,6 @@ export const Zzae = (props: RouteComponentProps<any>) => {
         title: '运动水平',
         dataIndex: 'zzae10',
       },
-      /*{
-        title: '注意事项',
-        dataIndex: 'zzae11',
-      },*/
-      {
-        title: '封面图',
-        dataIndex: 'zzae12',
-        render: text => <UploadFieldImage value={text} height={50} />,
-      },
       {
         title: '状态',
         dataIndex: 'zzae13',

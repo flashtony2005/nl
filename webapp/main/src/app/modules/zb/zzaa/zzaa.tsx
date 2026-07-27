@@ -46,16 +46,6 @@ export const Zzaa = (props: RouteComponentProps<any>) => {
         dataIndex: 'zzaa04',
       },
       {
-        title: '图片',
-        dataIndex: 'zzaa05',
-        render: text => <UploadFieldImage value={text} height={50} />,
-      },
-      {
-        title: '视频',
-        dataIndex: 'zzaa06',
-        render: text => <UploadFieldAttachment value={text} />,
-      },
-      {
         title: '链接',
         dataIndex: 'zzaa07',
       },
