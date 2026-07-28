@@ -20,6 +20,8 @@ Page({
     zzah10Data: '',
     isFold: true, // 是否折叠
     needToggle: false, // 是否需要显示展开按钮
+    parsedTab: [false, false, false],
+    parsingTab: [false, false, false],
   },
 
   onLoad(options) {
@@ -70,9 +72,9 @@ Page({
         const imgList3 = this.extractImgList(res.zzah10); */
         WxParse.wxParse('zzah06Data', 'html', (res.zzah06 || '').replace(/\n/g, '<br/>'), this, 5);
         WxParse.wxParse('zzah07Data', 'html', (res.zzah07 || '').replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzah08Data', 'html', res.zzah08.replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzah09Data', 'html', res.zzah09.replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzah10Data', 'html', res.zzah10.replace(/\n/g, '<br/>'), this, 5);
+        //WxParse.wxParse('zzah08Data', 'html', res.zzah08.replace(/\n/g, '<br/>'), this, 5);
+        //WxParse.wxParse('zzah09Data', 'html', res.zzah09.replace(/\n/g, '<br/>'), this, 5);
+        //WxParse.wxParse('zzah10Data', 'html', res.zzah10.replace(/\n/g, '<br/>'), this, 5);
         this.setData({
           zzah: res,
           /* imgList,
@@ -86,10 +88,46 @@ Page({
         setTimeout(() => {
           this.getTabCardHeight();
         }, 300);
+        this.parseTabContent(0);
+        setTimeout(() => {
+          this.parseTabContent(1);
+        }, 2000);
+        setTimeout(() => {
+          this.parseTabContent(2);
+        }, 4000);
       }
     });
   },
 
+  parseTabContent(idx) {
+    const { parsedTab, parsingTab, zzah } = this.data;
+    // 已解析 / 正在解析，直接返回
+    if (parsedTab[idx] || parsingTab[idx]) return;
+
+    this.setData({
+      [`parsingTab.${idx}`]: true,
+    });
+
+    let htmlStr = '';
+    let dataKey = '';
+    if (idx === 0) {
+      htmlStr = zzah.zzah08;
+      dataKey = 'zzah08Data';
+    } else if (idx === 1) {
+      htmlStr = zzah.zzah09;
+      dataKey = 'zzah09Data';
+    } else if (idx === 2) {
+      htmlStr = zzah.zzah10;
+      dataKey = 'zzah10Data';
+    }
+
+    WxParse.wxParse(dataKey, 'html', htmlStr, this, 5);
+
+    this.setData({
+      [`parsedTab.${idx}`]: true,
+      [`parsingTab.${idx}`]: false,
+    });
+  },
   extractImgList(html) {
     if (!html) return [];
     const reg = /<img.*?src=["']([^"']+)["']/gi;
@@ -131,6 +169,7 @@ Page({
   switchTab(e) {
     const idx = Number(e.currentTarget.dataset.index);
     this.setData({ tabIdx: idx });
+    this.parseTabContent(idx);
   },
 
   // 导航

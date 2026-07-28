@@ -11,6 +11,7 @@ import zzag from './zzag';
 import zzah from './zzah';
 import zzai from './zzai';
 import zzaj from './zzaj';
+import zzak from './zzak';
 
 const DefaultPage = () => {
   return <h1>真珠体育</h1>;
@@ -28,6 +29,7 @@ const Routes = ({ match }) => (
       <ErrorBoundaryRoute path={`${match.url}/zzah`} component={zzah} />
       <ErrorBoundaryRoute path={`${match.url}/zzai`} component={zzai} />
       <ErrorBoundaryRoute path={`${match.url}/zzaj`} component={zzaj} />
+      <ErrorBoundaryRoute path={`${match.url}/zzak`} component={zzak} />
       <ErrorBoundaryRoute path={match.url} exact component={DefaultPage} />
       <ErrorBoundaryRoute component={PageNotFound} />
     </Switch>

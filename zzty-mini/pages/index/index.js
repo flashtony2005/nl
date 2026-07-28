@@ -32,6 +32,7 @@ Page({
     main_06: [],
     main_07: [],
     main_08: [],
+    main_11: [],
     routerdata: [],
     hotdata: [],
     articlehots: [],
@@ -66,6 +67,7 @@ Page({
     this.getZzaaList('06');
     this.getZzaaList('07');
     this.getZzaaList('08');
+    this.getZzaaList('11');
     this.getHotCourse();
     this.getzzagList(5);
   },

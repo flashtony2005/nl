@@ -16,6 +16,8 @@ Page({
     zzai07Data: {},
     zzai08Data: {},
     zzai09Data: {},
+    parsedTab: [false, false, false],
+    parsingTab: [false, false, false],
   },
 
   onLoad(options) {
@@ -64,9 +66,6 @@ Page({
         const imgList2 = this.extractImgList(res.zzai08);
         const imgList3 = this.extractImgList(res.zzai09); */
         WxParse.wxParse('zzai06Data', 'html', res.zzai06.replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzai07Data', 'html', res.zzai07.replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzai08Data', 'html', res.zzai08.replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzai09Data', 'html', res.zzai09.replace(/\n/g, '<br/>'), this, 5);
         this.setData({
           zzai: res,
           /* imgList,
@@ -80,7 +79,48 @@ Page({
         setTimeout(() => {
           this.getTabCardHeight();
         }, 300);
+        this.parseTabContent(0);
+        setTimeout(() => {
+          this.parseTabContent(1);
+        }, 2000);
+        setTimeout(() => {
+          this.parseTabContent(2);
+        }, 4000);
       }
+    });
+  },
+
+  /**
+   * 按需解析tab富文本
+   * idx 0企业介绍 1师资力量 2荣誉资质
+   */
+  parseTabContent(idx) {
+    const { parsedTab, parsingTab, zzai } = this.data;
+    // 已解析 / 正在解析，直接返回
+    if (parsedTab[idx] || parsingTab[idx]) return;
+
+    this.setData({
+      [`parsingTab.${idx}`]: true,
+    });
+
+    let htmlStr = '';
+    let dataKey = '';
+    if (idx === 0) {
+      htmlStr = zzai.zzai07;
+      dataKey = 'zzai07Data';
+    } else if (idx === 1) {
+      htmlStr = zzai.zzai08;
+      dataKey = 'zzai08Data';
+    } else if (idx === 2) {
+      htmlStr = zzai.zzai09;
+      dataKey = 'zzai09Data';
+    }
+
+    WxParse.wxParse(dataKey, 'html', htmlStr, this, 5);
+
+    this.setData({
+      [`parsedTab.${idx}`]: true,
+      [`parsingTab.${idx}`]: false,
     });
   },
 
@@ -125,6 +165,8 @@ Page({
   switchTab(e) {
     const idx = Number(e.currentTarget.dataset.index);
     this.setData({ tabIdx: idx });
+    // 未解析则触发解析
+    this.parseTabContent(idx);
   },
 
   // 导航

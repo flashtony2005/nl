@@ -72,8 +72,11 @@
     </view> -->
     <view class="tab-bd">
       <view class="content intro" hidden="{{tabIdx!=0}}">
-        <!-- <rich-text nodes="{{zzab09Data2}}"></rich-text> -->
-        <template is="wxParse" data="{{wxParseData:zzab09Data.nodes}}" />
+        <!-- <rich-text nodes="{{zzab09Data2}}"></rich-text> --> 
+        <block wx:if="{{parsedTab[0]}}">
+          <template is="wxParse" data="{{wxParseData:zzab09Data.nodes}}" />
+        </block>
+        <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">内容加载中...</view>
         
       </view>
       <view class="content site-wrap" hidden="{{tabIdx!=1}}">
@@ -86,8 +89,11 @@
         </view>
       </view>
       <view class="content notice" hidden="{{tabIdx!=2}}">
-       <!--  <rich-text nodes="{{zzab10Data}}"></rich-text> -->
-        <template is="wxParse" data="{{wxParseData:zzab10Data.nodes}}" />
+       <!--  <rich-text nodes="{{zzab10Data}}"></rich-text> --> 
+        <block wx:if="{{parsedTab[2]}}">
+          <template is="wxParse" data="{{wxParseData:zzab10Data.nodes}}" />
+        </block>
+        <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">内容加载中...</view>
       </view>
     </view>
   </view>

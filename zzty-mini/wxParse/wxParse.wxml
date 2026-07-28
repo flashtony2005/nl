@@ -20,7 +20,7 @@
 <template name="wxParseImg">
   <!-- <image class="{{item.classStr}} wxParse-{{item.tag}}" data-from="{{item.from}}" data-src="{{item.attr.src}}" data-idx="{{item.imgIndex}}" src="{{item.attr.src}}" mode="aspectFit" bindload="wxParseImgLoad" bindtap="previewGoodsDetailPic" mode="widthFix" style="width:{{item.width}}px;"
   /> -->
-  <image class="{{item.classStr}} wxParse-{{item.tag}}" data-from="{{item.from}}" data-src="{{item.attr.src}}" data-idx="{{item.imgIndex}}" src="{{item.attr.src}}" mode="aspectFit" bindload="wxParseImgLoad" bindtap="previewGoodsDetailPic" mode="widthFix" style="width:100%;height: auto;"
+  <image class="{{item.classStr}} wxParse-{{item.tag}}" lazy-load="true" data-from="{{item.from}}" data-src="{{item.attr.src}}" data-idx="{{item.imgIndex}}" src="{{item.attr.src}}" mode="aspectFit" bindload="wxParseImgLoad" bindtap="previewGoodsDetailPic" mode="widthFix" style="width:100%;background:#f6f6f6;min-height:240rpx;"
   />
 </template>
 

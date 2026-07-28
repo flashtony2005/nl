@@ -17,6 +17,8 @@ Page({
     zzad10Data: '',
     zzad11Data: '',
     zzad12Data: '',
+    parsedTab: [false, false, false],
+    parsingTab: [false, false, false],
   },
 
   onLoad(options) {
@@ -61,9 +63,9 @@ Page({
         res.zzad.zzad10 = md.render(util.formatRichText(res.zzad.zzad10 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzad.zzad11 = md.render(util.formatRichText(res.zzad.zzad11 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzad.zzad12 = md.render(util.formatRichText(res.zzad.zzad12 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        WxParse.wxParse('zzad10Data', 'html', res.zzad.zzad10.replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzad11Data', 'html', res.zzad.zzad11.replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzad12Data', 'html', res.zzad.zzad12.replace(/\n/g, '<br/>'), this, 5);
+        //WxParse.wxParse('zzad10Data', 'html', res.zzad.zzad10.replace(/\n/g, '<br/>'), this, 5);
+        //WxParse.wxParse('zzad11Data', 'html', res.zzad.zzad11.replace(/\n/g, '<br/>'), this, 5);
+        //WxParse.wxParse('zzad12Data', 'html', res.zzad.zzad12.replace(/\n/g, '<br/>'), this, 5);
         /* const imgList = this.extractImgList(res.zzad.zzad10);
         const imgList2 = this.extractImgList(res.zzad.zzad11);
         const imgList3 = this.extractImgList(res.zzad.zzad12); */
@@ -80,10 +82,46 @@ Page({
         setTimeout(() => {
           this.getTabCardHeight();
         }, 300);
+        this.parseTabContent(0);
+        setTimeout(() => {
+          this.parseTabContent(1);
+        }, 2000);
+        setTimeout(() => {
+          this.parseTabContent(2);
+        }, 4000);
       }
     });
   },
 
+  parseTabContent(idx) {
+    const { parsedTab, parsingTab, zzad } = this.data;
+    // 已解析 / 正在解析，直接返回
+    if (parsedTab[idx] || parsingTab[idx]) return;
+
+    this.setData({
+      [`parsingTab.${idx}`]: true,
+    });
+
+    let htmlStr = '';
+    let dataKey = '';
+    if (idx === 0) {
+      htmlStr = zzad.zzad10;
+      dataKey = 'zzad10Data';
+    } else if (idx === 1) {
+      htmlStr = zzad.zzad11;
+      dataKey = 'zzad11Data';
+    } else if (idx === 2) {
+      htmlStr = zzad.zzad12;
+      dataKey = 'zzad12Data';
+    }
+
+    WxParse.wxParse(dataKey, 'html', htmlStr, this, 5);
+
+    this.setData({
+      [`parsedTab.${idx}`]: true,
+      [`parsingTab.${idx}`]: false,
+    });
+  },
   extractImgList(html) {
     if (!html) return [];
     const reg = /<img.*?src=["']([^"']+)["']/gi;
@@ -125,6 +163,7 @@ Page({
   switchTab(e) {
     const idx = Number(e.currentTarget.dataset.index);
     this.setData({ tabIdx: idx });
+    this.parseTabContent(idx);
   },
 
   // 导航

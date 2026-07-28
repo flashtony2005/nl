@@ -59,15 +59,24 @@
     <view class="tab-bd">
       <view class="tab-content" hidden="{{tabIdx!=0}}">
        <!--  <rich-text nodes="{{zzad10Data}}"></rich-text> -->
+        <block wx:if="{{parsedTab[0]}}">
         <template is="wxParse" data="{{wxParseData:zzad10Data.nodes}}" />
+        </block>
+        <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">内容加载中...</view>
       </view>
       <view class="tab-content" hidden="{{tabIdx!=1}}">
         <!-- <rich-text nodes="{{zzad11Data}}"></rich-text> -->
+        <block wx:if="{{parsedTab[0]}}">
         <template is="wxParse" data="{{wxParseData:zzad11Data.nodes}}" />
+        </block>
+        <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">内容加载中...</view>
       </view>
       <view class="tab-content" hidden="{{tabIdx!=2}}">
         <!-- <rich-text nodes="{{zzad12Data}}"></rich-text> -->
+        <block wx:if="{{parsedTab[0]}}">
         <template is="wxParse" data="{{wxParseData:zzad12Data.nodes}}" />
+        </block>
+        <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">内容加载中...</view>
       </view>
     </view>
   </view>

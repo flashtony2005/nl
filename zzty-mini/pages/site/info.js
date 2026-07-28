@@ -15,6 +15,8 @@ Page({
     select_line: baseURL + 'content/images/line.png',
     zzaj07Data: '',
     zzaj06Data: '',
+    parsedTab: [false, false, false],
+    parsingTab: [false, false, false],
   },
 
   onLoad(options) {
@@ -58,8 +60,8 @@ Page({
         //res.coverImg = filethumbpath(realPath);
         res.zzaj07 = md.render(util.formatRichText(res.zzaj07 || '')).replace(/\/api\/file\/download/g, baseURL + download);
         res.zzaj06 = md.render(util.formatRichText(res.zzaj06 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        WxParse.wxParse('zzaj07Data', 'html', res.zzaj07.replace(/\n/g, '<br/>'), this, 5);
-        WxParse.wxParse('zzaj06Data', 'html', res.zzaj06.replace(/\n/g, '<br/>'), this, 5);
+        // WxParse.wxParse('zzaj07Data', 'html', res.zzaj07.replace(/\n/g, '<br/>'), this, 5);
+        //WxParse.wxParse('zzaj06Data', 'html', res.zzaj06.replace(/\n/g, '<br/>'), this, 5);
         /*  const imgList = this.extractImgList(res.zzaj06);
         const imgList2 = this.extractImgList(res.zzaj07); */
         this.setData({
@@ -73,10 +75,40 @@ Page({
         setTimeout(() => {
           this.getTabCardHeight();
         }, 300);
+        this.parseTabContent(0);
+        setTimeout(() => {
+          this.parseTabContent(1);
+        }, 2000);
       }
     });
   },
 
+  parseTabContent(idx) {
+    const { parsedTab, parsingTab, zzaj } = this.data;
+    // 已解析 / 正在解析，直接返回
+    if (parsedTab[idx] || parsingTab[idx]) return;
+
+    this.setData({
+      [`parsingTab.${idx}`]: true,
+    });
+
+    let htmlStr = '';
+    let dataKey = '';
+    if (idx === 0) {
+      htmlStr = zzaj.zzaj06;
+      dataKey = 'zzaj06Data';
+    } else if (idx === 1) {
+      htmlStr = zzaj.zzaj07;
+      dataKey = 'zzaj07Data';
+    }
+
+    WxParse.wxParse(dataKey, 'html', htmlStr, this, 5);
+
+    this.setData({
+      [`parsedTab.${idx}`]: true,
+      [`parsingTab.${idx}`]: false,
+    });
+  },
   extractImgList(html) {
     if (!html) return [];
     const reg = /<img.*?src=["']([^"']+)["']/gi;
@@ -109,6 +141,7 @@ Page({
   switchTab(e) {
     const idx = Number(e.currentTarget.dataset.index);
     this.setData({ tabIdx: idx });
+    this.parseTabContent(idx);
   },
 
   // 导航

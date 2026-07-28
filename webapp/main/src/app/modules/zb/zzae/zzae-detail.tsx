@@ -41,7 +41,7 @@ export const ZzaeDetail = (props: { data: any }) => {
     <>
       <Descriptions>
         <Descriptions.Item label="运动类型">
-          <DictionaryText dictionary="xmfl" value={data.zzae02} />
+          <DictionaryText dictionary="ydlx" value={data.zzae02} />
         </Descriptions.Item>
         <Descriptions.Item label="标题">{data.zzae03}</Descriptions.Item>
         <Descriptions.Item label="内容">{data.zzae04}</Descriptions.Item>

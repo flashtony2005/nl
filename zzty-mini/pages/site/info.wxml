@@ -38,11 +38,17 @@
     <view class="tab-bd">
       <view class="tab-content" hidden="{{tabIdx!=0}}">
         <!-- <rich-text nodes="{{zzaj06Data}}"></rich-text> -->
+        <block wx:if="{{parsedTab[0]}}">
         <template is="wxParse" data="{{wxParseData:zzaj06Data.nodes}}" />
+        </block>
+        <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">内容加载中...</view>
       </view>
       <view class="tab-content" hidden="{{tabIdx!=1}}">
        <!--  <rich-text nodes="{{zzaj07Data}}"></rich-text> -->
+        <block wx:if="{{parsedTab[0]}}">
         <template is="wxParse" data="{{wxParseData:zzaj07Data.nodes}}" />
+        </block>
+        <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">内容加载中...</view>
       </view>
     </view>
   </view>

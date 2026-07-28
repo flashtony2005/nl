@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "视频号教学",
+  "usingComponents": {
+    "banner-swiper": "/cmpts/public/banner-swiper/banner-swiper"
+  }
+}

@@ -137,6 +137,9 @@ export const zzaiApi = id => {
 export const zzajApi = id => {
   return request.get(`${exUrl}/zzaj/${id}`);
 };
+export const zzakApi = id => {
+  return request.get(`${exUrl}/zzak/${id}`);
+};
 export const zzabListApi = (zzab02, zzab03, zzab04) => {
   return request.get(`${exUrl}/zzabList/${zzab02}/${zzab03}?zzab04=${zzab04 || ''}`);
 };
@@ -145,6 +148,9 @@ export const zzacListApi = (limit, zzac03) => {
 };
 export const zzadListApi = (limit, zzad03) => {
   return request.get(`${exUrl}/zzadList/${limit}?zzad03=${zzad03}`);
+};
+export const zzakListApi = (zzak02, zzak06) => {
+  return request.get(`${exUrl}/zzakList/${zzak02}?zzak06=${zzak06 || ''}`);
 };
 export const hotCourseApi = () => {
   return request.get(`${exUrl}/getHotCourse`);

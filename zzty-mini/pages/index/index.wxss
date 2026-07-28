@@ -116,15 +116,16 @@ page{
   }
   .normal{
     font-size: 28rpx;
-    color: #999999;
+    color: #333333;
     padding-bottom:20rpx;
+    border-bottom: 0;/*4rpx solid #f6f6f6;*/
   }
   .outer{
     display: flex;
     justify-content: space-between;
     left:0;
     right:0;
-    width: 30%;
+    width: 360rpx;
     border-radius: none;
     padding: 20rpx 40rpx;
   }

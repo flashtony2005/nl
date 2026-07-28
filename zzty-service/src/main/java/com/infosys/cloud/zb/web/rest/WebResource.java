@@ -54,6 +54,9 @@ public class WebResource {
     private ZzajRepository zzajRepository;
 
     @Autowired
+    private ZzakRepository zzakRepository;
+
+    @Autowired
     private ZzagService zzagService;
 
     @Autowired
@@ -67,6 +70,9 @@ public class WebResource {
 
     @Autowired
     private ZzacService zzacService;
+
+    @Autowired
+    private ZzakService zzakService;
 
     @Autowired
     private ZzadService zzadService;
@@ -229,6 +235,18 @@ public class WebResource {
     }
 
     /**
+     * 视频号教学
+     *
+     * @param id
+     * @return 视频号教学
+     */
+    @Operation(summary = "视频号教学")
+    @GetMapping("/zzak/{id}")
+    public ResponseEntity<Zzak> zzak(@PathVariable Long id) {
+        return new ResponseEntity<>(zzakRepository.findById(id).orElseThrow(), HttpStatus.OK);
+    }
+
+    /**
      * 场地信息
      *
      * @param id
@@ -329,6 +347,18 @@ public class WebResource {
         @RequestParam(required = false) String zzae03
     ) {
         return new ResponseEntity<>(zzaeService.getAllList(code, zzae03), HttpStatus.OK);
+    }
+
+    /**
+     * 视频号教学列表
+     *
+     * @param zzak02
+     * @return 视频号教学列表
+     */
+    @Operation(summary = "视频号教学列表")
+    @GetMapping("/zzakList/{zzak02}")
+    public ResponseEntity<List<Map>> zzakbList(@PathVariable String zzak02, @RequestParam(required = false) String zzak06) {
+        return new ResponseEntity<>(zzakService.getList(zzak02, zzak06), HttpStatus.OK);
     }
 
     /**

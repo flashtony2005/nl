@@ -32,7 +32,9 @@
     "pages/partner/activity",
     "pages/company/index",
     "pages/company/detail",
-    "pages/site/info"
+    "pages/site/info",
+    "pages/channels/index",
+    "pages/channels/detail"
   ],
   "tabBar": {
     "color": "#421",

@@ -68,11 +68,11 @@
 }
 .sub-tab-item {
   font-size: 30rpx;
-  color: #555;          /* 原来#999 加深文字 */
+  color: #007aff;          /* 原来#999 加深文字 */
   padding: 10rpx 32rpx;/* 横向内边距放大，按钮更宽更饱满 */
   border-radius: 30rpx;
   margin-right: 16rpx;
-  border: 1rpx solid #007aff; /* 统一使用主题蓝色边框，不再灰色边框 */
+  border: 3rpx solid #007aff; /* 统一使用主题蓝色边框，不再灰色边框 */
 }
 .sub-tab-item.active {
   background: #007aff;

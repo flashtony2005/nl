@@ -19,6 +19,8 @@ Page({
     scrollViewTitle: ['课程介绍', '上课地点', '注意事项'],
     zzab09Data: '',
     zzab10Data: '',
+    parsedTab: [false, false, false],
+    parsingTab: [false, false, false],
   },
 
   onLoad(options) {
@@ -75,8 +77,8 @@ Page({
       // 分别提取两段的图片数组
       /* const img09List = that.extractImgList(res.zzab.zzab09);
       const img10List = that.extractImgList(res.zzab.zzab10);  */
-      WxParse.wxParse('zzab09Data', 'html', res.zzab.zzab09.replace(/\n/g, '<br/>'), that, 5);
-      WxParse.wxParse('zzab10Data', 'html', res.zzab.zzab10.replace(/\n/g, '<br/>'), that, 5);
+      //WxParse.wxParse('zzab09Data', 'html', res.zzab.zzab09.replace(/\n/g, '<br/>'), that, 5);
+      //WxParse.wxParse('zzab10Data', 'html', res.zzab.zzab10.replace(/\n/g, '<br/>'), that, 5);
       that.setData({
         zzab: res.zzab || {},
         /*  zzab09Data: res.zzab.zzab09,
@@ -90,8 +92,39 @@ Page({
       setTimeout(() => {
         that.getTabCardHeight();
       }, 300);
+      this.parseTabContent(0);
+      setTimeout(() => {
+        this.parseTabContent(1);
+      }, 2000);
     });
   },
+  parseTabContent(idx) {
+    const { parsedTab, parsingTab, zzab } = this.data;
+    // 已解析 / 正在解析，直接返回
+    if (parsedTab[idx] || parsingTab[idx]) return;
+
+    this.setData({
+      [`parsingTab.${idx}`]: true,
+    });
+
+    let htmlStr = '';
+    let dataKey = '';
+    if (idx === 0) {
+      htmlStr = zzab.zzab09;
+      dataKey = 'zzab09Data';
+    } else if (idx === 2) {
+      htmlStr = zzab.zzab10;
+      dataKey = 'zzab10Data';
+    }
+
+    WxParse.wxParse(dataKey, 'html', htmlStr, this, 5);
+
+    this.setData({
+      [`parsedTab.${idx}`]: true,
+      [`parsingTab.${idx}`]: false,
+    });
+  },
+
   // 通用提取html内所有图片src
   extractImgList(html) {
     if (!html) return [];
@@ -133,6 +166,7 @@ Page({
   changeTab(e) {
     let idx = Number(e.currentTarget.dataset.index);
     this.setData({ tabIdx: idx });
+    this.parseTabContent(idx);
   },
 
   contact() {
