@@ -7,9 +7,6 @@ management:
 logging:
   file:
     name: /logs/${spring.application.name}/${HOSTNAME}.log
-  level:
-    ROOT: INFO
-    com.infosys: DEBUG
 
 spring:
   jpa:
