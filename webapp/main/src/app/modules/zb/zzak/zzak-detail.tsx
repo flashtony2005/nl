@@ -23,6 +23,9 @@ export const ZzakDetail = (props: { data: any }) => {
         <Descriptions.Item label="相关介绍" span={3}>
           {data.zzak03}
         </Descriptions.Item>
+        <Descriptions.Item label="状态">
+          <StateText value={data.zzak08} />
+        </Descriptions.Item>
         <Descriptions.Item label="详情介绍" span={3}>
           <span dangerouslySetInnerHTML={{ __html: data.zzak04 }} className="content-html" />
         </Descriptions.Item>

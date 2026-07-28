@@ -24,7 +24,7 @@ export const ZzakUpdateDialog = (props: RouteComponentProps<any>) => {
 
   useEffect(() => {
     if (isNew()) {
-      setData({});
+      setData({ zzak08: true });
     } else {
       get().then(res => {
         setData(res.data.zzak);
@@ -93,6 +93,11 @@ export const ZzakUpdateDialog = (props: RouteComponentProps<any>) => {
                 rules={[{ max: 200, message: '超出相关介绍的字数:200!' }]}
               >
                 <Input.TextArea rows={5} />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="状态" name="zzak08" rules={[]}>
+                <StateInput />
               </Form.Item>
             </Col>
             <Col style={{ marginLeft: '140px', marginBottom: '10px' }}>

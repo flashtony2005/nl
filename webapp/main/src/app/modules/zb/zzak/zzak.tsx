@@ -60,6 +60,11 @@ export const Zzak = (props: RouteComponentProps<any>) => {
         render: text => <UploadFieldImage value={text} height={50} />,
       },*/
       {
+        title: '状态',
+        dataIndex: 'zzak08',
+        config: { type: 'state' },
+      },
+      {
         title: 'ID',
         dataIndex: 'zzak01',
       },
