@@ -116,6 +116,7 @@
   font-weight: bold;
   color: #333;
   margin-bottom: 6rpx;
+  height: 80rpx;
 }
 
 .course-desc {
@@ -131,6 +132,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-top:60rpx;
 }
 
 .course-price {
