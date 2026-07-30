@@ -47,4 +47,8 @@ Page({
     wx.navigateTo({ url: `/pages/study/detail?id=${id}` });
   },
   onShow() {},
+  /**
+   * 用户点击右上角分享
+   */
+  onShareAppMessage() {},
 });

@@ -48,4 +48,8 @@ Page({
     wx.navigateTo({ url: `/pages/site/detail?id=${id}` });
   },
   onShow() {},
+  /**
+   * 用户点击右上角分享
+   */
+  onShareAppMessage() {},
 });

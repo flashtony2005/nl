@@ -93,4 +93,8 @@ Page({
       wx.removeStorageSync('site_tab'); //用完删除，防止缓存遗留
     }
   },
+  /**
+   * 用户点击右上角分享
+   */
+  onShareAppMessage() {},
 });

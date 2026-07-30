@@ -61,4 +61,8 @@ Page({
     const id = e.currentTarget.dataset.id;
     wx.navigateTo({ url: `/pages/event/detail?id=${id}` });
   },
+  /**
+   * 用户点击右上角分享
+   */
+  onShareAppMessage() {},
 });
