@@ -13,16 +13,17 @@ export const ZzajDetail = (props: { data: any }) => {
       <Descriptions.Item label="坐标x">{data.zzaj03}</Descriptions.Item>
       <Descriptions.Item label="坐标y">{data.zzaj04}</Descriptions.Item>
       <Descriptions.Item label="地址">{data.zzaj05}</Descriptions.Item>
-      <Descriptions.Item label="联系电话" span={2}>
-        {data.zzaj08}
-      </Descriptions.Item>
+      <Descriptions.Item label="联系电话">{data.zzaj08}</Descriptions.Item>
+      {/*<Descriptions.Item label="排序">
+        {data.zzaj10}
+      </Descriptions.Item>*/}
+      <Descriptions.Item label="ID">{data.zzaj01}</Descriptions.Item>
       <Descriptions.Item label="球场建设" span={3}>
         <span dangerouslySetInnerHTML={{ __html: data.zzaj06 }} className="content-html" />
       </Descriptions.Item>
       <Descriptions.Item label="工程展示" span={3}>
         <span dangerouslySetInnerHTML={{ __html: data.zzaj07 }} className="content-html" />
       </Descriptions.Item>
-      <Descriptions.Item label="ID">{data.zzaj01}</Descriptions.Item>
     </Descriptions>
   );
 };

@@ -13,9 +13,8 @@ export const ZzaiDetail = (props: { data: any }) => {
       <Descriptions.Item label="坐标x">{data.zzai03}</Descriptions.Item>
       <Descriptions.Item label="坐标y">{data.zzai04}</Descriptions.Item>
       <Descriptions.Item label="地址">{data.zzai05}</Descriptions.Item>
-      <Descriptions.Item label="联系电话" span={2}>
-        {data.zzai10}
-      </Descriptions.Item>
+      <Descriptions.Item label="联系电话">{data.zzai10}</Descriptions.Item>
+      <Descriptions.Item label="ID">{data.zzai01}</Descriptions.Item>
       <Descriptions.Item label="宣传标语" span={3}>
         {data.zzai06}
       </Descriptions.Item>
@@ -28,7 +27,6 @@ export const ZzaiDetail = (props: { data: any }) => {
       <Descriptions.Item label="荣誉资质" span={3}>
         <span dangerouslySetInnerHTML={{ __html: data.zzai09 }} className="content-html" />
       </Descriptions.Item>
-      <Descriptions.Item label="ID">{data.zzai01}</Descriptions.Item>
     </Descriptions>
   );
 };

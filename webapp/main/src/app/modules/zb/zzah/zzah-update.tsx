@@ -10,6 +10,7 @@ import { toast } from 'react-toastify';
 import MdEditor from 'app/component/markdown-editor';
 import Material from 'app/component/material';
 import HtmlEditor from 'app/component/html-editor';
+import axios from 'axios';
 
 const layout = {
   labelCol: { span: 6 },
@@ -28,7 +29,13 @@ export const ZzahUpdateDialog = (props: RouteComponentProps<any>) => {
 
   useEffect(() => {
     if (isNew()) {
-      setData({ zzah12: true });
+      axios.get(`zb/api/common/nextSort/zzah`, {}).then(res => {
+        setData({
+          zzah12: true,
+          zzah15: (res && res.data) || 1,
+        });
+        form.resetFields();
+      });
     } else {
       get().then(res => {
         setData(res.data.zzah);
@@ -203,6 +210,11 @@ export const ZzahUpdateDialog = (props: RouteComponentProps<any>) => {
             <Col>
               <Form.Item label="封面图" name="zzah11" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
                 <UploadField subPath="Upload/Picture/zzah" listType="picture" accept="image/*" />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="排序" name="zzah15" rules={[]}>
+                <InputNumber style={{ width: '100%' }} />
               </Form.Item>
             </Col>
             <Col>

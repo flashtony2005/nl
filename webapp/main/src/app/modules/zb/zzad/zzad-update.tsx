@@ -12,6 +12,7 @@ import MdEditor from 'app/component/markdown-editor';
 import { toast } from 'react-toastify';
 import Material from 'app/component/material';
 import HtmlEditor from 'app/component/html-editor';
+import axios from 'axios';
 
 const layout = {
   labelCol: { span: 6 },
@@ -57,7 +58,13 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
 
   useEffect(() => {
     if (isNew()) {
-      setData({});
+      axios.get(`zb/api/common/nextSort/zzad`, {}).then(res => {
+        setData({
+          zzad14: true,
+          zzad16: (res && res.data) || 1,
+        });
+        form.resetFields();
+      });
     } else {
       get().then(res => {
         const zzad = res.data.zzad;
@@ -252,6 +259,11 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
             <Col>
               <Form.Item label="封面图" name="zzad13" rules={[{ max: 100, message: '超出封面图的字数:100!' }]}>
                 <UploadField subPath="Upload/Picture/zzad" listType="picture" accept="image/*" />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="排序" name="zzad16" rules={[]}>
+                <InputNumber style={{ width: '100%' }} />
               </Form.Item>
             </Col>
             <Col>

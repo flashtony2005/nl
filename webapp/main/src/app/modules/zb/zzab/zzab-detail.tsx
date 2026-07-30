@@ -82,25 +82,24 @@ export const ZzabDetail = (props: { data: any }) => {
         <Descriptions.Item label="适合年龄">{data.zzab05}</Descriptions.Item>
         <Descriptions.Item label="时间安排">{data.zzab06}</Descriptions.Item>
         <Descriptions.Item label="联系电话">{data.zzab13}</Descriptions.Item>
-        <Descriptions.Item label="价格" span={3}>
-          {data.zzab08}
-        </Descriptions.Item>
-        <Descriptions.Item label="课程介绍" span={3}>
-          <span dangerouslySetInnerHTML={{ __html: data.zzab09 }} className="content-html" />
-        </Descriptions.Item>
-        <Descriptions.Item label="注意事项" span={3}>
-          <span dangerouslySetInnerHTML={{ __html: data.zzab10 }} className="content-html" />
-        </Descriptions.Item>
+        <Descriptions.Item label="价格">{data.zzab08}</Descriptions.Item>
         <Descriptions.Item label="封面图">
           <UploadFieldImage value={data.zzab11} height={50} />
         </Descriptions.Item>
         <Descriptions.Item label="是否热销">
           <DictionaryText dictionary="yesOrNo" value={data.zzab14} />
         </Descriptions.Item>
+        <Descriptions.Item label="排序">{data.zzab15}</Descriptions.Item>
         <Descriptions.Item label="状态">
           <StateText value={data.zzab12} />
         </Descriptions.Item>
         <Descriptions.Item label="ID">{data.zzab01}</Descriptions.Item>
+        <Descriptions.Item label="课程介绍" span={3}>
+          <span dangerouslySetInnerHTML={{ __html: data.zzab09 }} className="content-html" />
+        </Descriptions.Item>
+        <Descriptions.Item label="注意事项" span={3}>
+          <span dangerouslySetInnerHTML={{ __html: data.zzab10 }} className="content-html" />
+        </Descriptions.Item>
       </Descriptions>
       <Divider orientation="left" plain>
         视频集（小程序详情顶部显示）

@@ -8,12 +8,15 @@ import com.infosys.cloud.file.service.FileWebService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.*;
 import org.springframework.util.MimeTypeUtils;
@@ -76,12 +79,58 @@ public class FileOperationResource {
      * @return
      * @throws UnsupportedEncodingException
      */
-    @GetMapping("/api/file/download/**")
+    /* @GetMapping("/api/file/download/**")
     public ResponseEntity download(HttpServletRequest request) throws UnsupportedEncodingException {
         String file = PathUtil.extractPathFromPattern(request);
         byte[] b = service.getFile(file);
         HttpHeaders headers = new AttachmentHeaders(file);
         return new ResponseEntity(b, headers, HttpStatus.OK);
+    }*/
+
+    // 阈值 50MB
+    private static final long MAX_FULL_READ_SIZE = 50 * 1024 * 1024L;
+
+    @GetMapping("/api/file/download/**")
+    public void download(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        String file = PathUtil.extractPathFromPattern(request);
+
+        // 路径预处理（和service内部重复，也可以优化，这里保持一致）
+        String safeFile = file
+            .replaceAll("\\.\\.", "")
+            .replaceAll("[/|\\\\]+", Matcher.quoteReplacement(java.io.File.separator))
+            .replaceAll("^[/|\\\\]", "");
+        String savePath = service.path();
+        String filePath = savePath + java.io.File.separator + safeFile;
+        java.io.File targetFile = new java.io.File(filePath);
+
+        if (!targetFile.exists() || targetFile.isDirectory()) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND, "文件不存在");
+            return;
+        }
+
+        // 权限校验
+        //checkPermission...
+
+        String fileName = URLEncoder.encode(targetFile.getName(), StandardCharsets.UTF_8.name());
+        response.setContentType("application/octet-stream");
+        response.setHeader("Content-Disposition", "attachment;filename=\"" + fileName + "\"");
+
+        long fileSize = targetFile.length();
+        try (OutputStream out = response.getOutputStream()) {
+            if (false) { //fileSize <= MAX_FULL_READ_SIZE) {
+                // 小文件调用原有getFile
+                byte[] data = service.getFile(file);
+                if (data != null) {
+                    out.write(data);
+                }
+            } else {
+                // 大文件调用流式方法
+                service.streamFile(file, out);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.out.println("下载中断，客户端断开连接：" + filePath);
+        }
     }
 
     private static final List<Integer> THUMB_SIZE = List.of(128, 256, 512, 768, 1024);

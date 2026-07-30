@@ -71,6 +71,10 @@ export const Zzae = (props: RouteComponentProps<any>) => {
         dataIndex: 'zzae10',
       },
       {
+        title: '排序',
+        dataIndex: 'zzae16',
+      },
+      {
         title: '状态',
         dataIndex: 'zzae13',
         config: { type: 'state' },

@@ -128,6 +128,13 @@ public class Zzab extends BaseEntity implements Serializable {
     @Column(name = "zzab14")
     private String zzab14;
 
+    /**
+     * 排序
+     */
+    @Schema(name = "排序")
+    @Column(name = "zzab15")
+    private Integer zzab15;
+
     public Long getZzab01() {
         return zzab01;
     }
@@ -238,5 +245,13 @@ public class Zzab extends BaseEntity implements Serializable {
 
     public void setZzab14(String zzab14) {
         this.zzab14 = zzab14;
+    }
+
+    public Integer getZzab15() {
+        return zzab15;
+    }
+
+    public void setZzab15(Integer zzab15) {
+        this.zzab15 = zzab15;
     }
 }

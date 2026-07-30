@@ -59,6 +59,10 @@ export const Zzag = (props: RouteComponentProps<any>) => {
         config: { type: 'date' },
       },
       {
+        title: '排序',
+        dataIndex: 'zzag14',
+      },
+      {
         title: '状态',
         dataIndex: 'zzag12',
         config: { type: 'state' },

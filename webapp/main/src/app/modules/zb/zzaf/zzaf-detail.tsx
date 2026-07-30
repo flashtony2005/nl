@@ -13,8 +13,11 @@ export const ZzafDetail = (props: { data: any }) => {
         <Descriptions.Item label="标题">{data.zzaf06}</Descriptions.Item>
         <Descriptions.Item label="联系方式">{data.zzaf02}</Descriptions.Item>
         <Descriptions.Item label="淘宝链接">{data.zzaf07}</Descriptions.Item>
-        <Descriptions.Item label="封面图" span={3}>
+        <Descriptions.Item label="封面图">
           <UploadFieldImage value={data.zzaf05} height={50} />
+        </Descriptions.Item>
+        <Descriptions.Item label="ID" span={2}>
+          {data.zzaf01}
         </Descriptions.Item>
         <Descriptions.Item label="相关介绍" span={3}>
           {data.zzaf03}
@@ -22,7 +25,6 @@ export const ZzafDetail = (props: { data: any }) => {
         <Descriptions.Item label="详情介绍" span={3}>
           <span dangerouslySetInnerHTML={{ __html: data.zzaf04 }} className="content-html" />
         </Descriptions.Item>
-        <Descriptions.Item label="ID">{data.zzaf01}</Descriptions.Item>
       </Descriptions>
       <Divider orientation="left" plain>
         视频集（小程序详情顶部显示）

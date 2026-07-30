@@ -169,6 +169,37 @@ public class FileWebService {
         return fileData;
     }
 
+    /**
+     * 文件流式输出
+     * @param file 相对路径
+     * @param outputStream response输出流
+     */
+    public void streamFile(String file, OutputStream outputStream) throws IOException {
+        String safeFile = file
+            .replaceAll("\\.\\.", "")
+            .replaceAll("[/|\\\\]+", Matcher.quoteReplacement(File.separator))
+            .replaceAll("^[/|\\\\]", "");
+        String savePath = getSavePath();
+        String filePath = savePath + File.separator + safeFile;
+        File targetFile = new File(filePath);
+        if (!targetFile.exists()) {
+            throw new FileNotFoundException("文件不存在");
+        }
+
+        try (InputStream in = new FileInputStream(targetFile)) {
+            byte[] buffer = new byte[8192];
+            int len;
+            while ((len = in.read(buffer)) != -1) {
+                outputStream.write(buffer, 0, len);
+            }
+            outputStream.flush();
+        }
+    }
+
+    public String path() {
+        return getSavePath();
+    }
+
     private String getSavePath() {
         return savePath;
     }

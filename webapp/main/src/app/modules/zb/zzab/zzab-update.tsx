@@ -6,13 +6,14 @@ import { UpdateDialog, useTable, StateInput, ListInput, DictionarySelecter, Uplo
 import moment from 'moment';
 import { isEmpty, includes } from 'lodash';
 import { tableConfig } from './zzab';
-import useZzab from './zzab-hooks';
+import useZzab, { baseUrl } from './zzab-hooks';
 import ZzahSelector from 'app/component/popup/zzah-selector';
 import MdEditor from 'app/component/markdown-editor';
 import Material from 'app/component/material';
 import { toast } from 'react-toastify';
 import HtmlEditor from 'app/component/html-editor';
 import './zzab-update.scss';
+import axios from 'axios';
 
 const layout = {
   labelCol: { span: 6 },
@@ -95,9 +96,13 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
 
   useEffect(() => {
     if (isNew()) {
-      setData({
-        zzab12: true,
-        zzab14: '1',
+      axios.get(`zb/api/common/nextSort/zzab`, {}).then(res => {
+        setData({
+          zzab12: true,
+          zzab14: '1',
+          zzab15: (res && res.data) || 1,
+        });
+        form.resetFields();
       });
     } else {
       get().then(res => {
@@ -236,6 +241,26 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
                 <Input />
               </Form.Item>
             </Col>
+            <Col>
+              <Form.Item label="封面图" name="zzab11" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
+                <UploadField subPath="Upload/Picture/zzab" listType="picture" accept="image/*" />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="是否热销" name="zzab14" rules={[]}>
+                <DictionarySelecter dictionary="yesOrNo" />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="排序" name="zzab15" rules={[]}>
+                <InputNumber style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="状态" name="zzab12" rules={[]}>
+                <StateInput />
+              </Form.Item>
+            </Col>
             <Col style={{ marginLeft: '140px', marginBottom: '10px' }}>
               <Button type="primary" onClick={onMaterial}>
                 素材
@@ -249,21 +274,6 @@ export const ZzabUpdateDialog = (props: RouteComponentProps<any>) => {
             <Col xs={12}>
               <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="注意事项" name="zzab10" rules={[]}>
                 <HtmlEditor id={props.match.params.id} tableName="zzab" />
-              </Form.Item>
-            </Col>
-            <Col>
-              <Form.Item label="封面图" name="zzab11" rules={[{ max: 100, message: '超出图片的字数:100!' }]}>
-                <UploadField subPath="Upload/Picture/zzab" listType="picture" accept="image/*" />
-              </Form.Item>
-            </Col>
-            <Col>
-              <Form.Item label="是否热销" name="zzab14" rules={[]}>
-                <DictionarySelecter dictionary="yesOrNo" />
-              </Form.Item>
-            </Col>
-            <Col>
-              <Form.Item label="状态" name="zzab12" rules={[]}>
-                <StateInput />
               </Form.Item>
             </Col>
           </Row>

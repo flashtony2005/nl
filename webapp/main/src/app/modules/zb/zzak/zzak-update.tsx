@@ -10,6 +10,7 @@ import MdEditor from 'app/component/markdown-editor';
 import { toast } from 'react-toastify';
 import Material from 'app/component/material';
 import HtmlEditor from 'app/component/html-editor';
+import axios from 'axios';
 
 const layout = {
   labelCol: { span: 6 },
@@ -24,7 +25,13 @@ export const ZzakUpdateDialog = (props: RouteComponentProps<any>) => {
 
   useEffect(() => {
     if (isNew()) {
-      setData({ zzak08: true });
+      axios.get(`zb/api/common/nextSort/zzak`, {}).then(res => {
+        setData({
+          zzak08: true,
+          zzak09: (res && res.data) || 1,
+        });
+        form.resetFields();
+      });
     } else {
       get().then(res => {
         setData(res.data.zzak);
@@ -93,6 +100,11 @@ export const ZzakUpdateDialog = (props: RouteComponentProps<any>) => {
                 rules={[{ max: 200, message: '超出相关介绍的字数:200!' }]}
               >
                 <Input.TextArea rows={5} />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="排序" name="zzak09" rules={[]}>
+                <InputNumber style={{ width: '100%' }} />
               </Form.Item>
             </Col>
             <Col>

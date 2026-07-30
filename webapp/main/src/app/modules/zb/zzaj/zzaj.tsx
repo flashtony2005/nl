@@ -52,6 +52,10 @@ export const Zzaj = (props: RouteComponentProps<any>) => {
         title: '地址',
         dataIndex: 'zzaj05',
       },
+      /*{
+        title: '排序',
+        dataIndex: 'zzaj10',
+      },*/
       {
         title: 'ID',
         dataIndex: 'zzaj01',

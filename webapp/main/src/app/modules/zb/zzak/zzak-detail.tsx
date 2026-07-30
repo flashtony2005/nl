@@ -20,16 +20,17 @@ export const ZzakDetail = (props: { data: any }) => {
         <Descriptions.Item label="封面图" span={3}>
           <UploadFieldImage value={data.zzak05} height={50} />
         </Descriptions.Item>
-        <Descriptions.Item label="相关介绍" span={3}>
-          {data.zzak03}
-        </Descriptions.Item>
+        <Descriptions.Item label="排序">{data.zzak09}</Descriptions.Item>
         <Descriptions.Item label="状态">
           <StateText value={data.zzak08} />
+        </Descriptions.Item>
+        <Descriptions.Item label="ID">{data.zzak01}</Descriptions.Item>
+        <Descriptions.Item label="相关介绍" span={3}>
+          {data.zzak03}
         </Descriptions.Item>
         <Descriptions.Item label="详情介绍" span={3}>
           <span dangerouslySetInnerHTML={{ __html: data.zzak04 }} className="content-html" />
         </Descriptions.Item>
-        <Descriptions.Item label="ID">{data.zzak01}</Descriptions.Item>
       </Descriptions>
     </>
   );

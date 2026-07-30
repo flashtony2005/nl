@@ -61,7 +61,7 @@ public class ZzabService {
      */
     @Transactional(readOnly = true)
     public Page findAll(List<SearchBean> search, Pageable pageable) {
-        String sql = "select * from zzab";
+        String sql = "select * from zzab order by zzab15 asc,zzab01 desc";
         return jdbcTemplateP.searchForPage(sql, pageable, search);
     }
 
@@ -85,7 +85,7 @@ public class ZzabService {
             List zzabList = jdbcTemplateP.queryForList(
                 "select zzab01,zzab02,zzab03,zzab04,zzab05,zzab08,zzab09,zzab11 " +
                 "from zzab " +
-                "where zzab12=true and zzab02=? and zzab14='1' order by zzab01 desc limit 5",
+                "where zzab12=true and zzab02=? and zzab14='1' order by zzab15 asc,zzab01 desc limit 5",
                 map.get("code") + ""
             );
             map.put("list", zzabList);
@@ -99,7 +99,7 @@ public class ZzabService {
      */
     @Transactional(readOnly = true)
     public List getList(String zzab02, String zzab03, String zzab04) {
-        String sql = "select * from zzab where zzab12=true and zzab02=? and zzab03=? and zzab04 like ? order by zzab01 desc";
+        String sql = "select * from zzab where zzab12=true and zzab02=? and zzab03=? and zzab04 like ? order by zzab15 asc,zzab01 desc";
         return jdbcTemplateP.queryForList(sql, zzab02, zzab03, "%" + zzab04 + "%");
     }
 

@@ -12,6 +12,7 @@ import Material from 'app/component/material';
 import { isEmpty } from 'lodash';
 import ZzahSelector from 'app/component/popup/zzah-selector';
 import HtmlEditor from 'app/component/html-editor';
+import axios from 'axios';
 
 const layout = {
   labelCol: { span: 6 },
@@ -57,8 +58,12 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
 
   useEffect(() => {
     if (isNew()) {
-      setData({
-        zzac13: true,
+      axios.get(`zb/api/common/nextSort/zzac`, {}).then(res => {
+        setData({
+          zzac13: true,
+          zzac15: (res && res.data) || 1,
+        });
+        form.resetFields();
       });
     } else {
       get().then(res => {
@@ -274,6 +279,11 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
             <Col>
               <Form.Item label="封面图" name="zzac12" rules={[{ max: 100, message: '超出封面图的字数:100!' }]}>
                 <UploadField subPath="Upload/Picture/zzac" listType="picture" accept="image/*" />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="排序" name="zzac15" rules={[]}>
+                <InputNumber style={{ width: '100%' }} />
               </Form.Item>
             </Col>
             <Col>

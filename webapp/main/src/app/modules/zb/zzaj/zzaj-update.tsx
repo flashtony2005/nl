@@ -10,6 +10,7 @@ import { toast } from 'react-toastify';
 import MdEditor from 'app/component/markdown-editor';
 import Material from 'app/component/material';
 import HtmlEditor from 'app/component/html-editor';
+import axios from 'axios';
 
 const layout = {
   labelCol: { span: 6 },
@@ -27,7 +28,12 @@ export const ZzajUpdateDialog = (props: RouteComponentProps<any>) => {
 
   useEffect(() => {
     if (isNew()) {
-      setData({});
+      axios.get(`zb/api/common/nextSort/zzaj`, {}).then(res => {
+        setData({
+          zzaj10: (res && res.data) || 1,
+        });
+        form.resetFields();
+      });
     } else {
       get().then(res => {
         setData(res.data);
@@ -174,6 +180,11 @@ export const ZzajUpdateDialog = (props: RouteComponentProps<any>) => {
                 <Input />
               </Form.Item>
             </Col>
+            {/*<Col>
+              <Form.Item label="排序" name="zzaj10" rules={[]}>
+                <InputNumber style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>*/}
             <Col style={{ marginLeft: '140px', marginBottom: '10px' }}>
               <Button type="primary" onClick={onMaterial}>
                 素材

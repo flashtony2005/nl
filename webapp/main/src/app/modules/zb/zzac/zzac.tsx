@@ -63,6 +63,10 @@ export const Zzac = (props: RouteComponentProps<any>) => {
         config: { type: 'number' },
       },
       {
+        title: '排序',
+        dataIndex: 'zzac15',
+      },
+      {
         title: '状态',
         dataIndex: 'zzac13',
         config: { type: 'state' },

@@ -50,6 +50,10 @@ export const Zzak = (props: RouteComponentProps<any>) => {
         title: '视频号feed-token',
         dataIndex: 'zzak07',
       },
+      {
+        title: '排序',
+        dataIndex: 'zzak09',
+      },
       /*{
         title: '详情介绍',
         dataIndex: 'zzak04',

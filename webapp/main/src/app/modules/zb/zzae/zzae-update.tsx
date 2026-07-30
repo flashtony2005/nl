@@ -12,6 +12,7 @@ import MdEditor from 'app/component/markdown-editor';
 import { toast } from 'react-toastify';
 import Material from 'app/component/material';
 import HtmlEditor from 'app/component/html-editor';
+import axios from 'axios';
 
 const layout = {
   labelCol: { span: 6 },
@@ -57,8 +58,12 @@ export const ZzaeUpdateDialog = (props: RouteComponentProps<any>) => {
 
   useEffect(() => {
     if (isNew()) {
-      setData({
-        zzae13: true,
+      axios.get(`zb/api/common/nextSort/zzae`, {}).then(res => {
+        setData({
+          zzae13: true,
+          zzae16: (res && res.data) || 1,
+        });
+        form.resetFields();
       });
     } else {
       get().then(res => {
@@ -271,6 +276,11 @@ export const ZzaeUpdateDialog = (props: RouteComponentProps<any>) => {
             <Col>
               <Form.Item label="封面图" name="zzae12" rules={[{ max: 100, message: '超出封面图的字数:100!' }]}>
                 <UploadField subPath="Upload/Picture/zzae" listType="picture" accept="image/*" />
+              </Form.Item>
+            </Col>
+            <Col>
+              <Form.Item label="排序" name="zzae16" rules={[]}>
+                <InputNumber style={{ width: '100%' }} />
               </Form.Item>
             </Col>
             <Col>

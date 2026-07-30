@@ -52,8 +52,12 @@ export const ZzacDetail = (props: { data: any }) => {
         <Descriptions.Item label="封面图">
           <UploadFieldImage value={data.zzac12} height={50} />
         </Descriptions.Item>
+        <Descriptions.Item label="排序">{data.zzac15}</Descriptions.Item>
         <Descriptions.Item label="状态">
           <StateText value={data.zzac13} />
+        </Descriptions.Item>
+        <Descriptions.Item label="ID" span={2}>
+          {data.zzac01}
         </Descriptions.Item>
         <Descriptions.Item label="行程安排" span={3}>
           <span dangerouslySetInnerHTML={{ __html: data.zzac09 }} className="content-html" />
@@ -64,7 +68,6 @@ export const ZzacDetail = (props: { data: any }) => {
         <Descriptions.Item label="安全保障" span={3}>
           <span dangerouslySetInnerHTML={{ __html: data.zzac11 }} className="content-html" />
         </Descriptions.Item>
-        <Descriptions.Item label="ID">{data.zzac01}</Descriptions.Item>
       </Descriptions>
       <Divider orientation="left" plain>
         视频集（小程序详情顶部显示）

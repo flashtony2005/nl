@@ -67,6 +67,10 @@ export const Zzah = (props: RouteComponentProps<any>) => {
         dataIndex: 'zzah07',
       },
       {
+        title: '排序',
+        dataIndex: 'zzah15',
+      },
+      {
         title: '状态',
         dataIndex: 'zzah12',
         config: { type: 'state' },
