@@ -142,7 +142,7 @@ public class FileOperationResource {
      * @return
      * @throws UnsupportedEncodingException
      */
-    @GetMapping("/api/download/thumb/{scale}/{*file}")
+    @GetMapping("/api/file/download/thumb/{scale}/{*file}")
     public ResponseEntity downloadThumb(@PathVariable int scale, @PathVariable String file) throws UnsupportedEncodingException {
         if (!THUMB_SIZE.contains(scale)) {
             return new ResponseEntity("无该分辨率缩略图", HttpStatus.BAD_REQUEST);
