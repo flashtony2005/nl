@@ -51,7 +51,7 @@ Page({
           const alt = token.content || '';
           return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
         }; */
-        res.zzae11 = md.render(util.formatRichText(res.zzae11 || '')).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzae11 = md.render(util.formatRichText(res.zzae11 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
         if (res.zzae08) res.zzae08 = util.dateStrFormat(res.zzae08, 'YYYY-MM-DD');
         /* const imgList = this.extractImgList(res.zzae11); */
         WxParse.wxParse('zzae04Data', 'html', res.zzae04.replace(/\n/g, '<br/>'), this, 5);

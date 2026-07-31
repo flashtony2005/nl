@@ -59,9 +59,9 @@ Page({
         }; */
         const realPath = (res.zzai11 || '').replace(/\\/g, '/');
         res.coverImg = filepath(realPath);
-        res.zzai07 = md.render(util.formatRichText(res.zzai07 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        res.zzai08 = md.render(util.formatRichText(res.zzai08 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        res.zzai09 = md.render(util.formatRichText(res.zzai09 || '')).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzai07 = md.render(util.formatRichText(res.zzai07 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
+        res.zzai08 = md.render(util.formatRichText(res.zzai08 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
+        res.zzai09 = md.render(util.formatRichText(res.zzai09 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
         /* const imgList = this.extractImgList(res.zzai07);
         const imgList2 = this.extractImgList(res.zzai08);
         const imgList3 = this.extractImgList(res.zzai09); */

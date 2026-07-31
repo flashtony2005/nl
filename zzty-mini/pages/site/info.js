@@ -58,8 +58,8 @@ Page({
         }; */
         const realPath = (res.zzaj09 || '').replace(/\\/g, '/');
         //res.coverImg = filethumbpath(realPath);
-        res.zzaj07 = md.render(util.formatRichText(res.zzaj07 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        res.zzaj06 = md.render(util.formatRichText(res.zzaj06 || '')).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzaj07 = md.render(util.formatRichText(res.zzaj07 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
+        res.zzaj06 = md.render(util.formatRichText(res.zzaj06 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
         // WxParse.wxParse('zzaj07Data', 'html', res.zzaj07.replace(/\n/g, '<br/>'), this, 5);
         //WxParse.wxParse('zzaj06Data', 'html', res.zzaj06.replace(/\n/g, '<br/>'), this, 5);
         /*  const imgList = this.extractImgList(res.zzaj06);

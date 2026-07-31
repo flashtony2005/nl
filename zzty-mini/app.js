@@ -24,7 +24,7 @@ App({
 
   globalData: {
     userInfo: null,
-    filepath: 'file/api/download/',
+    filepath: 'api/file/download/',
     statusBarHeight: 0,
   },
 });

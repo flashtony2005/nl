@@ -31,7 +31,7 @@ Page({
           const alt = token.content || '';
           return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
         }; */
-        res.zzak04 = md.render(util.formatRichText(res.zzak04 || '')).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzak04 = md.render(util.formatRichText(res.zzak04 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
         let htmlStr = util.formatRichText(res.zzak04 || '');
         /*  const imgStore = this.extractImgList(htmlStr); */
         WxParse.wxParse('zzak04Data', 'html', htmlStr.replace(/\n/g, '<br/>'), this, 5);

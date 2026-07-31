@@ -57,9 +57,9 @@ Page({
           const alt = token.content || '';
           return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
         }; */
-        res.zzac.zzac09 = md.render(util.formatRichText(res.zzac.zzac09 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        res.zzac.zzac10 = md.render(util.formatRichText(res.zzac.zzac10 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        res.zzac.zzac11 = md.render(util.formatRichText(res.zzac.zzac11 || '')).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzac.zzac09 = md.render(util.formatRichText(res.zzac.zzac09 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
+        res.zzac.zzac10 = md.render(util.formatRichText(res.zzac.zzac10 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
+        res.zzac.zzac11 = md.render(util.formatRichText(res.zzac.zzac11 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
         WxParse.wxParse('zzac09Data', 'html', res.zzac.zzac09.replace(/\n/g, '<br/>'), this, 5);
         WxParse.wxParse('zzac10Data', 'html', res.zzac.zzac10.replace(/\n/g, '<br/>'), this, 5);
         WxParse.wxParse('zzac11Data', 'html', res.zzac.zzac11.replace(/\n/g, '<br/>'), this, 5);

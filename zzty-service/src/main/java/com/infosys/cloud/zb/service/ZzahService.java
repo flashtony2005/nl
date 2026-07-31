@@ -38,7 +38,7 @@ public class ZzahService {
      */
     @Transactional(readOnly = true)
     public Page findAll(List<SearchBean> search, Pageable pageable) {
-        String sql = "select * from zzah";
+        String sql = "select * from zzah order by zzah15 asc,zzah01 desc";
         return jdbcTemplateP.searchForPage(sql, pageable, search);
     }
 
@@ -61,21 +61,21 @@ public class ZzahService {
                 "select ah.zzah01 as id,ah.zzah14 as tags, '' as tags2," +
                 "'' as price,ah.zzah11 as img,ah.zzah02 as title,ah.zzah05 as address,'/pages/site/detail' as url " +
                 "from zzah ah  " +
-                "where ah.zzah12=true  and ah.zzah02 like ? and ah.zzah14=? order by ah.zzah01 desc";
+                "where ah.zzah12=true  and ah.zzah02 like ? and ah.zzah14=? order by ah.zzah15 asc,ah.zzah01 desc";
             list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%", code);
         } else if ("04".equals(code)) { //团建活动
             String sql =
                 "select ad.zzad01 as id,'04' as tags, ad.zzad07 as tags2," +
                 "ad.zzad09 as price,ad.zzad13 as img,ad.zzad03 as title,ad.zzad06 as address,'/pages/train/detail' as url " +
                 "from zzad ad  " +
-                "where ad.zzad14=true and  ad.zzad03 like ? order by ad.zzad01 desc ";
+                "where ad.zzad14=true and  ad.zzad03 like ? order by ad.zzad16 asc,ad.zzad01 desc ";
             list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%");
         } else if ("05".equals(code)) { //农场研学
             String sql =
                 "select ac.zzac01 as id,'05' as tags, ac.zzac07 as tags2," +
                 "ac.zzac08 as price,ac.zzac12 as img,ac.zzac03 as title,ac.zzac06 as address ,'/pages/study/detail' as url " +
                 "from zzac ac " +
-                "where ac.zzac13=true and ac.zzac03 like ? order by ac.zzac01 desc";
+                "where ac.zzac13=true and ac.zzac03 like ? order by ac.zzac15 asc,ac.zzac01 desc";
             list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%");
         } else if ("00".equals(code)) { //所有
             String sql =
@@ -95,7 +95,7 @@ public class ZzahService {
                 "where ac.zzac13=true and ac.zzac03 like ? order by title asc";
             list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%", "%" + zzah02 + "%", "%" + zzah02 + "%");
         } else { //场地
-            String sql = "select ah.* from zzah ah  " + "where ah.zzah12=true  and ah.zzah02 like ? order by ah.zzah01 desc";
+            String sql = "select ah.* from zzah ah  " + "where ah.zzah12=true  and ah.zzah02 like ? order by ah.zzah15 asc,ah.zzah01 desc";
             list = jdbcTemplateP.queryForList(sql, "%" + zzah02 + "%");
         }
         return list;

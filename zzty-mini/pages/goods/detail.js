@@ -55,7 +55,7 @@ Page({
           const alt = token.content || '';
           return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
         }; */
-        res.zzaf04 = md.render(util.formatRichText(res.zzaf04 || '')).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzaf04 = md.render(util.formatRichText(res.zzaf04 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
         let htmlStr = util.formatRichText(res.zzaf04 || '');
         /*  const imgStore = this.extractImgList(htmlStr); */
         WxParse.wxParse('zzaf04Data', 'html', htmlStr.replace(/\n/g, '<br/>'), this, 5);

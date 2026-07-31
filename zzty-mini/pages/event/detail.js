@@ -81,9 +81,9 @@ Page({
           const alt = token.content || '';
           return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
         }; */
-        //res.zzag08 = md.render(util.formatRichText(res.zzag08 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        //res.zzag09 = md.render(util.formatRichText(res.zzag09 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        //res.zzag10 = md.render(util.formatRichText(res.zzag10 || '')).replace(/\/api\/file\/download/g, baseURL + download);
+        //res.zzag08 = md.render(util.formatRichText(res.zzag08 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
+        //res.zzag09 = md.render(util.formatRichText(res.zzag09 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
+        //res.zzag10 = md.render(util.formatRichText(res.zzag10 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
         /* const imgList = this.extractImgList(res.zzag08);
         const imgList2 = this.extractImgList(res.zzag09);
         const imgList3 = this.extractImgList(res.zzag10); */

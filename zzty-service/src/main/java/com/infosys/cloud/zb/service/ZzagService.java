@@ -52,17 +52,17 @@ public class ZzagService {
      */
     @Transactional(readOnly = true)
     public Page findAll(List<SearchBean> search, Pageable pageable) {
-        String sql = "select * from zzag";
+        String sql = "select * from zzag order by zzag14 asc,zzag01 desc";
         return jdbcTemplateP.searchForPage(sql, pageable, search);
     }
 
     @Transactional(readOnly = true)
     public List getAllList(String zzag02) {
         if (zzag02 != null && !"".equals(zzag02)) {
-            String sql = "select * from zzag where zzag12=true and zzag02 like ? order by zzag01 desc";
+            String sql = "select * from zzag where zzag12=true and zzag02 like ? order by zzag14 asc,zzag01 desc";
             return jdbcTemplateP.queryForList(sql, zzag02);
         } else {
-            String sql = "select * from zzag where zzag12=true order by zzag01 desc";
+            String sql = "select * from zzag where zzag12=true order by zzag14 asc,zzag01 desc";
             return jdbcTemplateP.queryForList(sql);
         }
     }

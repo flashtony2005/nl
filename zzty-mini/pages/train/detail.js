@@ -60,9 +60,9 @@ Page({
           const alt = token.content || '';
           return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
         }; */
-        res.zzad.zzad10 = md.render(util.formatRichText(res.zzad.zzad10 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        res.zzad.zzad11 = md.render(util.formatRichText(res.zzad.zzad11 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-        res.zzad.zzad12 = md.render(util.formatRichText(res.zzad.zzad12 || '')).replace(/\/api\/file\/download/g, baseURL + download);
+        res.zzad.zzad10 = md.render(util.formatRichText(res.zzad.zzad10 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
+        res.zzad.zzad11 = md.render(util.formatRichText(res.zzad.zzad11 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
+        res.zzad.zzad12 = md.render(util.formatRichText(res.zzad.zzad12 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
         //WxParse.wxParse('zzad10Data', 'html', res.zzad.zzad10.replace(/\n/g, '<br/>'), this, 5);
         //WxParse.wxParse('zzad11Data', 'html', res.zzad.zzad11.replace(/\n/g, '<br/>'), this, 5);
         //WxParse.wxParse('zzad12Data', 'html', res.zzad.zzad12.replace(/\n/g, '<br/>'), this, 5);

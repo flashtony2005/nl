@@ -36,7 +36,7 @@ public class ZzajService {
      */
     @Transactional(readOnly = true)
     public Page findAll(List<SearchBean> search, Pageable pageable) {
-        String sql = "select * from zzaj";
+        String sql = "select * from zzaj order by zzaj10 asc,zzaj01 desc";
         return jdbcTemplateP.searchForPage(sql, pageable, search);
     }
 }

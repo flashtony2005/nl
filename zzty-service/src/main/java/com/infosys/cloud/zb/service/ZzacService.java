@@ -55,7 +55,7 @@ public class ZzacService {
      */
     @Transactional(readOnly = true)
     public Page findAll(List<SearchBean> search, Pageable pageable) {
-        String sql = "select * from zzac";
+        String sql = "select * from zzac order by zzac15 asc,zzac01 desc";
         return jdbcTemplateP.searchForPage(sql, pageable, search);
     }
 
@@ -111,7 +111,7 @@ public class ZzacService {
 
     @Transactional(readOnly = true)
     public List getList(Integer limit, String zzac03) {
-        String sql = "select ac.* from zzac ac where ac.zzac13=true and ac.zzac03 like ? order by ac.zzac01 asc";
+        String sql = "select ac.* from zzac ac where ac.zzac13=true and ac.zzac03 like ? order by ac.zzac15 asc,ac.zzac01 desc";
         List list = jdbcTemplateP.queryForList(sql, "%" + zzac03 + "%");
         return list;
     }

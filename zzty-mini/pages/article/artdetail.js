@@ -72,7 +72,7 @@ Page({
 
       // 'https://zb.infosys-cn.com/file/api/download'
       res.thumbnail = filepath(res.thumbnail);
-      res.content = md.render(util.formatRichText(res.content)).replace(/\/api\/file\/download/g, baseURL + download);
+      res.content = md.render(util.formatRichText(res.content)).replace(/\/api\/file\/download\//g, baseURL + download);
       //console.log(  res.content);
 
       //console.log(util.formatRichText( res.content));

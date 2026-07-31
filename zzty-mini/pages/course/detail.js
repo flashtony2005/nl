@@ -72,8 +72,8 @@ Page({
         const alt = token.content || '';
         return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
       }; */
-      res.zzab.zzab09 = md.render(util.formatRichText(res.zzab.zzab09 || '')).replace(/\/api\/file\/download/g, baseURL + download);
-      res.zzab.zzab10 = md.render(util.formatRichText(res.zzab.zzab10 || '')).replace(/\/api\/file\/download/g, baseURL + download);
+      res.zzab.zzab09 = md.render(util.formatRichText(res.zzab.zzab09 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
+      res.zzab.zzab10 = md.render(util.formatRichText(res.zzab.zzab10 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
       // 分别提取两段的图片数组
       /* const img09List = that.extractImgList(res.zzab.zzab09);
       const img10List = that.extractImgList(res.zzab.zzab10);  */

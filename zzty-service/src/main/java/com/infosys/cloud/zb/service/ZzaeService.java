@@ -52,7 +52,7 @@ public class ZzaeService {
      */
     @Transactional(readOnly = true)
     public Page findAll(List<SearchBean> search, Pageable pageable) {
-        String sql = "select * from zzae";
+        String sql = "select * from zzae order by zzae16 asc ,zzae01 desc";
         return jdbcTemplateP.searchForPage(sql, pageable, search);
     }
 
@@ -108,7 +108,8 @@ public class ZzaeService {
 
     @Transactional(readOnly = true)
     public List getAllList(String code, String zzae03) {
-        String sql = "select ae.* from zzae ae where ae.zzae13=true and ae.zzae02=? and ae.zzae03 like ? order by ae.zzae01 desc";
+        String sql =
+            "select ae.* from zzae ae where ae.zzae13=true and ae.zzae02=? and ae.zzae03 like ? order by ae.zzae16 asc,ae.zzae01 desc";
         List list = jdbcTemplateP.queryForList(sql, code, "%" + zzae03 + "%");
         return list;
     }
