@@ -93,6 +93,7 @@ public class FileOperationResource {
     @GetMapping("/api/file/download/**")
     public void download(HttpServletRequest request, HttpServletResponse response) throws IOException {
         String file = PathUtil.extractPathFromPattern(request);
+        String range = request.getHeader("Range");
 
         // 路径预处理（和service内部重复，也可以优化，这里保持一致）
         String safeFile = file
@@ -108,28 +109,38 @@ public class FileOperationResource {
             return;
         }
 
-        // 权限校验
-        //checkPermission...
+        String fileName = targetFile.getName().toLowerCase();
+        // 媒体后缀白名单
+        boolean isMediaFile =
+            fileName.endsWith(".mp4") ||
+            fileName.endsWith(".jpg") ||
+            fileName.endsWith(".jpeg") ||
+            fileName.endsWith(".png") ||
+            fileName.endsWith(".gif") ||
+            fileName.endsWith(".webp");
 
-        String fileName = URLEncoder.encode(targetFile.getName(), StandardCharsets.UTF_8.name());
-        response.setContentType("application/octet-stream");
-        response.setHeader("Content-Disposition", "attachment;filename=\"" + fileName + "\"");
-
-        long fileSize = targetFile.length();
-        try (OutputStream out = response.getOutputStream()) {
-            if (false) { //fileSize <= MAX_FULL_READ_SIZE) {
-                // 小文件调用原有getFile
-                byte[] data = service.getFile(file);
-                if (data != null) {
-                    out.write(data);
-                }
+        try (java.io.OutputStream out = response.getOutputStream()) {
+            if (isMediaFile) {
+                service.streamFile(file, out, range, response);
             } else {
-                // 大文件调用流式方法
-                service.streamFile(file, out);
+                // 普通文件：原有下载逻辑不变
+                String encodeName = URLEncoder.encode(targetFile.getName(), StandardCharsets.UTF_8.name());
+                response.setContentType("application/octet-stream");
+                response.setHeader("Content-Disposition", "attachment;filename=\"" + encodeName + "\"");
+
+                long fileSize = targetFile.length();
+                final long MAX_FULL_READ_SIZE = 1024 * 1024;
+                if (fileSize <= MAX_FULL_READ_SIZE) {
+                    byte[] data = service.getFile(file);
+                    if (data != null) {
+                        out.write(data);
+                    }
+                } else {
+                    service.streamFile(file, out);
+                }
             }
         } catch (IOException e) {
-            e.printStackTrace();
-            System.out.println("下载中断，客户端断开连接：" + filePath);
+            System.out.println("文件流中断，客户端断开连接：" + targetFile);
         }
     }
 

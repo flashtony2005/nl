@@ -5,12 +5,15 @@ import cn.hutool.core.io.FileUtil;
 import com.infosys.app.bean.SearchBean;
 import com.infosys.app.jdbc.JdbcTemplateP;
 import com.infosys.cloud.file.repository.FileRepository;
+import jakarta.servlet.http.HttpServletResponse;
 import java.awt.*;
 import java.io.*;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -191,6 +194,101 @@ public class FileWebService {
             int len;
             while ((len = in.read(buffer)) != -1) {
                 outputStream.write(buffer, 0, len);
+            }
+            outputStream.flush();
+        }
+    }
+
+    private static final Pattern RANGE_PATTERN = Pattern.compile("bytes=(\\d+)-(\\d*)");
+
+    /**
+     * 媒体文件流式输出【Controller媒体预览分支调用】
+     * 路径校验已在Controller完成，本方法不再校验路径
+     * @param file 相对文件路径
+     * @param outputStream response输出流
+     * @param range 请求头Range
+     * @param response HttpServletResponse
+     */
+    public void streamFile(String file, OutputStream outputStream, String range, HttpServletResponse response) throws IOException {
+        String savePath = path();
+        File targetFile = new File(savePath, file);
+        long fileLen = targetFile.length();
+        String fileName = targetFile.getName().toLowerCase(Locale.ROOT);
+
+        // ========= 设置MIME类型 =========
+        boolean isVideo = fileName.endsWith(".mp4");
+        boolean isImage =
+            fileName.endsWith(".jpg") ||
+            fileName.endsWith(".jpeg") ||
+            fileName.endsWith(".png") ||
+            fileName.endsWith(".gif") ||
+            fileName.endsWith(".webp");
+
+        if (isVideo) {
+            response.setContentType("video/mp4");
+        } else if (isImage) {
+            if (fileName.endsWith(".png")) {
+                response.setContentType("image/png");
+            } else if (fileName.endsWith(".gif")) {
+                response.setContentType("image/gif");
+            } else if (fileName.endsWith(".webp")) {
+                response.setContentType("image/webp");
+            } else {
+                response.setContentType("image/jpeg");
+            }
+        } else {
+            response.setContentType("application/octet-stream");
+        }
+
+        long start = 0;
+        long end = fileLen - 1;
+        boolean useRange = false;
+
+        // 仅视频处理Range，图片忽略Range请求
+        if (isVideo && range != null && !range.isBlank()) {
+            Matcher matcher = RANGE_PATTERN.matcher(range);
+            if (matcher.find()) {
+                useRange = true;
+                start = Long.parseLong(matcher.group(1));
+                String endStr = matcher.group(2);
+                if (!endStr.isBlank()) {
+                    end = Long.parseLong(endStr);
+                }
+                end = Math.min(end, fileLen - 1);
+                if (start > end) {
+                    response.setStatus(HttpServletResponse.SC_REQUESTED_RANGE_NOT_SATISFIABLE);
+                    return;
+                }
+                response.setStatus(HttpServletResponse.SC_PARTIAL_CONTENT);
+            }
+        }
+
+        // 视频声明支持分片
+        if (isVideo) {
+            response.setHeader("Accept-Ranges", "bytes");
+            // ios小程序兼容
+            response.setHeader("Cache-Control", "no-cache");
+        }
+
+        if (useRange) {
+            response.setHeader("Content-Range", String.format("bytes %d-%d/%d", start, end, fileLen));
+            response.setHeader("Content-Length", String.valueOf(end - start + 1));
+        } else {
+            response.setStatus(HttpServletResponse.SC_OK);
+            response.setHeader("Content-Length", String.valueOf(fileLen));
+        }
+
+        // 文件读取输出
+        try (InputStream in = new FileInputStream(targetFile)) {
+            if (useRange) {
+                in.skip(start);
+            }
+            byte[] buffer = new byte[8192];
+            long remain = end - start + 1;
+            int len;
+            while (remain > 0 && (len = in.read(buffer, 0, (int) Math.min(buffer.length, remain))) != -1) {
+                outputStream.write(buffer, 0, len);
+                remain -= len;
             }
             outputStream.flush();
         }

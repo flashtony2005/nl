@@ -121,7 +121,7 @@ public class WebResource {
      * @param limit 显示数量
      * @return 首页图片或视频
      */
-    @Operation(summary = "赛事列表")
+    @Operation(summary = "首页图片或视频")
     @GetMapping("/zzaaList/{limit}")
     public ResponseEntity<List<Map>> zzaaList(@PathVariable Integer limit, @RequestParam(required = false) String zzaa03) {
         return new ResponseEntity<>(zzaaService.getMainList(limit, zzaa03), HttpStatus.OK);
