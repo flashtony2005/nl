@@ -56,6 +56,9 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
   const [listValueZzah, setListValueZzah] = useState<any[]>([]);
   const [dictsZzah, setDictsZzah] = useState<any>();
 
+  const mapRef = useRef<any>(null);
+  const markerRef = useRef<any>(null);
+
   useEffect(() => {
     if (isNew()) {
       axios.get(`zb/api/common/nextSort/zzac`, {}).then(res => {
@@ -70,11 +73,43 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
         const zzab = res.data.zzac;
         setData(zzab);
         setListValueZzah(res.data.zzahMapList ? res.data.zzahMapList : []);
-        console.log(res.data.zzahMapList);
         form.resetFields();
       });
     }
   }, [form, get, isNew]);
+
+  // 统一打点赋值，兼容字符串/数字，防止 toFixed 报错
+  const setPointAndAddress = useCallback(
+    (lngVal: number | string, latVal: number | string) => {
+      const win: any = window;
+      const lng = Number(lngVal) || 0;
+      const lat = Number(latVal) || 0;
+      const point = new win.BMapGL.Point(lng, lat);
+
+      if (markerRef.current) {
+        mapRef.current.removeOverlay(markerRef.current);
+      }
+      markerRef.current = new win.BMapGL.Marker(point);
+      mapRef.current.addOverlay(markerRef.current);
+      mapRef.current.centerAndZoom(point, 16);
+      mapRef.current.resize();
+
+      form.setFieldsValue({
+        lng: lng.toFixed(6),
+        lat: lat.toFixed(6),
+      });
+
+      const myGeo = new win.BMapGL.Geocoder();
+      myGeo.getLocation(point, function (result) {
+        if (result) {
+          form.setFieldsValue({
+            address: result.address,
+          });
+        }
+      });
+    },
+    [form]
+  );
 
   const saveMethod = async () => {
     try {
@@ -82,25 +117,12 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
         return false;
       }
       const values = await form.validateFields();
-      /*if (isEmpty(dictsZzah.data)) {
-        message.error('请添加至少一个场地');
-        return;
-      }
-      if (!listInputZzah.current.validate()) {
-        return;
-      }
-      const zzahData = dictsZzah.data.map(d => {
-        d.articleId = d.id;
-        d.orderNum = d.px;
-        return d;
-      });*/
       await update({
         zzac: {
           ...data,
           ...values,
           file: upload.current.getData(),
         },
-        //zzahList: dictsZzah.data,
         fileVideo: uploadVideo.current.getData(),
       }).then(reload);
       return true;
@@ -108,93 +130,118 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
       return false;
     }
   };
+
   const handelListChangeZzah = useCallback(
     e => {
-      console.log('---handelListChangeZzah');
-      console.log(e);
       setDictsZzah(e);
     },
     [setDictsZzah]
   );
 
-  let map = null;
   const win: any = window;
-  let c_marker = null;
+
   const showMap = (lat, lng) => {
     setIsModalVisible(true);
-    setTimeout(function () {
-      map = new win.BMapGL.Map('allmap'); // 创建Map实例
+    setLoading(true);
 
-      if (lat == null) {
+    // 打开弹窗先清空右侧搜索结果面板，解决上次残留
+    const resultBox = document.getElementById('results');
+    if (resultBox) resultBox.innerHTML = '';
+
+    setTimeout(function () {
+      const mapDom = document.getElementById('allmap');
+      if (!mapDom) return;
+
+      // 只在没有地图实例的时候初始化
+      if (!mapRef.current) {
+        mapRef.current = new win.BMapGL.Map('allmap');
+      }
+      const map = mapRef.current;
+      map.clearOverlays();
+      markerRef.current = null;
+
+      if (lat == null || lng == null) {
         const geoLocation = new win.BMapGL.Geolocation();
         geoLocation.getCurrentPosition(function (r) {
-          map.centerAndZoom(new win.BMapGL.Point(r.point.lng, r.point.lat), 16); // 初始化地图,设置中心点坐标和地图级别
-          c_marker = new win.BMapGL.Marker(new win.BMapGL.Point(r.point.lng, r.point.lat)); // 创建标注
-          map.addOverlay(c_marker);
-          form.setFieldsValue({
-            lng: r.point.lng.toFixed(6),
-            lat: r.point.lat.toFixed(6),
-          });
-          // 创建地理编码实例
-          const myGeo = new win.BMapGL.Geocoder();
-          // 根据坐标得到地址描述
-          myGeo.getLocation(new win.BMapGL.Point(form.getFieldValue('lng'), form.getFieldValue('lat')), function (result) {
-            if (result) {
-              form.setFieldsValue({
-                address: result.address,
-              });
-            }
-          });
+          setPointAndAddress(r.point.lng, r.point.lat);
           setLoading(false);
         });
       } else {
-        map.centerAndZoom(new win.BMapGL.Point(lng, lat), 16);
-        c_marker = new win.BMapGL.Marker(new win.BMapGL.Point(lng, lat)); // 创建标注
-        map.addOverlay(c_marker);
+        setPointAndAddress(lng, lat);
+        setLoading(false);
       }
-      map.enableScrollWheelZoom(); //启动鼠标滚轮缩放地图
-      map.enableKeyboard(); //启动键盘操作地图
 
-      map.addEventListener('click', function (e) {
-        if (c_marker !== null) {
-          map.removeOverlay(c_marker);
-        }
-        c_marker = new win.BMapGL.Marker(new win.BMapGL.Point(e.latlng.lng, e.latlng.lat)); // 创建标注
-        map.addOverlay(c_marker); // 将标注添加到地图中
-        form.setFieldsValue({
-          lng: e.latlng.lng.toFixed(6),
-          lat: e.latlng.lat.toFixed(6),
+      map.enableScrollWheelZoom();
+      map.enableKeyboard();
+      map.resize();
+
+      // 移除旧监听再绑定，避免多次绑定
+      const mapClickHandler = e => {
+        setPointAndAddress(e.latlng.lng, e.latlng.lat);
+      };
+      map.removeEventListener('click', mapClickHandler);
+      map.addEventListener('click', mapClickHandler);
+    }, 800);
+  };
+
+  const onSearch = (value: string) => {
+    if (!value || !mapRef.current) return;
+    const map = mapRef.current;
+    // 每次搜索前清空旧结果
+    const resultBox = document.getElementById('results');
+    if (resultBox) resultBox.innerHTML = '';
+
+    const local = new win.BMapGL.LocalSearch(map, {
+      renderOptions: { map, panel: 'results' },
+      pageCapacity: 10,
+      onMarkersSet: pois => {
+        pois.forEach(poi => {
+          poi.marker.addEventListener('click', () => {
+            setPointAndAddress(poi.point.lng, poi.point.lat);
+          });
         });
-        // 创建地理编码实例
-        const myGeo = new win.BMapGL.Geocoder();
-        // 根据坐标得到地址描述
-        myGeo.getLocation(new win.BMapGL.Point(form.getFieldValue('lng'), form.getFieldValue('lat')), function (result) {
-          if (result) {
-            form.setFieldsValue({
-              address: result.address,
-            });
-          }
-        });
-      });
-    }, 500);
+      },
+    });
+    local.search(value);
+
+    setTimeout(() => {
+      const resultPanel = document.getElementById('results');
+      if (!resultPanel) return;
+      resultPanel.onclick = function (e) {
+        const target = e.target as HTMLElement;
+        const itemDom = target.closest('.BMapGL_poi_item');
+        if (!itemDom) return;
+        const lng = itemDom.dataset.lng;
+        const lat = itemDom.dataset.lat;
+        setPointAndAddress(lng, lat);
+      };
+    }, 300);
+  };
+
+  // 关闭弹窗统一清理标记，保留地图实例
+  const closeModal = () => {
+    setIsModalVisible(false);
+    if (mapRef.current) {
+      mapRef.current.clearOverlays();
+      markerRef.current = null;
+    }
   };
 
   const coordOk = () => {
-    setData({ ...data, zzac04: form.getFieldValue('lat'), zzac05: form.getFieldValue('lng'), zzac06: form.getFieldValue('address') });
+    const lat = form.getFieldValue('lat') ?? '';
+    const lng = form.getFieldValue('lng') ?? '';
+    const address = form.getFieldValue('address') ?? '';
+    setData({
+      ...data,
+      zzac04: lat,
+      zzac05: lng,
+      zzac06: address,
+    });
     form.setFieldsValue({
-      zzac06: form.getFieldValue('address'),
+      zzac06: address,
     });
-    setIsModalVisible(false);
+    closeModal();
   };
-
-  /*const onSearch=(value) =>{
-    map = new win.BMapGL.Map('allmap');
-    const local = new win.BMapGL.LocalSearch(map, {
-      renderOptions: { map, panel: "results" },
-      pageCapacity: 10
-    });
-    local.search(value);
-  };*/
 
   const onMaterial = () => {
     if (isNew()) toast.info('请先保存数据再上传素材');
@@ -204,7 +251,7 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
   return (
     <UpdateDialog title="农场研学" onClose={onDialogClose} saveMethod={saveMethod}>
       <div>
-        <Form form={form} {...layout} initialValues={data}>
+        <Form form={form} {...layout} initialValues={{ ...data, lng: '', lat: '', address: '' }}>
           <Row xs={2}>
             <Col>
               <Form.Item
@@ -232,12 +279,12 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
             </Col>
             <Col>
               <Form.Item label="坐标x" rules={[]}>
-                {data.zzac04}
+                {data.zzac04 ?? ''}
               </Form.Item>
             </Col>
             <Col>
               <Form.Item label="坐标y" rules={[]}>
-                {data.zzac05}
+                {data.zzac05 ?? ''}
               </Form.Item>
             </Col>
             <Col xs={12}>
@@ -259,12 +306,16 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
             </Col>
             <Modal
               title={<div>位置{loading ? <span style={{ color: 'red', marginLeft: '10px' }}>(地图载入，请稍等)</span> : ''}</div>}
-              onCancel={() => setIsModalVisible(false)}
+              onCancel={closeModal}
               visible={isModalVisible}
               onOk={coordOk}
+              width={900}
             >
-              {/*<Input.Search placeholder="输入搜索关键词" onSearch={onSearch} />*/}
-              <div id="allmap" style={{ height: '55vh', marginTop: '10px' }}></div>
+              <Input.Search placeholder="输入地址搜索，点击结果选中坐标" onSearch={onSearch} allowClear />
+              <div style={{ display: 'flex', gap: '10px', marginTop: 10 }}>
+                <div id="allmap" style={{ flex: 1, height: '55vh' }}></div>
+                <div id="results" style={{ width: 260, height: '55vh', overflowY: 'auto', border: '1px solid #eee' }}></div>
+              </div>
             </Modal>
             <Col>
               <Form.Item label="适合人群" name="zzac07" rules={[{ max: 100, message: '超出适合人群的字数:100!' }]}>
@@ -327,37 +378,7 @@ export const ZzacUpdateDialog = (props: RouteComponentProps<any>) => {
       <div>
         <Upload ref={upload} tableName="zzacImage" tableId={data.zzac01} showFileName />
       </div>
-      {/*<Divider orientation="left" plain>
-        场地
-      </Divider>
-      <div>
-        <PopupSelecter
-          value={JSON.stringify(listValueZzah)}
-          onChange={d =>
-            setListValueZzah(
-              d
-                ? JSON.parse(d).map((e, index) => {
-                    e.px = index + 1;
-                    return e;
-                  })
-                : []
-            )
-          }
-        >
-          <ZzahSelector returnRecord={true} />
-        </PopupSelecter>
-        <ListInput
-          columns={columnsZzah}
-          value={listValueZzah}
-          rowKey="zzah01"
-          ref={listInputZzah}
-          onChange={handelListChangeZzah}
-          canAdd={false}
-          canDelete={false}
-          style={{ marginTop: '10px' }}
-          type={listValueZzah.length === 0 ? 'text' : 'input'}
-        />
-      </div>*/}
+
       <Material ref={material} id={props.match.params.id} type="2" tableName="zzac" />
     </UpdateDialog>
   );

@@ -56,6 +56,11 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
   const [listValueZzah, setListValueZzah] = useState<any[]>([]);
   const [dictsZzah, setDictsZzah] = useState<any>();
 
+  // 地图实例Ref（替换全局变量，避免多次创建空白）
+  const mapRef = useRef<any>(null);
+  const markerRef = useRef<any>(null);
+  const win: any = window;
+
   useEffect(() => {
     if (isNew()) {
       axios.get(`zb/api/common/nextSort/zzad`, {}).then(res => {
@@ -115,74 +120,134 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
     [setDictsZzah]
   );
 
-  let map = null;
-  const win: any = window;
-  let c_marker = null;
+  // 统一设置点位 + 逆地址解析，修复toFixed报错
+  const setPointAndAddress = useCallback(
+    (lngVal: string | number, latVal: string | number) => {
+      const lng = Number(lngVal) || 0;
+      const lat = Number(latVal) || 0;
+      const point = new win.BMapGL.Point(lng, lat);
+      const map = mapRef.current;
+      if (!map) return;
+
+      // 清除旧标记
+      if (markerRef.current) map.removeOverlay(markerRef.current);
+      markerRef.current = new win.BMapGL.Marker(point);
+      map.addOverlay(markerRef.current);
+      map.centerAndZoom(point, 16);
+      map.resize();
+
+      // 回填经纬度
+      form.setFieldsValue({
+        lng: lng.toFixed(6),
+        lat: lat.toFixed(6),
+      });
+
+      // 逆地址解析获取地址
+      const myGeo = new win.BMapGL.Geocoder();
+      myGeo.getLocation(point, result => {
+        if (result) form.setFieldsValue({ address: result.address });
+      });
+    },
+    [form, win]
+  );
+
+  // 打开地图弹窗
   const showMap = (lat, lng) => {
     setIsModalVisible(true);
-    setTimeout(function () {
-      map = new win.BMapGL.Map('allmap'); // 创建Map实例
+    setLoading(true);
 
-      if (lat == null) {
+    // 打开弹窗立刻清空上次搜索结果（解决残留旧记录）
+    const resultBox = document.getElementById('mapSearchResult');
+    if (resultBox) resultBox.innerHTML = '';
+
+    setTimeout(() => {
+      const mapDom = document.getElementById('allmap');
+      if (!mapDom) return;
+
+      // 不存在地图实例才初始化，复用实例避免空白
+      if (!mapRef.current) {
+        mapRef.current = new win.BMapGL.Map('allmap');
+      }
+      const map = mapRef.current;
+      map.clearOverlays();
+      markerRef.current = null;
+
+      // 有无坐标分别初始化
+      if (lat == null || lng == null) {
         const geoLocation = new win.BMapGL.Geolocation();
-        geoLocation.getCurrentPosition(function (r) {
-          map.centerAndZoom(new win.BMapGL.Point(r.point.lng, r.point.lat), 16); // 初始化地图,设置中心点坐标和地图级别
-          c_marker = new win.BMapGL.Marker(new win.BMapGL.Point(r.point.lng, r.point.lat)); // 创建标注
-          map.addOverlay(c_marker);
-          form.setFieldsValue({
-            lng: r.point.lng.toFixed(6),
-            lat: r.point.lat.toFixed(6),
-          });
-          // 创建地理编码实例
-          const myGeo = new win.BMapGL.Geocoder();
-          // 根据坐标得到地址描述
-          myGeo.getLocation(new win.BMapGL.Point(form.getFieldValue('lng'), form.getFieldValue('lat')), function (result) {
-            if (result) {
-              form.setFieldsValue({
-                address: result.address,
-              });
-            }
-          });
+        geoLocation.getCurrentPosition(r => {
+          setPointAndAddress(r.point.lng, r.point.lat);
           setLoading(false);
         });
       } else {
-        map.centerAndZoom(new win.BMapGL.Point(lng, lat), 16);
-        c_marker = new win.BMapGL.Marker(new win.BMapGL.Point(lng, lat)); // 创建标注
-        map.addOverlay(c_marker);
+        setPointAndAddress(lng, lat);
+        setLoading(false);
       }
-      map.enableScrollWheelZoom(); //启动鼠标滚轮缩放地图
-      map.enableKeyboard(); //启动键盘操作地图
 
-      map.addEventListener('click', function (e) {
-        if (c_marker !== null) {
-          map.removeOverlay(c_marker);
-        }
-        c_marker = new win.BMapGL.Marker(new win.BMapGL.Point(e.latlng.lng, e.latlng.lat)); // 创建标注
-        map.addOverlay(c_marker); // 将标注添加到地图中
-        form.setFieldsValue({
-          lng: e.latlng.lng.toFixed(6),
-          lat: e.latlng.lat.toFixed(6),
+      map.enableScrollWheelZoom();
+      map.enableKeyboard();
+      map.resize();
+
+      // 防止重复绑定点击事件
+      const mapClickHandler = e => setPointAndAddress(e.latlng.lng, e.latlng.lat);
+      map.removeEventListener('click', mapClickHandler);
+      map.addEventListener('click', mapClickHandler);
+    }, 800);
+  };
+
+  // 地址搜索逻辑
+  const handleSearchAddress = (keyword: string) => {
+    if (!keyword || !mapRef.current) return;
+    // 每次搜索清空结果面板
+    const resultBox = document.getElementById('mapSearchResult');
+    if (resultBox) resultBox.innerHTML = '';
+
+    const localSearch = new win.BMapGL.LocalSearch(mapRef.current, {
+      renderOptions: { map: mapRef.current, panel: 'mapSearchResult' },
+      pageCapacity: 10,
+      onMarkersSet: pois => {
+        pois.forEach(poi => {
+          poi.marker.addEventListener('click', () => {
+            setPointAndAddress(poi.point.lng, poi.point.lat);
+          });
         });
-        // 创建地理编码实例
-        const myGeo = new win.BMapGL.Geocoder();
-        // 根据坐标得到地址描述
-        myGeo.getLocation(new win.BMapGL.Point(form.getFieldValue('lng'), form.getFieldValue('lat')), function (result) {
-          if (result) {
-            form.setFieldsValue({
-              address: result.address,
-            });
-          }
-        });
-      });
-    }, 500);
+      },
+    });
+    localSearch.search(keyword);
+
+    // 点击右侧列表选中坐标
+    setTimeout(() => {
+      const panel = document.getElementById('mapSearchResult');
+      if (!panel) return;
+      panel.onclick = ev => {
+        const target = ev.target as HTMLElement;
+        const item = target.closest('.BMapGL_poi_item');
+        if (!item) return;
+        setPointAndAddress(item.dataset.lng, item.dataset.lat);
+      };
+    }, 300);
+  };
+
+  // 关闭弹窗：只清空标记，保留地图实例
+  const closeModal = () => {
+    setIsModalVisible(false);
+    if (mapRef.current) {
+      mapRef.current.clearOverlays();
+      markerRef.current = null;
+    }
   };
 
   const coordOk = () => {
-    setData({ ...data, zzad04: form.getFieldValue('lat'), zzad05: form.getFieldValue('lng'), zzad06: form.getFieldValue('address') });
+    setData({
+      ...data,
+      zzad04: form.getFieldValue('lat'),
+      zzad05: form.getFieldValue('lng'),
+      zzad06: form.getFieldValue('address'),
+    });
     form.setFieldsValue({
       zzad06: form.getFieldValue('address'),
     });
-    setIsModalVisible(false);
+    closeModal();
   };
 
   const onMaterial = () => {
@@ -228,14 +293,27 @@ export const ZzadUpdateDialog = (props: RouteComponentProps<any>) => {
                 />
               </Form.Item>
             </Col>
+
+            {/* 地图弹窗：新增搜索框+右侧结果面板，移除destroyOnClose */}
             <Modal
-              title={<div>位置{loading ? <span style={{ color: 'red', marginLeft: '10px' }}>(地图载入，请稍等)</span> : ''}</div>}
-              onCancel={() => setIsModalVisible(false)}
+              title={
+                <>
+                  位置选择
+                  {loading && <span style={{ color: 'red', marginLeft: 10 }}>(地图载入，请稍等)</span>}
+                </>
+              }
+              onCancel={closeModal}
               visible={isModalVisible}
               onOk={coordOk}
+              width={920}
             >
-              <div id="allmap" style={{ height: '55vh', marginTop: '10px' }}></div>
+              <Input.Search placeholder="输入地址搜索位置" allowClear onSearch={handleSearchAddress} style={{ marginBottom: 10 }} />
+              <div style={{ display: 'flex', gap: 10, height: '55vh' }}>
+                <div id="allmap" style={{ flex: 1, height: '100%' }}></div>
+                <div id="mapSearchResult" style={{ width: 260, height: '100%', overflowY: 'auto', border: '1px solid #e8e8e8' }}></div>
+              </div>
             </Modal>
+
             <Col>
               <Form.Item label="适合人数" name="zzad07" rules={[{ max: 50, message: '超出适合人数的字数:50!' }]}>
                 <Input />
