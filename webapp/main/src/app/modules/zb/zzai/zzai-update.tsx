@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { RouteComponentProps } from 'react-router-dom';
 import { Form, Input, InputNumber, DatePicker, Button, Modal } from 'antd';
 import { Row, Col } from 'reactstrap';
@@ -15,19 +15,25 @@ const layout = {
   labelCol: { span: 6 },
   wrapperCol: { span: 18 },
 };
+
 export const ZzaiUpdateDialog = (props: RouteComponentProps<any>) => {
   const [form] = Form.useForm();
   const [data, setData] = useState<any>({});
   const { reload } = useTable(tableConfig);
   const { get, update, onDialogClose, isNew } = useZzai();
-  // const upload = useRef<any>();
-  const [isModalVisible, setIsModalVisible] = useState<any>(false);
-  const [loading, setLoading] = useState<any>(true);
+  const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const material = useRef<any>();
+
+  // 持久缓存地图、标记实例，全局复用
+  const mapRef = useRef<any>(null);
+  const markerRef = useRef<any>(null);
+  const win: any = window;
 
   useEffect(() => {
     if (isNew()) {
       setData({});
+      form.resetFields();
     } else {
       get().then(res => {
         setData(res.data);
@@ -38,14 +44,10 @@ export const ZzaiUpdateDialog = (props: RouteComponentProps<any>) => {
 
   const saveMethod = async () => {
     try {
-      // if (!upload.current.isDone()) {
-      //   return false;
-      // }
       const values = await form.validateFields();
       await update({
         ...data,
         ...values,
-        //  file: upload.current.getData(),
       }).then(reload);
       return true;
     } catch (e) {
@@ -53,74 +55,137 @@ export const ZzaiUpdateDialog = (props: RouteComponentProps<any>) => {
     }
   };
 
-  let map = null;
-  const win: any = window;
-  let c_marker = null;
-  const showMap = (lat, lng) => {
-    setIsModalVisible(true);
-    setTimeout(function () {
-      map = new win.BMapGL.Map('allmap'); // 创建Map实例
+  /** 公共打点逻辑：放置标记 + 回填经纬度 + 逆地理解析地址 */
+  const setMapPoint = useCallback(
+    (lngVal: string | number, latVal: string | number) => {
+      const lng = Number(lngVal);
+      const lat = Number(latVal);
+      if (isNaN(lng) || isNaN(lat)) return;
 
-      if (lat == null) {
-        const geoLocation = new win.BMapGL.Geolocation();
-        geoLocation.getCurrentPosition(function (r) {
-          map.centerAndZoom(new win.BMapGL.Point(r.point.lng, r.point.lat), 16); // 初始化地图,设置中心点坐标和地图级别
-          c_marker = new win.BMapGL.Marker(new win.BMapGL.Point(r.point.lng, r.point.lat)); // 创建标注
-          map.addOverlay(c_marker);
-          form.setFieldsValue({
-            lng: r.point.lng.toFixed(6),
-            lat: r.point.lat.toFixed(6),
-          });
-          // 创建地理编码实例
-          const myGeo = new win.BMapGL.Geocoder();
-          // 根据坐标得到地址描述
-          myGeo.getLocation(new win.BMapGL.Point(form.getFieldValue('lng'), form.getFieldValue('lat')), function (result) {
-            if (result) {
-              form.setFieldsValue({
-                address: result.address,
-              });
-            }
-          });
+      const point = new win.BMapGL.Point(lng, lat);
+      const map = mapRef.current;
+      if (!map) return;
+
+      // 移除旧标记
+      if (markerRef.current) map.removeOverlay(markerRef.current);
+      markerRef.current = new win.BMapGL.Marker(point);
+      map.addOverlay(markerRef.current);
+      map.centerAndZoom(point, 16);
+      map.resize();
+
+      // 回填经纬度至表单临时字段
+      form.setFieldsValue({
+        lng: lng.toFixed(6),
+        lat: lat.toFixed(6),
+      });
+
+      // 根据坐标解析详细地址
+      const geo = new win.BMapGL.Geocoder();
+      geo.getLocation(point, result => {
+        if (result?.address) {
+          form.setFieldsValue({ address: result.address });
+        }
+      });
+    },
+    [form, win]
+  );
+
+  // 打开地图弹窗
+  const showMap = (lat: string | number | null, lng: string | number | null) => {
+    setIsModalVisible(true);
+    setLoading(true);
+
+    // 清空上次搜索结果
+    const resultBox = document.getElementById('mapSearchResult');
+    if (resultBox) resultBox.innerHTML = '';
+
+    setTimeout(() => {
+      const mapDom = document.getElementById('allmap');
+      if (!mapDom) return;
+
+      // 只初始化一次地图实例
+      if (!mapRef.current) {
+        mapRef.current = new win.BMapGL.Map('allmap');
+      }
+      const map = mapRef.current;
+      map.clearOverlays();
+      markerRef.current = null;
+
+      // 存在历史坐标则定位，无坐标则获取浏览器定位
+      if (lat == null || lng == null || lat === '' || lng === '') {
+        const geoloc = new win.BMapGL.Geolocation();
+        geoloc.getCurrentPosition(res => {
+          setMapPoint(res.point.lng, res.point.lat);
           setLoading(false);
         });
       } else {
-        map.centerAndZoom(new win.BMapGL.Point(lng, lat), 16);
-        c_marker = new win.BMapGL.Marker(new win.BMapGL.Point(lng, lat)); // 创建标注
-        map.addOverlay(c_marker);
+        setMapPoint(lng, lat);
+        setLoading(false);
       }
-      map.enableScrollWheelZoom(); //启动鼠标滚轮缩放地图
-      map.enableKeyboard(); //启动键盘操作地图
 
-      map.addEventListener('click', function (e) {
-        if (c_marker !== null) {
-          map.removeOverlay(c_marker);
-        }
-        c_marker = new win.BMapGL.Marker(new win.BMapGL.Point(e.latlng.lng, e.latlng.lat)); // 创建标注
-        map.addOverlay(c_marker); // 将标注添加到地图中
-        form.setFieldsValue({
-          lng: e.latlng.lng.toFixed(6),
-          lat: e.latlng.lat.toFixed(6),
-        });
-        // 创建地理编码实例
-        const myGeo = new win.BMapGL.Geocoder();
-        // 根据坐标得到地址描述
-        myGeo.getLocation(new win.BMapGL.Point(form.getFieldValue('lng'), form.getFieldValue('lat')), function (result) {
-          if (result) {
-            form.setFieldsValue({
-              address: result.address,
-            });
-          }
-        });
-      });
-    }, 500);
+      map.enableScrollWheelZoom(true);
+      map.enableKeyboard(true);
+      map.resize();
+
+      // 先移除旧事件再绑定，防止重复绑定click
+      const clickHandler = e => setMapPoint(e.latlng.lng, e.latlng.lat);
+      map.removeEventListener('click', clickHandler);
+      map.addEventListener('click', clickHandler);
+    }, 700);
   };
 
+  // 地址检索功能
+  const searchAddress = (keyword: string) => {
+    if (!keyword || !mapRef.current) return;
+    const resultBox = document.getElementById('mapSearchResult');
+    if (resultBox) resultBox.innerHTML = '';
+
+    const localSearch = new win.BMapGL.LocalSearch(mapRef.current, {
+      renderOptions: { map: mapRef.current, panel: 'mapSearchResult' },
+      pageCapacity: 10,
+      onMarkersSet: pois => {
+        pois.forEach(item => {
+          item.marker.addEventListener('click', () => {
+            setMapPoint(item.point.lng, item.point.lat);
+          });
+        });
+      },
+    });
+    localSearch.search(keyword);
+
+    // 点击右侧列表地址选中点位
+    setTimeout(() => {
+      const panel = document.getElementById('mapSearchResult');
+      if (!panel) return;
+      panel.onclick = ev => {
+        const target = ev.target.closest('.BMapGL_poi_item');
+        if (!target) return;
+        setMapPoint(target.dataset.lng, target.dataset.lat);
+      };
+    }, 300);
+  };
+
+  // 关闭地图弹窗
+  const closeMapModal = () => {
+    setIsModalVisible(false);
+    if (mapRef.current) {
+      mapRef.current.clearOverlays();
+      markerRef.current = null;
+    }
+  };
+
+  // 确认点位回填主表单真实字段
   const coordOk = () => {
-    setData({ ...data, zzai03: form.getFieldValue('lat'), zzai04: form.getFieldValue('lng'), zzai05: form.getFieldValue('address') });
+    setData({
+      ...data,
+      zzai03: form.getFieldValue('lat'),
+      zzai04: form.getFieldValue('lng'),
+      zzai05: form.getFieldValue('address'),
+    });
     form.setFieldsValue({
       zzai05: form.getFieldValue('address'),
     });
-    setIsModalVisible(false);
+    closeMapModal();
   };
 
   const onMaterial = () => {
@@ -133,16 +198,22 @@ export const ZzaiUpdateDialog = (props: RouteComponentProps<any>) => {
       <div>
         <Form form={form} {...layout} initialValues={data}>
           <Row xs={2}>
-            <Col>
-              <Form.Item label="企业名称" name="zzai02" rules={[{ max: 100, message: '超出企业名称的字数:100!' }]}>
+            <Col xs={12}>
+              <Form.Item
+                labelCol={{ span: 3 }}
+                wrapperCol={{ span: 21 }}
+                label="企业名称"
+                name="zzai02"
+                rules={[{ max: 100, message: '超出企业名称的字数:100!' }]}
+              >
                 <Input />
               </Form.Item>
             </Col>
             <Col>
-              <Form.Item label="坐标x">{data.zzai03}</Form.Item>
+              <Form.Item label="坐标x">{data.zzai03 || '-'}</Form.Item>
             </Col>
             <Col>
-              <Form.Item label="坐标y">{data.zzai04}</Form.Item>
+              <Form.Item label="坐标y">{data.zzai04 || '-'}</Form.Item>
             </Col>
             <Col xs={12}>
               <Form.Item
@@ -161,14 +232,33 @@ export const ZzaiUpdateDialog = (props: RouteComponentProps<any>) => {
                 />
               </Form.Item>
             </Col>
+
+            {/* 统一样式地图弹窗 宽920px，布局和另外两个页面完全一致 */}
             <Modal
-              title={<div>位置{loading ? <span style={{ color: 'red', marginLeft: '10px' }}>(地图载入，请稍等)</span> : ''}</div>}
-              onCancel={() => setIsModalVisible(false)}
+              title={
+                <>
+                  位置选择
+                  {loading && <span style={{ color: 'red', marginLeft: 10 }}>(地图载入，请稍等)</span>}
+                </>
+              }
+              onCancel={closeMapModal}
               visible={isModalVisible}
               onOk={coordOk}
+              width={920}
             >
-              <div id="allmap" style={{ height: '55vh', marginTop: '10px' }}></div>
+              <Input.Search
+                placeholder="输入地址搜索地点"
+                allowClear
+                enterButton="搜索"
+                onSearch={searchAddress}
+                style={{ marginBottom: 12 }}
+              />
+              <div style={{ display: 'flex', gap: 12, height: '55vh' }}>
+                <div id="allmap" style={{ flex: 1, height: '100%', border: '1px solid #e8e8e8' }}></div>
+                <div id="mapSearchResult" style={{ width: 260, height: '100%', overflowY: 'auto', border: '1px solid #e8e8e8' }}></div>
+              </div>
             </Modal>
+
             <Col>
               <Form.Item label="联系电话" name="zzai10" rules={[{ max: 50, message: '超出联系电话的字数:50!' }]}>
                 <Input />
@@ -191,27 +281,23 @@ export const ZzaiUpdateDialog = (props: RouteComponentProps<any>) => {
               </Button>
             </Col>
             <Col xs={12}>
-              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="企业介绍" name="zzai07" rules={[]}>
+              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="企业介绍" name="zzai07">
                 <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzai" />
               </Form.Item>
             </Col>
             <Col xs={12}>
-              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="师资力量" name="zzai08" rules={[]}>
+              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="师资力量" name="zzai08">
                 <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzai" />
               </Form.Item>
             </Col>
             <Col xs={12}>
-              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="荣誉资质" name="zzai09" rules={[]}>
+              <Form.Item labelCol={{ span: 3 }} wrapperCol={{ span: 21 }} label="荣誉资质" name="zzai09">
                 <HtmlEditor style={{ minHeight: 500 }} id={props.match.params.id} tableName="zzai" />
               </Form.Item>
             </Col>
           </Row>
         </Form>
       </div>
-      {/* <div>
-        <h5>附件</h5>
-        <Upload ref={upload} tableName="zzai" tableId={data.zzai01} showFileName />
-      </div>*/}
       <Material ref={material} id={props.match.params.id} type="2" tableName="zzai" />
     </UpdateDialog>
   );
