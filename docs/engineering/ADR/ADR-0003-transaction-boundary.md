@@ -2,15 +2,19 @@
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | **Accepted（设计），实施于 R2 + R4** |
+| 状态 | **Accepted（设计）；R2 已实施第 1 步（2026-11-12），R4 待做** |
 | 日期 | 2026-11-12 |
 | 相关 | §2.6 可审计、§2.8 一致性、§3 一票否决项「关键状态不可恢复」、P2 风险 D1/D4 |
 
 ## 上下文
 
-`zzty/store.rs::upsert`（`store.rs:686-877`）顺序执行 5 条独立 SQL：`INSERT articles ON CONFLICT` → `DELETE article_category` → `INSERT OR IGNORE article_category` → `DELETE attachment` → `INSERT attachment`；`remove`（`store.rs:854-877`）同样 4 条无事务 DELETE。`store.rs` 全文无 `transaction` / `begin` / `commit`（本轮检索证据）。
+`zzty/store.rs::upsert`（重构前 `store.rs:686-834`）顺序执行**多条独立 SQL**：`INSERT articles ON CONFLICT` → `DELETE article_category` → N 条 `INSERT OR IGNORE article_category`（分类字段 + `categories` 数组）；`remove`（重构前 `store.rs:855-877`）是 4 条无事务 DELETE（`article_category` / `article_relation` / `attachment` / `articles`）。`store.rs` 全文无 `transaction` / `begin` / `commit`（本轮检索证据）。
 
-同一张 `articles` 至少有 4 个写入口：`/zb/api/v2`（带 `WritePlan` 校验）、`/api/{table}` 通用网关（列白名单）、`ai.rs:199/265` 直写 SQL、后台 SPA 的两条并存路径。校验强度不一致，且中途失败会留下「内容在、分类附件被清空」的半成品状态，无补偿、无重试记录。
+> **R2 事实修正（2026-11-12 实读源码）**：P1 报告与本文初稿把 upsert 描述为「5 条 SQL，含 DELETE/INSERT attachment」，与源码不符 —— **upsert 实际不写 `attachment`**，该表只在 `remove` 里被删除、由其它入口写入。因此无事务时的半成品表现是「内容在、**分类被清空**」，而非「附件被清空」。决策与事务边界不变，此处只更正事实描述；`attachment` 的写入归属留待 R4 收敛写入口时核实，本轮不擅自新增写入逻辑（§7）。
+
+另有一项**降低实施范围**的发现：`cmsdb.rs:257` 已有 `CmsDb::exec_tx()`，本地 SQLite 走 `TransactionTrait::begin()` + 失败 `rollback()`、Turso 走单 pipeline `BEGIN IMMEDIATE … COMMIT`；`zzty/admin.rs:423` 已有调用先例。即底层事务能力齐备，缺的只是 `store.rs` 没有使用它。R2 因此不需要新增基础设施。
+
+同一张 `articles` 至少有 4 个写入口：`/zb/api/v2`（带 `WritePlan` 校验）、`/api/{table}` 通用网关（列白名单）、`ai.rs:199/265` 直写 SQL、后台 SPA 的两条并存路径。校验强度不一致，且中途失败会留下「内容在、**分类被清空**」的半成品状态，无补偿、无重试记录。
 
 ## 决策
 
@@ -30,15 +34,22 @@
 ## 后果与风险
 
 - SQLite 写事务会短暂持有写锁；当前并发低（单实例、56 条内容），可接受，但需在 P6 做并发写压测并记录结果。
-- `sea-orm` / `CmsDb` 当前是「逐条 execute」封装，需先确认所用连接是否支持 `TransactionTrait`；若 `Turso` 远端后端不支持跨语句事务，需明确「本地 SQLite 强事务 / 远端后端降级」并写入兼容性矩阵（**待验证**）。
+- **已验证（R2）**：本地后端 `Backend::Local` 使用 `sea_orm::TransactionTrait::begin()`，单连接内 `execute_raw` 逐条执行、任一条失败 `rollback()`，Rust 集成测试 6/6 通过（见 `09_R2_REPORT.md`）。
+- **仍未验证（R2 遗留风险）**：`Turso` 分支 `turso_tx()`（`cmsdb.rs:373`）在中间语句失败时只返回 `Err`，**不显式发 ROLLBACK**，依赖服务端未 COMMIT 自动丢弃；且 `db.begin()` 实际是默认 `BEGIN`（注释写的是 `BEGIN IMMEDIATE`），锁获取时机与注释不符。当前部署 `.env` 未设 `TURSO_URL`，生产链路为本地 SQLite，不受影响；切远端前必须补兼容性矩阵与显式 ROLLBACK（建议归 R4 或独立 ADR）。
 - 事务内写审计会让审计写入失败阻断业务写入 —— 这是刻意的（可审计性优先），需在测试中覆盖。
 
 ## 验收（R2 / R4）
 
-- 注入式测试：在第 4 条 SQL 处人为失败 → `articles` / `article_category` / `attachment` 全部保持写前状态，接口返回非 2xx，且有错误记录。
-- 幂等测试：同一 `(kind,id)` 连续 upsert 两次 → 附件数与分类数不翻倍。
-- 4 个写入口各发一次请求 → `audit_log` 均产生带 `operationId` 的记录，字段口径一致。
-- `capture_baseline.py` 12 端点摘要对比 0 差异；`articles` 行数与内容 hash 不变。
+- **R2 范围**：注入式测试（在第 3/4 条 SQL 处人为失败）→ `articles` / `article_category` 保持写前状态，接口返回非 2xx；`remove` 的 4 条 DELETE 失败时主记录与三类关联全部完好；幂等测试；`capture_baseline.py` 12 端点摘要 0 差异；`articles` 行数与内容 hash 不变。
+- **R4 范围（本轮未做）**：4 个写入口各发一次请求 → `audit_log` 均产生带 `operationId` 的记录，字段口径一致；事务内写审计；写入口收敛。
+- 决策 2 的 `operationId` 与决策 5 的审计闭环均属 R4，R2 **不声称已完成**（§5.2-9 如实报告）。
+
+## R2 实施记录（2026-11-12）
+
+- 修改文件仅 `rust/server/src/zzty/store.rs`（+ 新增测试在同文件 `#[cfg(test)]`）。抽出 `build_upsert_sqls` / `build_remove_sqls` 两个纯函数，SQL 只保留一份；`run_writes(db, sqls, atomic)` 按开关选择 `CmsDb::exec_tx` 或逐条 `execute`。
+- `upsert` / `remove` 变为「读配置 → 构造 SQL → 一次事务提交」的薄编排；`field_def` 配置读留在事务外（它不是业务状态）。
+- `CONTENT_SERVICE=off`（大小写不敏感）走旧路径，不改表结构、不改 API，可无数据迁移回滚。
+- 详细测试命令、原始输出、风险与回滚见 `09_R2_REPORT.md`。
 
 ## 回滚
 
