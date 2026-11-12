@@ -1,0 +1,877 @@
+//! 统一内容模型存储层 —— Turso(libSQL) 单主，无 MySQL、无 Java。
+//!
+//! 设计（2026-11-09 17:45 用户定调，见 `SCHEMA_UNIFY_FEASIBILITY.md`）：
+//! 11 个业务域全部收敛到 5 张表，不再一域一表：
+//!
+//! ```text
+//! articles          内容主表：kind 决定类型，10 个跨域列承接筛选/搜索/排序
+//! category          分类（承接原 dictionary 的 7 套业务分类，scope=kind）
+//! article_category  内容↔分类，is_primary 保证每条内容恰好一个主分类
+//! article_relation  内容↔内容（relation=venue 承接 5 张 *_zzah 场地引用）
+//! attachment        内容附件（承接 MySQL file，legacy_table 保留 zzabImage 等原值）
+//! dictionary        系统码表（籍贯等，与 category 分工见 SCHEMA_UNIFY_FEASIBILITY 2.2）
+//! ```
+//!
+//! 核心规则（违反即退化成垃圾场）：
+//! **参与列表过滤/搜索/排序的字段必须是列，只在详情展示的才进 `ext_json`。**
+//!
+//! `kind` 与 `category` 正交：kind 是内容类型（决定 field_schema / 详情模板），
+//! category 是类型内的分类（决定列表页筛选项）。
+
+use crate::cmsdb::{CmsDb, DbErr, DbVal, Row, RowData};
+use sea_orm::Value as SqlValue;
+use serde_json::{json, Map, Value};
+use std::collections::HashMap;
+
+/// 业务域白名单（语义化 kind）。`kind` 只能来自这里，杜绝 SQL 注入。
+/// 旧编号 kind（zzaa..zzak / zzab_spec / *_zzah / file）已退役，不再接受。
+pub const KINDS: &[&str] = &[
+    "home_slot", "course", "study", "teambuilding", "buddy", "gear",
+    "event", "venue", "company", "construction", "tutorial", "asset",
+];
+
+/// 只 SELECT TEXT 列（含 0031 新增的跨域列），保证 Turso(Named) 与本地 SQLite(Sea)
+/// 两种 Row 都能安全读取。数值列在 `row_entity` 里单独走 `row_opt_i64` / `row_f64`。
+const SELECT_COLS: &[&str] = &[
+    "id", "kind", "title", "summary", "content", "status", "featured_image", "gallery",
+    "ext_json", "created_at", "updated_at", "author", "tags", "slug", "locale",
+    "price", "address", "lat", "lng", "start_at", "end_at", "contact", "channel",
+    "legacy_table", "legacy_id", "sort_order", "featured",
+];
+
+/// join 场景下的列前缀（`a.id, a.kind, ...`）。
+fn cols_prefixed() -> String {
+    SELECT_COLS
+        .iter()
+        .map(|c| format!("a.{c}"))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn placeholders(n: usize) -> String {
+    vec!["?"; n].join(", ")
+}
+
+/// `articles` 列名 → 语义字段名。接口对外只讲语义名，内部列名不外泄。
+fn out_key(col: &str) -> &str {
+    match col {
+        "featured_image" => "cover",
+        "id" => "_articleId",
+        "ext_json" => "ext",
+        other => other,
+    }
+}
+
+pub fn is_kind(kind: &str) -> bool {
+    KINDS.contains(&kind)
+}
+
+fn arg(s: &str) -> SqlValue {
+    s.to_string().into()
+}
+
+/// 读取单个 TEXT 列，兼容两种 Backend。字典模块也复用它。
+pub(crate) fn row_str(r: &Row, col: &str) -> String {
+    match &r.0 {
+        RowData::Named(cols) => cols
+            .iter()
+            .find(|(k, _)| k == col)
+            .map(|(_, v)| match v {
+                DbVal::Text(s) => s.clone(),
+                DbVal::Int(i) => i.to_string(),
+                DbVal::Real(f) => f.to_string(),
+                DbVal::Null => String::new(),
+                _ => String::new(),
+            })
+            .unwrap_or_default(),
+        RowData::Sea(_) => r
+            .try_get::<Option<String>>("", col)
+            .ok()
+            .flatten()
+            .unwrap_or_default(),
+    }
+}
+
+/// 读取可空整数列。`row_str` 对 INTEGER 列在 Sea 后端会读取失败并退化为空串，
+/// 所以 `id` / `state` / `count(*)` / `price` / `sort_order` 这类数值列必须走这里。
+pub(crate) fn row_opt_i64(r: &Row, col: &str) -> Option<i64> {
+    match &r.0 {
+        RowData::Named(cols) => cols.iter().find(|(k, _)| k == col).and_then(|(_, v)| match v {
+            DbVal::Int(i) => Some(*i),
+            DbVal::Real(f) => Some(*f as i64),
+            DbVal::Text(s) => s.trim().parse().ok(),
+            DbVal::Null => None,
+            _ => None,
+        }),
+        RowData::Sea(_) => r.try_get::<Option<i64>>("", col).ok().flatten(),
+    }
+}
+
+/// 读取可空浮点列（lat / lng）。
+pub(crate) fn row_f64(r: &Row, col: &str) -> Option<f64> {
+    match &r.0 {
+        RowData::Named(cols) => cols.iter().find(|(k, _)| k == col).and_then(|(_, v)| match v {
+            DbVal::Real(f) => Some(*f),
+            DbVal::Int(i) => Some(*i as f64),
+            DbVal::Text(s) => s.trim().parse().ok(),
+            DbVal::Null => None,
+            _ => None,
+        }),
+        RowData::Sea(_) => r.try_get::<f64>("", col).ok(),
+    }
+}
+
+/// 兼容旧调用点（`row_i64` 早前由本模块提供）。
+pub(crate) fn row_i64(r: &Row, col: &str) -> i64 {
+    row_opt_i64(r, col).unwrap_or(0)
+}
+
+/// 把 articles 一行展开成前端可直接消费的扁平 JSON。
+///
+/// 顺序：先铺 `ext_json`（不可查询的详情扩展字段），再用列值覆盖 —— **列是权威**，
+/// 但空值不覆盖，避免抹掉 ext_json 的兜底值。
+fn row_entity(r: &Row) -> Option<Value> {
+    let mut out = Map::new();
+
+    if let Ok(Value::Object(m)) = serde_json::from_str::<Value>(&row_str(r, "ext_json")) {
+        for (k, v) in m {
+            out.insert(k, v);
+        }
+    }
+
+    for c in SELECT_COLS {
+        match *c {
+            "ext_json" => {}
+            // 时间列统一按语义名输出（startAt/endAt）；各域原键名（startDate/
+            // startTime/endDate）若还在 ext_json 里会一并保留，便于旧页面过渡。
+            "start_at" => {
+                let v = row_str(r, "start_at");
+                if !v.is_empty() {
+                    out.insert("startAt".into(), Value::String(v));
+                }
+            }
+            "end_at" => {
+                let v = row_str(r, "end_at");
+                if !v.is_empty() {
+                    out.insert("endAt".into(), Value::String(v));
+                }
+            }
+            "id" => {
+                out.insert("_articleId".into(), Value::String(row_str(r, "id")));
+            }
+            "gallery" => {
+                let v = row_str(r, "gallery");
+                out.insert(
+                    "gallery".into(),
+                    serde_json::from_str::<Value>(&v).unwrap_or(Value::Array(vec![])),
+                );
+            }
+            // 封面为空时输出 null 而非空串，避免前端拿到 "" 去拼出坏 URL
+            "featured_image" => {
+                let v = row_str(r, "featured_image");
+                out.insert(
+                    "cover".into(),
+                    if v.is_empty() { Value::Null } else { Value::String(v) },
+                );
+            }
+            // price 存分（整数），对外输出元，保留两位避免浮点噪声
+            "price" => {
+                if let Some(cents) = row_opt_i64(r, "price") {
+                    let yuan = (cents as f64) / 100.0;
+                    out.insert("price".into(), json!((yuan * 100.0).round() / 100.0));
+                }
+            }
+            "lat" | "lng" => {
+                if let Some(f) = row_f64(r, *c) {
+                    out.insert((*c).to_string(), json!(f));
+                }
+            }
+            "legacy_id" => {
+                let v = row_str(r, "legacy_id");
+                if !v.is_empty() {
+                    out.insert("legacyId".into(), Value::String(v));
+                }
+            }
+            "legacy_table" => {
+                let v = row_str(r, "legacy_table");
+                if !v.is_empty() {
+                    out.insert("legacyTable".into(), Value::String(v));
+                }
+            }
+            "sort_order" => {
+                if let Some(n) = row_opt_i64(r, "sort_order") {
+                    out.insert("sortOrder".into(), json!(n));
+                }
+            }
+            "featured" => {
+                out.insert(
+                    "featured".into(),
+                    Value::Bool(row_opt_i64(r, "featured").unwrap_or(0) != 0),
+                );
+            }
+            _ => {
+                let v = row_str(r, c);
+                if !v.is_empty() {
+                    out.insert(out_key(c).to_string(), Value::String(v));
+                }
+            }
+        }
+    }
+
+    // 派生字段：`validCoord` 由 lat/lng 计算，不存库（元数据 store=derived）。
+    // 原来它靠导入脚本写进 ext_json，清洗后被剔除，必须在读取时补回来，
+    // 否则前端拿到 null 会把所有场地的「导航」按钮置灰。
+    //
+    // 判定沿用清洗脚本的口径：落在**中国境内经纬度框**内才算有效。
+    // 不能只校验全球范围 —— 源数据里的占位值 (2, 2) 技术上合法，落在赤道几内亚，
+    // 用它导航会把用户带到非洲。
+    if out.contains_key("lat") || out.contains_key("lng") {
+        let lat = out.get("lat").and_then(Value::as_f64);
+        let lng = out.get("lng").and_then(Value::as_f64);
+        let valid = match (lat, lng) {
+            (Some(a), Some(b)) => (3.0..=54.0).contains(&a) && (73.0..=136.0).contains(&b),
+            _ => false,
+        };
+        out.insert("validCoord".into(), Value::Bool(valid));
+    }
+    Some(Value::Object(out))
+}
+
+fn value_as_string(v: Option<&Value>) -> String {
+    match v {
+        Some(Value::String(s)) => s.clone(),
+        Some(Value::Number(n)) => n.to_string(),
+        // 布尔对外用 "1"/"0"：前端 `?featured=1` / `?enabled=1` 才能命中，
+        // 用 "true" 会让所有开关型过滤静默失效。
+        Some(Value::Bool(b)) => if *b { "1".to_string() } else { "0".to_string() },
+        Some(v) => v.to_string(),
+        None => String::new(),
+    }
+}
+
+/// 列表查询参数。所有可 SQL 化的条件都在这里，避免把过滤逻辑散在调用方。
+#[derive(Default)]
+pub struct ListQuery<'a> {
+    /// 内容类型，空=全部（场地页要 `venue|study|teambuilding` 三类一起出）
+    pub kinds: Vec<String>,
+    /// 分类 code（同一个 code 在不同 scope 下可重复，故配合 kinds 使用）
+    pub categories: Vec<String>,
+    /// 标题模糊搜索
+    pub keyword: Option<String>,
+    /// 频道归属精确匹配
+    pub channel: Option<String>,
+    /// 其余等值过滤（ext_json 内的字段，应用层比对）
+    pub filters: &'a [(String, String)],
+    pub limit: i64,
+}
+
+/// 统一列表：`kind IN` + 分类过滤 + 标题搜索 + 频道 + 状态。
+///
+/// status 语义与原实现一致：`?status=draft|published` 精确匹配，
+/// `?all=1` 回全部，都不传则只回 `published`。
+pub async fn list(db: &CmsDb, q: &ListQuery<'_>) -> Result<Vec<Value>, DbErr> {
+    let kinds = &q.kinds;
+    let mut sql = format!("SELECT {} FROM articles a WHERE 1 = 1", cols_prefixed());
+    let mut params: Vec<SqlValue> = Vec::new();
+
+    if !kinds.is_empty() {
+        sql.push_str(&format!(" AND a.kind IN ({})", placeholders(kinds.len())));
+        for k in kinds {
+            params.push(arg(k));
+        }
+    }
+
+    if !q.categories.is_empty() {
+        // 支持两种写法：`kcyylx:01`（精确到分类维度，推荐）和 `01`（任意维度）。
+        let (scoped, plain): (Vec<&String>, Vec<&String>) =
+            q.categories.iter().partition(|c| c.contains(':'));
+        let mut conds: Vec<String> = Vec::new();
+        if !scoped.is_empty() {
+            conds.push(format!(
+                "(c.scope || ':' || c.code) IN ({})",
+                placeholders(scoped.len())
+            ));
+        }
+        if !plain.is_empty() {
+            conds.push(format!("c.code IN ({})", placeholders(plain.len())));
+        }
+        sql.push_str(&format!(
+            " AND EXISTS (SELECT 1 FROM article_category ac JOIN category c ON c.id = ac.category_id \
+             WHERE ac.article_id = a.id AND ({}))",
+            conds.join(" OR ")
+        ));
+        for c in &scoped {
+            params.push(arg(c));
+        }
+        for c in &plain {
+            params.push(arg(c));
+        }
+    }
+
+    // 分类型字段的等值过滤（`?slotType=02` / `?sportType=01` / `?classType=03`）。
+    // 这些键已按元数据从 ext_json 移入 article_category，不能再按 JSON 匹配；
+    // 维度（scope）从 field_def.options_ref 取，避免在代码里写死 kcyylx/zzah_zzah14。
+    let mut cat_keys: Vec<(String, String)> = Vec::new();
+    for k in kinds {
+        for (key, scope) in crate::zzty::schema::category_fields(db, k).await {
+            if !cat_keys.iter().any(|(x, _)| *x == key) {
+                cat_keys.push((key, scope));
+            }
+        }
+    }
+    let mut cat_filters: Vec<String> = Vec::new();
+    for (k, v) in q.filters {
+        // `category` 已由上方 categories 统一处理（同时支持 `kcyylx:01` 与裸 code），
+        // 这里只翻译其余分类型字段（slotType / sportType / classType），避免重复过滤。
+        if k == "category" || k == "categories" {
+            continue;
+        }
+        if let Some((key, scope)) = cat_keys.iter().find(|(x, _)| x == k) {
+            let _ = key;
+            cat_filters.push(key.clone());
+            sql.push_str(
+                " AND EXISTS (SELECT 1 FROM article_category ac2 JOIN category c2 ON c2.id = ac2.category_id \
+                 WHERE ac2.article_id = a.id AND c2.scope = ? AND c2.code = ?)",
+            );
+            params.push(arg(scope));
+            params.push(arg(v));
+        }
+    }
+
+    if let Some(kw) = q.keyword.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        sql.push_str(" AND a.title LIKE ?");
+        params.push(arg(&format!("%{kw}%")));
+    }
+
+    if let Some(ch) = q.channel.as_deref().filter(|s| !s.is_empty()) {
+        sql.push_str(" AND a.channel = ?");
+        params.push(arg(ch));
+    }
+
+    let controls = [
+        "limit", "page", "pageSize", "offset", "all", "kw", "q", "category", "channel",
+        "kinds", "featured", "hot",
+    ];
+    // 热销位（原 zzab14）已提升为 `featured` 列，走 SQL 而不是应用层字符串比对。
+    // `featured` 与旧参数 `hot`（原 zzab14）指向同一列；两者都走 SQL，
+    // 不再落到应用层去比对不存在的键（此前 ?hot=1 恒返回空）。
+    if let Some(f) = q
+        .filters
+        .iter()
+        .find(|(k, _)| k == "featured" || k == "hot")
+        .map(|(_, v)| v)
+    {
+        if matches!(f.as_str(), "1" | "true" | "yes") {
+            sql.push_str(" AND a.featured <> 0");
+        } else {
+            sql.push_str(" AND (a.featured IS NULL OR a.featured = 0)");
+        }
+    }
+    let want_status = q
+        .filters
+        .iter()
+        .find(|(k, _)| k == "status")
+        .map(|(_, v)| v.clone());
+    // mod.rs 的 admin 列表接受 "1" | "true"，这里以前只认 "1" → all=true 失效。
+    let want_all = q
+        .filters
+        .iter()
+        .any(|(k, v)| k == "all" && matches!(v.as_str(), "1" | "true"));
+    match &want_status {
+        Some(s) if s == "draft" || s == "published" => {
+            sql.push_str(" AND a.status = ?");
+            params.push(arg(s));
+        }
+        _ => {
+            if !want_all {
+                sql.push_str(" AND a.status = 'published'");
+            }
+        }
+    }
+
+    sql.push_str(" ORDER BY a.sort_order ASC, a.updated_at DESC, a.id DESC");
+
+    // 还有应用层要过滤的条件时不能提前 LIMIT，否则会截掉本该命中的行。
+    let residual: Vec<&(String, String)> = q
+        .filters
+        .iter()
+        .filter(|(k, _)| !controls.contains(&k.as_str()) && k != "status" && !cat_filters.contains(k))
+        .collect();
+    if residual.is_empty() {
+        sql.push_str(" LIMIT ?");
+        params.push(q.limit.clamp(1, 500).into());
+    }
+
+    let rows = db.query_all(&sql, params).await?;
+    let mut out: Vec<Value> = rows
+        .iter()
+        .filter_map(row_entity)
+        .filter(|e| {
+            residual
+                .iter()
+                .all(|(k, v)| value_as_string(e.get(k.as_str())) == *v)
+        })
+        .collect();
+    out.truncate(q.limit.clamp(1, 500) as usize);
+    // 分类中文名不再存 ext_json（会与 category 表漂移），统一读时补。
+    attach_category_names(db, &mut out, kinds).await?;
+    Ok(out)
+}
+
+/// 给列表行补分类的 code / 中文名（主分类 + 次要分类）。
+///
+/// 写入侧把 `slotType / category / sportType / classType` 存进 `article_category`，
+/// 展示侧的 `categoryName / slotTypeName / …Name` 就只能在读时拼 —— 这样改一次分类名，
+/// 全站立刻一致，不会出现「JSON 快照还是旧名」的幽灵数据。
+///
+/// 早期这里只查 `is_primary = 1`，导致 `course.classType`（次要分类）在**列表**里
+/// 永远是 null —— 筛选 `?classType=02` 能命中，读回字段却是空，前端会以为没数据。
+/// 现在一次把该内容的分类全取回，按 scope 归位。
+///
+/// 字段名映射来自 `field_def.options_ref`，不在这儿写死 scope 与字段的对应关系。
+async fn attach_category_names(
+    db: &CmsDb,
+    rows: &mut [Value],
+    kinds: &[String],
+) -> Result<(), DbErr> {
+    if rows.is_empty() {
+        return Ok(());
+    }
+    let ids: Vec<String> = rows
+        .iter()
+        .map(|e| value_as_string(e.get("_articleId")))
+        .collect();
+    let sql = format!(
+        "SELECT ac.article_id, ac.is_primary, c.scope, c.code, c.name \
+         FROM article_category ac JOIN category c ON c.id = ac.category_id \
+         WHERE ac.article_id IN ({}) \
+         ORDER BY ac.is_primary DESC, ac.sort_order ASC, c.sort_order ASC",
+        placeholders(ids.len())
+    );
+    let params: Vec<SqlValue> = ids.iter().map(|i| arg(i)).collect();
+    let found = db.query_all(&sql, params).await?;
+    if found.is_empty() {
+        return Ok(());
+    }
+    // article_id → [(是否主分类, scope, code, name)]，主分类排在前面
+    let mut by_article: HashMap<String, Vec<(bool, String, String, String)>> = HashMap::new();
+    for r in &found {
+        by_article
+            .entry(row_str(r, "article_id"))
+            .or_default()
+            .push((
+                row_i64(r, "is_primary") != 0,
+                row_str(r, "scope"),
+                row_str(r, "code"),
+                row_str(r, "name"),
+            ));
+    }
+    // scope → 语义字段名（zzah_zzah14 → category，sytpsplx → slotType …）
+    let mut scope_key: HashMap<String, String> = HashMap::new();
+    for k in kinds {
+        for (key, scope) in crate::zzty::schema::category_fields(db, k).await {
+            scope_key.entry(scope).or_insert(key);
+        }
+    }
+    for e in rows.iter_mut() {
+        let aid = value_as_string(e.get("_articleId"));
+        let Some(cats) = by_article.get(&aid) else {
+            continue;
+        };
+        let Value::Object(m) = e else { continue };
+        for (primary, scope, code, name) in cats {
+            if *primary {
+                m.insert("categoryName".into(), Value::String(name.clone()));
+                m.insert("categoryCode".into(), Value::String(code.clone()));
+            }
+            if let Some(key) = scope_key.get(scope) {
+                // 除了 `{key}Name`（中文名）还要把 code 也吐出来。
+                // 只给中文名的话，前端拿到「轮播图」却拿不到 `01`，没法把值
+                // 回传给 `?slotType=01` 做二次筛选 / 分组。
+                // 主分类优先写，次要分类只补空缺。
+                if *primary || !m.contains_key(key) {
+                    m.insert(key.clone(), Value::String(code.clone()));
+                    m.insert(format!("{key}Name"), Value::String(name.clone()));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// 单条：按 `legacy_id` 或 `{kind}_{id}` 匹配，并挂上分类与关联。
+pub async fn one(db: &CmsDb, kind: &str, id: &str) -> Result<Option<Value>, DbErr> {
+    let sql = format!(
+        "SELECT {} FROM articles a WHERE a.kind = ? AND (a.legacy_id = ? OR a.id = ?) LIMIT 1",
+        cols_prefixed()
+    );
+    let rows = db
+        .query_all(
+            &sql,
+            vec![arg(kind), arg(id), arg(&format!("{kind}_{id}"))],
+        )
+        .await?;
+    let mut entity = match rows.first().and_then(row_entity) {
+        Some(e) => e,
+        None => return Ok(None),
+    };
+
+    let article_id = value_as_string(entity.get("_articleId"));
+    // 规格按用户决策存 `ext_json.relations.specs`（3 行、只详情整取、不筛选），
+    // 只有 article_relation 里确实有 spec 记录时才覆盖，否则保留 ext_json 快照。
+    let spec_rows = relations(db, &article_id, "spec").await?;
+    let specs = if spec_rows.is_empty() {
+        entity
+            .get("relations")
+            .and_then(|r| r.get("specs"))
+            .cloned()
+            .unwrap_or_else(|| Value::Array(vec![]))
+    } else {
+        Value::Array(spec_rows)
+    };
+    if let Value::Object(ref mut m) = entity {
+        let cats = categories_of(db, &article_id).await?;
+        let cat_fields = crate::zzty::schema::category_fields(db, kind).await;
+        // 主分类中文名回填到顶层，保持旧接口 `res.zzab.categoryName` 的读取方式可用；
+        // 次要分类同理（course 的 classTypeName），否则列表页只能看到主分类。
+        for c in &cats {
+            let name = c.get("name").and_then(Value::as_str).unwrap_or("");
+            let code = c.get("code").and_then(Value::as_str).unwrap_or("");
+            let scope = c.get("scope").and_then(Value::as_str).unwrap_or("");
+            let primary = c.get("isPrimary").and_then(Value::as_bool).unwrap_or(false);
+            if primary {
+                m.insert("categoryName".into(), Value::String(name.into()));
+                m.insert("categoryCode".into(), Value::String(code.into()));
+            }
+            for (key, sc) in &cat_fields {
+                if sc == scope {
+                    // 主分类覆盖写，保证 `{key}Name` 指向主分类而不是最后一个
+                    if primary || !m.contains_key(&format!("{key}Name")) {
+                        m.insert(key.clone(), Value::String(code.into()));
+                        m.insert(format!("{key}Name"), Value::String(name.into()));
+                    }
+                }
+            }
+        }
+        m.insert("categories".into(), Value::Array(cats));
+        m.insert(
+            "relations".into(),
+            json!({
+                "venues": relations(db, &article_id, "venue").await?,
+                "specs":  specs,
+            }),
+        );
+    }
+    Ok(Some(entity))
+}
+
+/// 某条内容挂了哪些分类（含 is_primary）。
+pub async fn categories_of(db: &CmsDb, article_id: &str) -> Result<Vec<Value>, DbErr> {
+    let sql = "SELECT c.id, c.scope, c.code, c.name, c.parent_id, c.icon, c.cover, \
+               c.sort_order, c.enabled, ac.is_primary \
+               FROM article_category ac JOIN category c ON c.id = ac.category_id \
+               WHERE ac.article_id = ? ORDER BY ac.is_primary DESC, ac.sort_order ASC, c.sort_order ASC";
+    let rows = db.query_all(sql, vec![arg(article_id)]).await?;
+    Ok(rows
+        .iter()
+        .map(|r| {
+            json!({
+                "id": row_str(r, "id"),
+                "scope": row_str(r, "scope"),
+                "code": row_str(r, "code"),
+                "name": row_str(r, "name"),
+                "parentId": row_str(r, "parent_id"),
+                "icon": row_str(r, "icon"),
+                "cover": row_str(r, "cover"),
+                "sortOrder": row_i64(r, "sort_order"),
+                "enabled": row_i64(r, "enabled") != 0,
+                "isPrimary": row_i64(r, "is_primary") != 0,
+            })
+        })
+        .collect())
+}
+
+/// 某条内容引用了哪些内容（`relation=venue` 即原 `zzahMapList`）。
+pub async fn relations(db: &CmsDb, from_id: &str, relation: &str) -> Result<Vec<Value>, DbErr> {
+    let sql = format!(
+        "SELECT {} FROM article_relation r JOIN articles a ON a.id = r.to_id \
+         WHERE r.from_id = ? AND r.relation = ? ORDER BY r.sort_order ASC, a.sort_order ASC, a.id ASC",
+        cols_prefixed()
+    );
+    let rows = db.query_all(&sql, vec![arg(from_id), arg(relation)]).await?;
+    Ok(rows.iter().filter_map(row_entity).collect())
+}
+
+/// 某条内容的附件，`legacy_table` 保留 `zzabImage` / `zzabVideo` / `zzah` 等原值。
+pub async fn attachments(
+    db: &CmsDb,
+    owner_id: &str,
+    legacy_table: Option<&str>,
+) -> Result<Vec<Value>, DbErr> {
+    let (sql, params) = match legacy_table.filter(|s| !s.is_empty()) {
+        Some(t) => (
+            "SELECT id, owner_id, legacy_table, kind, url, name, sort_order FROM attachment \
+             WHERE owner_id = ? AND legacy_table = ? ORDER BY sort_order ASC, id ASC",
+            vec![arg(owner_id), arg(t)],
+        ),
+        None => (
+            "SELECT id, owner_id, legacy_table, kind, url, name, sort_order FROM attachment \
+             WHERE owner_id = ? ORDER BY sort_order ASC, id ASC",
+            vec![arg(owner_id)],
+        ),
+    };
+    let rows = db.query_all(sql, params).await?;
+    Ok(rows
+        .iter()
+        .map(|r| {
+            json!({
+                "id": row_str(r, "id"),
+                "ownerId": row_str(r, "owner_id"),
+                "legacyTable": row_str(r, "legacy_table"),
+                "kind": row_str(r, "kind"),
+                "url": row_str(r, "url"),
+                "name": row_str(r, "name"),
+                "sortOrder": row_i64(r, "sort_order"),
+            })
+        })
+        .collect())
+}
+
+/// 分类清单：`scope` 即 kind；`all=true` 时连停用的也返回（管理端）。
+pub async fn categories(db: &CmsDb, scope: &str, all: bool) -> Result<Vec<Value>, DbErr> {
+    let sql = if all {
+        "SELECT id, scope, code, name, parent_id, icon, cover, sort_order, enabled, legacy_catalog \
+         FROM category WHERE scope = ? ORDER BY sort_order ASC, code ASC"
+    } else {
+        "SELECT id, scope, code, name, parent_id, icon, cover, sort_order, enabled, legacy_catalog \
+         FROM category WHERE scope = ? AND enabled = 1 ORDER BY sort_order ASC, code ASC"
+    };
+    let rows = db.query_all(sql, vec![arg(scope)]).await?;
+    Ok(rows
+        .iter()
+        .map(|r| {
+            json!({
+                "id": row_str(r, "id"),
+                "scope": row_str(r, "scope"),
+                "code": row_str(r, "code"),
+                "name": row_str(r, "name"),
+                "parentId": row_str(r, "parent_id"),
+                "icon": row_str(r, "icon"),
+                "cover": row_str(r, "cover"),
+                "sortOrder": row_i64(r, "sort_order"),
+                "enabled": row_i64(r, "enabled") != 0,
+                "legacyCatalog": row_str(r, "legacy_catalog"),
+            })
+        })
+        .collect())
+}
+
+/// price 输入既可能是"元"（数字/字符串），也可能已经是分。统一按元转分。
+fn price_to_cents(v: Option<&Value>) -> Option<i64> {
+    match v {
+        Some(Value::Number(n)) => n.as_f64().map(|f| (f * 100.0).round() as i64),
+        Some(Value::String(s)) => s.trim().parse::<f64>().ok().map(|f| (f * 100.0).round() as i64),
+        _ => None,
+    }
+}
+
+/// 写入 / 更新：语义列投影到 articles（可查询），ext_json 只存元数据声明的专属字段。
+///
+/// `plan` 由 [`crate::zzty::schema::plan_write`] 生成：它按 `field_def` 过滤掉
+/// 未知键与派生字段，并校验必填。**不再把整个请求体灌进 ext_json** ——
+/// 那是此前 title/cover/price 等列字段在 JSON 里重复存一份的根源。
+///
+/// 主分类走 `data.category`（分类 code），写 `article_category` 并置 `is_primary=1`；
+/// 其余分类走 `data.categories`（code 数组），置 `is_primary=0`。
+pub async fn upsert(
+    db: &CmsDb,
+    kind: &str,
+    id: &str,
+    data: &Value,
+    plan: &crate::zzty::schema::WritePlan,
+) -> Result<u64, DbErr> {
+    let article_id = format!("{kind}_{id}");
+    let get = |k: &str| value_as_string(data.get(k));
+    let now = chrono::Utc::now().to_rfc3339();
+    let gallery = data
+        .get("gallery")
+        .map(|v| v.to_string())
+        .unwrap_or_else(|| "[]".into());
+    let status = {
+        let s = get("status");
+        if s.is_empty() { "published".to_string() } else { s }
+    };
+    let sort_order = row_opt_from(data, "sortOrder")
+        .or_else(|| row_opt_from(data, "sort_order"))
+        .unwrap_or(0);
+    let featured = data
+        .get("featured")
+        .and_then(|v| v.as_bool())
+        .or_else(|| data.get("hot").and_then(|v| v.as_bool()))
+        .unwrap_or(false) as i64;
+
+    let lat = data.get("lat").and_then(|v| v.as_f64());
+    let lng = data.get("lng").and_then(|v| v.as_f64());
+    let price = price_to_cents(data.get("price"));
+    // 各域原始键名不一：event 用 startDate/endDate，buddy 用 startTime，
+    // 统一落到 start_at/end_at 列供排序与过期判断，ext_json 保留原键不动。
+    let start_at = first_nonempty(data, &["startAt", "startTime", "startDate"]);
+    let end_at = first_nonempty(data, &["endAt", "endDate"]);
+
+    let sql = "INSERT INTO articles
+        (id, tenant_id, title, summary, content, status, featured_image, gallery,
+         kind, ext_json, sort_order, featured, price, address, lat, lng,
+         start_at, end_at, contact, channel, legacy_table, legacy_id,
+         created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+          title = excluded.title, summary = excluded.summary, content = excluded.content,
+          status = excluded.status, featured_image = excluded.featured_image,
+          gallery = excluded.gallery, ext_json = excluded.ext_json,
+          sort_order = excluded.sort_order, featured = excluded.featured,
+          price = excluded.price, address = excluded.address,
+          lat = excluded.lat, lng = excluded.lng,
+          start_at = excluded.start_at, end_at = excluded.end_at,
+          contact = excluded.contact, channel = excluded.channel,
+          legacy_table = excluded.legacy_table, legacy_id = excluded.legacy_id,
+          updated_at = excluded.updated_at";
+
+    let affected = db
+        .execute(
+            sql,
+            vec![
+                arg(&article_id),
+                arg("t_demo"),
+                arg(&get("title")),
+                arg(&get("summary")),
+                arg(&get("content")),
+                arg(&status),
+                arg(&get("cover")),
+                arg(&gallery),
+                arg(kind),
+                arg(&Value::Object(plan.ext.clone()).to_string()),
+                sort_order.into(),
+                featured.into(),
+                SqlValue::BigInt(price),
+                arg(&get("address")),
+                SqlValue::Double(lat),
+                SqlValue::Double(lng),
+                arg(&start_at),
+                arg(&end_at),
+                arg(&first_nonempty(data, &["contact", "phone"])),
+                arg(&get("channel")),
+                arg(&get("legacyTable")),
+                {
+                    let l = get("legacyId");
+                    arg(&if l.is_empty() { id.to_string() } else { l })
+                },
+                now.clone().into(),
+                now.into(),
+            ],
+        )
+        .await?;
+
+    // 分类：按 field_def 声明逐个字段落库，维度（scope）来自 options_ref。
+    // 此前这里用 `scope = kind` 匹配，而 category 表的 scope 是分类维度
+    // （kcyylx / zzah_zzah14 / sytpsplx…），导致 upsert 写的分类永远关联不上。
+    db.execute(
+        "DELETE FROM article_category WHERE article_id = ?",
+        vec![arg(&article_id)],
+    )
+    .await?;
+
+    let cat_fields = crate::zzty::schema::category_fields(db, kind).await;
+    let mut order: i32 = 0;
+    for (key, scope) in &cat_fields {
+        let code = get(key);
+        if code.is_empty() {
+            continue;
+        }
+        db.execute(
+            "INSERT OR IGNORE INTO article_category (article_id, category_id, is_primary, sort_order) \
+             SELECT ?, id, ?, ? FROM category WHERE scope = ? AND code = ?",
+            vec![
+                arg(&article_id),
+                SqlValue::Int(Some(if order == 0 { 1 } else { 0 })),
+                SqlValue::Int(Some(order as i32)),
+                arg(scope),
+                arg(&code),
+            ],
+        )
+        .await?;
+        order += 1;
+    }
+    // `categories` 数组补充分类（不参与主分类竞争）
+    if let Some(Value::Array(arr)) = data.get("categories") {
+        let scope = cat_fields
+            .iter()
+            .find(|(k, _)| k == "category")
+            .map(|(_, s)| s.clone())
+            .or_else(|| cat_fields.first().map(|(_, s)| s.clone()));
+        if let Some(scope) = scope {
+            for v in arr {
+                let code = value_as_string(Some(v));
+                if code.is_empty() {
+                    continue;
+                }
+                db.execute(
+                    "INSERT OR IGNORE INTO article_category (article_id, category_id, is_primary, sort_order) \
+                     SELECT ?, id, 0, ? FROM category WHERE scope = ? AND code = ?",
+                    vec![
+                        arg(&article_id),
+                        SqlValue::Int(Some(order as i32)),
+                        arg(&scope),
+                        arg(&code),
+                    ],
+                )
+                .await?;
+                order += 1;
+            }
+        }
+    }
+
+    Ok(affected)
+}
+
+fn row_opt_from(data: &Value, key: &str) -> Option<i64> {
+    match data.get(key) {
+        Some(Value::Number(n)) => n.as_i64(),
+        Some(Value::String(s)) => s.trim().parse().ok(),
+        _ => None,
+    }
+}
+
+/// 按优先级取第一个非空字符串值（各业务域时间字段命名不一致）。
+fn first_nonempty(data: &Value, keys: &[&str]) -> String {
+    for k in keys {
+        let v = value_as_string(data.get(*k));
+        if !v.is_empty() {
+            return v;
+        }
+    }
+    String::new()
+}
+
+pub async fn remove(db: &CmsDb, kind: &str, id: &str) -> Result<u64, DbErr> {
+    let article_id = format!("{kind}_{id}");
+    db.execute(
+        "DELETE FROM article_category WHERE article_id = ?",
+        vec![arg(&article_id)],
+    )
+    .await?;
+    db.execute(
+        "DELETE FROM article_relation WHERE from_id = ? OR to_id = ?",
+        vec![arg(&article_id), arg(&article_id)],
+    )
+    .await?;
+    db.execute(
+        "DELETE FROM attachment WHERE owner_id = ?",
+        vec![arg(&article_id)],
+    )
+    .await?;
+    db.execute(
+        "DELETE FROM articles WHERE kind = ? AND (id = ? OR legacy_id = ?)",
+        vec![arg(kind), arg(&article_id), arg(id)],
+    )
+    .await
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="aether">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 图标与引擎画廊同源（web/public/）：favicon.png 为图标部分，
+         apple-touch-icon.png 供 iOS 添加到主屏。构建时 vite 按 base 重写为
+         /t/web/favicon.png；缺了它浏览器会去请求根路径 /favicon.ico，
+         在反代/同源托管下必然 404。 -->
+    <link rel="icon" type="image/png" href="/web/favicon.png" />
+    <link rel="apple-touch-icon" href="/web/apple-touch-icon.png" />
+    <!-- title / description 是**后台不可用时的最后兜底**：正常运行时由
+         src/App.tsx 用后台「站点名称 / 站点标语」覆盖，同源伺服时后端还会
+         在直出 HTML 里覆盖一次（agent_layer::build_site_head）。
+         这里必须与当前站点品牌保持一致，否则后端一挂就露出上一个品牌名。 -->
+    <title>左步村 · 孙中山祖居地，六百年岭南古村</title>
+    <meta
+      name="description"
+      content="左步村在中山市南朗街道，明永乐年间开村，至今六百余年。孙中山祖居地，阮玲玉、方成、欧初的祖籍都在这里。三座大宗祠、六百亩连片稻田、一间建在稻田中央的玻璃书屋，全域免费开放。"
+    />
+    <!--
+      字体：全部走系统本地字体栈（PingFang SC / Microsoft YaHei / Songti SC / SimSun）。
+      原先引 Google Fonts，国内网络下会卡住 load 事件、整页白屏（实测 30s 超时），
+      故移除全部外部字体请求；字号字重统一由 index.css 的 --font-* 变量控制。
+    -->
+    <!--
+      模板跳转（后台激活了非 web 模板时自动切走）统一由 src/App.tsx 的
+      单个 effect 实现。此处原先另有一份内联脚本，用绝对地址
+      http://127.0.0.1:8088/... 读模板清单 —— 生产域名下既跨域又指向服务器
+      本机回环，必然失败且被静默吞掉，已移除。
+    -->
+    <script type="module" crossorigin src="/web/assets/index-CYnGa4u1.js"></script>
+    <link rel="stylesheet" crossorigin href="/web/assets/index-CKmy89Kc.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
