@@ -1,19 +1,7 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/map/map",
-    "pages/service/index",
-    "pages/map/instruction/instruction",
-    "pages/index/marker/markerlist",
-    "pages/index/router/router",
-    "pages/index/routerdetail/routerdetail",
-    "pages/article/article",
-    "pages/article/artdetail",
-    "pages/res",
-    "pages/reservation/reservation",
-    "pages/reservation/rvadd",
     "pages/my/my",
-    "pages/category/article",
     "pages/course/index",
     "pages/course/detail",
     "pages/site/index",
@@ -29,8 +17,6 @@
     "pages/train/index",
     "pages/card/index",
     "pages/site/list",
-    "pages/partner/activity",
-    "pages/company/index",
     "pages/company/detail",
     "pages/site/info",
     "pages/channels/index",
@@ -62,8 +48,8 @@
       },
       {
         "pagePath": "pages/card/index",
-        "iconPath": "images/home/4-1.png",
-        "selectedIconPath": "images/home/4-2.png",
+        "iconPath": "/images/home/4-1.png",
+        "selectedIconPath": "/images/home/4-2.png",
         "text": "停车券"
       }
     ]
@@ -76,11 +62,5 @@
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents",
-  "plugins": {
-    "routePlan": {
-      "version": "1.0.18",
-      "provider": "wx50b5593e81dd937a"
-    }
-  }
+  "lazyCodeLoading": "requiredComponents"
 }

@@ -9,8 +9,8 @@
   <view class="info-card" >
     <view class="title-row">
       <view class="title-left">
-        <view class="title-text">{{zzaf.zzaf06 || ''}}</view>
-        <view class="title-tag">联系方式：{{zzaf.zzaf02 || ''}}</view>
+        <view class="title-text">{{gear.title || ''}}</view>
+        <view class="title-tag">联系方式：{{gear.contact || ''}}</view>
       </view>
       <view class="action-btns">
         <!-- <view class="action-btn" bindtap="goNav">
@@ -23,7 +23,7 @@
         </view>
       </view>
     </view>
-    <view class="title-address">{{zzaf.zzaf03 || ''}}</view>
+    <view class="title-address">{{gear.summary || ''}}</view>
   </view>
 
 <view id="tabCardWrap" class="tab-card">
@@ -37,8 +37,7 @@
     </view>
     <view class="tab-bd">
       <view class="tab-content" hidden="{{tabIdx!=0}}">
-        <!-- <rich-text nodes="{{zzaf04Data}}"></rich-text> -->
-        <template is="wxParse" data="{{wxParseData:zzaf04Data.nodes}}" />
+        <template is="wxParse" data="{{wxParseData:contentData.nodes}}" />
       </view>
     </view>
   </view>

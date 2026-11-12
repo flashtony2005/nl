@@ -1,4 +1,3 @@
-import { zzaaListApi, filethumb512path, filepath, getFileList } from '../../../api/api';
 Component({
   properties: {
     videoList: {
@@ -36,7 +35,8 @@ Component({
       const movies = [];
       if (iList && iList.length > 0) {
         iList.forEach(item => {
-          movies.push(filepath(item.file));
+          // v2 附件 DTO 的字段是 url（旧接口叫 file），页面已经拼成绝对地址
+          movies.push(item.url || '');
         });
       }
       this.setData({

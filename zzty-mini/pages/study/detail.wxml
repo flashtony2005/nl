@@ -9,8 +9,8 @@
   <view class="info-card">
     <view class="title-row">
       <view class="title-left">
-        <view class="title-text">{{zzac.zzac03 || ''}}</view>
-        <view class="title-tag" wx:if="{{zzac && zzac.zzac02}}"><dictionary-text dictionary="xmfl" id-field="code" text-field="name" value="{{zzac && zzac.zzac02 || ''}}" /></view>
+        <view class="title-text">{{study.title || ''}}</view>
+        <view class="title-tag" wx:if="{{study.categoryName}}">{{study.categoryName}}</view>
       </view>
       <view class="action-btns">
         <view class="action-btn" bindtap="goNav">
@@ -23,18 +23,18 @@
         </view>
       </view>
     </view>
-    <view class="title-address" style="padding-top:10rpx;">地址：{{zzac.zzac06 || ''}}</view>
+    <view class="title-address" style="padding-top:10rpx;">地址：{{study.address || ''}}</view>
   </view>
   <!-- 信息卡片 -->
   <view class="a-info-card">
     <view class="a-card-hd">活动明细</view>
     <view class="a-info-row">
       <text class="a-lab">适合人群</text>
-      <text class="a-val">{{zzac.zzac07 || ''}}</text>
+      <text class="a-val">{{study.audience || ''}}</text>
     </view>
     <view class="a-info-row">
       <text class="a-lab">价格</text>
-      <text class="a-price">￥{{zzac.zzac08 || ''}}</text>
+      <text class="a-price">￥{{study.price || ''}}</text>
     </view>
   </view>
   <!-- 标签栏 -->
@@ -54,16 +54,13 @@
     </view> -->
     <view class="tab-bd">
       <view class="tab-content" hidden="{{tabIdx!=0}}">
-        <!-- <rich-text nodes="{{zzac09Data}}"></rich-text> -->
-        <template is="wxParse" data="{{wxParseData:zzac09Data.nodes}}" />
+        <template is="wxParse" data="{{wxParseData:itineraryData.nodes}}" />
       </view>
       <view class="tab-content" hidden="{{tabIdx!=1}}">
-        <!-- <rich-text nodes="{{zzac10Data}}"></rich-text> -->
-        <template is="wxParse" data="{{wxParseData:zzac10Data.nodes}}" />
+        <template is="wxParse" data="{{wxParseData:highlightsData.nodes}}" />
       </view>
       <view class="tab-content" hidden="{{tabIdx!=2}}">
-        <!-- <rich-text nodes="{{zzac11Data}}"></rich-text> -->
-        <template is="wxParse" data="{{wxParseData:zzac11Data.nodes}}" />
+        <template is="wxParse" data="{{wxParseData:safetyData.nodes}}" />
       </view>
     </view>
   </view>

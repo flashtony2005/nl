@@ -1,121 +1,109 @@
 // pages/my/my.js
-const pageHelper = require('../../utils/page_helper.js');
+const session = require('../../utils/session');
+const { list, homeSlotsByType, refId } = require('../../api/api');
 
 Page({
-  /**
-   * 页面的初始数据
-   */
   data: {
     avatarUrl: '../../images/tabbar/my_cur.png',
-    avatarname: '',
+    user: null,
+    logging: false,
+    companyId: '', // 「关于我们」跳企业简介用，避免写死 id=1
+  },
+
+  onLoad() {
+    // 企业简介只有一条，取它的真实 id；取不到就不跳（而不是跳到 404）
+    list('company', { limit: 1 })
+      .then(rows => {
+        const first = (rows || [])[0];
+        if (first) this.setData({ companyId: refId(first) });
+      })
+      .catch(() => {});
+  },
+
+  onShow() {
+    const cached = session.getUser();
+    if (cached) this.applyUser(cached);
+    // 有令牌时静默校验一次：过期/被停用会自动清掉本地登录态
+    session.refreshUser().then(user => {
+      if (user) this.applyUser(user);
+      else if (!session.getToken()) this.applyUser(null);
+    });
+  },
+
+  applyUser(user) {
+    this.setData({
+      user: user || null,
+      avatarUrl: (user && user.avatar) || '../../images/tabbar/my_cur.png',
+    });
   },
 
   /**
-   * 生命周期函数--监听页面加载
+   * 微信登录。
+   *
+   * 旧实现：客户端直接请求 api.weixin.qq.com/sns/jscode2session，
+   * 并把 AppSecret 硬编码在这个文件里 —— 代码包可被下载反编译，等于公开凭据。
+   * 现在只把 wx.login 的一次性 code 交给自己的后端，密钥留在服务端。
    */
-  onLoad(options) {},
+  land() {
+    if (this.data.logging) return;
+    if (this.data.user) return; // 已登录不重复走流程
+    this.setData({ logging: true });
+    session
+      .ensureLogin()
+      .then(user => {
+        this.applyUser(user);
+        wx.showToast({ title: '登录成功', icon: 'success' });
+      })
+      .catch(err => {
+        wx.showToast({ title: (err && err.message) || '登录失败', icon: 'none' });
+      })
+      .then(() => this.setData({ logging: false }));
+  },
 
-  /**
-   * 生命周期函数--监听页面初次渲染完成
-   */
-  onReady() {},
+  /** tabBar 页面只能用 switchTab */
+  goTab(e) {
+    const url = e.currentTarget.dataset.url;
+    if (!url) return;
+    wx.switchTab({ url });
+  },
 
-  /**
-   * 生命周期函数--监听页面显示
-   */
-  onShow() {},
+  goPage(e) {
+    const url = e.currentTarget.dataset.url;
+    if (!url) return;
+    wx.navigateTo({ url });
+  },
 
-  /**
-   * 生命周期函数--监听页面隐藏
-   */
-  onHide() {},
+  goCompany() {
+    if (!this.data.companyId) {
+      wx.showToast({ title: '企业信息暂未配置', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({ url: `/pages/company/detail?id=${this.data.companyId}` });
+  },
 
-  /**
-   * 生命周期函数--监听页面卸载
-   */
-  onUnload() {},
-
-  /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
-  onPullDownRefresh() {},
-
-  /**
-   * 页面上拉触底事件的处理函数
-   */
-  onReachBottom() {},
-
-  /**
-   * 用户点击右上角分享
-   */
-  onShareAppMessage() {},
-
-  land: function (e) {
-    console.log(e);
-
-    wx.login({
-      success: res => {
-        // ------ 获取凭证 ------
-        var code = res.code;
-        //  console.log(code)
-        if (code) {
-          // console.log('获取用户登录凭证：' + code);
-          // ------ 发送凭证 ------
-          wx.request({
-            url:
-              'https://api.weixin.qq.com/sns/jscode2session?appid=wxb0697333f9553ba9&secret=3242e4a9373a05ef96c4a6678b617bdb&js_code=' +
-              code +
-              '&grant_type=authorization_code',
-            data: {},
-            method: 'POST',
-            header: {
-              'content-type': 'application/json',
-            },
-            success: function (res) {
-              console.log(res);
-
-              if (res.statusCode == 200) {
-                console.log('获取到的openid为：' + res.data.openid);
-                // that.globalData.openid = res.data
-                wx.setStorageSync('openid', res.data.openid);
-                // console.log(res.data)
-              } else {
-                console.log(res.errMsg);
-              }
-            },
-          });
-        } else {
-          console.log('获取用户登录失败：' + res.errMsg);
+  /** 预约咨询电话：首页展示位 slotType=10 的跳转链接里存的就是号码 */
+  callPhone() {
+    homeSlotsByType('10')
+      .then(rows => {
+        const phone = ((rows || [])[0] || {}).link;
+        if (!phone) {
+          wx.showToast({ title: '暂未配置咨询电话', icon: 'none' });
+          return;
         }
-      },
-    });
+        wx.makePhoneCall({ phoneNumber: phone });
+      })
+      .catch(() => wx.showToast({ title: '获取电话失败', icon: 'none' }));
   },
-  url: function (e) {
-    console.log(e);
-    pageHelper.url(e, this);
-  },
-  gotolink: function (e) {
-    console.log(e);
-    let url = e.currentTarget.dataset.url;
-    console.log(url);
-    wx.navigateToMiniProgram({
-      shortLink: url,
-      success(res) {
-        console.log(res);
-        console.log('ok');
-      },
-    });
-  },
-  gotolink2: function (e) {
-    console.log(e);
-    let url = e.currentTarget.dataset.url;
-    console.log(url);
-    wx.navigateToMiniProgram({
-      appId: 'wxe5f52902cf4de896',
-      path: url,
-      success(res) {
-        console.log(res);
-        console.log('ok');
+
+  logout() {
+    wx.showModal({
+      title: '退出登录',
+      content: '退出后需要重新授权才能查看预约记录',
+      success: res => {
+        if (!res.confirm) return;
+        session.clear();
+        this.applyUser(null);
+        wx.showToast({ title: '已退出', icon: 'success' });
       },
     });
   },

@@ -9,8 +9,8 @@
   <view class="info-card">
     <view class="title-row">
       <view class="title-left">
-        <view class="title-text">{{zzai.zzai02 || ''}}</view>
-        <view class="title-address" style="padding-top:10rpx;">地址：{{zzai.zzai05 || ''}}</view>
+        <view class="title-text">{{company.title || ''}}</view>
+        <view class="title-address" style="padding-top:10rpx;">地址：{{company.address || ''}}</view>
       </view>
       <view class="action-btns">
         <view class="action-btn" bindtap="goNav">
@@ -20,7 +20,7 @@
       </view>
     </view>
     <view class="site-desc" style="padding-top:10rpx;">
-        <template is="wxParse" data="{{wxParseData:zzai06Data.nodes}}" />
+        <template is="wxParse" data="{{wxParseData:sloganData.nodes}}" />
       </view>
   </view>
   <!-- 标签栏 -->
@@ -40,23 +40,20 @@
     </view> -->
     <view class="tab-bd">
       <view class="tab-content" hidden="{{tabIdx!=0}}">
-       <!--  <rich-text nodes="{{zzai07Data}}"></rich-text> -->
         <block wx:if="{{parsedTab[0]}}">
-         <template is="wxParse" data="{{wxParseData:zzai07Data.nodes}}" />
+         <template is="wxParse" data="{{wxParseData:contentData.nodes}}" />
         </block>
         <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">内容加载中...</view>
       </view>
       <view class="tab-content" hidden="{{tabIdx!=1}}">
-       <!--  <rich-text nodes="{{zzai08Data}}"></rich-text> -->
         <block wx:if="{{parsedTab[1]}}">
-          <template is="wxParse" data="{{wxParseData:zzai08Data.nodes}}" />
+          <template is="wxParse" data="{{wxParseData:facultyData.nodes}}" />
         </block>
         <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">内容加载中...</view>
       </view>
       <view class="tab-content" hidden="{{tabIdx!=2}}">
-       <!--  <rich-text nodes="{{zzai09Data}}"></rich-text> -->
         <block wx:if="{{parsedTab[2]}}">
-          <template is="wxParse" data="{{wxParseData:zzai09Data.nodes}}" />
+          <template is="wxParse" data="{{wxParseData:honorsData.nodes}}" />
         </block>
         <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">内容加载中...</view>
       </view>

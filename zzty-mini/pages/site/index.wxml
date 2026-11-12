@@ -5,12 +5,12 @@
       class="search-input"
       placeholder="请输入场地名称"
       bindinput="onSearchInput"
-      value="{{zzah02}}"
+      value="{{kw}}"
     />
 
     <!-- 清除按钮：有值才显示 -->
     <view
-      wx:if="{{zzah02 && zzah02.length > 0}}"
+      wx:if="{{kw && kw.length > 0}}"
       class="clear-icon"
       bindtap="clearSearch"
     >
@@ -24,18 +24,18 @@
   </view> 
   <!-- 场地列表 -->
   <view class="site-list" wx:if="{{list && list.length>0}}">
-    <view class="site-card" wx:for="{{list}}" wx:key="id" bindtap="goSiteDetail" data-id="{{item.zzah01}}">
+    <view class="site-card" wx:for="{{list}}" wx:key="_articleId" bindtap="goSiteDetail" data-id="{{item.refId}}">
       <!-- 场地图片 -->
       <image class="site-img" src="{{item.coverImg}}" mode="aspectFill"></image>
       <!-- 场地信息 -->
       <view class="site-info">
-        <view class="site-title ellipsis-2">{{item.zzah02 || ''}}</view>
+        <view class="site-title ellipsis-2">{{item.title || ''}}</view>
         <!-- 标签行 -->
-        <view class="info-row tag-row" style="border:0;margin:0;padding:0;" wx:if="{{item.zzah14}}">
-          <view class="tag-item"><dictionary-text dictionary="zzah_zzah14" id-field="code" text-field="name" value="{{item.zzah14 || ''}}" /></view> 
+        <view class="info-row tag-row" style="border:0;margin:0;padding:0;" wx:if="{{item.categoryName}}">
+          <view class="tag-item">{{item.categoryName}}</view> 
         </view>
         <view class="info-row address-row">
-          <text>地址：{{item.zzah05 || ''}}</text>
+          <text>地址：{{item.address || ''}}</text>
         </view>
       </view>
     </view>

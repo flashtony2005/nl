@@ -1,7 +1,6 @@
 // 全局缓存（和 React 的 DictionaryCache 一致）
 const dictCache = {};
-const { baseURL, exUrl, download, thumb, thumb512 } = require('../../../config/config');
-import { getDict, zzagListApi, filethumbpath } from '../../../api/api';
+import { dictList } from '../../../api/api';
 
 Component({
   properties: {
@@ -57,36 +56,18 @@ Component({
   },
 
   methods: {
-    getRequestUrl() {
-      const { url, dictionary } = this.properties;
-      if (url) return url;
-      if (!dictionary) return '';
-      const baseUrl = baseURL + exUrl + '/getDict';
-      return `${baseUrl}/${dictionary}?all=true`;
-    },
-
     async loadDictData() {
-      const requestUrl = this.getRequestUrl();
-      if (!requestUrl) return;
-
-      const { cache, digitalId, idField } = this.properties;
+      const { dictionary, cache, digitalId, idField } = this.properties;
+      if (!dictionary) return;
 
       try {
         let data;
-        if (cache && dictCache[requestUrl]) {
-          data = dictCache[requestUrl];
+        if (cache && dictCache[dictionary]) {
+          data = dictCache[dictionary];
         } else {
-          data = await new Promise((resolve, reject) => {
-            wx.request({
-              url: requestUrl,
-              method: 'GET',
-              success: res => {
-                resolve(res.data);
-              },
-              fail: reject,
-            });
-          });
-          if (cache) dictCache[requestUrl] = data;
+          // v2: GET /zb/api/v2/dict/{catalog}，返回 [{code, name, ...}]
+          data = await dictList(dictionary);
+          if (cache) dictCache[dictionary] = data;
         }
 
         data = data || [];

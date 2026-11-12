@@ -1,98 +1,117 @@
-import { zzaaListApi, zzaeListApi, filethumbpath } from '../../api/api';
-import { bd09ToGCJ02 } from '../../utils/util';
-const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
+import { categoriesOf, buddies, homeSlotsByType, filethumbpath, refId } from '../../api/api';
+import { plainText } from '../../utils/dto';
+const { baseURL } = require('../../config/config');
+
 Page({
   data: {
-    tabIndex: 0, // 默认选中「网球」
-    tabCode: '01',
-    tabList: [
-      { code: '01', text: '网球' },
-      { code: '02', text: '匹克球' },
-      { code: '03', text: '体能训练' },
-      { code: '99', text: '其他' },
-    ],
-    select_line: baseURL + 'content/images/line.png',
-    zzae03: '',
+    tabIndex: 0,
+    tabCode: '',
+    tabList: [],
+    kw: '',
     phone: '',
     list: [],
-  },
-  onLoad() {
-    this.getList();
-    this.getZzaaList('10');
-  },
-  getList() {
-    zzaeListApi(0, this.data.tabCode, this.data.zzae03).then(res => {
-      if (res) {
-        console.log(res);
-        if (res && res.length > 0) {
-          for (let i = 0; i < res.length; i++) {
-            const realPath = (res[i].zzae12 || '').replace(/\\/g, '/');
-            res[i].coverImg = filethumbpath(realPath);
-          }
-        }
-        this.setData({ list: res });
-      }
-    });
-  },
-  getZzaaList(zzaa03) {
-    zzaaListApi(10, zzaa03).then(res => {
-      if (res && res.length > 0) {
-        this.setData({ phone: res[0].zzaa07 });
-      }
-    });
-  },
-  // 搜索输入
-  onSearchInput(e) {
-    console.log('搜索关键词：', e.detail.value);
-    this.setData({ zzae03: e.detail.value });
+    select_line: baseURL + 'content/images/line.png',
   },
 
-  // 清空搜索
-  clearSearch() {
-    this.setData({
-      zzae03: '',
-      // list: [] // 如果你想清空时清空列表，打开这句
-    });
+  onLoad() {
+    // 运动类型来自分类维度 ydlx（原字段 zzae02）
+    categoriesOf('ydlx')
+      .then(tabList => {
+        this.setData({
+          tabList: tabList || [],
+          tabIndex: 0,
+          tabCode: tabList && tabList[0] ? tabList[0].code : '',
+        });
+        this.getList();
+      })
+      .catch(err => {
+        console.log('运动类型加载异常', err);
+        this.getList();
+      });
+    this.getPhone();
   },
-  // 执行搜索
+
+  getList() {
+    buddies({ sportType: this.data.tabCode, kw: this.data.kw })
+      .then(rows => {
+        this.setData({
+          // 白名单：模板 + goNav(data-item) 需要的字段；content 只取纯文本摘要，
+          // 不整包带进 setData
+          list: (rows || []).map(item => ({
+            _articleId: item._articleId,
+            title: item.title,
+            address: item.address || '',
+            validCoord: item.validCoord,
+            lat: item.lat,
+            lng: item.lng,
+            coverImg: filethumbpath(item.cover),
+            refId: refId(item),
+            brief: plainText(item.summary || item.content, 60),
+          })),
+        });
+      })
+      .catch(err => {
+        console.error('找搭子列表加载失败', err);
+        this.setData({ list: [] });
+      });
+  },
+
+  /** 搭子联系电话：首页展示位 slotType=10 的跳转链接里存的就是号码 */
+  getPhone() {
+    homeSlotsByType('10')
+      .then(rows => {
+        const first = (rows || [])[0];
+        if (first && first.link) this.setData({ phone: first.link });
+      })
+      .catch(() => {});
+  },
+
+  onSearchInput(e) {
+    this.setData({ kw: e.detail.value });
+  },
+
+  clearSearch() {
+    this.setData({ kw: '' });
+  },
+
   doSearch() {
     this.getList();
   },
-  // 切换Tab
+
   switchTab(e) {
-    const index = e.currentTarget.dataset.index;
+    const index = parseInt(e.currentTarget.dataset.index);
     const code = e.currentTarget.dataset.code;
     this.setData({ tabIndex: index, tabCode: code });
-    // 这里可以根据 index 加载不同分类的数据
-    console.log('当前选中分类：', index);
     this.getList();
   },
 
-  // 跳转到搭子详情
   goDetail(e) {
     const id = e.currentTarget.dataset.id;
     wx.navigateTo({ url: `/pages/partner/detail?id=${id}` });
   },
 
-  // 导航
   goNav(e) {
-    var item = e.currentTarget.dataset.item;
-    const obj = bd09ToGCJ02(item.zzae06, item.zzae05);
+    const item = e.currentTarget.dataset.item;
+    if (!item || !item.validCoord) {
+      wx.showToast({ title: '暂无有效坐标', icon: 'none' });
+      return;
+    }
     wx.openLocation({
-      latitude: obj.lat, // 纬度
-      longitude: obj.lng,
-      scale: 18, // 地图缩放级别，范围5-18，默认为18
-      name: item.zzae07, // 位置名
-      address: item.zzae07, // 地址的详细说明
+      latitude: item.lat,
+      longitude: item.lng,
+      scale: 18,
+      name: item.address || item.title || '',
+      address: item.address || '',
     });
   },
+
   contact() {
-    wx.makePhoneCall({
-      phoneNumber: this.data.phone,
-    });
+    if (!this.data.phone) {
+      wx.showToast({ title: '暂无联系电话', icon: 'none' });
+      return;
+    }
+    wx.makePhoneCall({ phoneNumber: this.data.phone });
   },
-  /**
-   * 用户点击右上角分享
-   */
+
   onShareAppMessage() {},
 });

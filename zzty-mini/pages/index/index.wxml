@@ -72,32 +72,16 @@
   </view>
 
   <view class="venue-list"> 
-    <!-- <block wx:for="{{currentList}}" wx:key="id">
-      <view class="venue-item"  bindtap="goCourseDetail"  data-id="{{item.zzab01}}">
-        <image class="venue-image" src="{{item.imageUrl}}"></image>
-        <view class="venue-info">
-          <view>
-            <view class="venue-address venue-text-tittle">{{item.zzab04 || ''}}</view>
-            <view class="normal" wx:if="{{item.zzab03}}"><dictionary-text dictionary="kclb" id-field="code" text-field="name" value="{{item.zzab03 || ''}}" /></view>
-          </view>
-
-          <view class="venue-text">￥{{item.zzab08 || ''}}起</view>
-        </view>
-        <view class="venue-but">
-          <view>查看详情</view>
-        </view>
-      </view> 
-    </block>  --> 
-    <view class="event-item" wx:for="{{currentList}}" wx:key="id" bindtap="goCourseDetail" data-id="{{item.zzab01}}">
+    <view class="event-item" wx:for="{{currentList}}" wx:key="_articleId" bindtap="goCourseDetail" data-id="{{item.legacyId}}">
       <image class="event-thumb" src="{{item.imageUrl}}" mode="aspectFill" />
       <view class="event-info">
         <view>
-          <view class="venue-address venue-text-tittle">{{item.zzab04 || ''}}</view>
-          <view class="normal" wx:if="{{item.zzab03}}"><dictionary-text dictionary="kclb" id-field="code" text-field="name" value="{{item.zzab03 || ''}}" /></view>
+          <view class="venue-address venue-text-tittle">{{item.title || ''}}</view>
+          <view class="normal" wx:if="{{item.classTypeName}}">{{item.classTypeName}}</view>
         </view>
         <!-- 日期 + 按钮同行 --> 
         <view class="event-bottom-row">
-          <view class="event-date">￥{{item.zzab08 || ''}}起</view>
+          <view class="event-date">￥{{item.price || ''}}起</view>
           <view class="event-btn">查看详情</view>
         </view>
       </view>
@@ -113,28 +97,21 @@
 
   
     <!-- 7. 赛事活动区 -->
-    <view class="section" wx:if="{{zzagList && zzagList.length>0}}">
+    <view class="section" wx:if="{{eventList && eventList.length>0}}">
       <view class="tab_name" style="position: relative;">赛事活动
         <view class="allClass" bindtap="goEventList">查看全部</view>
       </view>
-      <!-- <view class="section-header">
-        <view class="section-title-wrap">
-          <view class="title-line"></view>
-          <view class="section-title">赛事活动</view>
-        </view>
-        <view class="section-more" bindtap="goEventList">查看全部 ></view>
-      </view> -->
       <view class="event-list">
-        <view class="event-item" wx:for="{{zzagList}}" wx:key="id" bindtap="goEventDetail" data-id="{{item.zzag01}}">
+        <view class="event-item" wx:for="{{eventList}}" wx:key="_articleId" bindtap="goEventDetail" data-id="{{item.legacyId}}">
           <image class="event-thumb" src="{{item.imageUrl}}" mode="aspectFill" />
           <view class="event-info">
-            <view class="event-name ellipsis-2">{{item.zzag02}}</view>
+            <view class="event-name ellipsis-2">{{item.title}}</view>
             <!-- 日期 + 按钮同行 -->
             <view class="event-bottom-row">
-              <view class="event-date">{{item.zzag06}}起</view>
+              <view class="event-date">{{item.startAt}}起</view>
             </view>
             <view class="event-bottom-row">
-              <view class="event-date">至 {{item.zzag07}}</view>
+              <view class="event-date">至 {{item.endAt}}</view>
               <view class="event-btn">查看详情</view>
             </view>
           </view>

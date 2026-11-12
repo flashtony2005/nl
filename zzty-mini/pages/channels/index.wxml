@@ -6,12 +6,12 @@
       class="search-input"
       placeholder="请输入标题"
       bindinput="onSearchInput"
-      value="{{zzak06}}"
+      value="{{kw}}"
     />
 
     <!-- 清除按钮：有值才显示 -->
     <view
-      wx:if="{{zzak06 && zzak06.length > 0}}"
+      wx:if="{{kw && kw.length > 0}}"
       class="clear-icon"
       bindtap="clearSearch"
     >
@@ -25,7 +25,7 @@
   </view>
   <!-- 一级Tab -->
   <view class="tab-bar">
-    <view wx:for="{{kcyylx}}" wx:key="id" wx:for-index="index" class="tab-bar-item {{tabIndex==index?'selected':''}}" data-code="{{item.code}}" bindtap="switchTab" data-index="{{index}}">{{item.name}}
+    <view wx:for="{{teachingTypes}}" wx:key="id" wx:for-index="index" class="tab-bar-item {{tabIndex==index?'selected':''}}" data-code="{{item.code}}" bindtap="switchTab" data-index="{{index}}">{{item.name}}
       <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIndex==index?'':'none'}}" src="{{select_line}}"></image>
     </view>
   </view> 
@@ -33,10 +33,10 @@
   <!-- 列表外层容器 控制左右边距 -->
   <view class="course-list-wrap" style="margin-top:20rpx;">
     <view class="course-list" wx:if="{{list && list.length>0}}">
-      <view class="course-item" wx:for="{{list}}" wx:key="id"  bindtap="goCourseDetail" data-id="{{item.zzak01}}">
+      <view class="course-item" wx:for="{{list}}" wx:key="_articleId"  bindtap="goCourseDetail" data-id="{{item.refId}}">
         <image class="course-thumb" src="{{item.coverImg}}" mode="aspectFill" />
         <view class="course-info">
-          <view class="course-name ellipsis-2">{{item.zzak06 || ''}}</view> 
+          <view class="course-name ellipsis-2">{{item.title || ''}}</view> 
           <view class="course-bottom-row">
             <view class="course-price"></view>
             <view class="course-btn">查看详情</view>

@@ -213,42 +213,9 @@ Page({
       });
     }
 
-    wx.login({
-      success: res => {
-        // ------ 获取凭证 ------
-        var code = res.code;
-        //  console.log(code)
-        if (code) {
-          // console.log('获取用户登录凭证：' + code);
-          // ------ 发送凭证 ------
-          wx.request({
-            url:
-              'https://api.weixin.qq.com/sns/jscode2session?appid=wxb0697333f9553ba9&secret=3242e4a9373a05ef96c4a6678b617bdb&js_code=' +
-              code +
-              '&grant_type=authorization_code',
-            data: {},
-            method: 'POST',
-            header: {
-              'content-type': 'application/json',
-            },
-            success: function (res) {
-              //    console.log(res)
-
-              if (res.statusCode == 200) {
-                // console.log("获取到的openid为：" + res.data)
-                // that.globalData.openid = res.data
-                //    wx.setStorageSync('openid', res.data)
-                // console.log(res.data)
-              } else {
-                console.log(res.errMsg);
-              }
-            },
-          });
-        } else {
-          console.log('获取用户登录失败：' + res.errMsg);
-        }
-      },
-    });
+        // 登录已收口到后端：客户端只提交 wx.login 的 code，AppSecret 只在服务端
+    require('../../utils/session').ensureLogin().catch(() => {});
+;
     /* 
         if (wx.getUserProfile) {
           this.setData({
@@ -354,37 +321,9 @@ checkScope() {
 
 
 
-    wx.login({
-      success: res => {
-        // ------ 获取凭证 ------
-        var code = res.code;
-        console.log(code)
-        if (code) {
-          // console.log('获取用户登录凭证：' + code);
-          // ------ 发送凭证 ------
-          wx.request({
-            url: 'https://api.weixin.qq.com/sns/jscode2session?appid=wxb0697333f9553ba9&secret=3242e4a9373a05ef96c4a6678b617bdb&js_code='+code+'&grant_type=authorization_code',
-            data: { },
-            method: 'POST',
-            header: {
-              'content-type': 'application/json'
-            },
-            success: function (res) {
-              console.log( '164',res)
-              if (res.statusCode == 200) {
-                // console.log("获取到的openid为：" + res.data)
-                // that.globalData.openid = res.data
-                wx.setStorageSync('openid', res.data)
-              } else {
-                console.log(res.errMsg)
-              }
-            },
-          })
-        } else {
-          console.log('获取用户登录失败：' + res.errMsg);
-        }
-      }
-    })
+        // 登录已收口到后端：客户端只提交 wx.login 的 code，AppSecret 只在服务端
+    require('../../utils/session').ensureLogin().catch(() => {});
+
 
  
     wx.getSetting({

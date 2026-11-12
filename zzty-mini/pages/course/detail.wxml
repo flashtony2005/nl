@@ -8,8 +8,8 @@
   <!-- 标题 + 类型 + 联系我们(图标+文字) -->
   <view class="title-box">
     <view class="title-left">
-      <view class="title-text">{{zzab.zzab04 || ''}}</view>
-      <view class="title-tag" wx:if="{{zzab && zzab.zzab03}}"><dictionary-text dictionary="kclb" id-field="code" text-field="name" value="{{zzab && zzab.zzab03 || ''}}" /></view>
+      <view class="title-text">{{course.title || ''}}</view>
+      <view class="title-tag" wx:if="{{course.classTypeName}}">{{course.classTypeName}}</view>
     </view>
       <view class="action-btns">
         <!-- <view class="action-btn" bindtap="goNav">
@@ -28,11 +28,11 @@
     <view class="card-hd">课程明细</view>
     <view class="info-row">
       <text class="lab">适合年龄</text>
-      <text class="val">{{zzab.zzab05 || ''}}</text>
+      <text class="val">{{course.ageRange || ''}}</text>
     </view>
     <view class="info-row">
       <text class="lab">时间安排</text>
-      <text class="val">{{zzab.zzab06 || ''}}</text>
+      <text class="val">{{course.schedule || ''}}</text>
     </view>
     <!-- <view class="info-row spec-row">
       <view class="lab">规格</view>
@@ -47,7 +47,7 @@
       <text class="lab">规格</text>
     </view>
     <view class="spec-list" wx:if="{{specList && specList.length > 0}}">
-      <view wx:for="{{specList}}" wx:key="key" class="spec-item {{specIdx==index?'active':''}}" bindtap="changeSpec" data-index="{{index}}">{{item.zzabSpec07}}</view> 
+      <view wx:for="{{specList}}" wx:key="id" class="spec-item {{specIdx==index?'active':''}}" bindtap="changeSpec" data-index="{{index}}">{{item.name}}</view> 
     </view>
     <view class="info-row">
       <text class="lab">价格</text>
@@ -72,26 +72,24 @@
     </view> -->
     <view class="tab-bd">
       <view class="content intro" hidden="{{tabIdx!=0}}">
-        <!-- <rich-text nodes="{{zzab09Data2}}"></rich-text> --> 
         <block wx:if="{{parsedTab[0]}}">
-          <template is="wxParse" data="{{wxParseData:zzab09Data.nodes}}" />
+          <template is="wxParse" data="{{wxParseData:introData.nodes}}" />
         </block>
         <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">内容加载中...</view>
         
       </view>
       <view class="content site-wrap" hidden="{{tabIdx!=1}}">
-        <view class="site-item" wx:for="{{zzahList}}" wx:key="idx" bindtap="goZzah" data-id="{{item.zzah01}}">
+        <view class="site-item" wx:for="{{venueList}}" wx:key="_articleId" bindtap="goVenue" data-id="{{item.legacyId}}">
           <image class="site-img" src="{{item.coverImg}}" mode="aspectFill"></image>
           <view class="site-text">
-            <view class="site-name">{{item.zzah02 || ''}}</view>
-            <view class="site-addr">{{item.zzah05 || ''}}</view>
+            <view class="site-name">{{item.title || ''}}</view>
+            <view class="site-addr">{{item.address || ''}}</view>
           </view>
         </view>
       </view>
       <view class="content notice" hidden="{{tabIdx!=2}}">
-       <!--  <rich-text nodes="{{zzab10Data}}"></rich-text> --> 
         <block wx:if="{{parsedTab[2]}}">
-          <template is="wxParse" data="{{wxParseData:zzab10Data.nodes}}" />
+          <template is="wxParse" data="{{wxParseData:noticeData.nodes}}" />
         </block>
         <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">内容加载中...</view>
       </view>

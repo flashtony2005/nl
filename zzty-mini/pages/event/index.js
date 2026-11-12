@@ -1,68 +1,72 @@
-import { getDict, zzagListApi, filethumb512path } from '../../api/api';
+import { events, filethumbpath, refId } from '../../api/api';
+
 Page({
   data: {
     list: [],
-    zzag02: '',
+    kw: '',
   },
 
-  onLoad(options) {
+  onLoad() {
     this.getList();
   },
 
   getList() {
-    zzagListApi(0, this.data.zzag02).then(res => {
-      if (res) {
-        console.log(res);
-        if (res && res.length > 0) {
-          const now = new Date().getTime();
-          for (let i = 0; i < res.length; i++) {
-            const realPath = (res[i].zzag11 || '').replace(/\\/g, '/');
-            res[i].coverImg = filethumb512path(realPath);
-            const startTime = new Date(res[i].zzag06).getTime();
-            const endDate = new Date(res[i].zzag07);
-            endDate.setHours(23, 59, 59, 999);
-            const endTime = endDate.getTime();
-            if (now < startTime) {
-              res[i].statusText = '未开始';
-              res[i].statusClass = 'status-report';
-            } else if (now >= startTime && now <= endTime) {
-              res[i].statusText = '进行中';
-              res[i].statusClass = 'status-ing';
+    events({ kw: this.data.kw })
+      .then(rows => {
+        const now = Date.now();
+        this.setData({
+          list: (rows || []).map(item => {
+            // 白名单：只留卡片模板用到的字段，不再把 content 富文本带进 setData
+            const card = {
+              _articleId: item._articleId,
+              title: item.title,
+              address: item.address || '',
+              coverImg: filethumbpath(item.cover),
+              refId: refId(item),
+            };
+            // startAt / endAt 是 `YYYY-MM-DD`，结束日按当天 23:59:59 算
+            const startTime = item.startAt ? new Date(item.startAt).getTime() : 0;
+            const endDate = item.endAt ? new Date(item.endAt) : null;
+            const endTime = endDate ? endDate.setHours(23, 59, 59, 999) : 0;
+            if (!startTime) {
+              card.statusText = '待定';
+              card.statusClass = 'status-report';
+            } else if (now < startTime) {
+              card.statusText = '未开始';
+              card.statusClass = 'status-report';
+            } else if (now <= endTime) {
+              card.statusText = '进行中';
+              card.statusClass = 'status-ing';
             } else {
-              res[i].statusText = '已结束';
-              res[i].statusClass = 'status-end';
+              card.statusText = '已结束';
+              card.statusClass = 'status-end';
             }
-          }
-        }
-        this.setData({ list: res });
-      }
-    });
-  },
-  // 搜索输入
-  onSearchInput(e) {
-    console.log('搜索关键词：', e.detail.value);
-    this.setData({ zzag02: e.detail.value });
+            return card;
+          }),
+        });
+      })
+      .catch(err => {
+        console.error('赛事列表加载失败', err);
+        this.setData({ list: [] });
+      });
   },
 
-  // 清空搜索
-  clearSearch() {
-    this.setData({
-      zzag02: '',
-      // list: [] // 如果你想清空时清空列表，打开这句
-    });
+  onSearchInput(e) {
+    this.setData({ kw: e.detail.value });
   },
-  // 执行搜索
+
+  clearSearch() {
+    this.setData({ kw: '' });
+  },
+
   doSearch() {
     this.getList();
   },
 
-  // 跳转到赛事详情
   goEventDetail(e) {
     const id = e.currentTarget.dataset.id;
     wx.navigateTo({ url: `/pages/event/detail?id=${id}` });
   },
-  /**
-   * 用户点击右上角分享
-   */
+
   onShareAppMessage() {},
 });

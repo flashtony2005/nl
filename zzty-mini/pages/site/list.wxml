@@ -5,12 +5,12 @@
       class="search-input"
       placeholder="请输入名称"
       bindinput="onSearchInput"
-      value="{{zzah02}}"
+      value="{{kw}}"
     />
 
     <!-- 清除按钮：有值才显示 -->
     <view
-      wx:if="{{zzah02 && zzah02.length > 0}}"
+      wx:if="{{kw && kw.length > 0}}"
       class="clear-icon"
       bindtap="clearSearch"
     >
@@ -31,8 +31,8 @@
   <!-- 场地列表 -->
   <view class="bottom-page">
     <view class="venue-list" wx:if="{{list && list.length>0}}">
-      <block wx:for="{{list}}" wx:key="index">
-        <view class="venue-detail"  data-url="{{item.url}}"bindtap="goSiteDetail" data-id="{{item.id}}">
+      <block wx:for="{{list}}" wx:key="_articleId">
+        <view class="venue-detail" data-url="{{item.detailUrl}}" bindtap="goSiteDetail" data-id="{{item.refId}}">
           <view style="display: flex;flex-direction: column;height: 340rpx;">
             <image mode="aspectFill" class="venue-image"  src="{{item.coverImg}}"></image>
           </view>
@@ -43,9 +43,9 @@
                 <view class="venue-text" style="display: flex;align-items: center;">场地详情<image mode="widthFix" class=" icon-class" src="{{now_right_0}}"></image>
                 </view>
               </view>
-              <view class="info-row tag-row" style="border:0;margin:0;padding:10rpx 0;" wx:if="{{item.tags}}">
-                <view class="tag-item" wx:if="{{item.tags}}"><dictionary-text dictionary="xcx_cdyylx" id-field="code" text-field="name" value="{{item && item.tags || ''}}" /></view>
-                <view class="tag-item" wx:if="{{item.tags2}}">{{item.tags2}}</view>
+              <view class="info-row tag-row" style="border:0;margin:0;padding:10rpx 0;" wx:if="{{item.tagText || item.tagExtra}}">
+                <view class="tag-item" wx:if="{{item.tagText}}">{{item.tagText}}</view>
+                <view class="tag-item" wx:if="{{item.tagExtra}}">{{item.tagExtra}}</view>
               </view>
               <view class="venue-text venue-address" style="font-size:24rpx;">地址：{{item.address || ''}}</view>
             </view>

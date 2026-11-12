@@ -1,21 +1,20 @@
 // app.js
+const session = require('./utils/session');
+
 App({
   onLaunch() {
     this.checkUpdate();
-    // 展示本地存储能力
-    const logs = wx.getStorageSync('logs') || [];
-    logs.unshift(Date.now());
-    wx.setStorageSync('logs', logs);
 
     // 同步方式获取状态栏高度
     const systemInfo = wx.getSystemInfoSync();
     this.globalData.statusBarHeight = systemInfo.statusBarHeight;
     console.log(systemInfo.statusBarHeight); // 状态栏的高度，单位px
-    // 登录
-    wx.login({
-      success: res => {
-        // 发送 res.code 到后台换取 openId, sessionKey, unionId
-      },
+
+    // 静默登录：拿 wx.login 的 code 找自己后端换 JWT（AppSecret 只在服务端）。
+    // 失败不打断启动 —— 浏览类页面（首页/课程/场地）本身不需要登录态，
+    // 等用户点「我的」或触发需要身份的操作时再走一次显式登录。
+    session.ensureLogin().catch(err => {
+      console.log('[session] 静默登录失败：', err && err.message);
     });
   },
   onHide() {
@@ -60,8 +59,6 @@ App({
     });
   },
   globalData: {
-    userInfo: null,
-    filepath: 'api/file/download/',
     statusBarHeight: 0,
   },
 });

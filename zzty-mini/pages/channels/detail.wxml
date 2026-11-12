@@ -2,17 +2,17 @@
 <view class="page">
   <!-- 顶部大图 -->
   <view class="banner">
-    <channel-video wx-if="{{zzak.zzak07}}" feed-token="{{zzak.zzak07}}" style="width:100%;"/>
+    <channel-video wx-if="{{tutorial.feedToken}}" feed-token="{{tutorial.feedToken}}" style="width:100%;"/>
   </view>
 
   <!-- 信息卡片 -->
   <view class="info-card" >
     <view class="title-row">
       <view class="title-left">
-        <view class="title-text">{{zzak.zzak06 || ''}}</view> 
+        <view class="title-text">{{tutorial.title || ''}}</view> 
       </view> 
     </view>
-    <view class="title-address">{{zzak.zzak03 || ''}}</view>
+    <view class="title-address">{{tutorial.summary || ''}}</view>
   </view>
 
 <view id="tabCardWrap" class="tab-card">
@@ -26,8 +26,7 @@
     </view>
     <view class="tab-bd">
       <view class="tab-content" hidden="{{tabIdx!=0}}">
-        <!-- <rich-text nodes="{{zzak04Data}}"></rich-text> -->
-        <template is="wxParse" data="{{wxParseData:zzak04Data.nodes}}" />
+        <template is="wxParse" data="{{wxParseData:contentData.nodes}}" />
       </view>
     </view>
   </view> 

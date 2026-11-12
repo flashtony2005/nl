@@ -6,13 +6,13 @@
   </view>
 
   <!-- 基础信息卡片 -->
-  <view class="info-card"  wx:if="{{zzaj.zzaj05 || zzaj.zzaj02}}">
+  <view class="info-card"  wx:if="{{construction.address || construction.title}}">
     <view class="title-row">
       <view class="title-left">
-        <view class="title-text" wx:if="{{zzaj.zzaj02}}">{{zzaj.zzaj02 || ''}}</view>
-        <view class="title-tag" style="padding-top:10rpx;" wx:if="{{zzaj.zzaj05}}">地址：{{zzaj.zzaj05 || ''}}</view>
+        <view class="title-text" wx:if="{{construction.title}}">{{construction.title || ''}}</view>
+        <view class="title-tag" style="padding-top:10rpx;" wx:if="{{construction.address}}">地址：{{construction.address || ''}}</view>
       </view>
-      <view class="action-btns" wx:if="{{zzaj.zzaj03 && zzaj.zzaj04}}" >
+      <view class="action-btns" wx:if="{{construction.validCoord}}" >
         <view class="action-btn" bindtap="goNav">
           <image class="action-icon" src="{{addressImage}}" mode="aspectFit"></image>
           <text>导航</text>
@@ -37,16 +37,14 @@
     </view> -->
     <view class="tab-bd">
       <view class="tab-content" hidden="{{tabIdx!=0}}">
-        <!-- <rich-text nodes="{{zzaj06Data}}"></rich-text> -->
         <block wx:if="{{parsedTab[0]}}">
-        <template is="wxParse" data="{{wxParseData:zzaj06Data.nodes}}" />
+        <template is="wxParse" data="{{wxParseData:contentData.nodes}}" />
         </block>
         <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">内容加载中...</view>
       </view>
       <view class="tab-content" hidden="{{tabIdx!=1}}">
-       <!--  <rich-text nodes="{{zzaj07Data}}"></rich-text> -->
         <block wx:if="{{parsedTab[0]}}">
-        <template is="wxParse" data="{{wxParseData:zzaj07Data.nodes}}" />
+        <template is="wxParse" data="{{wxParseData:showcaseData.nodes}}" />
         </block>
         <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">内容加载中...</view>
       </view>

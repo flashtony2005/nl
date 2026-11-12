@@ -1,269 +1,175 @@
-import { zzagApi, filepath, filethumbpath, filethumb512path, getFileList } from '../../api/api';
+import { eventDetail, attachmentsOf, filethumb512path, filepath } from '../../api/api';
 import { fmtDateCHN } from '../../utils/time_helper';
-const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
-import util from '../../utils/util';
-var MarkdownIt = require('../../utils/markdown-it.min');
+import rich from '../../utils/rich';
+const { baseURL } = require('../../config/config');
 var WxParse = require('../../wxParse/wxParse.js');
 
 Page({
   data: {
-    tabIdx: 0, // 默认选中「收费标准」
-    zzag: {},
+    tabIdx: 0,
+    event: {},
     imageList: [],
     videoList: [],
     scrollViewTitle: ['详情介绍', '成绩查询', '往期精彩'],
     phoneImage: baseURL + 'content/images/phone.png',
     addressImage: baseURL + 'content/images/address.png',
     select_line: baseURL + 'content/images/line.png',
-    zzag08Data: '',
-    zzag09Data: '',
-    zzag10Data: '',
+    // 原 zzag08/09/10
+    contentHtml: '',
+    scoreQueryHtml: '',
+    pastHighlightsHtml: '',
+    startText: '',
+    endText: '',
+    statusText: '',
+    statusClass: '',
     parsedTab: [false, false, false],
     parsingTab: [false, false, false],
   },
 
   onLoad(options) {
     const id = options.id;
-    Promise.all([getFileList('zzagVideo', id), getFileList('zzagImage', id)]).then(([videoRes, imageRes]) => {
-      let videoList = [];
-      if (videoRes && videoRes.length) {
-        videoList = videoRes.map(item => {
-          return {
-            ...item,
-            url: filepath(item.file),
-          };
-        });
-      }
-      let imageList = [];
-      if (imageRes && imageRes.length) {
-        imageList = imageRes.map(item => {
-          return {
-            ...item,
-            url: filethumb512path(item.file),
-          };
-        });
-      }
-      this.setData({
-        videoList: videoList,
-        imageList: imageList,
-      });
-    });
-    zzagApi(id).then(res => {
-      if (res) {
-        const realPath = (res.zzag11 || '').replace(/\\/g, '/');
-        //res.coverImg = filethumbpath(realPath);
-        const now = new Date().getTime();
-        const startTime = new Date(res.zzag06).getTime();
-        const endDate = new Date(res.zzag07);
-        endDate.setHours(23, 59, 59, 999);
-        const endTime = endDate.getTime();
-        // 判断状态
-        let statusText = '';
-        let statusClass = '';
+    eventDetail(id)
+      .then(res => {
+        if (!res) return;
+        const now = Date.now();
+        // startAt / endAt 是 `YYYY-MM-DD`；结束日按当天 23:59:59 算
+        const startTime = res.startAt ? new Date(res.startAt).getTime() : 0;
+        const endDate = res.endAt ? new Date(res.endAt) : null;
+        const endTime = endDate ? endDate.setHours(23, 59, 59, 999) : 0;
 
-        if (now < startTime) {
-          statusText = '未开始';
-          statusClass = 'status-report';
-        } else if (now >= startTime && now <= endTime) {
-          statusText = '进行中';
-          statusClass = 'status-ing';
-        } else {
-          statusText = '已结束';
-          statusClass = 'status-end';
+        let statusText = '待定';
+        let statusClass = 'status-report';
+        if (startTime) {
+          if (now < startTime) {
+            statusText = '未开始';
+            statusClass = 'status-report';
+          } else if (now <= endTime) {
+            statusText = '进行中';
+            statusClass = 'status-ing';
+          } else {
+            statusText = '已结束';
+            statusClass = 'status-end';
+          }
         }
-        res.zzag06 = fmtDateCHN(res.zzag06);
-        res.zzag07 = fmtDateCHN(res.zzag07);
-        var md = new MarkdownIt();
-        // 重写图片输出规则
-        /* md.renderer.rules.image = function (tokens, idx) {
-          const token = tokens[idx];
-          const src = token.attrGet('src');
-          const alt = token.content || '';
-          return `<img src="${src}" alt="${alt}" style="max-width:100%;width:100%;height:auto;display:block;">`;
-        }; */
-        //res.zzag08 = md.render(util.formatRichText(res.zzag08 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
-        //res.zzag09 = md.render(util.formatRichText(res.zzag09 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
-        //res.zzag10 = md.render(util.formatRichText(res.zzag10 || '')).replace(/\/api\/file\/download\//g, baseURL + download);
-        /* const imgList = this.extractImgList(res.zzag08);
-        const imgList2 = this.extractImgList(res.zzag09);
-        const imgList3 = this.extractImgList(res.zzag10); */
-        //WxParse.wxParse('zzag08Data', 'html', res.zzag08.replace(/\n/g, '<br/>'), this, 5);
-        //WxParse.wxParse('zzag09Data', 'html', res.zzag09.replace(/\n/g, '<br/>'), this, 5);
-        //WxParse.wxParse('zzag10Data', 'html', res.zzag10.replace(/\n/g, '<br/>'), this, 5);
+
+        const contentHtml = rich.toHtml(res.content);
+        const scoreQueryHtml = rich.toHtml(res.scoreQuery);
+        const pastHighlightsHtml = rich.toHtml(res.pastHighlights);
         this.setData({
-          zzag: res,
-          /* imgList,
-          imgList2,
-          imgList3,
-          zzag08Data: res && res.zzag08 ? res.zzag08 : {},
-          zzag09Data: res && res.zzag09 ? res.zzag09 : {},
-          zzag10Data: res && res.zzag10 ? res.zzag10 : {}, */
+          event: res,
+          contentHtml,
+          scoreQueryHtml,
+          pastHighlightsHtml,
+          startText: res.startAt ? fmtDateCHN(res.startAt) : '',
+          endText: res.endAt ? fmtDateCHN(res.endAt) : '',
           statusText,
           statusClass,
         });
-        setTimeout(() => {
-          this.getTabCardHeight();
-        }, 300);
+        this.loadAttachments(res._articleId);
+        setTimeout(() => this.getTabCardHeight(), 300);
         this.parseTabContent(0);
-        setTimeout(() => {
-          this.parseTabContent(1);
-        }, 2000);
-        setTimeout(() => {
-          this.parseTabContent(2);
-        }, 4000);
-      }
-    });
+        setTimeout(() => this.parseTabContent(1), 800);
+        setTimeout(() => this.parseTabContent(2), 1600);
+      })
+      .catch(err => console.error('赛事详情加载失败', err));
   },
+
+  loadAttachments(ownerId) {
+    if (!ownerId) return;
+    attachmentsOf(ownerId)
+      .then(rows => {
+        const list = rows || [];
+        this.setData({
+          videoList: list.filter(x => x.kind === 'video').map(x => ({ ...x, url: filepath(x.url) })),
+          imageList: list
+            .filter(x => x.kind !== 'video')
+            .map(x => ({ ...x, url: filethumb512path(x.url) })),
+        });
+      })
+      .catch(err => console.error('附件加载失败', err));
+  },
+
   parseTabContent(idx) {
-    const { parsedTab, parsingTab, zzag } = this.data;
-    // 已解析 / 正在解析，直接返回
+    const { parsedTab, parsingTab, contentHtml, scoreQueryHtml, pastHighlightsHtml } = this.data;
     if (parsedTab[idx] || parsingTab[idx]) return;
+    this.setData({ [`parsingTab.${idx}`]: true });
 
-    this.setData({
-      [`parsingTab.${idx}`]: true,
-    });
-
-    let htmlStr = '';
-    let dataKey = '';
+    let html = '';
+    let key = '';
     if (idx === 0) {
-      htmlStr = zzag.zzag08;
-      dataKey = 'zzag08Data';
+      html = contentHtml;
+      key = 'contentData';
     } else if (idx === 1) {
-      htmlStr = zzag.zzag09;
-      dataKey = 'zzag09Data';
+      html = scoreQueryHtml;
+      key = 'scoreQueryData';
     } else if (idx === 2) {
-      htmlStr = zzag.zzag10;
-      dataKey = 'zzag09Data';
+      // 旧实现这里错写成 zzag09Data，导致「往期精彩」显示的是「成绩查询」的内容
+      html = pastHighlightsHtml;
+      key = 'pastHighlightsData';
     }
 
-    WxParse.wxParse(dataKey, 'html', htmlStr, this, 5);
-
-    this.setData({
-      [`parsedTab.${idx}`]: true,
-      [`parsingTab.${idx}`]: false,
-    });
+    if (key) WxParse.wxParse(key, 'html', html, this, 5);
+    this.setData({ [`parsedTab.${idx}`]: true, [`parsingTab.${idx}`]: false });
   },
 
-  extractImgList(html) {
-    if (!html) return [];
-    const reg = /<img.*?src=["']([^"']+)["']/gi;
-    const arr = [];
-    let match;
-    while ((match = reg.exec(html)) !== null) {
-      arr.push(match[1]);
-    }
-    return arr;
-  },
-  previewMdImage() {
-    const list = this.data.imgList;
-    if (!list || list.length === 0) return;
-    wx.previewImage({
-      urls: list,
-      current: list[0],
-      showmenu: true,
-    });
-  },
-  previewMdImage2() {
-    const list = this.data.imgList2;
-    if (!list || list.length === 0) return;
-    wx.previewImage({
-      urls: list,
-      current: list[0],
-      showmenu: true,
-    });
-  },
-  previewMdImage3() {
-    const list = this.data.imgList3;
-    if (!list || list.length === 0) return;
-    wx.previewImage({
-      urls: list,
-      current: list[0],
-      showmenu: true,
-    });
-  },
-  // 切换标签
   switchTab(e) {
     const idx = Number(e.currentTarget.dataset.index);
     this.setData({ tabIdx: idx });
     this.parseTabContent(idx);
   },
 
-  // 导航
   goNav() {
-    var that = this;
-    const obj = util.bd09ToGCJ02(this.data.zzag.zzag04, this.data.zzag.zzag03);
+    const ev = this.data.event || {};
+    if (!ev.validCoord) {
+      wx.showToast({ title: '暂无有效坐标', icon: 'none' });
+      return;
+    }
     wx.openLocation({
-      latitude: obj.lat, // 纬度
-      longitude: obj.lng,
-      scale: 18, // 地图缩放级别，范围5-18，默认为18
-      name: that.data.zzag.zzag05, // 位置名
-      address: that.data.zzag.zzag05, // 地址的详细说明
+      latitude: ev.lat,
+      longitude: ev.lng,
+      scale: 18,
+      name: ev.title || '',
+      address: ev.address || '',
     });
   },
 
-  // 联系我们
   contact() {
-    wx.makePhoneCall({
-      phoneNumber: this.data.zzag.zzag13,
-    });
+    const phone = (this.data.event && this.data.event.contact) || '';
+    if (!phone) {
+      wx.showToast({ title: '暂无联系电话', icon: 'none' });
+      return;
+    }
+    wx.makePhoneCall({ phoneNumber: phone });
   },
 
-  // 预约场地
-  bookSite() {
-    wx.showToast({ title: '预约提交成功', icon: 'success' });
+  onPageScroll(e) {
+    this.setData({ scrollTop: e.scrollTop });
   },
-  //监听页面滚动
-  onPageScroll: function (e) {
-    const top = e.scrollTop;
-    this.setData({
-      scrollTop: top,
-      // currentIndex:top>1250?'2':top>1050?'1':'0'
-    });
-  },
+
   onReady() {
-    // 页面初次渲染完成获取高度
     this.getTabCardHeight();
   },
 
-  // 获取tab-card高度方法
   getTabCardHeight() {
     const query = wx.createSelectorQuery();
-    // 获取tab-card位置
     query.select('#tabCardWrap').boundingClientRect();
-    // 获取当前页面滚动距离
     query.selectViewport().scrollOffset();
     query.exec(res => {
       const rect = res[0];
       const scrollInfo = res[1];
-      if (!rect) return;
-      // rect.top：当前tab-card距离可视窗口顶部
-      // scrollInfo.scrollTop：页面已经向上滚动了多少
-      // 相加 = 页面最顶部到tab-card顶部的固定总高度
-      const totalTop = rect.top + scrollInfo.scrollTop;
-      this.setData({
-        tabCardHeight: totalTop,
-      });
+      if (!rect || !scrollInfo) return;
+      this.setData({ tabCardHeight: rect.top + scrollInfo.scrollTop });
     });
   },
-  // 点击回到顶部
+
   scrollToTop() {
-    wx.pageScrollTo({
-      scrollTop: 0,
-      duration: 300,
-    });
+    wx.pageScrollTo({ scrollTop: 0, duration: 300 });
   },
+
   previewGoodsDetailPic(e) {
-    console.log(e);
     const previewUrl = e.currentTarget.dataset.src;
-    const idx = e.currentTarget.dataset.idx;
-    wx.previewImage({
-      urls: [previewUrl],
-      current: previewUrl,
-      showmenu: true,
-    });
+    wx.previewImage({ urls: [previewUrl], current: previewUrl, showmenu: true });
   },
-  /**
-   * 用户点击右上角分享
-   */
+
   onShareAppMessage() {},
 });

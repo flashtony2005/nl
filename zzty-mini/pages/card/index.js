@@ -1,73 +1,38 @@
-const { baseURL, exUrl, download, thumb, thumb512 } = require('../../config/config');
-import { zzaaListApi, filethumb512path, filepath, getFileList } from '../../api/api';
-import util from '../../utils/util';
-var MarkdownIt = require('../../utils/markdown-it.min');
+import { homeSlotsByType, filethumbpath } from '../../api/api';
+
 Page({
-  /**
-   * 页面的初始数据
-   */
   data: {
-    coverImg: '', //'https://picsum.photos/750/2000'
+    coverImg: '',
+    url: '',
   },
 
   previewImg() {
-    wx.previewImage({
-      current: this.data.coverImg,
-      urls: [this.data.coverImg],
-    });
+    if (!this.data.coverImg) return;
+    wx.previewImage({ current: this.data.coverImg, urls: [this.data.coverImg] });
   },
+
+  /** 领取停车券：展示位 slotType=09 的跳转链接指向目标小程序 */
   lqtcq() {
-    wx.navigateToMiniProgram({
-      shortLink: this.data.url,
-      envVersion: 'release',
-    });
+    if (!this.data.url) {
+      wx.showToast({ title: '暂未配置领取入口', icon: 'none' });
+      return;
+    }
+    wx.navigateToMiniProgram({ shortLink: this.data.url, envVersion: 'release' });
   },
-  /**
-   * 生命周期函数--监听页面加载
-   */
+
   onLoad() {
-    zzaaListApi(1, '09').then(res => {
-      if (!res) return;
-      if (res && res.length > 0) {
-        const realPath = (res[0].zzaa05 || '').replace(/\\/g, '/');
-        this.setData({ coverImg: filethumb512path(realPath), url: res[0].zzaa07 });
-        console.log(this.data.coverImg);
-      }
-    });
+    // 原 zzaaList(1,'09')：取停车券展示位的第一条
+    homeSlotsByType('09')
+      .then(rows => {
+        const first = (rows || [])[0];
+        if (!first) return;
+        this.setData({
+          coverImg: filethumbpath(first.cover),
+          url: first.link || '',
+        });
+      })
+      .catch(err => console.error('停车券加载失败', err));
   },
 
-  /**
-   * 生命周期函数--监听页面初次渲染完成
-   */
-  onReady() {},
-
-  /**
-   * 生命周期函数--监听页面显示
-   */
-  onShow() {},
-
-  /**
-   * 生命周期函数--监听页面隐藏
-   */
-  onHide() {},
-
-  /**
-   * 生命周期函数--监听页面卸载
-   */
-  onUnload() {},
-
-  /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
-  onPullDownRefresh() {},
-
-  /**
-   * 页面上拉触底事件的处理函数
-   */
-  onReachBottom() {},
-
-  /**
-   * 用户点击右上角分享
-   */
   onShareAppMessage() {},
 });

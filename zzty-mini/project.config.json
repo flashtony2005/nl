@@ -25,7 +25,8 @@
         "disableUseStrict": false,
         "useCompilerPlugins": false,
         "swc": false,
-        "disableSWC": true
+        "disableSWC": true,
+        "urlCheck": false
     },
     "condition": {},
     "editorSetting": {
@@ -36,7 +37,7 @@
         "ignore": [],
         "include": []
     },
-    "appid": "wx9ed8c344913857a6",
+    "appid": "wxb0697333f9553ba9",
     "libVersion": "3.1.1",
     "simulatorPluginLibVersion": {}
 }

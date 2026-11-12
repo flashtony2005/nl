@@ -5,12 +5,12 @@
       class="search-input"
       placeholder="请输入名称"
       bindinput="onSearchInput"
-      value="{{zzag02}}"
+      value="{{kw}}"
     />
 
     <!-- 清除按钮：有值才显示 -->
     <view
-      wx:if="{{zzag02 && zzag02.length > 0}}"
+      wx:if="{{kw && kw.length > 0}}"
       class="clear-icon"
       bindtap="clearSearch"
     >
@@ -25,12 +25,12 @@
 
   <!-- 赛事列表 -->
   <view class="event-list" wx:if="{{list && list.length>0}}">
-    <view class="event-card" wx:for="{{list}}" wx:key="id" bindtap="goEventDetail" data-id="{{item.zzag01}}">
+    <view class="event-card" wx:for="{{list}}" wx:key="_articleId" bindtap="goEventDetail" data-id="{{item.refId}}">
       <image class="event-img" src="{{item.coverImg}}" mode="aspectFill"></image>
       <view class="event-info">
         <view class="info-left">
-          <view class="event-title ellipsis-2">{{item.zzag02 || ''}}</view>
-          <view class="event-address">地址：{{item.zzag05 || ''}}</view>
+          <view class="event-title ellipsis-2">{{item.title || ''}}</view>
+          <view class="event-address">地址：{{item.address || ''}}</view>
         </view>
         <view class="event-status {{item.statusClass}}">
           {{item.statusText}}
