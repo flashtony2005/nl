@@ -2,9 +2,10 @@
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | **Accepted（前置阻断项，P4 启动前必须完成）** |
+| 状态 | **Implemented（2026-11-12，R0 已验收；2026-11-12 修订提交数）** |
 | 日期 | 2026-11-12 |
-| 决策者 | Architect（待用户确认执行） |
+| 决策者 | Architect（用户 2026-11-12 指令「先 R0」授权执行） |
+| 交付报告 | `07_R0_REPORT.md` |
 | 相关 | §2.7 版本管理、§2.9 兼容、§3 一票否决项「关键状态不可恢复」、A09/A10 |
 
 ## 上下文
@@ -15,12 +16,15 @@
 
 ## 决策
 
-1. **先建立可回滚基线**：在 `main` 上按逻辑边界分 5 个提交纳入现有资产，不做任何代码改写：
-   - `chore: import rust backend sources`（`rust/server/src`、`Cargo.toml/lock`、`.env.example`、`migrations/`）
-   - `chore: import admin SPA sources`（`rust/admin/src`、`package.json`、配置；排除 `dist/`、`node_modules/`）
-   - `chore: import site assets`（`webdist/`、`h5dist/`、`content/`）
-   - `chore: import ai toolchain`（`rust/zzmcp/`、`rust/cli/`、`rust/mcp/`）
-   - `docs: import engineering baseline`（`docs/engineering/`、`deployment/linux/`、根目录既有分析文档）
+1. **先建立可回滚基线**：在 `main` 上按逻辑边界分 7 个导入提交 + 1 个交付报告提交纳入现有资产，不做任何代码改写。**执行修订（原规划 5 个）**：实际资产比规划时多出 `zzty-mini` 53 个已修改文件、`rust/mobile`、`rust/mcp`、`rust/docs`，且 `.gitignore` 必须先修正，否则会误纳约 55 MB 产物。实际提交：
+   - `dad101f` `chore: harden .gitignore for R0 baseline`
+   - `3533b7f` `chore: import rust backend sources`
+   - `b9f3961` `chore: import admin SPA sources and test assets`
+   - `c17afb3` `chore: import site, H5 and mobile static assets`
+   - `93b1e02` `chore: import AI toolchain (MCP / CLI / mcp assets)`
+   - `fee69e3` `chore: sync mini program sources to current state`
+   - `43059bc` `docs: import engineering baseline, deployment templates and analysis docs`
+   - 第 8 个提交：R0 报告与 ADR 修订（tag 最终指向它）
 2. **保持排除**：`*.db*`、`target/`、`node_modules/`、`dist/`、`.env`、`backups/`、`thumbs/`、`uploads/` 中运行时数据 —— 现有 `.gitignore` 已覆盖大部分，执行前用 `git status --porcelain` 复核。
 3. **打基线标签** `refactor-baseline-20261112`，并把 `baseline/*.json` 一并入库作为 P6 对比基准。
 4. **不改任何业务代码**；本步骤只改变版本控制状态。
@@ -45,6 +49,21 @@ git status --porcelain | wc -l       显著下降（仅剩真实改动）
 git tag -l refactor-baseline-*       存在
 python baseline/capture_baseline.py --compare <基线> <新采集>   → 0 差异
 ```
+
+### 实测结果（2026-11-12，全部通过）
+
+```
+tracked total   983 -> 1588        tracked rust   0 -> 524
+dirty entries    80 -> 0           tracked docs/engineering  0 -> 28
+git rev-list --count 81ba999..HEAD = 7 导入提交
+tag refactor-baseline-20261112 存在（附注 tag）
+git ls-files | grep -E 'cms\.db|\.env$|/uploads/|/target/|/zbfiles/|...' → 无命中
+DB sha256 40caef66f052f95d… -> 40caef66f052f95d… IDENTICAL
+12 个只读端点规范化摘要 diffs=0 PASS，HTTP 200 = 12/12
+git diff --cached --raw | grep -c '^:160000' = 0（未产生 submodule/gitlink）
+```
+
+`capture_baseline.py --compare` 的等价行为守卫由 `07_R0_REPORT.md` §测试结果中的 12 端点摘要比对执行，结论一致。
 
 ## 回滚
 
