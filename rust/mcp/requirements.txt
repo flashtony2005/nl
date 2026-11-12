@@ -1,0 +1,5 @@
+# 官方 MCP Python SDK（stdio 传输）。本地隔离安装：
+#   python -m venv .venv
+#   .venv/Scripts/python.exe -m pip install -r requirements.txt   # Windows
+#   .venv/bin/python -m pip install -r requirements.txt           # macOS / Linux
+mcp>=1.0,<2

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "zobu-cms": {
+      "command": "F:/project/zb/rust/mcp/.venv/Scripts/python.exe",
+      "args": ["F:/project/zb/rust/mcp/zbmcp.py"],
+      "env": {
+        "ZB_BASE_URL": "http://127.0.0.1:8088",
+        "ZB_API_KEY": "zbpat_<在后台「设置 → API Key」生成后粘贴，明文只显示一次>"
+      }
+    }
+  }
+}

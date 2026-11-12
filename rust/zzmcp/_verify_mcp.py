@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""_verify_mcp —— 直接按 JSON-RPC 线协议实测 MCP server。
+
+不依赖任何 MCP 客户端库：起子进程、喂一行一条消息、逐条核对回包。
+覆盖 initialize / 通知不回包 / tools/list / tools/call / 错误码 / 只读与 dry-run。
+
+    python _verify_mcp.py      # 退出码 0 = 全通过
+"""
+from __future__ import annotations
+
+import json
+import queue
+import subprocess
+import sys
+import threading
+from pathlib import Path
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
+HERE = Path(__file__).resolve().parent
+PASS, FAIL = [], []
+
+
+def ck(name: str, cond: bool, detail: str = "") -> None:
+    (PASS if cond else FAIL).append(name)
+    print(f"{'PASS' if cond else 'FAIL'}  {name}" + (f"   [{detail}]" if detail else ""))
+
+
+class Server:
+    def __init__(self) -> None:
+        self.p = subprocess.Popen(
+            [sys.executable, str(HERE / "zzmcp.py")],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, encoding="utf-8", bufsize=1,
+        )
+        self.q: queue.Queue = queue.Queue()
+        threading.Thread(target=self._pump, daemon=True).start()
+        self.n = 0
+
+    def _pump(self) -> None:
+        for line in self.p.stdout:  # type: ignore[union-attr]
+            line = line.strip()
+            if line:
+                try:
+                    self.q.put(json.loads(line))
+                except Exception:
+                    self.q.put({"__raw__": line})
+
+    def send(self, obj: dict) -> None:
+        self.p.stdin.write(json.dumps(obj, ensure_ascii=False) + "\n")  # type: ignore[union-attr]
+        self.p.stdin.flush()  # type: ignore[union-attr]
+
+    def rpc(self, method: str, params: dict | None = None) -> dict:
+        self.n += 1
+        self.send({"jsonrpc": "2.0", "id": self.n, "method": method, "params": params or {}})
+        try:
+            msg = self.q.get(timeout=30)
+        except queue.Empty:
+            return {"__timeout__": True}
+        if msg.get("id") != self.n:
+            return {"__mismatch__": msg}
+        return msg
+
+    def notify(self, method: str, params: dict | None = None) -> None:
+        self.send({"jsonrpc": "2.0", "method": method, "params": params or {}})
+
+    def call(self, name: str, **args) -> dict:
+        r = self.rpc("tools/call", {"name": name, "arguments": args})
+        res = r.get("result") or {}
+        if not res:
+            return {"ok": False, "__error__": r.get("error")}
+        try:
+            return json.loads(res["content"][0]["text"])
+        except Exception:
+            return {"ok": False, "__raw__": res}
+
+    def close(self) -> None:
+        try:
+            self.p.stdin.close()  # type: ignore[union-attr]
+        except Exception:
+            pass
+        try:
+            self.p.wait(timeout=5)
+        except Exception:
+            self.p.kill()
+
+
+def main() -> int:
+    s = Server()
+    try:
+        r = s.rpc("initialize", {"protocolVersion": "2024-11-05",
+                                 "capabilities": {}, "clientInfo": {"name": "verify"}})
+        info = (r.get("result") or {}).get("serverInfo") or {}
+        ck("initialize 返回 serverInfo", info.get("name") == "zzty-cms", json.dumps(info, ensure_ascii=False))
+        ck("initialize 协商协议版本", bool((r.get("result") or {}).get("protocolVersion")))
+        ck("initialize 声明 tools 能力",
+           "tools" in ((r.get("result") or {}).get("capabilities") or {}))
+
+        # 通知不回包：紧接着 ping，若收到的是 ping 的回复说明通知没占位
+        s.notify("notifications/initialized")
+        p = s.rpc("ping")
+        ck("notifications/initialized 不产生回包", "result" in p and "__mismatch__" not in p)
+
+        r = s.rpc("tools/list")
+        tools = (r.get("result") or {}).get("tools") or []
+        names = [t["name"] for t in tools]
+        ck("tools/list 返回 14 个工具", len(tools) == 14, f"n={len(tools)} {names}")
+        ck("每个工具都有 inputSchema", all(t.get("inputSchema", {}).get("type") == "object" for t in tools))
+        ck("核心工具齐全",
+           {"zz_classify", "zz_prepare", "zz_publish", "zz_get_schema"} <= set(names))
+        ck("查询入口齐全",
+           {"zz_search", "zz_stats", "zz_check_duplicate", "zz_list", "zz_get"} <= set(names))
+
+        w = s.call("zz_whoami")
+        ck("zz_whoami 连通后端", w.get("ok") and w["data"]["backend"] == "local-sqlite",
+           str(w.get("data", {}).get("backend")))
+
+        c = s.call("zz_classify", title="秋季网球启蒙班开始招生（4-8岁）",
+                   content="每周六上课，共 12 课时，学费 2400 元，主教练带班。")
+        d = c.get("data") or {}
+        ck("zz_classify 判为 course", d.get("kind") == "course", f"kind={d.get('kind')} conf={d.get('confidence')}")
+        ck("zz_classify 给出理由", bool(d.get("reasons")))
+
+        c2 = s.call("zz_classify", title="网球")
+        d2 = c2.get("data") or {}
+        ck("证据不足时不硬猜", d2.get("needs_review") is True and d2.get("kind") is None)
+
+        pr = s.call("zz_prepare", title="2026 中山市网球公开赛",
+                    content="11月20日 开赛，11月22日 决赛，成绩查询见现场公告。", status="published")
+        pd = pr.get("data") or {}
+        ck("zz_prepare 抽出起止日期", pd.get("payload", {}).get("startAt") == "2026-11-20",
+           str(pd.get("payload", {}).get("startAt")))
+        ck("zz_prepare 判为 event", pd.get("kind") == "event", str(pd.get("kind")))
+        ck("zz_prepare 不写库（只回草稿）", "write" not in pd)
+
+        # 真发一条，再删掉：验证写链路，但不留垃圾数据
+        pub = s.call("zz_publish", kind="venue", article_id="mcpverify1",
+                     status="draft", payload={
+                         "title": "MCP 验收用场地（自动生成）",
+                         "summary": "该记录由 _verify_mcp.py 创建，验收后自动删除。",
+                         "content": "<p>验收占位 ZQVERIFY，夜间照明与排水。</p>",
+                         "category": "01",
+                     })
+        pubd = pub.get("data") or {}
+        ck("zz_publish 写库并回读", pub.get("ok") and (pubd.get("verify") or {}).get("title") == "MCP 验收用场地（自动生成）",
+           str(pubd.get("verify")))
+        ck("zz_publish 返回前台链接", str(pubd.get("url", "")).endswith("/H5/#/venue/mcpverify1"),
+           str(pubd.get("url")))
+
+        g = s.call("zz_get", kind="venue", article_id="mcpverify1")
+        ck("zz_get 读回刚落库的记录", (g.get("data") or {}).get("title") == "MCP 验收用场地（自动生成）")
+
+        # ---------- 查询能力 ----------
+        sr = s.call("zz_search", text="ZQVERIFY")
+        sd = sr.get("data") or {}
+        items = sd.get("items") or []
+        ck("zz_search 全文命中正文（跨域）", sd.get("total", 0) >= 1
+           and any(i.get("kind") == "venue" for i in items), f"total={sd.get('total')}")
+        ck("zz_search 返回命中位置 matchedIn",
+           bool(items) and "content" in (items[0].get("matchedIn") or []),
+           str(items[0].get("matchedIn")) if items else "")
+
+        sr2 = s.call("zz_search", text="ZQVERIFY", kinds=["venue"], status="draft")
+        ck("zz_search 按 kind + status 过滤", (sr2.get("data") or {}).get("total") == 1,
+           f"total={(sr2.get('data') or {}).get('total')}")
+
+        sr3 = s.call("zz_search", text="ZQVERIFY", status="published")
+        d3 = sr3.get("data") or {}
+        ck("zz_search 零结果时给出诊断", d3.get("total") == 0 and bool(d3.get("diagnostics")),
+           str(d3.get("diagnostics"))[:80])
+
+        sr4 = s.call("zz_search", limit=1, page=2)
+        d4 = sr4.get("data") or {}
+        ck("zz_search 分页正确", d4.get("page") == 2 and d4.get("pageSize") == 1
+           and d4.get("pages", 0) >= 2, f"pages={d4.get('pages')}")
+
+        sr5 = s.call("zz_search", text="ZQVERIFY", sort="title", fields="title,kind")
+        d5 = sr5.get("data") or {}
+        ck("zz_search 支持字段裁剪", bool(d5.get("items")) and "title" in d5["items"][0]
+           and "summary" not in d5["items"][0], str(list((d5.get("items") or [{}])[0].keys())))
+
+        g2 = s.call("zz_get", article_id="venue_mcpverify1")
+        ck("zz_get 只给带前缀的引用即可",
+           (g2.get("data") or {}).get("title") == "MCP 验收用场地（自动生成）")
+
+        g3 = s.call("zz_get", article_id="mcpverify1")
+        ck("zz_get 纯 id 自动反查 kind", (g3.get("data") or {}).get("kind") == "venue",
+           str((g3.get("data") or {}).get("kind")))
+
+        dup = s.call("zz_check_duplicate", title="MCP 验收用场地（自动生成）")
+        dd = dup.get("data") or {}
+        ck("zz_check_duplicate 识别出刚发的那条", dd.get("count", 0) >= 1
+           and any(x.get("id") == "mcpverify1" for x in dd.get("duplicates") or []),
+           f"count={dd.get('count')}")
+
+        st = s.call("zz_stats")
+        std = st.get("data") or {}
+        ck("zz_stats 返回各域盘面", std.get("articles", 0) >= 1 and bool(std.get("byKind")),
+           f"articles={std.get('articles')}")
+
+        l2 = s.call("zz_list", kind="venue", status="draft")
+        ck("zz_list 可按草稿过滤", any(i.get("id") == "mcpverify1"
+                                      for i in (l2.get("data") or {}).get("items") or []))
+
+        dele = s.call("zz_delete", kind="venue", article_id="mcpverify1", confirm=False)
+        ck("zz_delete 未确认时拒绝", dele.get("ok") is False)
+        dele2 = s.call("zz_delete", article_id="venue_mcpverify1", confirm=True)
+        ck("zz_delete 用带前缀引用即可删除", dele2.get("ok") is True, str(dele2)[:120])
+
+        # 错误路径：未知工具 / 参数不匹配 / 未知方法
+        r = s.rpc("tools/call", {"name": "zz_not_exist", "arguments": {}})
+        ck("未知工具返回 -32602", (r.get("error") or {}).get("code") == -32602)
+        r = s.rpc("tools/call", {"name": "zz_get_schema", "arguments": {}})
+        ck("缺必填参数返回 -32602", (r.get("error") or {}).get("code") == -32602,
+           str((r.get("error") or {}).get("message"))[:60])
+        r = s.rpc("tools/call", {"name": "zz_classify", "arguments": {"title": "网球", "type": "course"}})
+        ck("未知参数返回 -32602 并给出可用参数",
+           (r.get("error") or {}).get("code") == -32602
+           and "type" in str((r.get("error") or {}).get("message")),
+           str((r.get("error") or {}).get("message"))[:70])
+        r = s.rpc("tools/call", {"name": "zz_publish", "arguments": {}})
+        ck("zz_publish 空调用被拒", (r.get("error") or {}).get("code") == -32602)
+        r = s.rpc("no/such/method")
+        ck("未实现方法返回 -32601", (r.get("error") or {}).get("code") == -32601)
+
+        dry = s.call("zz_publish", title="首页轮播展示位更新",
+                     content="首页图片轮播第 1 张", dry_run=True)
+        dryd = dry.get("data") or {}
+        ck("dry_run 不写库", dryd.get("dryRun") is True and dryd.get("wouldWrite") is True
+           and "write" not in dryd, f"kind={dryd.get('kind')}")
+    finally:
+        s.close()
+
+    print("-" * 70)
+    print(f"PASS {len(PASS)} / {len(PASS) + len(FAIL)}")
+    if FAIL:
+        print("FAILED: " + "; ".join(FAIL))
+    return 0 if not FAIL else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
