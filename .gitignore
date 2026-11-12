@@ -49,3 +49,48 @@ npm-debug.log.*
 yarn.lock
 yarn-error.log
 package-lock.json
+
+### Rust / cms-server（新系统运行态与产物，勿提交）###
+**/target/
+*.db*
+rust/server/zbfiles/
+rust/server/thumbs/
+rust/server/backups/
+backups/
+
+### env 文件（只保留样例；.env 可能含密钥）###
+.env
+*.env
+!.env.example
+!rust/.env.example
+!rust/server/.env.example
+
+### Python ###
+.venv/
+**/.venv/
+__pycache__/
+*.pyc
+
+### 一次性迁移 / 快照 / 截图产物 ###
+data/mysql_full_snapshot.json
+.tools/
+.workbuddy/
+*.tsb
+.shots/
+.DS_Store
+
+### R0 基线排除：打包产物 / 运行时上传 / 截图 / 独立仓库（2026-11-12）###
+rust/dist-app/
+rust/admin/dist.bak-*/
+rust/admin/.tanstack/
+rust/server/uploads/
+rust/server/logs/
+rust/docs/shots/
+rust/docs/report-engine-promo/posters/
+# rust/web 自带 .git，是独立嵌套仓库，且不在当前运行链路（官网为 server/webdist）
+rust/web/
+*.bak
+*.bak-*
+*.log
+# 构建可复现：上面 npm 段全局忽略了 lock 文件，这里对管理台开例外
+!rust/admin/package-lock.json
