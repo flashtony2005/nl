@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>zzty 项目重构 · P0–P3 事实基线与架构设计总览</title>
+<style>
+:root{--ink:#1f2933;--muted:#6b7684;--line:#e3e0d8;--paper:#faf8f3;--card:#fff;--red:#8a3324;--blue:#1d5b79;--green:#1a7f52;--amber:#b4741a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+header{padding:30px 34px 22px;border-bottom:2px solid var(--ink);background:var(--card)}
+h1{margin:0;font-size:25px;letter-spacing:.3px}
+.sub{color:var(--muted);font-size:13px;margin-top:7px}
+.badges{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:12px;padding:3px 10px;border-radius:20px;border:1px solid var(--line);background:var(--paper)}
+.badge.ok{background:#eaf5ee;color:var(--green);border-color:#bfe0cc}
+.badge.warn{background:#fdf3e3;color:var(--amber);border-color:#ecd6ab}
+.badge.stop{background:#f8e9e5;color:var(--red);border-color:#e8c6bd}
+main{max-width:1180px;margin:0 auto;padding:24px 28px 70px}
+.alert{background:#fcf0ed;border:1px solid #e8c6bd;border-left:5px solid var(--red);border-radius:7px;padding:15px 18px;margin-bottom:22px}
+.alert b{color:var(--red)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:11px;margin-bottom:24px}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:12px 15px}
+.metric b{display:block;font-size:25px;line-height:1.15;color:var(--blue)}
+.metric.r b{color:var(--red)}.metric.g b{color:var(--green)}.metric.a b{color:var(--amber)}
+.metric span{font-size:12px;color:var(--muted)}
+h2{font-size:18px;margin:30px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+h2 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.card h3{margin:0 0 10px;font-size:15px}
+.card ul{margin:6px 0 0;padding-left:18px}.card li{margin:4px 0;font-size:13px}
+.mapgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.mapcard{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:6px;padding:12px}
+.mapcard b{display:block;font-size:13px;margin-bottom:5px}
+.mapcard span{font-size:12px;color:var(--muted);line-height:1.5}
+.bars{margin-top:6px}
+.bar{display:grid;grid-template-columns:105px 1fr 42px;align-items:center;gap:10px;margin:8px 0;font-size:13px}
+.track{background:#f0eee8;border-radius:4px;height:14px;overflow:hidden}
+.fill{height:100%;border-radius:4px}
+.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card)}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid #f0eee8;vertical-align:top}
+th{background:#f7f5ef;color:var(--muted);font-size:12px;font-weight:600}
+tr:last-child td{border-bottom:none}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--blue);background:#f4f6f7;padding:1px 4px;border-radius:3px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:3px;white-space:nowrap}
+.t-red{background:#f8e9e5;color:var(--red)}.t-amb{background:#fdf3e3;color:var(--amber)}.t-grn{background:#eaf5ee;color:var(--green)}.t-blu{background:#e8f0f5;color:var(--blue)}
+.checks{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.chk{border:1px solid var(--line);border-radius:6px;padding:11px;background:var(--card)}
+.chk b{display:block;font-size:13px}.chk span{font-size:11px;color:var(--muted)}
+.chk.no{border-left:4px solid var(--red)}.chk.mid{border-left:4px solid var(--amber)}.chk.yes{border-left:4px solid var(--green)}
+.timeline{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:10px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:11px 9px;font-size:12px;position:relative}
+.step b{display:block;color:var(--blue);font-size:13px;margin-bottom:5px}
+.step.done{background:#eef6f1;border-color:#c9e3d3}
+.step.block{background:#fcf0ed;border-color:#e8c6bd}
+.step.block b{color:var(--red)}
+.foot{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+@media(max-width:900px){.grid2,.mapgrid,.checks,.timeline{grid-template-columns:1fr 1fr}}
+@media print{header{background:#fff}.card,.metric{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>zzty 项目重构 · P0–P3 事实基线与架构设计总览</h1>
+  <div class="sub">依据《项目重构工程标准 V1.0》｜ 生成时间 2026-11-12 20:19 (+08:00) ｜ 证据目录 <code>docs/engineering/</code></div>
+  <div class="badges">
+    <span class="badge ok">P0 现状调查 完成</span>
+    <span class="badge ok">P1 源码分析 完成</span>
+    <span class="badge ok">P2 数据分析 完成</span>
+    <span class="badge ok">P3 架构设计 完成</span>
+    <span class="badge warn">P4–P7 未启动</span>
+    <span class="badge stop">R0 阻断：rust/ 未纳入 git</span>
+  </div>
+</header>
+<main>
+
+<div class="alert">
+  <b>⚠ 一票否决项（命中 2 项）</b><br>
+  ① <b>关键状态不可恢复</b>：<code>rust/</code> 目录 <code>git ls-files = 0</code>，整套后端/前端/MCP/部署模板从未提交，改动无法 diff 与回滚；<code>store::upsert</code> 5 条 SQL 无事务，中途失败会留下半成品。<br>
+  ② <b>生产迁移没有回退方案</b>：Linux 部署模板未在真实主机实跑，备份恢复演练未做。<br>
+  按标准 §3，这两项<b>不能由其他维度高分抵消</b>；按 §2.2 / §2.12，系统地图完成前不开展大规模结构性修改 —— 因此本轮<b>未修改任何业务代码</b>。
+</div>
+
+<div class="metrics">
+  <div class="metric"><b>18 / 204</b><span>表 / 列（实库采集）</span></div>
+  <div class="metric g"><b>222</b><span>中文注释，覆盖率 100%</span></div>
+  <div class="metric g"><b>12 / 12</b><span>只读端点 HTTP 200</span></div>
+  <div class="metric g"><b>130 / 130</b><span>前端单测 PASS（20 文件）</span></div>
+  <div class="metric a"><b>61.0</b><span>六维加权评分（门槛 70）</span></div>
+  <div class="metric r"><b>0</b><span>git 跟踪的 rust/ 文件</span></div>
+</div>
+
+<h2>1. 系统地图 <small>标准 §2.2 要求五张，全部已交付</small></h2>
+<div class="mapgrid">
+  <div class="mapcard"><b>Architecture</b><span>24 个 Rust 模块、单向依赖、4 个内容写入口、1 条死链</span></div>
+  <div class="mapcard"><b>Data</b><span>18 表 / 25 索引 / 0 外键、所有权矩阵、SSOT 分析</span></div>
+  <div class="mapcard"><b>Execution</b><span>5 条调用链追踪到函数与 SQL、异步与失败行为</span></div>
+  <div class="mapcard"><b>State</b><span>11 类状态、发布态冲突、恢复能力逐项判定</span></div>
+  <div class="mapcard"><b>Dependency</b><span>crate / 前端 / 配置 / 部署依赖与漂移登记</span></div>
+</div>
+
+<h2>2. 当前架构与写入口问题 <small>源码证据：main.rs:183-240、store.rs:686-877、resources.rs:675-730</small></h2>
+<div class="card">
+<svg viewBox="0 0 680 300" width="100%" height="300" role="img" aria-label="zzty 当前架构与四个写入口">
+  <rect x="8" y="10" width="664" height="38" rx="5" fill="#eef3f6" stroke="#cfdde5"/>
+  <text x="20" y="34" font-size="13" fill="#1d5b79">客户端层　小程序 · 官网 /site · H5 /H5 · 后台 SPA /zzty · AI Agent(MCP/CLI)</text>
+  <rect x="8" y="58" width="664" height="34" rx="5" fill="#f7f5ef" stroke="#e3e0d8"/>
+  <text x="20" y="80" font-size="13" fill="#1f2933">接入层　单进程 axum（8088 + 5188）· 中间件：security / audit / static_cache / CORS</text>
+  <rect x="8" y="102" width="320" height="52" rx="5" fill="#eaf5ee" stroke="#bfe0cc"/>
+  <text x="20" y="123" font-size="13" fill="#1a7f52">/zb/api/v2　（带 WritePlan 校验）</text>
+  <text x="20" y="142" font-size="11" fill="#6b7684">主写入链，但 5 条 SQL 无事务</text>
+  <rect x="340" y="102" width="332" height="52" rx="5" fill="#fdf3e3" stroke="#ecd6ab"/>
+  <text x="352" y="123" font-size="13" fill="#b4741a">/api/{table} 网关 · ai.rs 直写 · 后台双路径</text>
+  <text x="352" y="142" font-size="11" fill="#6b7684">另 3 个写入口，校验强度不一致</text>
+  <rect x="8" y="164" width="664" height="42" rx="5" fill="#f8e9e5" stroke="#e8c6bd"/>
+  <text x="20" y="190" font-size="13" fill="#8a3324">领域层　zzty/store.rs：articles UPSERT → 删+插 article_category → 删+插 attachment（逐条提交，无回滚）</text>
+  <rect x="8" y="216" width="420" height="42" rx="5" fill="#f7f5ef" stroke="#e3e0d8"/>
+  <text x="20" y="242" font-size="13" fill="#1f2933">基础设施　SQLite cms.db（18 表 / 25 索引 / 0 外键）</text>
+  <rect x="440" y="216" width="232" height="42" rx="5" fill="#f8e9e5" stroke="#e8c6bd"/>
+  <text x="452" y="242" font-size="12" fill="#8a3324">死链：approvals / ai_audit_log 表不存在</text>
+  <path d="M340 92 L340 102" stroke="#6b7684" stroke-width="1.5" marker-end="url(#a)"/>
+  <path d="M168 154 L168 164" stroke="#6b7684" stroke-width="1.5" marker-end="url(#a)"/>
+  <path d="M506 154 L506 164" stroke="#6b7684" stroke-width="1.5" marker-end="url(#a)"/>
+  <path d="M340 206 L340 216" stroke="#6b7684" stroke-width="1.5" marker-end="url(#a)"/>
+  <defs><marker id="a" markerWidth="7" markerHeight="7" refX="3.5" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 z" fill="#6b7684"/></marker></defs>
+  <text x="8" y="282" font-size="11" fill="#6b7684">目标（P3 设计）：四条写入口收敛到 ContentService + 单一事务；字段/类型清单由 SchemaRegistry 从 DB 元数据派生。</text>
+</svg>
+</div>
+
+<h2>3. 六维质量评分 <small>标准 §3，每项扣分均附证据，见 04_QUALITY_SCORE.md</small></h2>
+<div class="card bars">
+  <div class="bar"><span>架构质量 20%</span><div class="track"><div class="fill" style="width:65%;background:#1d5b79"></div></div><span class="num">65</span></div>
+  <div class="bar"><span>数据质量 20%</span><div class="track"><div class="fill" style="width:60%;background:#1d5b79"></div></div><span class="num">60</span></div>
+  <div class="bar"><span>代码质量 15%</span><div class="track"><div class="fill" style="width:70%;background:#1a7f52"></div></div><span class="num">70</span></div>
+  <div class="bar"><span>执行质量 15%</span><div class="track"><div class="fill" style="width:60%;background:#b4741a"></div></div><span class="num">60</span></div>
+  <div class="bar"><span>测试质量 15%</span><div class="track"><div class="fill" style="width:65%;background:#1d5b79"></div></div><span class="num">65</span></div>
+  <div class="bar"><span>可演进性 15%</span><div class="track"><div class="fill" style="width:45%;background:#8a3324"></div></div><span class="num">45</span></div>
+  <div class="bar" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line)"><span><b>加权总分</b></span><div class="track" style="height:18px"><div class="fill" style="width:61%;background:#8a3324"></div></div><span class="num"><b>61.0</b></span></div>
+  <div style="font-size:12px;color:var(--muted);margin-top:8px">门槛：80 阶段验收 / 70 生产发布。当前低于 70，且命中 2 项一票否决 → <b style="color:var(--red)">不具备生产发布条件</b>。功能本身可用（12/12 端点、130/130 测试），扣分集中在工程化欠账。</div>
+</div>
+
+<h2>4. A01–A10 硬性验收预检 <small>0 通过 · 6 部分 · 4 不通过</small></h2>
+<div class="checks">
+  <div class="chk mid"><b>A01 架构完整</b><span>分层清晰，4 写入口待收敛</span></div>
+  <div class="chk no"><b>A02 模型统一</b><span>字段/类型 4 套真源</span></div>
+  <div class="chk mid"><b>A03 数据可靠</b><span>注释/索引齐，事务与版本缺</span></div>
+  <div class="chk mid"><b>A04 执行可追踪</b><span>审计 1747 行，D6 待验证</span></div>
+  <div class="chk no"><b>A05 状态可恢复</b><span>无事务回滚、模板无版本</span></div>
+  <div class="chk no"><b>A06 版本可管理</b><span>rust/ 未入 git、配置覆盖式</span></div>
+  <div class="chk mid"><b>A07 接口稳定</b><span>基线 0 差异，未经历变更后回归</span></div>
+  <div class="chk mid"><b>A08 测试充分</b><span>单测齐，缺集成/异常/迁移</span></div>
+  <div class="chk no"><b>A09 部署可靠</b><span>模板未实跑、无回滚演练</span></div>
+  <div class="chk mid"><b>A10 文档完整</b><span>本轮补齐，操作手册待补</span></div>
+</div>
+
+<h2>5. 复杂度与风险登记（前 10 项） <small>完整表见 01_P1 §4 / 02_P2 §5</small></h2>
+<table>
+<thead><tr><th>编号</th><th>问题</th><th>证据</th><th>判定</th><th>处理任务</th></tr></thead>
+<tbody>
+<tr><td>C1</td><td>审批裁决链引用不存在的 <code>approvals</code> / <code>ai_audit_log</code> 表，且 <code>tokio::spawn</code> 静默吞错</td><td><code>resources.rs:675-730</code> + 实库 sqlite_master</td><td><span class="tag t-red">死代码</span></td><td>R4 删除</td></tr>
+<tr><td>D1</td><td>内容写入 5 条 SQL 无事务，中途失败留半成品</td><td><code>store.rs:721-868</code></td><td><span class="tag t-red">一票否决</span></td><td>R2 事务</td></tr>
+<tr><td>C3/C4</td><td>字段清单 3 套、业务域清单 4 处手工维护</td><td><code>resources.rs:169</code> / <code>store.rs:29,35</code> / <code>field_def</code> / <code>zzclient.py</code></td><td><span class="tag t-red">SSOT 违反</span></td><td>R3 SchemaRegistry</td></tr>
+<tr><td>D5</td><td>官网模板覆盖式更新，无版本、无 diff、无回滚</td><td><code>site_settings.web_home_template</code></td><td><span class="tag t-red">版本缺失</span></td><td>R5 config_version</td></tr>
+<tr><td>R0</td><td><code>git ls-files rust = 0</code>，80 项未提交</td><td><code>git status --porcelain</code></td><td><span class="tag t-red">阻断项</span></td><td>R0 入库 + tag</td></tr>
+<tr><td>D2</td><td>全库 0 外键，关联完整性靠应用层</td><td><code>PRAGMA foreign_key_list</code></td><td><span class="tag t-amb">风险</span></td><td>R1 对账</td></tr>
+<tr><td>D3</td><td>不传 status 时 AI 侧默认 draft、v2 侧默认 published</td><td><code>zzcli.py</code> / <code>store.rs:702-705</code></td><td><span class="tag t-amb">语义冲突</span></td><td>ADR-0004 待批准</td></tr>
+<tr><td>C5</td><td>权限矩阵 Rust/TS 双写</td><td><code>perm.rs</code> / <code>permissions.ts</code></td><td><span class="tag t-amb">易漂移</span></td><td>R3 契约测试</td></tr>
+<tr><td>C6/C7</td><td>「左步景区」概念残留、小程序 DEV_HOST=8099 与后端 8088 漂移</td><td><code>settings.rs</code> / <code>config.js:6</code></td><td><span class="tag t-amb">配置漂移</span></td><td>R6 逐项 ADR</td></tr>
+<tr><td>D6</td><td>v2 写操作是否进入 audit_log 未证实</td><td><code>audit.rs</code> 路径判定</td><td><span class="tag t-blu">待验证</span></td><td>P4 前实测闭环</td></tr>
+</tbody>
+</table>
+
+<h2>6. 增量路线图 <small>标准 §2.12；每步独立可回滚，任一步契约差异即暂停</small></h2>
+<div class="timeline">
+  <div class="step block"><b>R0 · 阻断</b>版本控制基线：5 个逻辑提交 + tag。不修改源码。</div>
+  <div class="step"><b>R1 · 护栏</b>契约测试、只读对账、备份恢复演练。</div>
+  <div class="step"><b>R2 · 事务</b>ContentService 单一事务 + 注入失败/幂等测试。</div>
+  <div class="step"><b>R3 · SSOT</b>SchemaRegistry 生成 KINDS/列清单，权限契约比对。</div>
+  <div class="step"><b>R4 · 收敛</b>四写入口归一 + 审计闭环 + 删死链。</div>
+  <div class="step"><b>R5 · 版本</b>config_version + diff + 回滚端点。</div>
+  <div class="step"><b>R6 · 清理</b>空表、遗留概念、配置漂移、构建链，逐项 ADR。</div>
+</div>
+<div style="margin-top:10px;font-size:12px;color:var(--muted)">R2 与 R3 都涉及 <code>store.rs</code>，必须串行；R1 脚本与 R2 源码可并行但需明确文件边界（§5.2-5）。</div>
+
+<h2>7. 本轮交付物</h2>
+<div class="grid2">
+  <div class="card"><h3>事实基线与设计</h3><ul>
+    <li><code>00_P0_BASELINE.md</code> · <code>01_P1_SOURCE_ANALYSIS.md</code></li>
+    <li><code>02_P2_DATA_MODEL.md</code> · <code>03_P3_ARCHITECTURE_DESIGN.md</code></li>
+    <li><code>MAPS/</code> 五张地图（含 mermaid 架构/ER/状态图）</li>
+    <li><code>ADR/</code> 4 条决策（含 1 条 Proposed 未实施）</li>
+  </ul></div>
+  <div class="card"><h3>护栏与规范</h3><ul>
+    <li><code>baseline/capture_baseline.py</code> + 两份快照 + 报告（<code>--compare</code> 自测 PASS）</li>
+    <li><code>04_QUALITY_SCORE.md</code> · <code>05_ACCEPTANCE_PRECHECK.md</code></li>
+    <li><code>06_REFACTOR_ROADMAP.md</code> · <code>REFACTORING_STANDARD.md</code></li>
+    <li>5 个规范分册 + <code>STANDARDS_INDEX.md</code></li>
+  </ul></div>
+</div>
+
+<div class="card" style="margin-top:16px;border-left:5px solid var(--blue)">
+  <h3>下一步（等待指令）</h3>
+  最合理的是先执行 <b>R0</b>（解除一票否决），再做 <b>R1</b>（护栏）—— 二者都不改业务源码，风险最低、收益最大。若希望直接跳到 R2，需明确接受「无版本控制基线」风险并留档。本轮所有数字均来自实跑命令与源码检索；未验证项（D6、<code>ai::invoke</code> 可达性、<code>cargo test</code>）已如实标注，未以推测冒充结论。
+</div>
+
+<div class="foot">
+  zzty 重构 P0–P3 · 依据《项目重构工程标准 V1.0》· 本页为静态总览，权威细节以 <code>docs/engineering/</code> 下 Markdown 与 <code>baseline/*.json</code> 为准。
+</div>
+</main>
+</body>
+</html>

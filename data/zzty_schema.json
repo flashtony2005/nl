@@ -1,0 +1,3917 @@
+{
+  "server": [
+    "8.0.20",
+    "zzty"
+  ],
+  "generated_at": "2026-11-09T13:52:48.981393",
+  "tables": {
+    "application": {
+      "comment": "应用管理",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "int",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "编码",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "name",
+          "mysql_type": "varchar(50)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "名称",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "client_id",
+          "mysql_type": "varchar(50)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "client id",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "client_secret",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "client secret",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "grant_types",
+          "mysql_type": "varchar(500)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "authorized grant types",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "scope",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "scope",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "access_token_validity_seconds",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "access token validity seconds",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "refresh_token_validity_seconds",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "refresh token validity seconds",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "redirect_uri",
+          "mysql_type": "varchar(500)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "redirect uri",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "authorities",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "authorities",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "auto_approve",
+          "mysql_type": "bit(1)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "auto approve",
+          "default": null,
+          "ordinal": 11
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "article_comment": {
+      "comment": "文章评论表",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "int unsigned",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "主键ID",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "pid",
+          "mysql_type": "int unsigned",
+          "nullable": "YES",
+          "key": "",
+          "comment": "回复的评论ID",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "article_id",
+          "mysql_type": "int unsigned",
+          "nullable": "YES",
+          "key": "MUL",
+          "comment": "评论的内容ID",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "user_id",
+          "mysql_type": "int unsigned",
+          "nullable": "YES",
+          "key": "MUL",
+          "comment": "评论的用户ID",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "author",
+          "mysql_type": "varchar(128)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "评论的作者",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "email",
+          "mysql_type": "varchar(64)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "邮箱",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "wechat",
+          "mysql_type": "varchar(64)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "微信号",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "qq",
+          "mysql_type": "varchar(32)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "qq号",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "content",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "评论的内容",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "reply_count",
+          "mysql_type": "int unsigned",
+          "nullable": "YES",
+          "key": "",
+          "comment": "评论的回复数量",
+          "default": "0",
+          "ordinal": 10
+        },
+        {
+          "name": "order_number",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序编号，常用语置顶等",
+          "default": "0",
+          "ordinal": 11
+        },
+        {
+          "name": "vote_up",
+          "mysql_type": "int unsigned",
+          "nullable": "YES",
+          "key": "",
+          "comment": "“顶”的数量",
+          "default": "0",
+          "ordinal": 12
+        },
+        {
+          "name": "vote_down",
+          "mysql_type": "int unsigned",
+          "nullable": "YES",
+          "key": "",
+          "comment": "“踩”的数量",
+          "default": "0",
+          "ordinal": 13
+        },
+        {
+          "name": "status",
+          "mysql_type": "varchar(32)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "评论的状态",
+          "default": null,
+          "ordinal": 14
+        },
+        {
+          "name": "created",
+          "mysql_type": "datetime",
+          "nullable": "YES",
+          "key": "",
+          "comment": "评论的时间",
+          "default": null,
+          "ordinal": 15
+        },
+        {
+          "name": "created_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建人",
+          "default": null,
+          "ordinal": 16
+        },
+        {
+          "name": "created_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建时间",
+          "default": null,
+          "ordinal": 17
+        },
+        {
+          "name": "last_modified_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改人",
+          "default": null,
+          "ordinal": 18
+        },
+        {
+          "name": "last_modified_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改时间",
+          "default": null,
+          "ordinal": 19
+        }
+      ],
+      "indexes": {
+        "content_id": [
+          "article_id"
+        ],
+        "user_id": [
+          "user_id"
+        ]
+      },
+      "export": false
+    },
+    "authority": {
+      "comment": "角色信息",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "name",
+          "mysql_type": "varchar(50)",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "角色名称",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "description",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "角色描述",
+          "default": null,
+          "ordinal": 2
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "authority_menu": {
+      "comment": "角色菜单",
+      "approx_rows": 48,
+      "columns": [
+        {
+          "name": "authority_name",
+          "mysql_type": "varchar(50)",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "角色名称",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "menu_id",
+          "mysql_type": "int",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "菜单ID",
+          "default": null,
+          "ordinal": 2
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "authority_permission": {
+      "comment": "角色权限",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "authority_name",
+          "mysql_type": "varchar(50)",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "角色名称",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "permission_id",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "权限ID",
+          "default": null,
+          "ordinal": 2
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "department": {
+      "comment": "部门信息",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "部门编号",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "name",
+          "mysql_type": "varchar(100)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "部门名称",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "short_name",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "部门简称",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "enterprise",
+          "mysql_type": "bigint",
+          "nullable": "YES",
+          "key": "",
+          "comment": "所属企业",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "type",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "部门类型",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "parent_department",
+          "mysql_type": "bigint",
+          "nullable": "YES",
+          "key": "",
+          "comment": "上级部门",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "leader",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "负责人",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "contact",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "联系电话",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "state",
+          "mysql_type": "bit(1)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "状态",
+          "default": "b'1'",
+          "ordinal": 9
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "dictionary": {
+      "comment": "数据字典",
+      "approx_rows": 3660,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "字典ID",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "catalog_code",
+          "mysql_type": "varchar(20)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "分类代码",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "catalog_name",
+          "mysql_type": "varchar(50)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "分类名",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "code",
+          "mysql_type": "varchar(10)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "代码",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "name",
+          "mysql_type": "varchar(100)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "名称",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "state",
+          "mysql_type": "bit(1)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "状态",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "hold1",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "保留1",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "hold2",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "保留2",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "hold3",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "保留3",
+          "default": null,
+          "ordinal": 9
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "enterprise": {
+      "comment": "企业信息",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "企业编号",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "name",
+          "mysql_type": "varchar(100)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "企业名称",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "short_name",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "企业简称",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "type",
+          "mysql_type": "varchar(20)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "企业类型",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "legal",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "法人代表",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "contact",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "联系电话",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "state",
+          "mysql_type": "bit(1)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "状态",
+          "default": "b'1'",
+          "ordinal": 7
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "error_log": {
+      "comment": "错误日志",
+      "approx_rows": 680,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "编号",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "create_time",
+          "mysql_type": "datetime",
+          "nullable": "YES",
+          "key": "",
+          "comment": "时间",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "service",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "模块",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "message",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "错误信息",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "cause",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "错误原因",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "clazz",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "类",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "method",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "方法",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "arguments",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "参数",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "stack",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "错误栈",
+          "default": null,
+          "ordinal": 9
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "field_dictionary": {
+      "comment": "表字段数据字典配置",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "int",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "编码",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "table_name",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "MUL",
+          "comment": "表名",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "field_name",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "字段名",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "dictionary_catalog",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "数据字典目录",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "url",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "数据字典url",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "data",
+          "mysql_type": "json",
+          "nullable": "YES",
+          "key": "",
+          "comment": "数据字典数据",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "name",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "数据字典名称",
+          "default": null,
+          "ordinal": 7
+        }
+      ],
+      "indexes": {
+        "unique_table_field": [
+          "table_name",
+          "field_name"
+        ]
+      },
+      "export": false
+    },
+    "file": {
+      "comment": "附件信息",
+      "approx_rows": 150,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "文件id",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "table_name",
+          "mysql_type": "varchar(255)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "主表名",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "table_Id",
+          "mysql_type": "varchar(255)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "主表ID",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "name",
+          "mysql_type": "varchar(255)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "附件名",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "sort",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "store_name",
+          "mysql_type": "varchar(255)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "存储文件名",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "file_name",
+          "mysql_type": "varchar(255)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "文件名",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "mimetype",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "MIME类型",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "type",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "分类",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "memo",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "备注",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "created_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "创建人",
+          "default": null,
+          "ordinal": 11
+        },
+        {
+          "name": "created_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建时间",
+          "default": null,
+          "ordinal": 12
+        },
+        {
+          "name": "last_modified_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改人",
+          "default": null,
+          "ordinal": 13
+        },
+        {
+          "name": "last_modified_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改时间",
+          "default": null,
+          "ordinal": 14
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "menu": {
+      "comment": "系统菜单",
+      "approx_rows": 37,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "int",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "id",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "text",
+          "mysql_type": "varchar(50)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "标题",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "url",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "链接",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "icon",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "图标",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "sort",
+          "mysql_type": "int",
+          "nullable": "NO",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "parent_id",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "父菜单",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "system_id",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "所属子系统",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "state",
+          "mysql_type": "bit(1)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "状态",
+          "default": "b'1'",
+          "ordinal": 8
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "oauth2_authorization": {
+      "comment": "",
+      "approx_rows": 64,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "varchar(100)",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "registered_client_id",
+          "mysql_type": "varchar(100)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "principal_name",
+          "mysql_type": "varchar(200)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "authorization_grant_type",
+          "mysql_type": "varchar(100)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "authorized_scopes",
+          "mysql_type": "varchar(1000)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "attributes",
+          "mysql_type": "blob",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "state",
+          "mysql_type": "varchar(500)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "authorization_code_value",
+          "mysql_type": "blob",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "authorization_code_issued_at",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "authorization_code_expires_at",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "authorization_code_metadata",
+          "mysql_type": "blob",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 11
+        },
+        {
+          "name": "access_token_value",
+          "mysql_type": "blob",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 12
+        },
+        {
+          "name": "access_token_issued_at",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 13
+        },
+        {
+          "name": "access_token_expires_at",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 14
+        },
+        {
+          "name": "access_token_metadata",
+          "mysql_type": "blob",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 15
+        },
+        {
+          "name": "access_token_type",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 16
+        },
+        {
+          "name": "access_token_scopes",
+          "mysql_type": "varchar(1000)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 17
+        },
+        {
+          "name": "oidc_id_token_value",
+          "mysql_type": "blob",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 18
+        },
+        {
+          "name": "oidc_id_token_issued_at",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 19
+        },
+        {
+          "name": "oidc_id_token_expires_at",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 20
+        },
+        {
+          "name": "oidc_id_token_metadata",
+          "mysql_type": "blob",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 21
+        },
+        {
+          "name": "refresh_token_value",
+          "mysql_type": "blob",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 22
+        },
+        {
+          "name": "refresh_token_issued_at",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 23
+        },
+        {
+          "name": "refresh_token_expires_at",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 24
+        },
+        {
+          "name": "refresh_token_metadata",
+          "mysql_type": "blob",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 25
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "oauth2_authorization_consent": {
+      "comment": "",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "registered_client_id",
+          "mysql_type": "varchar(100)",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "principal_name",
+          "mysql_type": "varchar(200)",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "authorities",
+          "mysql_type": "varchar(1000)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 3
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "oauth2_registered_client": {
+      "comment": "",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "varchar(100)",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "client_id",
+          "mysql_type": "varchar(100)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "client_id_issued_at",
+          "mysql_type": "timestamp",
+          "nullable": "NO",
+          "key": "",
+          "comment": "",
+          "default": "CURRENT_TIMESTAMP",
+          "ordinal": 3
+        },
+        {
+          "name": "client_secret",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "client_secret_expires_at",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "client_name",
+          "mysql_type": "varchar(200)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "client_authentication_methods",
+          "mysql_type": "varchar(1000)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "authorization_grant_types",
+          "mysql_type": "varchar(1000)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "redirect_uris",
+          "mysql_type": "varchar(1000)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "scopes",
+          "mysql_type": "varchar(1000)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "client_settings",
+          "mysql_type": "varchar(2000)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 11
+        },
+        {
+          "name": "token_settings",
+          "mysql_type": "varchar(2000)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "",
+          "default": null,
+          "ordinal": 12
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "operation_log": {
+      "comment": "操作日志",
+      "approx_rows": 381,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "ID",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "user",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "用户",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "operation",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "操作",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "operation_time",
+          "mysql_type": "datetime",
+          "nullable": "YES",
+          "key": "",
+          "comment": "时间",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "ip",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "ip地址",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "url",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "访问链接",
+          "default": null,
+          "ordinal": 6
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "permission": {
+      "comment": "权限设置",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "权限ID",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "name",
+          "mysql_type": "varchar(50)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "权限名称",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "type",
+          "mysql_type": "varchar(20)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "权限类型",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "config",
+          "mysql_type": "varchar(255)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "权限设置",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "state",
+          "mysql_type": "bit(1)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "状态",
+          "default": null,
+          "ordinal": 5
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "private_word": {
+      "comment": "工作流常用词",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "编码",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "type",
+          "mysql_type": "int",
+          "nullable": "NO",
+          "key": "",
+          "comment": "类型",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "sort",
+          "mysql_type": "int",
+          "nullable": "NO",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "user_id",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "",
+          "comment": "用户ID",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "content",
+          "mysql_type": "varchar(50)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "内容",
+          "default": null,
+          "ordinal": 5
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "subsystem": {
+      "comment": "子系统",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "int",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "id",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "text",
+          "mysql_type": "varchar(50)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "标题",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "url",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "链接",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "icon",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "图标",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "sort",
+          "mysql_type": "int",
+          "nullable": "NO",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "state",
+          "mysql_type": "bit(1)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "状态",
+          "default": "b'1'",
+          "ordinal": 6
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "user": {
+      "comment": "用户信息",
+      "approx_rows": 5,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "login",
+          "mysql_type": "varchar(50)",
+          "nullable": "NO",
+          "key": "UNI",
+          "comment": "登录名",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "password_hash",
+          "mysql_type": "varchar(160)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "密码",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "first_name",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "姓",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "last_name",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "名",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "email",
+          "mysql_type": "varchar(191)",
+          "nullable": "YES",
+          "key": "UNI",
+          "comment": "电子邮箱",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "image_url",
+          "mysql_type": "varchar(256)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "头像",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "activated",
+          "mysql_type": "bit(1)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "可用",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "lang_key",
+          "mysql_type": "varchar(10)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "语言",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "activation_key",
+          "mysql_type": "varchar(20)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "激活标记",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "reset_key",
+          "mysql_type": "varchar(20)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "重置标记",
+          "default": null,
+          "ordinal": 11
+        },
+        {
+          "name": "created_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "创建人",
+          "default": null,
+          "ordinal": 12
+        },
+        {
+          "name": "created_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建时间",
+          "default": null,
+          "ordinal": 13
+        },
+        {
+          "name": "reset_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "重置时间",
+          "default": null,
+          "ordinal": 14
+        },
+        {
+          "name": "last_modified_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改人",
+          "default": null,
+          "ordinal": 15
+        },
+        {
+          "name": "last_modified_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改时间",
+          "default": null,
+          "ordinal": 16
+        },
+        {
+          "name": "department",
+          "mysql_type": "bigint",
+          "nullable": "YES",
+          "key": "",
+          "comment": "部门",
+          "default": null,
+          "ordinal": 17
+        },
+        {
+          "name": "enterprise",
+          "mysql_type": "bigint",
+          "nullable": "YES",
+          "key": "",
+          "comment": "单位",
+          "default": null,
+          "ordinal": 18
+        },
+        {
+          "name": "status",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "预登记标志",
+          "default": "0",
+          "ordinal": 19
+        },
+        {
+          "name": "current_qyfl",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "当前企业分类",
+          "default": null,
+          "ordinal": 20
+        }
+      ],
+      "indexes": {
+        "ux_user_email": [
+          "email"
+        ],
+        "ux_user_login": [
+          "login"
+        ]
+      },
+      "export": false
+    },
+    "user_authority": {
+      "comment": "用户角色关系",
+      "approx_rows": 8,
+      "columns": [
+        {
+          "name": "user_id",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "用户ID",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "authority_name",
+          "mysql_type": "varchar(50)",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "角色名",
+          "default": null,
+          "ordinal": 2
+        }
+      ],
+      "indexes": {
+        "fk_authority_name": [
+          "authority_name"
+        ]
+      },
+      "export": false
+    },
+    "workflow_permission": {
+      "comment": "工作流权限设置",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "id",
+          "mysql_type": "int",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "设置ID",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "process_key",
+          "mysql_type": "varchar(100)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "工作流编码",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "task_key",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "任务编码",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "flow_key",
+          "mysql_type": "varchar(100)",
+          "nullable": "NO",
+          "key": "",
+          "comment": "操作编码",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "peoples",
+          "mysql_type": "varchar(500)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "可选人员",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "roles",
+          "mysql_type": "varchar(500)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "可选角色",
+          "default": null,
+          "ordinal": 6
+        }
+      ],
+      "indexes": {},
+      "export": false
+    },
+    "zzaa": {
+      "comment": "首页图片或视频",
+      "approx_rows": 21,
+      "columns": [
+        {
+          "name": "created_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建人",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "created_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建时间",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "last_modified_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改人",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "last_modified_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改时间",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "zzaa01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "主键ID",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "zzaa02",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "标题",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "zzaa03",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "类型",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "zzaa04",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "zzaa05",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "图片",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "zzaa06",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "视频",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "zzaa07",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "链接",
+          "default": null,
+          "ordinal": 11
+        },
+        {
+          "name": "zzaa08",
+          "mysql_type": "bit(1)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "状态",
+          "default": null,
+          "ordinal": 12
+        },
+        {
+          "name": "zzaa09",
+          "mysql_type": "varchar(20)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "小程序打开方式（image，video，page）",
+          "default": null,
+          "ordinal": 13
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzab": {
+      "comment": "课程预约",
+      "approx_rows": 2,
+      "columns": [
+        {
+          "name": "created_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建人",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "created_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建时间",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "last_modified_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改人",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "last_modified_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改时间",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "zzab01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "主键ID",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "zzab02",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "类型",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "zzab03",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "课程类别",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "zzab04",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "课程名称",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "zzab05",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "适合年龄",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "zzab06",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "时间安排",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "zzab07",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "规格",
+          "default": null,
+          "ordinal": 11
+        },
+        {
+          "name": "zzab08",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "价格",
+          "default": null,
+          "ordinal": 12
+        },
+        {
+          "name": "zzab09",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "课程介绍",
+          "default": null,
+          "ordinal": 13
+        },
+        {
+          "name": "zzab10",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "注意事项",
+          "default": null,
+          "ordinal": 14
+        },
+        {
+          "name": "zzab11",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "图片",
+          "default": null,
+          "ordinal": 15
+        },
+        {
+          "name": "zzab12",
+          "mysql_type": "bit(1)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "状态",
+          "default": null,
+          "ordinal": 16
+        },
+        {
+          "name": "zzab13",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "联系电话",
+          "default": null,
+          "ordinal": 17
+        },
+        {
+          "name": "zzab14",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "是否热销（0：否，1：是）",
+          "default": null,
+          "ordinal": 18
+        },
+        {
+          "name": "zzab15",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 19
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzab_spec": {
+      "comment": "课程规格",
+      "approx_rows": 3,
+      "columns": [
+        {
+          "name": "created_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建人",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "created_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建时间",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "last_modified_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改人",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "last_modified_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改时间",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "zzab_spec01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "主键ID",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "zzab_spec02",
+          "mysql_type": "bigint",
+          "nullable": "YES",
+          "key": "",
+          "comment": "课程ID",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "zzab_spec03",
+          "mysql_type": "decimal(20,2)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "课程价格",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "zzab_spec04",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "课程节数",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "zzab_spec05",
+          "mysql_type": "decimal(20,2)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "单节时长",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "zzab_spec06",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "时长单位",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "zzab_spec07",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "规格名称",
+          "default": null,
+          "ordinal": 11
+        },
+        {
+          "name": "zzab_spec08",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "价格显示",
+          "default": null,
+          "ordinal": 12
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzab_zzah": {
+      "comment": "课程预约和场地预约的关系",
+      "approx_rows": 2,
+      "columns": [
+        {
+          "name": "zzab01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "课程列表ID",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "zzah01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "场地列表ID",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "order_num",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 3
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzac": {
+      "comment": "农场研学",
+      "approx_rows": 1,
+      "columns": [
+        {
+          "name": "created_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建人",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "created_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建时间",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "last_modified_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改人",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "last_modified_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改时间",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "zzac01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "主键ID",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "zzac02",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "项目分类",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "zzac03",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "项目主题",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "zzac04",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "坐标x",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "zzac05",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "坐标y",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "zzac06",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "地址",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "zzac07",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "适合人群",
+          "default": null,
+          "ordinal": 11
+        },
+        {
+          "name": "zzac08",
+          "mysql_type": "decimal(18,2)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "价格",
+          "default": null,
+          "ordinal": 12
+        },
+        {
+          "name": "zzac09",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "行程安排",
+          "default": null,
+          "ordinal": 13
+        },
+        {
+          "name": "zzac10",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "亮点介绍",
+          "default": null,
+          "ordinal": 14
+        },
+        {
+          "name": "zzac11",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "安全保障",
+          "default": null,
+          "ordinal": 15
+        },
+        {
+          "name": "zzac12",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "图片",
+          "default": null,
+          "ordinal": 16
+        },
+        {
+          "name": "zzac13",
+          "mysql_type": "bit(1)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "状态",
+          "default": null,
+          "ordinal": 17
+        },
+        {
+          "name": "zzac14",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "联系电话",
+          "default": null,
+          "ordinal": 18
+        },
+        {
+          "name": "zzac15",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 19
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzac_zzah": {
+      "comment": "农场研学和场地的关系",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "zzac01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "农场研学ID",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "zzah01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "场地ID",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "order_num",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 3
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzad": {
+      "comment": "团建活动",
+      "approx_rows": 3,
+      "columns": [
+        {
+          "name": "created_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建人",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "created_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建时间",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "last_modified_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改人",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "last_modified_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改时间",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "zzad01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "主键ID",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "zzad02",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "套餐分类",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "zzad03",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "套餐主题",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "zzad04",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "坐标x",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "zzad05",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "坐标y",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "zzad06",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "地址",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "zzad07",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "适合人数",
+          "default": null,
+          "ordinal": 11
+        },
+        {
+          "name": "zzad08",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "时长",
+          "default": null,
+          "ordinal": 12
+        },
+        {
+          "name": "zzad09",
+          "mysql_type": "decimal(18,2)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "价格",
+          "default": null,
+          "ordinal": 13
+        },
+        {
+          "name": "zzad10",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "流程安排",
+          "default": null,
+          "ordinal": 14
+        },
+        {
+          "name": "zzad11",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "服务说明",
+          "default": null,
+          "ordinal": 15
+        },
+        {
+          "name": "zzad12",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "注意事项",
+          "default": null,
+          "ordinal": 16
+        },
+        {
+          "name": "zzad13",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "图片",
+          "default": null,
+          "ordinal": 17
+        },
+        {
+          "name": "zzad14",
+          "mysql_type": "bit(1)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "状态",
+          "default": null,
+          "ordinal": 18
+        },
+        {
+          "name": "zzad15",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "联系电话",
+          "default": null,
+          "ordinal": 19
+        },
+        {
+          "name": "zzad16",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 20
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzad_zzah": {
+      "comment": "团建活动和场地的关系",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "zzad01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "团建活动ID",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "zzah01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "场地ID",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "order_num",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 3
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzae": {
+      "comment": "找搭子",
+      "approx_rows": 17,
+      "columns": [
+        {
+          "name": "created_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建人",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "created_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建时间",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "last_modified_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改人",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "last_modified_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改时间",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "zzae01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "主键ID",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "zzae02",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "运动类型",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "zzae03",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "标题",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "zzae04",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "内容",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "zzae05",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "坐标x",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "zzae06",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "坐标y",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "zzae07",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "地址",
+          "default": null,
+          "ordinal": 11
+        },
+        {
+          "name": "zzae08",
+          "mysql_type": "datetime",
+          "nullable": "YES",
+          "key": "",
+          "comment": "时间",
+          "default": null,
+          "ordinal": 12
+        },
+        {
+          "name": "zzae09",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "人数",
+          "default": null,
+          "ordinal": 13
+        },
+        {
+          "name": "zzae10",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "运动水平",
+          "default": null,
+          "ordinal": 14
+        },
+        {
+          "name": "zzae11",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "注意事项",
+          "default": null,
+          "ordinal": 15
+        },
+        {
+          "name": "zzae12",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "图片",
+          "default": null,
+          "ordinal": 16
+        },
+        {
+          "name": "zzae13",
+          "mysql_type": "bit(1)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "状态",
+          "default": null,
+          "ordinal": 17
+        },
+        {
+          "name": "zzae14",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "跳转链接",
+          "default": null,
+          "ordinal": 18
+        },
+        {
+          "name": "zzae15",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "联系电话",
+          "default": null,
+          "ordinal": 19
+        },
+        {
+          "name": "zzae16",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 20
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzae_zzah": {
+      "comment": "找搭子和场地的关系",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "zzae01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "找搭子ID",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "zzah01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "场地ID",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "order_num",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 3
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzaf": {
+      "comment": "体育用品",
+      "approx_rows": 1,
+      "columns": [
+        {
+          "name": "created_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建人",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "created_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建时间",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "last_modified_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改人",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "last_modified_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改时间",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "zzaf01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "主键ID",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "zzaf02",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "联系方式",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "zzaf03",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "相关介绍",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "zzaf04",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "详情介绍",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "zzaf05",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "图片",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "zzaf06",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "标题",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "zzaf07",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "淘宝链接",
+          "default": null,
+          "ordinal": 11
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzag": {
+      "comment": "赛事活动",
+      "approx_rows": 1,
+      "columns": [
+        {
+          "name": "created_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建人",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "created_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建时间",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "last_modified_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改人",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "last_modified_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改时间",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "zzag01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "主键ID",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "zzag02",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "标题名称",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "zzag03",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "坐标x",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "zzag04",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "坐标y",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "zzag05",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "地址",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "zzag06",
+          "mysql_type": "date",
+          "nullable": "YES",
+          "key": "",
+          "comment": "活动开始日期",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "zzag07",
+          "mysql_type": "date",
+          "nullable": "YES",
+          "key": "",
+          "comment": "活动结束日期",
+          "default": null,
+          "ordinal": 11
+        },
+        {
+          "name": "zzag08",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "详情介绍",
+          "default": null,
+          "ordinal": 12
+        },
+        {
+          "name": "zzag09",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "成绩查询",
+          "default": null,
+          "ordinal": 13
+        },
+        {
+          "name": "zzag10",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "往期精彩",
+          "default": null,
+          "ordinal": 14
+        },
+        {
+          "name": "zzag11",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "图片",
+          "default": null,
+          "ordinal": 15
+        },
+        {
+          "name": "zzag12",
+          "mysql_type": "bit(1)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "状态",
+          "default": null,
+          "ordinal": 16
+        },
+        {
+          "name": "zzag13",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "联系电话",
+          "default": null,
+          "ordinal": 17
+        },
+        {
+          "name": "zzag14",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 18
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzag_zzah": {
+      "comment": "赛事活动和场地的关系",
+      "approx_rows": 0,
+      "columns": [
+        {
+          "name": "zzag01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "赛事活动ID",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "zzah01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "场地ID",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "order_num",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 3
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzah": {
+      "comment": "场地预约",
+      "approx_rows": 2,
+      "columns": [
+        {
+          "name": "created_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建人",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "created_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建时间",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "last_modified_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改人",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "last_modified_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改时间",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "zzah01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "主键ID",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "zzah02",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "标题",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "zzah03",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "坐标x",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "zzah04",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "坐标y",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "zzah05",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "地址",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "zzah06",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "内容",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "zzah07",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "开放时间",
+          "default": null,
+          "ordinal": 11
+        },
+        {
+          "name": "zzah08",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "场地介绍",
+          "default": null,
+          "ordinal": 12
+        },
+        {
+          "name": "zzah09",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "收费标准",
+          "default": null,
+          "ordinal": 13
+        },
+        {
+          "name": "zzah10",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "注意事项",
+          "default": null,
+          "ordinal": 14
+        },
+        {
+          "name": "zzah11",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "图片",
+          "default": null,
+          "ordinal": 15
+        },
+        {
+          "name": "zzah12",
+          "mysql_type": "bit(1)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "状态",
+          "default": null,
+          "ordinal": 16
+        },
+        {
+          "name": "zzah13",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "联系电话",
+          "default": null,
+          "ordinal": 17
+        },
+        {
+          "name": "zzah14",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "类型",
+          "default": null,
+          "ordinal": 18
+        },
+        {
+          "name": "zzah15",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 19
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzai": {
+      "comment": "企业简介",
+      "approx_rows": 1,
+      "columns": [
+        {
+          "name": "created_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建人",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "created_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建时间",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "last_modified_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改人",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "last_modified_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改时间",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "zzai01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "主键ID",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "zzai02",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "企业名称",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "zzai03",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "坐标x",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "zzai04",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "坐标y",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "zzai05",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "地址",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "zzai06",
+          "mysql_type": "varchar(500)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "宣传标语",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "zzai07",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "企业介绍",
+          "default": null,
+          "ordinal": 11
+        },
+        {
+          "name": "zzai08",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "师资力量",
+          "default": null,
+          "ordinal": 12
+        },
+        {
+          "name": "zzai09",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "荣誉资质",
+          "default": null,
+          "ordinal": 13
+        },
+        {
+          "name": "zzai10",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "联系电话",
+          "default": null,
+          "ordinal": 14
+        },
+        {
+          "name": "zzai11",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "封面图",
+          "default": null,
+          "ordinal": 15
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzaj": {
+      "comment": "场地建设",
+      "approx_rows": 1,
+      "columns": [
+        {
+          "name": "created_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建人",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "created_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建时间",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "last_modified_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改人",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "last_modified_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改时间",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "zzaj01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "主键ID",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "zzaj02",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "名称",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "zzaj03",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "坐标x",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "zzaj04",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "坐标y",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "zzaj05",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "地址",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "zzaj06",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "球场建设",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "zzaj07",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "工程展示",
+          "default": null,
+          "ordinal": 11
+        },
+        {
+          "name": "zzaj08",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "联系电话",
+          "default": null,
+          "ordinal": 12
+        },
+        {
+          "name": "zzaj09",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "封面图",
+          "default": null,
+          "ordinal": 13
+        },
+        {
+          "name": "zzaj10",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 14
+        }
+      ],
+      "indexes": {},
+      "export": true
+    },
+    "zzak": {
+      "comment": "视频号教学",
+      "approx_rows": 1,
+      "columns": [
+        {
+          "name": "created_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建人",
+          "default": null,
+          "ordinal": 1
+        },
+        {
+          "name": "created_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "创建时间",
+          "default": null,
+          "ordinal": 2
+        },
+        {
+          "name": "last_modified_by",
+          "mysql_type": "varchar(50)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改人",
+          "default": null,
+          "ordinal": 3
+        },
+        {
+          "name": "last_modified_date",
+          "mysql_type": "timestamp",
+          "nullable": "YES",
+          "key": "",
+          "comment": "最后修改时间",
+          "default": null,
+          "ordinal": 4
+        },
+        {
+          "name": "zzak01",
+          "mysql_type": "bigint",
+          "nullable": "NO",
+          "key": "PRI",
+          "comment": "主键ID",
+          "default": null,
+          "ordinal": 5
+        },
+        {
+          "name": "zzak02",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "联系方式",
+          "default": null,
+          "ordinal": 6
+        },
+        {
+          "name": "zzak03",
+          "mysql_type": "varchar(200)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "相关介绍",
+          "default": null,
+          "ordinal": 7
+        },
+        {
+          "name": "zzak04",
+          "mysql_type": "text",
+          "nullable": "YES",
+          "key": "",
+          "comment": "详情介绍",
+          "default": null,
+          "ordinal": 8
+        },
+        {
+          "name": "zzak05",
+          "mysql_type": "varchar(100)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "图片",
+          "default": null,
+          "ordinal": 9
+        },
+        {
+          "name": "zzak06",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "标题",
+          "default": null,
+          "ordinal": 10
+        },
+        {
+          "name": "zzak07",
+          "mysql_type": "varchar(255)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "feed-token",
+          "default": null,
+          "ordinal": 11
+        },
+        {
+          "name": "zzak08",
+          "mysql_type": "bit(1)",
+          "nullable": "YES",
+          "key": "",
+          "comment": "状态",
+          "default": null,
+          "ordinal": 12
+        },
+        {
+          "name": "zzak09",
+          "mysql_type": "int",
+          "nullable": "YES",
+          "key": "",
+          "comment": "排序",
+          "default": null,
+          "ordinal": 13
+        }
+      ],
+      "indexes": {},
+      "export": true
+    }
+  }
+}

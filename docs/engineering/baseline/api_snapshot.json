@@ -1,0 +1,1189 @@
+{
+  "capturedAt": "2026-11-12T20:19:40+08:00",
+  "base": "http://127.0.0.1:8088",
+  "volatileKeysExcluded": [
+    "createdAt",
+    "durationMs",
+    "generatedAt",
+    "lastUsedAt",
+    "now",
+    "publishedAt",
+    "requestId",
+    "serverTime",
+    "updatedAt",
+    "views"
+  ],
+  "endpoints": {
+    "/healthz": {
+      "status": 200,
+      "digest": "06293e118d66c5d5",
+      "data": {
+        "data": {
+          "phase": 1,
+          "service": "cms-server",
+          "status": "up"
+        },
+        "ok": true
+      }
+    },
+    "/zb/api/v2/health": {
+      "status": 200,
+      "digest": "3823c62688aba52a",
+      "data": {
+        "data": {
+          "backend": "local-sqlite",
+          "field_naming": "semantic",
+          "java": false,
+          "kinds": [
+            "home_slot",
+            "course",
+            "study",
+            "teambuilding",
+            "buddy",
+            "gear",
+            "event",
+            "venue",
+            "company",
+            "construction",
+            "tutorial",
+            "asset"
+          ],
+          "model": "articles(kind+cross-domain cols) + category + article_category + article_relation + attachment",
+          "mysql": false,
+          "primary": false,
+          "schema_version": 3,
+          "site_template": true,
+          "status": "up",
+          "tables_created": 0
+        },
+        "ok": true
+      }
+    },
+    "/zb/api/v2/kinds": {
+      "status": 200,
+      "digest": "5a1d110bba3abdf6",
+      "data": {
+        "data": {
+          "kinds": [
+            "home_slot",
+            "course",
+            "study",
+            "teambuilding",
+            "buddy",
+            "gear",
+            "event",
+            "venue",
+            "company",
+            "construction",
+            "tutorial",
+            "asset"
+          ]
+        },
+        "ok": true
+      }
+    },
+    "/zb/api/v2/site_template": {
+      "status": 200,
+      "digest": "4fc7f87fea883d2e",
+      "data": {
+        "data": {
+          "layout": "classic",
+          "sections": {
+            "ad03": 1,
+            "ad04": 1,
+            "ad11": 1,
+            "card": 1,
+            "course": 1,
+            "event": 1,
+            "hero": 1,
+            "menu": 1,
+            "venue": 1
+          },
+          "site": {
+            "tagline": "全民健身 · 智慧场馆",
+            "title": "zzty 体育"
+          },
+          "theme": "brand"
+        },
+        "ok": true
+      }
+    },
+    "/zb/api/v2/dict": {
+      "status": 200,
+      "digest": "a0c06d4f3918d8a7",
+      "data": {
+        "data": [
+          {
+            "catalog_code": "jxlx",
+            "catalog_name": "教学类型",
+            "count": 3
+          },
+          {
+            "catalog_code": "kclb",
+            "catalog_name": "课程类别",
+            "count": 2
+          },
+          {
+            "catalog_code": "kcyylx",
+            "catalog_name": "课程预约类型",
+            "count": 3
+          },
+          {
+            "catalog_code": "lx",
+            "catalog_name": "类型",
+            "count": 2
+          },
+          {
+            "catalog_code": "mz",
+            "catalog_name": "民族",
+            "count": 56
+          },
+          {
+            "catalog_code": "sszq",
+            "catalog_name": "所属镇区",
+            "count": 24
+          },
+          {
+            "catalog_code": "state",
+            "catalog_name": "状态",
+            "count": 2
+          },
+          {
+            "catalog_code": "sys_enterprise",
+            "catalog_name": "企业类型",
+            "count": 2
+          },
+          {
+            "catalog_code": "sytpsplx",
+            "catalog_name": "首页图片或视频类型",
+            "count": 11
+          },
+          {
+            "catalog_code": "tcfl",
+            "catalog_name": "套餐分类",
+            "count": 1
+          },
+          {
+            "catalog_code": "xb",
+            "catalog_name": "性别",
+            "count": 2
+          },
+          {
+            "catalog_code": "xcx_cdyylx",
+            "catalog_name": "小程序场地预约类型",
+            "count": 5
+          },
+          {
+            "catalog_code": "xl",
+            "catalog_name": "学历",
+            "count": 6
+          },
+          {
+            "catalog_code": "xmfl",
+            "catalog_name": "项目分类",
+            "count": 2
+          },
+          {
+            "catalog_code": "ydlx",
+            "catalog_name": "运动类型",
+            "count": 4
+          },
+          {
+            "catalog_code": "yesOrNo",
+            "catalog_name": "是否状态",
+            "count": 2
+          },
+          {
+            "catalog_code": "yes_no",
+            "catalog_name": "是否",
+            "count": 2
+          },
+          {
+            "catalog_code": "yylx",
+            "catalog_name": "预约类型",
+            "count": 2
+          },
+          {
+            "catalog_code": "zzah_zzah14",
+            "catalog_name": "球场类型",
+            "count": 3
+          },
+          {
+            "catalog_code": "zzmb",
+            "catalog_name": "政治面貌",
+            "count": 5
+          }
+        ],
+        "ok": true
+      }
+    },
+    "/zb/api/v2/dict/kcyylx": {
+      "status": 200,
+      "digest": "917125a52746daf9",
+      "data": {
+        "data": [
+          {
+            "catalog_code": "kcyylx",
+            "catalog_name": "课程预约类型",
+            "code": "01",
+            "hold1": "",
+            "hold2": "",
+            "hold3": "",
+            "id": 4977,
+            "name": "网球课",
+            "state": 1
+          },
+          {
+            "catalog_code": "kcyylx",
+            "catalog_name": "课程预约类型",
+            "code": "02",
+            "hold1": "",
+            "hold2": "",
+            "hold3": "",
+            "id": 4978,
+            "name": "匹克球",
+            "state": 1
+          },
+          {
+            "catalog_code": "kcyylx",
+            "catalog_name": "课程预约类型",
+            "code": "03",
+            "hold1": "",
+            "hold2": "",
+            "hold3": "",
+            "id": 4979,
+            "name": "体能训练",
+            "state": 1
+          }
+        ],
+        "ok": true
+      }
+    },
+    "/zb/api/v2/categories/kcyylx": {
+      "status": 200,
+      "digest": "1670d97441514672",
+      "data": {
+        "data": [
+          {
+            "code": "01",
+            "cover": "",
+            "enabled": true,
+            "icon": "",
+            "id": "kcyylx_01",
+            "legacyCatalog": "kcyylx",
+            "name": "网球课",
+            "parentId": "",
+            "scope": "kcyylx",
+            "sortOrder": 0
+          },
+          {
+            "code": "02",
+            "cover": "",
+            "enabled": true,
+            "icon": "",
+            "id": "kcyylx_02",
+            "legacyCatalog": "kcyylx",
+            "name": "匹克球",
+            "parentId": "",
+            "scope": "kcyylx",
+            "sortOrder": 1
+          },
+          {
+            "code": "03",
+            "cover": "",
+            "enabled": true,
+            "icon": "",
+            "id": "kcyylx_03",
+            "legacyCatalog": "kcyylx",
+            "name": "体能训练",
+            "parentId": "",
+            "scope": "kcyylx",
+            "sortOrder": 2
+          }
+        ],
+        "ok": true
+      }
+    },
+    "/zb/api/v2/schema/course": {
+      "status": 200,
+      "digest": "1b1b7baed4410a84",
+      "data": {
+        "data": {
+          "fieldCount": 28,
+          "fields": [
+            {
+              "column": "title",
+              "default": null,
+              "desc": "内容主标题，列表与详情顶部展示。各业务表原 02/03 列",
+              "enabled": true,
+              "group": "main",
+              "key": "title",
+              "kind": "*",
+              "label": "标题",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": true,
+              "sortOrder": 10,
+              "store": "column",
+              "type": "string",
+              "validate": null,
+              "widget": "text"
+            },
+            {
+              "column": null,
+              "default": null,
+              "desc": "网球/匹克球/体能等，决定列表页第一个筛选项，字典 kcyylx",
+              "enabled": true,
+              "group": "main",
+              "key": "category",
+              "kind": "course",
+              "label": "运动类型",
+              "legacyColumn": "zzab02",
+              "options": [],
+              "optionsRef": "category:kcyylx",
+              "placeholder": "",
+              "required": true,
+              "sortOrder": 10,
+              "store": "category",
+              "type": "string",
+              "validate": null,
+              "widget": "select"
+            },
+            {
+              "column": "summary",
+              "default": null,
+              "desc": "列表卡片摘要，留空由正文自动截取 120 字",
+              "enabled": true,
+              "group": "main",
+              "key": "summary",
+              "kind": "*",
+              "label": "摘要",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 20,
+              "store": "column",
+              "type": "string",
+              "validate": null,
+              "widget": "textarea"
+            },
+            {
+              "column": null,
+              "default": null,
+              "desc": "私教/团课/体验课，字典 kclb",
+              "enabled": true,
+              "group": "main",
+              "key": "classType",
+              "kind": "course",
+              "label": "课程类别",
+              "legacyColumn": "zzab03",
+              "options": [],
+              "optionsRef": "category:kclb",
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 20,
+              "store": "category",
+              "type": "string",
+              "validate": null,
+              "widget": "select"
+            },
+            {
+              "column": "content",
+              "default": null,
+              "desc": "详情页主富文本（HTML）",
+              "enabled": true,
+              "group": "main",
+              "key": "content",
+              "kind": "*",
+              "label": "正文",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 30,
+              "store": "column",
+              "type": "richtext",
+              "validate": null,
+              "widget": "richtext"
+            },
+            {
+              "column": null,
+              "default": null,
+              "desc": "classType 的中文快照，派生字段",
+              "enabled": true,
+              "group": "meta",
+              "key": "classTypeName",
+              "kind": "course",
+              "label": "类别名",
+              "legacyColumn": "zzab03",
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 30,
+              "store": "derived",
+              "type": "string",
+              "validate": null,
+              "widget": "text"
+            },
+            {
+              "column": "status",
+              "default": "published",
+              "desc": "发布状态：published 小程序可见，draft 仅后台可见",
+              "enabled": true,
+              "group": "side",
+              "key": "status",
+              "kind": "*",
+              "label": "状态",
+              "legacyColumn": null,
+              "options": [
+                {
+                  "label": "已发布",
+                  "value": "published"
+                },
+                {
+                  "label": "草稿",
+                  "value": "draft"
+                }
+              ],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 40,
+              "store": "column",
+              "type": "string",
+              "validate": null,
+              "widget": "select"
+            },
+            {
+              "column": null,
+              "default": null,
+              "desc": "如「6-12 岁」，纯展示文本",
+              "enabled": true,
+              "group": "main",
+              "key": "ageRange",
+              "kind": "course",
+              "label": "适合年龄",
+              "legacyColumn": "zzab05",
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 40,
+              "store": "ext",
+              "type": "string",
+              "validate": null,
+              "widget": "text"
+            },
+            {
+              "column": "featured_image",
+              "default": null,
+              "desc": "列表与详情顶部大图，存相对路径（如 /uploads/2026/11/a.jpg）",
+              "enabled": true,
+              "group": "main",
+              "key": "cover",
+              "kind": "*",
+              "label": "封面图",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 50,
+              "store": "column",
+              "type": "image",
+              "validate": null,
+              "widget": "image"
+            },
+            {
+              "column": null,
+              "default": null,
+              "desc": "如「周六 10:00-11:30」，自由文本",
+              "enabled": true,
+              "group": "main",
+              "key": "schedule",
+              "kind": "course",
+              "label": "时间安排",
+              "legacyColumn": "zzab06",
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 50,
+              "store": "ext",
+              "type": "string",
+              "validate": null,
+              "widget": "text"
+            },
+            {
+              "column": "gallery",
+              "default": null,
+              "desc": "详情页轮播图，JSON 数组，元素为相对路径",
+              "enabled": true,
+              "group": "main",
+              "key": "gallery",
+              "kind": "*",
+              "label": "图集",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 60,
+              "store": "column",
+              "type": "json",
+              "validate": null,
+              "widget": "images"
+            },
+            {
+              "column": null,
+              "default": null,
+              "desc": "规格的一句话摘要；详细规格行见 article_relation(relation=spec)",
+              "enabled": true,
+              "group": "main",
+              "key": "spec",
+              "kind": "course",
+              "label": "规格摘要",
+              "legacyColumn": "zzab07",
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 60,
+              "store": "ext",
+              "type": "string",
+              "validate": null,
+              "widget": "text"
+            },
+            {
+              "column": "sort_order",
+              "default": null,
+              "desc": "列表排序值，越小越靠前；同值时按 id 倒序",
+              "enabled": true,
+              "group": "side",
+              "key": "sortOrder",
+              "kind": "*",
+              "label": "排序",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 70,
+              "store": "column",
+              "type": "int",
+              "validate": null,
+              "widget": "number"
+            },
+            {
+              "column": null,
+              "default": null,
+              "desc": "报名须知、装备要求等富文本",
+              "enabled": true,
+              "group": "main",
+              "key": "notice",
+              "kind": "course",
+              "label": "注意事项",
+              "legacyColumn": "zzab10",
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 70,
+              "store": "ext",
+              "type": "richtext",
+              "validate": null,
+              "widget": "richtext"
+            },
+            {
+              "column": "featured",
+              "default": null,
+              "desc": "加入首页推荐/热销区（原 zzab14 热销标记）",
+              "enabled": true,
+              "group": "side",
+              "key": "featured",
+              "kind": "*",
+              "label": "推荐位",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 80,
+              "store": "column",
+              "type": "bool",
+              "validate": null,
+              "widget": "switch"
+            },
+            {
+              "column": null,
+              "default": null,
+              "desc": "课程规格行数组（relations.specs），种子来自 MySQL zzab_spec；场地引用已在 article_relation(relation=venue)，此键仅存规格，详情页整取",
+              "enabled": true,
+              "group": "meta",
+              "key": "relations",
+              "kind": "course",
+              "label": "关联快照",
+              "legacyColumn": "zzab_spec",
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 80,
+              "store": "ext",
+              "type": "json",
+              "validate": null,
+              "widget": "hidden"
+            },
+            {
+              "column": "price",
+              "default": null,
+              "desc": "单位：分。接口输出时除以 100 还原为元",
+              "enabled": true,
+              "group": "main",
+              "key": "price",
+              "kind": "*",
+              "label": "价格",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 90,
+              "store": "column",
+              "type": "int",
+              "validate": null,
+              "widget": "number"
+            },
+            {
+              "column": "address",
+              "default": null,
+              "desc": "线下地址文本，与坐标配合用于导航",
+              "enabled": true,
+              "group": "main",
+              "key": "address",
+              "kind": "*",
+              "label": "地址",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 100,
+              "store": "column",
+              "type": "string",
+              "validate": null,
+              "widget": "text"
+            },
+            {
+              "column": "lat,lng",
+              "default": null,
+              "desc": "经纬度，写入 lat/lng 两列；validCoord 由两者范围派生",
+              "enabled": true,
+              "group": "main",
+              "key": "coords",
+              "kind": "*",
+              "label": "坐标",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 110,
+              "store": "column",
+              "type": "coords",
+              "validate": null,
+              "widget": "coords"
+            },
+            {
+              "column": "start_at",
+              "default": null,
+              "desc": "活动/赛事开始时间（原 startDate、startTime 统一落此列）",
+              "enabled": true,
+              "group": "main",
+              "key": "startAt",
+              "kind": "*",
+              "label": "开始时间",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 120,
+              "store": "column",
+              "type": "datetime",
+              "validate": null,
+              "widget": "date"
+            },
+            {
+              "column": "end_at",
+              "default": null,
+              "desc": "活动/赛事结束时间（原 endDate 落此列）",
+              "enabled": true,
+              "group": "main",
+              "key": "endAt",
+              "kind": "*",
+              "label": "结束时间",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 130,
+              "store": "column",
+              "type": "datetime",
+              "validate": null,
+              "widget": "date"
+            },
+            {
+              "column": "contact",
+              "default": null,
+              "desc": "联系电话或微信号（原 zzXX13 手机号列）",
+              "enabled": true,
+              "group": "main",
+              "key": "contact",
+              "kind": "*",
+              "label": "联系方式",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 140,
+              "store": "column",
+              "type": "string",
+              "validate": null,
+              "widget": "text"
+            },
+            {
+              "column": "channel",
+              "default": null,
+              "desc": "频道码，留空表示不属于任何频道；用于跨类型聚合",
+              "enabled": true,
+              "group": "side",
+              "key": "channel",
+              "kind": "*",
+              "label": "频道",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 150,
+              "store": "column",
+              "type": "string",
+              "validate": null,
+              "widget": "select"
+            },
+            {
+              "column": "legacy_table",
+              "default": null,
+              "desc": "迁移溯源：来自 MySQL 哪张表（如 zzab）",
+              "enabled": true,
+              "group": "meta",
+              "key": "legacyTable",
+              "kind": "*",
+              "label": "原表名",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 160,
+              "store": "column",
+              "type": "string",
+              "validate": null,
+              "widget": "hidden"
+            },
+            {
+              "column": "legacy_id",
+              "default": null,
+              "desc": "迁移溯源：原表主键值，只读，接口按它对外暴露 id",
+              "enabled": true,
+              "group": "meta",
+              "key": "legacyId",
+              "kind": "*",
+              "label": "原主键",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 170,
+              "store": "column",
+              "type": "string",
+              "validate": null,
+              "widget": "hidden"
+            },
+            {
+              "column": null,
+              "default": null,
+              "desc": "主分类中文快照，由 category 表 join 派生，不可手改",
+              "enabled": true,
+              "group": "meta",
+              "key": "categoryName",
+              "kind": "*",
+              "label": "分类名",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 180,
+              "store": "derived",
+              "type": "string",
+              "validate": null,
+              "widget": "text"
+            },
+            {
+              "column": null,
+              "default": null,
+              "desc": "派生：坐标落在中国境内经纬度框（lat 3~54、lng 73~136）内才为 true；源数据占位值 (2,2) 不算有效",
+              "enabled": true,
+              "group": "meta",
+              "key": "validCoord",
+              "kind": "*",
+              "label": "坐标有效",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 190,
+              "store": "derived",
+              "type": "bool",
+              "validate": null,
+              "widget": "switch"
+            },
+            {
+              "column": null,
+              "default": null,
+              "desc": "ext_json 结构版本号，清洗脚本写入，供后续迁移判断",
+              "enabled": true,
+              "group": "meta",
+              "key": "_v",
+              "kind": "*",
+              "label": "结构版本",
+              "legacyColumn": null,
+              "options": [],
+              "optionsRef": null,
+              "placeholder": "",
+              "required": false,
+              "sortOrder": 200,
+              "store": "ext",
+              "type": "int",
+              "validate": null,
+              "widget": "hidden"
+            }
+          ],
+          "hint": "课程名称、适合年龄、时间安排、规格价格、课程介绍与注意事项",
+          "kind": "course",
+          "label": "课程预约"
+        },
+        "ok": true
+      }
+    },
+    "/zb/api/v2/course?limit=20": {
+      "status": 200,
+      "digest": "9d48a1a77af8cdbb",
+      "data": {
+        "data": [
+          {
+            "_articleId": "course_n179436744024",
+            "address": "中山市东区体育路 8 号真珠网球中心",
+            "category": "01",
+            "categoryCode": "01",
+            "categoryName": "网球课",
+            "contact": "18933338168",
+            "content": "<p>本课程面向零基础成人，60 分钟一对一，教练带热身、握拍与底线击球，从第一节课就能对拉。</p><p>价格 199 元/节，首次体验价 99 元，含球拍与用球。</p><p>每周二、周四 19:00-20:00，周六 10:00-11:00 可约，需提前一天预约。</p><p>地址：中山市东区体育路 8 号真珠网球中心</p><p>咨询电话：18933338168</p>",
+            "cover": null,
+            "created_at": "2026-11-11T03:24:00.403956100+00:00",
+            "featured": false,
+            "gallery": [],
+            "kind": "course",
+            "legacyId": "n179436744024",
+            "locale": "zh",
+            "price": 199.0,
+            "sortOrder": 0,
+            "status": "published",
+            "summary": "本课程面向零基础成人，60 分钟一对一，教练带热身、握拍与底线击球，从第一节课就能对拉。 价格 199 元/节，首次体验价 99 元，含球拍与用球。 每周二、周四 19:00-20:00，周六 10:00-11:00 可约，需提前一天预约。",
+            "tags": "[]",
+            "title": "网球一对一体验课（成人零基础）",
+            "updated_at": "2026-11-11T03:24:00.403956100+00:00"
+          },
+          {
+            "_articleId": "course_1",
+            "_v": 2,
+            "ageRange": "11",
+            "author": "admin",
+            "category": "01",
+            "categoryCode": "01",
+            "categoryName": "网球课",
+            "channel": "course",
+            "classType": "02",
+            "classTypeName": "团课",
+            "content": "<p style=\"text-align:start;\"></p>\n<p style=\"text-align:left;\"><span style=\"color: rgba(0,0,0,0.85);background-color: rgb(255,255,255);font-size: 18px;\"><strong>上课时间：周一、周三、周五：8：30-10：00</strong></span></p>\n<p><span style=\"color: rgba(0,0,0,0.85);background-color: rgb(255,255,255);font-size: 14px;font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", \"Liberation Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji;\">网球入门，掌握发球、接发球、等技巧，可参与团体对抗赛。<br>1.了解网球基本规则以及学习正确身姿<br>2.网球移动及击球步法训练<br>3.正手抽击球的训练<br>4.双手反手抽击球的训练<br>5.单手反手抽击球的训练6.接发球的训练7.截击球的训练</span>&nbsp;</p>\n<img src=\"/api/file/download/zzab/1783671857588.jpg\" alt=\"zzty3.jpg\" style=\"height: ;width: \"/>\n<p></p>",
+            "cover": "zzab/7720abc7-39f7-4e0f-b95a-ee178c1528d2.jpg",
+            "created_at": "2026-05-11T08:40:53",
+            "featured": true,
+            "gallery": [
+              "Upload/Picture/zzab/d7667b72-6f82-41aa-b4ed-684048c5dfbd.jpeg",
+              "zzab/1783671857588.jpg",
+              "zzab/1782462437004.jpg"
+            ],
+            "kind": "course",
+            "legacyId": "1",
+            "legacyTable": "zzab",
+            "locale": "zh",
+            "notice": "<p></p>\n<img src=\"/api/file/download/zzab/1782462437004.jpg\" alt=\"2.jpg\" style=\"height: undefined;width: undefined\"/>\n<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;撒打发斯蒂</p>\n<p>芬爱仕达萨</p>",
+            "price": 44.0,
+            "relations": {
+              "specs": [
+                {
+                  "courseId": 1,
+                  "duration": "4.00",
+                  "durationUnit": "5",
+                  "id": 4,
+                  "name": "13",
+                  "price": "2.00",
+                  "priceText": "6",
+                  "sessions": 3
+                },
+                {
+                  "courseId": 1,
+                  "duration": "44.00",
+                  "durationUnit": "55",
+                  "id": 5,
+                  "name": "112",
+                  "price": "22.00",
+                  "priceText": "66",
+                  "sessions": 33
+                }
+              ]
+            },
+            "schedule": "22",
+            "sortOrder": 0,
+            "spec": "33",
+            "status": "published",
+            "summary": "上课时间：周一、周三、周五：8：30-10：00 网球入门，掌握发球、接发球、等技巧，可参与团体对抗赛。1.了解网球基本规则以及学习正确身姿2.网球移动及击球步法训练3.正手抽击球的训练4.双手反手抽击球的训练5.单手反手抽击球的训练6.接",
+            "tags": "[]",
+            "title": "课程名称11",
+            "updated_at": "2026-11-09T15:37:55.000Z"
+          },
+          {
+            "_articleId": "course_2",
+            "_v": 2,
+            "ageRange": "2",
+            "author": "admin",
+            "category": "01",
+            "categoryCode": "01",
+            "categoryName": "网球课",
+            "channel": "course",
+            "classType": "01",
+            "classTypeName": "私教课",
+            "contact": "4",
+            "content": "<p></p>\n<img src=\"/api/file/download/zzab/1781752178919.jpg\" alt=\"1.jpg\" style=\"height: ;width: \"/>\n<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;胜多负少</p>\n<p>大士大夫阿斯蒂芬as</p>",
+            "cover": null,
+            "created_at": "2026-06-18T03:09:22",
+            "featured": true,
+            "gallery": [
+              "zzab/1781752178919.jpg",
+              "zzab/1781752221199.jpg"
+            ],
+            "kind": "course",
+            "legacyId": "2",
+            "legacyTable": "zzab",
+            "locale": "zh",
+            "notice": "<p></p>\n<img src=\"/api/file/download/zzab/1781752221199.jpg\" alt=\"2.jpg\" style=\"height: undefined;width: undefined\"/>\n<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;是的发生士大</p>\n<p>夫撒旦删掉萨</p>",
+            "price": 5.0,
+            "relations": {
+              "specs": [
+                {
+                  "courseId": 2,
+                  "duration": "4.00",
+                  "durationUnit": "5",
+                  "id": 6,
+                  "name": "1",
+                  "price": "2.00",
+                  "priceText": "6",
+                  "sessions": 3
+                }
+              ]
+            },
+            "schedule": "3",
+            "sortOrder": 2,
+            "spec": null,
+            "status": "published",
+            "summary": "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;胜多负少 大士大夫阿斯蒂芬as",
+            "tags": "[]",
+            "title": "1",
+            "updated_at": "2026-07-30T03:17:18"
+          }
+        ],
+        "ok": true
+      }
+    },
+    "/zb/api/v2/venue?limit=20": {
+      "status": 200,
+      "digest": "8783acc4dfa70a92",
+      "data": {
+        "data": [
+          {
+            "_articleId": "venue_2",
+            "_v": 2,
+            "address": "2",
+            "author": "admin",
+            "category": "03",
+            "categoryCode": "03",
+            "categoryName": "体能训练",
+            "channel": "venue",
+            "charges": "2",
+            "content": "2",
+            "cover": null,
+            "created_at": "2026-05-29T06:25:38",
+            "featured": false,
+            "gallery": [],
+            "intro": "2",
+            "kind": "venue",
+            "lat": 2.0,
+            "legacyId": "2",
+            "legacyTable": "zzah",
+            "lng": 2.0,
+            "locale": "zh",
+            "notice": "2",
+            "openTime": "3",
+            "sortOrder": 0,
+            "status": "published",
+            "summary": "2",
+            "tags": "[]",
+            "title": "2",
+            "updated_at": "2026-06-09T01:38:18",
+            "validCoord": false
+          },
+          {
+            "_articleId": "venue_1",
+            "_v": 2,
+            "address": "广东省广州市越秀区大塘街道中山四路27号",
+            "author": "admin",
+            "category": "01",
+            "categoryCode": "01",
+            "categoryName": "网球场",
+            "channel": "venue",
+            "charges": "![2.jpg](/api/file/download/zzah/1780977272605.jpg)1",
+            "content": "111111111\n111111\n111111",
+            "cover": "Upload/Picture/zzah/d2933219-e8a1-4b6e-b9c7-b3b8f582428d.jpg",
+            "created_at": "2026-05-29T06:25:26",
+            "featured": false,
+            "gallery": [
+              "Upload/Picture/zzah/d2933219-e8a1-4b6e-b9c7-b3b8f582428d.jpg"
+            ],
+            "intro": "![1.jpg](/api/file/download/zzah/1780977264403.jpg)1",
+            "kind": "venue",
+            "lat": 23.132809,
+            "legacyId": "1",
+            "legacyTable": "zzah",
+            "lng": 113.282195,
+            "locale": "zh",
+            "notice": "![1.jpg](/api/file/download/zzah/1780977264403.jpg)1",
+            "openTime": "33",
+            "sortOrder": 1,
+            "status": "published",
+            "summary": "111111111 111111 111111",
+            "tags": "[]",
+            "title": "1",
+            "updated_at": "2026-11-10T15:00:52",
+            "validCoord": true
+          }
+        ],
+        "ok": true
+      }
+    },
+    "/zb/api/v2/event?limit=20": {
+      "status": 200,
+      "digest": "4cee903243f3445b",
+      "data": {
+        "data": [
+          {
+            "_articleId": "event_1",
+            "_v": 2,
+            "address": "广东省中山市石岐街道东明路10号",
+            "author": "admin",
+            "channel": "event",
+            "contact": "333",
+            "content": "![1.jpg](/api/file/download/zzag/1780976634038.jpg)详情介绍详情介绍详情介绍",
+            "cover": "Upload/Picture/zzag/727f8d5c-fab8-4da3-abff-669681413e1e.jpg",
+            "created_at": "2026-05-29T00:51:14",
+            "endAt": "2026-07-27",
+            "featured": false,
+            "gallery": [
+              "Upload/Picture/zzag/727f8d5c-fab8-4da3-abff-669681413e1e.jpg",
+              "zzag/1780976634038.jpg",
+              "zzag/1780976638780.jpg"
+            ],
+            "kind": "event",
+            "lat": 22.547687,
+            "legacyId": "1",
+            "legacyTable": "zzag",
+            "lng": 113.393988,
+            "locale": "zh",
+            "pastHighlights": "![2.jpg](/api/file/download/zzag/1780976638780.jpg)往期精彩",
+            "scoreQuery": "![2.jpg](/api/file/download/zzag/1780976638780.jpg)成绩查询",
+            "sortOrder": 1,
+            "startAt": "2026-06-19",
+            "status": "published",
+            "summary": "详情介绍详情介绍详情介绍",
+            "tags": "[]",
+            "title": "标题名称12121",
+            "updated_at": "2026-07-30T02:33:05",
+            "validCoord": true
+          }
+        ],
+        "ok": true
+      }
+    },
+    "/zb/api/v2/manage/overview": {
+      "status": 200,
+      "digest": "a1e4bb418790875a",
+      "data": {
+        "data": {
+          "articles": 56,
+          "attachments": 51,
+          "byKind": {
+            "asset": 0,
+            "buddy": 17,
+            "company": 1,
+            "construction": 1,
+            "course": 3,
+            "event": 1,
+            "gear": 1,
+            "home_slot": 25,
+            "study": 1,
+            "teambuilding": 3,
+            "tutorial": 1,
+            "venue": 2
+          },
+          "categories": 34,
+          "dictionary": 139,
+          "fieldDefs": 65,
+          "health": {
+            "orphanAttachments": 2,
+            "uncategorized": 1,
+            "uncategorizedItems": [
+              {
+                "id": "teambuilding_2",
+                "kind": "teambuilding",
+                "title": "111"
+              }
+            ]
+          }
+        },
+        "ok": true
+      }
+    }
+  }
+}

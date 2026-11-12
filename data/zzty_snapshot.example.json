@@ -1,0 +1,36 @@
+{
+  "_comment": "历史数据快照格式示例。字段名保持原样（zzXX01..16），示例值不代表真实 schema；真实数据需从旧系统一次性导出后替换本文件。脚本：scripts/turso_bootstrap.py",
+  "source": "legacy-export",
+  "generated_at": "2026-11-09T00:00:00Z",
+  "entities": [
+    {
+      "kind": "zzaa",
+      "id": "example-001",
+      "data": {
+        "zzaa01": "示例标题",
+        "zzaa03": "01",
+        "zzaa05": "attachments/cover/example.jpg",
+        "zzaa07": "https://example.com/link"
+      }
+    },
+    {
+      "kind": "zzab",
+      "id": "example-002",
+      "data": {
+        "zzab01": "示例课程",
+        "zzab02": "01",
+        "zzab03": "02",
+        "zzab11": "attachments/course/example.jpg"
+      }
+    },
+    {
+      "kind": "dictionary",
+      "id": "kclb-01",
+      "data": {
+        "code": "kclb",
+        "value": "01",
+        "label": "示例字典项"
+      }
+    }
+  ]
+}

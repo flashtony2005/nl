@@ -1,0 +1,2067 @@
+{
+  "capturedAt": "2026-11-12T20:19:40+08:00",
+  "db": "rust/server/cms.db",
+  "tables": {
+    "_migrations": {
+      "columns": [
+        {
+          "name": "version",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "applied_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 35
+    },
+    "api_keys": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "tenant_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'t_demo'",
+          "pk": false
+        },
+        {
+          "name": "user_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "key_prefix",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "last4",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "key_hash",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "scopes",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'[]'",
+          "pk": false
+        },
+        {
+          "name": "expires_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "revoked_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "last_used_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "last_used_ip",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "created_by",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 59
+    },
+    "article_category": {
+      "columns": [
+        {
+          "name": "article_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "category_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "is_primary",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "sort_order",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "0",
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 53
+    },
+    "article_relation": {
+      "columns": [
+        {
+          "name": "from_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "to_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "relation",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "sort_order",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "0",
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 2
+    },
+    "articles": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "tenant_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "title",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "summary",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "'draft'",
+          "pk": false
+        },
+        {
+          "name": "author",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "tags",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "'[]'",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "featured_image",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "published_at",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "meta_title",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "meta_description",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "slug",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "locale",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "'zh'",
+          "pk": false
+        },
+        {
+          "name": "views",
+          "type": "INTEGER",
+          "notnull": false,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "visibility",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "'public'",
+          "pk": false
+        },
+        {
+          "name": "featured",
+          "type": "INTEGER",
+          "notnull": false,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "scheduled_at",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "canonical_url",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "paid_level",
+          "type": "INTEGER",
+          "notnull": false,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "price_points",
+          "type": "INTEGER",
+          "notnull": false,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "kind",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'post'",
+          "pk": false
+        },
+        {
+          "name": "ext_json",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'{}'",
+          "pk": false
+        },
+        {
+          "name": "gallery",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'[]'",
+          "pk": false
+        },
+        {
+          "name": "sort_order",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "is_home",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "home_slot",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "price",
+          "type": "INTEGER",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "address",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "lat",
+          "type": "REAL",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "lng",
+          "type": "REAL",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "start_at",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "end_at",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "contact",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "channel",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "legacy_table",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "legacy_id",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 56
+    },
+    "attachment": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "tenant_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'t_demo'",
+          "pk": false
+        },
+        {
+          "name": "owner_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "legacy_table",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "kind",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'image'",
+          "pk": false
+        },
+        {
+          "name": "url",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "sort_order",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 51
+    },
+    "audit_log": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "tenant_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "user_id",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "username",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "method",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "path",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "INTEGER",
+          "notnull": false,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "duration_ms",
+          "type": "INTEGER",
+          "notnull": false,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "request_id",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "key_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 1747
+    },
+    "category": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "tenant_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'t_demo'",
+          "pk": false
+        },
+        {
+          "name": "scope",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "code",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "parent_id",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "icon",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "cover",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "sort_order",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "enabled",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "1",
+          "pk": false
+        },
+        {
+          "name": "legacy_catalog",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 34
+    },
+    "content_types": {
+      "columns": [
+        {
+          "name": "kind",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "tenant_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'t_demo'",
+          "pk": false
+        },
+        {
+          "name": "label",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "tab_label",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "hint",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "icon",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "id_prefix",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "field_schema",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'[]'",
+          "pk": false
+        },
+        {
+          "name": "list_columns",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'[]'",
+          "pk": false
+        },
+        {
+          "name": "home_slots",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'[]'",
+          "pk": false
+        },
+        {
+          "name": "sort_default",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "sort_order",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "is_default",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "enabled",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "1",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 11
+    },
+    "dictionary": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": false,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "catalog_code",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "catalog_name",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "code",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "state",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "1",
+          "pk": false
+        },
+        {
+          "name": "hold1",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "hold2",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "hold3",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 139
+    },
+    "events": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "tenant_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "type",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "ref_id",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "ref_key",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "payload",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "visitor_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 160
+    },
+    "field_def": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "tenant_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'t_demo'",
+          "pk": false
+        },
+        {
+          "name": "kind",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "field_key",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "label",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "descr",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "store",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'ext'",
+          "pk": false
+        },
+        {
+          "name": "column_name",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "value_type",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'string'",
+          "pk": false
+        },
+        {
+          "name": "widget",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'text'",
+          "pk": false
+        },
+        {
+          "name": "field_group",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'main'",
+          "pk": false
+        },
+        {
+          "name": "required",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "default_value",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "placeholder",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "options",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'[]'",
+          "pk": false
+        },
+        {
+          "name": "options_ref",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "validate",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "legacy_column",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "sort_order",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "enabled",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "1",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 65
+    },
+    "login_locks": {
+      "columns": [
+        {
+          "name": "username",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "fails",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "locked_until",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 0
+    },
+    "media_items": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "tenant_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "url",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "size",
+          "type": "INTEGER",
+          "notnull": false,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "kind",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "'image'",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "thumbnail",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "large",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "width",
+          "type": "INTEGER",
+          "notnull": false,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "height",
+          "type": "INTEGER",
+          "notnull": false,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "srcset",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 0
+    },
+    "schema_comment": {
+      "columns": [
+        {
+          "name": "table_name",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "column_name",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": true
+        },
+        {
+          "name": "comment_zh",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 222
+    },
+    "site_settings": {
+      "columns": [
+        {
+          "name": "key",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "tenant_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 13
+    },
+    "users": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "username",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "nickname",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "email",
+          "type": "TEXT",
+          "notnull": false,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "password_hash",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "role",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "tenant_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "1",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "must_change_password",
+          "type": "INTEGER",
+          "notnull": false,
+          "default": "0",
+          "pk": false
+        },
+        {
+          "name": "token_version",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "1",
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 3
+    },
+    "wx_users": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": true
+        },
+        {
+          "name": "tenant_id",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "'t_demo'",
+          "pk": false
+        },
+        {
+          "name": "openid",
+          "type": "TEXT",
+          "notnull": true,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "unionid",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "nickname",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "avatar",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "phone",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "1",
+          "pk": false
+        },
+        {
+          "name": "token_version",
+          "type": "INTEGER",
+          "notnull": true,
+          "default": "1",
+          "pk": false
+        },
+        {
+          "name": "last_login_at",
+          "type": "TEXT",
+          "notnull": false,
+          "default": null,
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": true,
+          "default": "''",
+          "pk": false
+        }
+      ],
+      "foreignKeys": [],
+      "rows": 0
+    }
+  },
+  "indexes": [
+    {
+      "name": "idx_ac_category",
+      "table": "article_category",
+      "sql": "CREATE INDEX idx_ac_category ON article_category(category_id, is_primary)"
+    },
+    {
+      "name": "idx_api_keys_user",
+      "table": "api_keys",
+      "sql": "CREATE INDEX idx_api_keys_user ON api_keys(user_id, revoked_at)"
+    },
+    {
+      "name": "idx_articles_channel",
+      "table": "articles",
+      "sql": "CREATE INDEX idx_articles_channel ON articles(tenant_id, channel, status)"
+    },
+    {
+      "name": "idx_articles_home",
+      "table": "articles",
+      "sql": "CREATE INDEX idx_articles_home ON articles(tenant_id, kind, is_home, home_slot)"
+    },
+    {
+      "name": "idx_articles_kind",
+      "table": "articles",
+      "sql": "CREATE INDEX idx_articles_kind ON articles(tenant_id, kind, status)"
+    },
+    {
+      "name": "idx_articles_kind_status_sort_full",
+      "table": "articles",
+      "sql": "CREATE INDEX idx_articles_kind_status_sort_full ON articles(kind, status, sort_order ASC, updated_at DESC, id DESC)"
+    },
+    {
+      "name": "idx_articles_list",
+      "table": "articles",
+      "sql": "CREATE INDEX idx_articles_list ON articles(tenant_id, kind, status, sort_order)"
+    },
+    {
+      "name": "idx_articles_price",
+      "table": "articles",
+      "sql": "CREATE INDEX idx_articles_price ON articles(tenant_id, kind, price)"
+    },
+    {
+      "name": "idx_articles_tenant",
+      "table": "articles",
+      "sql": "CREATE INDEX idx_articles_tenant ON articles(tenant_id, updated_at)"
+    },
+    {
+      "name": "idx_attachment_legacy",
+      "table": "attachment",
+      "sql": "CREATE INDEX idx_attachment_legacy ON attachment(legacy_table, owner_id)"
+    },
+    {
+      "name": "idx_attachment_owner",
+      "table": "attachment",
+      "sql": "CREATE INDEX idx_attachment_owner ON attachment(owner_id, kind)"
+    },
+    {
+      "name": "idx_audit_created",
+      "table": "audit_log",
+      "sql": "CREATE INDEX idx_audit_created ON audit_log(tenant_id, created_at)"
+    },
+    {
+      "name": "idx_audit_key",
+      "table": "audit_log",
+      "sql": "CREATE INDEX idx_audit_key ON audit_log(key_id)"
+    },
+    {
+      "name": "idx_category_scope",
+      "table": "category",
+      "sql": "CREATE INDEX idx_category_scope ON category(tenant_id, scope, enabled, sort_order)"
+    },
+    {
+      "name": "idx_dictionary_catalog",
+      "table": "dictionary",
+      "sql": "CREATE INDEX idx_dictionary_catalog ON dictionary(catalog_code, state, code)"
+    },
+    {
+      "name": "idx_events_tenant_type",
+      "table": "events",
+      "sql": "CREATE INDEX idx_events_tenant_type ON events(tenant_id, type, created_at)"
+    },
+    {
+      "name": "idx_events_visitor",
+      "table": "events",
+      "sql": "CREATE INDEX idx_events_visitor ON events(tenant_id, visitor_id, type, created_at)"
+    },
+    {
+      "name": "idx_field_def_kind",
+      "table": "field_def",
+      "sql": "CREATE INDEX idx_field_def_kind ON field_def(tenant_id, kind, enabled, sort_order)"
+    },
+    {
+      "name": "idx_rel_from",
+      "table": "article_relation",
+      "sql": "CREATE INDEX idx_rel_from ON article_relation(from_id, relation)"
+    },
+    {
+      "name": "idx_rel_to",
+      "table": "article_relation",
+      "sql": "CREATE INDEX idx_rel_to ON article_relation(to_id, relation)"
+    },
+    {
+      "name": "uk_ac_primary",
+      "table": "article_category",
+      "sql": "CREATE UNIQUE INDEX uk_ac_primary ON article_category(article_id) WHERE is_primary = 1"
+    },
+    {
+      "name": "uk_category_scope_code",
+      "table": "category",
+      "sql": "CREATE UNIQUE INDEX uk_category_scope_code ON category(tenant_id, scope, code)"
+    },
+    {
+      "name": "uk_dictionary_catalog_code",
+      "table": "dictionary",
+      "sql": "CREATE UNIQUE INDEX uk_dictionary_catalog_code ON dictionary(catalog_code, code)"
+    },
+    {
+      "name": "uk_field_def",
+      "table": "field_def",
+      "sql": "CREATE UNIQUE INDEX uk_field_def ON field_def(tenant_id, kind, field_key)"
+    },
+    {
+      "name": "uk_wx_users_openid",
+      "table": "wx_users",
+      "sql": "CREATE UNIQUE INDEX uk_wx_users_openid ON wx_users(tenant_id, openid)"
+    }
+  ],
+  "ddl": [
+    {
+      "type": "index",
+      "name": "idx_ac_category",
+      "sql": "CREATE INDEX idx_ac_category ON article_category(category_id, is_primary)"
+    },
+    {
+      "type": "index",
+      "name": "idx_api_keys_user",
+      "sql": "CREATE INDEX idx_api_keys_user ON api_keys(user_id, revoked_at)"
+    },
+    {
+      "type": "index",
+      "name": "idx_articles_channel",
+      "sql": "CREATE INDEX idx_articles_channel ON articles(tenant_id, channel, status)"
+    },
+    {
+      "type": "index",
+      "name": "idx_articles_home",
+      "sql": "CREATE INDEX idx_articles_home ON articles(tenant_id, kind, is_home, home_slot)"
+    },
+    {
+      "type": "index",
+      "name": "idx_articles_kind",
+      "sql": "CREATE INDEX idx_articles_kind ON articles(tenant_id, kind, status)"
+    },
+    {
+      "type": "index",
+      "name": "idx_articles_kind_status_sort_full",
+      "sql": "CREATE INDEX idx_articles_kind_status_sort_full ON articles(kind, status, sort_order ASC, updated_at DESC, id DESC)"
+    },
+    {
+      "type": "index",
+      "name": "idx_articles_list",
+      "sql": "CREATE INDEX idx_articles_list ON articles(tenant_id, kind, status, sort_order)"
+    },
+    {
+      "type": "index",
+      "name": "idx_articles_price",
+      "sql": "CREATE INDEX idx_articles_price ON articles(tenant_id, kind, price)"
+    },
+    {
+      "type": "index",
+      "name": "idx_articles_tenant",
+      "sql": "CREATE INDEX idx_articles_tenant ON articles(tenant_id, updated_at)"
+    },
+    {
+      "type": "index",
+      "name": "idx_attachment_legacy",
+      "sql": "CREATE INDEX idx_attachment_legacy ON attachment(legacy_table, owner_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_attachment_owner",
+      "sql": "CREATE INDEX idx_attachment_owner ON attachment(owner_id, kind)"
+    },
+    {
+      "type": "index",
+      "name": "idx_audit_created",
+      "sql": "CREATE INDEX idx_audit_created ON audit_log(tenant_id, created_at)"
+    },
+    {
+      "type": "index",
+      "name": "idx_audit_key",
+      "sql": "CREATE INDEX idx_audit_key ON audit_log(key_id)"
+    },
+    {
+      "type": "index",
+      "name": "idx_category_scope",
+      "sql": "CREATE INDEX idx_category_scope ON category(tenant_id, scope, enabled, sort_order)"
+    },
+    {
+      "type": "index",
+      "name": "idx_dictionary_catalog",
+      "sql": "CREATE INDEX idx_dictionary_catalog ON dictionary(catalog_code, state, code)"
+    },
+    {
+      "type": "index",
+      "name": "idx_events_tenant_type",
+      "sql": "CREATE INDEX idx_events_tenant_type ON events(tenant_id, type, created_at)"
+    },
+    {
+      "type": "index",
+      "name": "idx_events_visitor",
+      "sql": "CREATE INDEX idx_events_visitor ON events(tenant_id, visitor_id, type, created_at)"
+    },
+    {
+      "type": "index",
+      "name": "idx_field_def_kind",
+      "sql": "CREATE INDEX idx_field_def_kind ON field_def(tenant_id, kind, enabled, sort_order)"
+    },
+    {
+      "type": "index",
+      "name": "idx_rel_from",
+      "sql": "CREATE INDEX idx_rel_from ON article_relation(from_id, relation)"
+    },
+    {
+      "type": "index",
+      "name": "idx_rel_to",
+      "sql": "CREATE INDEX idx_rel_to ON article_relation(to_id, relation)"
+    },
+    {
+      "type": "index",
+      "name": "uk_ac_primary",
+      "sql": "CREATE UNIQUE INDEX uk_ac_primary ON article_category(article_id) WHERE is_primary = 1"
+    },
+    {
+      "type": "index",
+      "name": "uk_category_scope_code",
+      "sql": "CREATE UNIQUE INDEX uk_category_scope_code ON category(tenant_id, scope, code)"
+    },
+    {
+      "type": "index",
+      "name": "uk_dictionary_catalog_code",
+      "sql": "CREATE UNIQUE INDEX uk_dictionary_catalog_code ON dictionary(catalog_code, code)"
+    },
+    {
+      "type": "index",
+      "name": "uk_field_def",
+      "sql": "CREATE UNIQUE INDEX uk_field_def ON field_def(tenant_id, kind, field_key)"
+    },
+    {
+      "type": "index",
+      "name": "uk_wx_users_openid",
+      "sql": "CREATE UNIQUE INDEX uk_wx_users_openid ON wx_users(tenant_id, openid)"
+    },
+    {
+      "type": "table",
+      "name": "_migrations",
+      "sql": "CREATE TABLE _migrations (\n            version TEXT PRIMARY KEY, name TEXT DEFAULT '', applied_at TEXT NOT NULL)"
+    },
+    {
+      "type": "table",
+      "name": "api_keys",
+      "sql": "CREATE TABLE api_keys (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL DEFAULT 't_demo', user_id TEXT NOT NULL, name TEXT NOT NULL, key_prefix TEXT NOT NULL, last4 TEXT NOT NULL, key_hash TEXT NOT NULL UNIQUE, scopes TEXT NOT NULL DEFAULT '[]', expires_at TEXT NOT NULL, revoked_at TEXT NOT NULL DEFAULT '', last_used_at TEXT NOT NULL DEFAULT '', last_used_ip TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, created_by TEXT NOT NULL DEFAULT '')"
+    },
+    {
+      "type": "table",
+      "name": "article_category",
+      "sql": "CREATE TABLE article_category (\n                article_id TEXT NOT NULL,\n                category_id TEXT NOT NULL,\n                is_primary INTEGER NOT NULL DEFAULT 0,\n                sort_order INTEGER NOT NULL DEFAULT 0,\n                PRIMARY KEY (article_id, category_id)\n            )"
+    },
+    {
+      "type": "table",
+      "name": "article_relation",
+      "sql": "CREATE TABLE article_relation (\n                from_id TEXT NOT NULL,\n                to_id TEXT NOT NULL,\n                relation TEXT NOT NULL,\n                sort_order INTEGER NOT NULL DEFAULT 0,\n                PRIMARY KEY (from_id, to_id, relation)\n            )"
+    },
+    {
+      "type": "table",
+      "name": "articles",
+      "sql": "CREATE TABLE articles (\n            id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL,\n            title TEXT DEFAULT '', summary TEXT DEFAULT '', content TEXT DEFAULT '',\n            status TEXT DEFAULT 'draft', author TEXT DEFAULT '', tags TEXT DEFAULT '[]',\n            created_at TEXT NOT NULL, updated_at TEXT NOT NULL, featured_image TEXT, published_at TEXT, meta_title TEXT, meta_description TEXT, slug TEXT, locale TEXT DEFAULT 'zh', views INTEGER DEFAULT 0, visibility TEXT DEFAULT 'public', featured INTEGER DEFAULT 0, scheduled_at TEXT DEFAULT '', canonical_url TEXT DEFAULT '', paid_level INTEGER DEFAULT 0, price_points INTEGER DEFAULT 0, kind TEXT NOT NULL DEFAULT 'post', ext_json TEXT NOT NULL DEFAULT '{}', gallery TEXT NOT NULL DEFAULT '[]', sort_order INTEGER NOT NULL DEFAULT 0, is_home INTEGER NOT NULL DEFAULT 0, home_slot TEXT NOT NULL DEFAULT '', price INTEGER, address TEXT, lat REAL, lng REAL, start_at TEXT, end_at TEXT, contact TEXT, channel TEXT, legacy_table TEXT, legacy_id TEXT)"
+    },
+    {
+      "type": "table",
+      "name": "attachment",
+      "sql": "CREATE TABLE attachment (\n                id TEXT PRIMARY KEY,\n                tenant_id TEXT NOT NULL DEFAULT 't_demo',\n                owner_id TEXT NOT NULL,\n                legacy_table TEXT NOT NULL DEFAULT '',\n                kind TEXT NOT NULL DEFAULT 'image',\n                url TEXT NOT NULL DEFAULT '',\n                name TEXT NOT NULL DEFAULT '',\n                sort_order INTEGER NOT NULL DEFAULT 0,\n                created_at TEXT NOT NULL DEFAULT ''\n            )"
+    },
+    {
+      "type": "table",
+      "name": "audit_log",
+      "sql": "CREATE TABLE audit_log (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, user_id TEXT DEFAULT '', username TEXT DEFAULT '', method TEXT DEFAULT '', path TEXT DEFAULT '', status INTEGER DEFAULT 0, duration_ms INTEGER DEFAULT 0, request_id TEXT DEFAULT '', created_at TEXT NOT NULL, key_id TEXT NOT NULL DEFAULT '')"
+    },
+    {
+      "type": "table",
+      "name": "category",
+      "sql": "CREATE TABLE category (\n                id TEXT PRIMARY KEY,\n                tenant_id TEXT NOT NULL DEFAULT 't_demo',\n                scope TEXT NOT NULL,\n                code TEXT NOT NULL,\n                name TEXT NOT NULL DEFAULT '',\n                parent_id TEXT,\n                icon TEXT NOT NULL DEFAULT '',\n                cover TEXT NOT NULL DEFAULT '',\n                sort_order INTEGER NOT NULL DEFAULT 0,\n                enabled INTEGER NOT NULL DEFAULT 1,\n                legacy_catalog TEXT,\n                created_at TEXT NOT NULL DEFAULT '',\n                updated_at TEXT NOT NULL DEFAULT ''\n            )"
+    },
+    {
+      "type": "table",
+      "name": "content_types",
+      "sql": "CREATE TABLE content_types (\n            kind TEXT PRIMARY KEY, tenant_id TEXT NOT NULL DEFAULT 't_demo',\n            label TEXT NOT NULL DEFAULT '', tab_label TEXT NOT NULL DEFAULT '',\n            hint TEXT NOT NULL DEFAULT '', icon TEXT NOT NULL DEFAULT '',\n            id_prefix TEXT NOT NULL DEFAULT '',\n            field_schema TEXT NOT NULL DEFAULT '[]',\n            list_columns TEXT NOT NULL DEFAULT '[]',\n            home_slots TEXT NOT NULL DEFAULT '[]',\n            sort_default INTEGER NOT NULL DEFAULT 0,\n            sort_order INTEGER NOT NULL DEFAULT 0,\n            is_default INTEGER NOT NULL DEFAULT 0,\n            enabled INTEGER NOT NULL DEFAULT 1,\n            created_at TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT '')"
+    },
+    {
+      "type": "table",
+      "name": "dictionary",
+      "sql": "CREATE TABLE dictionary (\n    id            INTEGER PRIMARY KEY,\n    catalog_code  TEXT NOT NULL DEFAULT '',\n    catalog_name  TEXT NOT NULL DEFAULT '',\n    code          TEXT NOT NULL DEFAULT '',\n    name          TEXT NOT NULL DEFAULT '',\n    state         INTEGER NOT NULL DEFAULT 1,\n    hold1         TEXT,\n    hold2         TEXT,\n    hold3         TEXT,\n    created_at    TEXT NOT NULL DEFAULT '',\n    updated_at    TEXT NOT NULL DEFAULT ''\n)"
+    },
+    {
+      "type": "table",
+      "name": "events",
+      "sql": "CREATE TABLE events (\n            id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL,\n            type TEXT NOT NULL, ref_id TEXT DEFAULT '', ref_key TEXT DEFAULT '',\n            payload TEXT DEFAULT '', created_at TEXT NOT NULL, visitor_id TEXT NOT NULL DEFAULT '')"
+    },
+    {
+      "type": "table",
+      "name": "field_def",
+      "sql": "CREATE TABLE field_def (\n                id TEXT PRIMARY KEY,\n                tenant_id TEXT NOT NULL DEFAULT 't_demo',\n                kind TEXT NOT NULL,\n                field_key TEXT NOT NULL,\n                label TEXT NOT NULL DEFAULT '',\n                descr TEXT NOT NULL DEFAULT '',\n                store TEXT NOT NULL DEFAULT 'ext',\n                column_name TEXT,\n                value_type TEXT NOT NULL DEFAULT 'string',\n                widget TEXT NOT NULL DEFAULT 'text',\n                field_group TEXT NOT NULL DEFAULT 'main',\n                required INTEGER NOT NULL DEFAULT 0,\n                default_value TEXT,\n                placeholder TEXT NOT NULL DEFAULT '',\n                options TEXT NOT NULL DEFAULT '[]',\n                options_ref TEXT,\n                validate TEXT,\n                legacy_column TEXT,\n                sort_order INTEGER NOT NULL DEFAULT 0,\n                enabled INTEGER NOT NULL DEFAULT 1,\n                created_at TEXT NOT NULL DEFAULT '',\n                updated_at TEXT NOT NULL DEFAULT ''\n            )"
+    },
+    {
+      "type": "table",
+      "name": "login_locks",
+      "sql": "CREATE TABLE login_locks (username TEXT PRIMARY KEY, fails INTEGER NOT NULL DEFAULT 0, locked_until TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL)"
+    },
+    {
+      "type": "table",
+      "name": "media_items",
+      "sql": "CREATE TABLE media_items (\n            id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL,\n            name TEXT DEFAULT '', url TEXT DEFAULT '', size INTEGER DEFAULT 0, kind TEXT DEFAULT 'image',\n            created_at TEXT NOT NULL, updated_at TEXT NOT NULL, thumbnail TEXT, large TEXT, width INTEGER DEFAULT 0, height INTEGER DEFAULT 0, srcset TEXT)"
+    },
+    {
+      "type": "table",
+      "name": "schema_comment",
+      "sql": "CREATE TABLE schema_comment (\n    table_name   TEXT NOT NULL,\n    column_name  TEXT NOT NULL DEFAULT '',\n    comment_zh   TEXT NOT NULL,\n    updated_at   TEXT NOT NULL DEFAULT '',\n    PRIMARY KEY (table_name, column_name)\n)"
+    },
+    {
+      "type": "table",
+      "name": "site_settings",
+      "sql": "CREATE TABLE site_settings (\n            key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '',\n            tenant_id TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"
+    },
+    {
+      "type": "table",
+      "name": "users",
+      "sql": "CREATE TABLE users (\n            id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE, nickname TEXT NOT NULL,\n            email TEXT DEFAULT '', password_hash TEXT NOT NULL, role TEXT NOT NULL, tenant_id TEXT NOT NULL,\n            status INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, must_change_password INTEGER DEFAULT 0, token_version INTEGER NOT NULL DEFAULT 1)"
+    },
+    {
+      "type": "table",
+      "name": "wx_users",
+      "sql": "CREATE TABLE wx_users (\n                id TEXT PRIMARY KEY,\n                tenant_id TEXT NOT NULL DEFAULT 't_demo',\n                openid TEXT NOT NULL,\n                unionid TEXT,\n                nickname TEXT NOT NULL DEFAULT '',\n                avatar TEXT NOT NULL DEFAULT '',\n                phone TEXT,\n                status INTEGER NOT NULL DEFAULT 1,\n                token_version INTEGER NOT NULL DEFAULT 1,\n                last_login_at TEXT,\n                created_at TEXT NOT NULL DEFAULT '',\n                updated_at TEXT NOT NULL DEFAULT ''\n            )"
+    }
+  ],
+  "ddlDigest": "05e843d1ac90b171",
+  "triggerViewCount": 0,
+  "commentDigest": "065c4e48340e44c2",
+  "commentCount": 222,
+  "migrations": [
+    [
+      "0001_base_schema",
+      "base tables",
+      "2026-08-31T09:19:09.184Z"
+    ],
+    [
+      "0002_compat_columns",
+      "legacy column backfill",
+      "2026-08-31T09:19:10.424Z"
+    ],
+    [
+      "0003_domain_model_v1",
+      "domain model v1 (12 tables)",
+      "2026-08-31T16:54:23.552Z"
+    ],
+    [
+      "0004_community_paywall",
+      "invite codes + article paywall levels",
+      "2026-09-21T09:54:03.476Z"
+    ],
+    [
+      "0005_points_orders",
+      "points ledger + orders + redeem codes",
+      "2026-09-21T09:54:03.674Z"
+    ],
+    [
+      "0006_hardening",
+      "0006_hardening",
+      "2026-09-21T09:54:04.115Z"
+    ],
+    [
+      "0007_process_state",
+      "0007_process_state",
+      "2026-09-21T09:54:04.246Z"
+    ],
+    [
+      "0008_audit",
+      "0008_audit",
+      "2026-09-21T09:54:04.349Z"
+    ],
+    [
+      "0009_article_dispatches",
+      "0009_article_dispatches",
+      "2026-09-21T09:54:04.481Z"
+    ],
+    [
+      "0010_webhook_events",
+      "0010_webhook_events",
+      "2026-09-22T02:17:16.201Z"
+    ],
+    [
+      "0011_article_kind",
+      "0011_article_kind",
+      "2026-09-22T03:58:48.989Z"
+    ],
+    [
+      "0012_seo_redirects",
+      "0012_seo_redirects",
+      "2026-09-22T08:45:18.162Z"
+    ],
+    [
+      "0013_community_min",
+      "0013_community_min",
+      "2026-09-22T08:45:18.662Z"
+    ],
+    [
+      "0014_smart_links",
+      "0014_smart_links",
+      "2026-09-22T08:45:18.887Z"
+    ],
+    [
+      "0015_attribution",
+      "0015_attribution",
+      "2026-09-22T10:06:55.281Z"
+    ],
+    [
+      "0016_stripe_price_yearly",
+      "0016_stripe_price_yearly",
+      "2026-09-23T08:37:10.820Z"
+    ],
+    [
+      "0017_subscriptions",
+      "0017_subscriptions",
+      "2026-09-28T10:46:54.510Z"
+    ],
+    [
+      "0018_subscription_granted_expiry",
+      "0018_subscription_granted_expiry",
+      "2026-09-28T10:46:54.610Z"
+    ],
+    [
+      "0019_zuobu_domain",
+      "zuobu guide domain tables",
+      "2026-11-06T05:39:53.933Z"
+    ],
+    [
+      "0020_content_unified",
+      "unified content model: articles carries marker/route via kind+ext_json",
+      "2026-11-06T08:17:30.631Z"
+    ],
+    [
+      "0021_content_types",
+      "content type schemas (field_schema/list_columns/id_prefix)",
+      "2026-11-06T10:09:40.969Z"
+    ],
+    [
+      "0022_content_types_is_default",
+      "content_types.is_default for early dev databases",
+      "2026-11-06T10:09:41.006Z"
+    ],
+    [
+      "0023_drop_legacy_zuobu_tables",
+      "drop legacy zb_marker / zb_route",
+      "2026-11-06T12:57:04.527Z"
+    ],
+    [
+      "0024_drop_reservation_tables",
+      "drop reservation tables (P3.4 cancelled)",
+      "2026-11-06T13:14:09.591Z"
+    ],
+    [
+      "0025_api_keys",
+      "api keys + idempotency + audit key attribution",
+      "2026-11-07T09:23:04.670Z"
+    ],
+    [
+      "0026_prune_unused",
+      "drop unused domain-model-v1 / template / tenant tables",
+      "2026-11-09T16:20:17"
+    ],
+    [
+      "0027_prune_empty",
+      "drop empty tables with no business data",
+      "2026-11-09T16:20:17"
+    ],
+    [
+      "0028_rename_zb_tables",
+      "drop zb_ prefix from zuobu mapping tables",
+      "2026-11-09T16:20:17"
+    ],
+    [
+      "0029_prune_cms_modules",
+      "drop remaining CMS module tables + channel",
+      "2026-11-09T16:20:17"
+    ],
+    [
+      "0030_create_dictionary",
+      "add flat dictionary table (mirrors MySQL zzty.dictionary)",
+      "2026-11-09T16:30:01"
+    ],
+    [
+      "0031_unify_content_model",
+      "articles + category + article_category + article_relation + attachment",
+      "2026-11-09T09:46:32.863Z"
+    ],
+    [
+      "0032_create_field_def",
+      "field_def：ext_json 字段元数据表",
+      "2026-11-09T11:55:27.658Z"
+    ],
+    [
+      "0033_wx_users",
+      "微信小程序用户（C 端独立身份）",
+      "2026-11-09T15:00:32.377Z"
+    ],
+    [
+      "0034_articles_kind_status_sort",
+      "v2 列表查询复合索引",
+      "2026-11-10T09:42:38.931Z"
+    ],
+    [
+      "0035_articles_list_order",
+      "v2 列表排序覆盖索引",
+      "2026-11-10T09:46:01.735Z"
+    ]
+  ]
+}

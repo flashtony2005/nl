@@ -1,0 +1,1035 @@
+{
+  "generated_at": "2026-11-09T17:11:49",
+  "schema_version": 2,
+  "model": "articles(kind + ext_json)，字段语义化，编号列退役",
+  "common_fields": {
+    "title": "标题（投影 articles.title）",
+    "summary": "摘要（列表卡片，留空自动从正文截 120 字）",
+    "content": "主富文本（投影 articles.content）",
+    "status": "published / draft（投影 articles.status）",
+    "cover": "封面图相对路径（投影 articles.featured_image）",
+    "sortOrder": "排序（投影 articles.sort_order）",
+    "gallery": "图集数组，从正文提取 + 封面去重",
+    "legacyId": "原 MySQL 主键值，仅追溯用",
+    "lat/lng/validCoord": "数值化坐标，免前端 parseFloat",
+    "_v": "ext_json 结构版本"
+  },
+  "domains": {
+    "home_slot": {
+      "label": "首页展示位",
+      "legacy_table": "zzaa",
+      "pk_col": "zzaa01",
+      "fields": [
+        {
+          "legacy": "zzaa02",
+          "key": "title",
+          "label": "标题",
+          "type": "text"
+        },
+        {
+          "legacy": "zzaa03",
+          "key": "slotType",
+          "label": "展示位类型",
+          "type": "dict",
+          "dict": [
+            "sytpsplx"
+          ],
+          "note": "取值解析为中文写入 slotTypeName"
+        },
+        {
+          "legacy": "zzaa04",
+          "key": "sortOrder",
+          "label": "排序",
+          "type": "num"
+        },
+        {
+          "legacy": "zzaa05",
+          "key": "cover",
+          "label": "图片",
+          "type": "img"
+        },
+        {
+          "legacy": "zzaa06",
+          "key": "video",
+          "label": "视频",
+          "type": "img"
+        },
+        {
+          "legacy": "zzaa07",
+          "key": "link",
+          "label": "跳转链接",
+          "type": "url"
+        },
+        {
+          "legacy": "zzaa08",
+          "key": "enabled",
+          "label": "状态",
+          "type": "bool"
+        },
+        {
+          "legacy": "zzaa09",
+          "key": "openMode",
+          "label": "打开方式",
+          "type": "text"
+        }
+      ]
+    },
+    "course": {
+      "label": "课程预约",
+      "legacy_table": "zzab",
+      "pk_col": "zzab01",
+      "fields": [
+        {
+          "legacy": "zzab02",
+          "key": "category",
+          "label": "类型",
+          "type": "dict",
+          "dict": [
+            "kcyylx"
+          ],
+          "note": "取值解析为中文写入 categoryName"
+        },
+        {
+          "legacy": "zzab03",
+          "key": "classType",
+          "label": "课程类别",
+          "type": "dict",
+          "dict": [
+            "kclb"
+          ],
+          "note": "取值解析为中文写入 classTypeName"
+        },
+        {
+          "legacy": "zzab04",
+          "key": "title",
+          "label": "课程名称",
+          "type": "text"
+        },
+        {
+          "legacy": "zzab05",
+          "key": "ageRange",
+          "label": "适合年龄",
+          "type": "text"
+        },
+        {
+          "legacy": "zzab06",
+          "key": "schedule",
+          "label": "时间安排",
+          "type": "text"
+        },
+        {
+          "legacy": "zzab07",
+          "key": "spec",
+          "label": "规格",
+          "type": "text"
+        },
+        {
+          "legacy": "zzab08",
+          "key": "price",
+          "label": "价格",
+          "type": "text"
+        },
+        {
+          "legacy": "zzab09",
+          "key": "content",
+          "label": "课程介绍",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzab10",
+          "key": "notice",
+          "label": "注意事项",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzab11",
+          "key": "cover",
+          "label": "图片",
+          "type": "img"
+        },
+        {
+          "legacy": "zzab12",
+          "key": "enabled",
+          "label": "状态",
+          "type": "bool"
+        },
+        {
+          "legacy": "zzab13",
+          "key": "phone",
+          "label": "联系电话",
+          "type": "phone"
+        },
+        {
+          "legacy": "zzab14",
+          "key": "hot",
+          "label": "是否热销",
+          "type": "bool"
+        },
+        {
+          "legacy": "zzab15",
+          "key": "sortOrder",
+          "label": "排序",
+          "type": "num"
+        }
+      ]
+    },
+    "study": {
+      "label": "农场研学",
+      "legacy_table": "zzac",
+      "pk_col": "zzac01",
+      "fields": [
+        {
+          "legacy": "zzac02",
+          "key": "category",
+          "label": "项目分类",
+          "type": "dict",
+          "dict": [
+            "xmfl"
+          ],
+          "note": "取值解析为中文写入 categoryName"
+        },
+        {
+          "legacy": "zzac03",
+          "key": "title",
+          "label": "项目主题",
+          "type": "text"
+        },
+        {
+          "legacy": "zzac04",
+          "key": "lat",
+          "label": "坐标x(纬度)",
+          "type": "lat"
+        },
+        {
+          "legacy": "zzac05",
+          "key": "lng",
+          "label": "坐标y(经度)",
+          "type": "lng"
+        },
+        {
+          "legacy": "zzac06",
+          "key": "address",
+          "label": "地址",
+          "type": "text"
+        },
+        {
+          "legacy": "zzac07",
+          "key": "audience",
+          "label": "适合人群",
+          "type": "text"
+        },
+        {
+          "legacy": "zzac08",
+          "key": "price",
+          "label": "价格",
+          "type": "text"
+        },
+        {
+          "legacy": "zzac09",
+          "key": "itinerary",
+          "label": "行程安排",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzac10",
+          "key": "highlights",
+          "label": "亮点介绍",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzac11",
+          "key": "safety",
+          "label": "安全保障",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzac12",
+          "key": "cover",
+          "label": "图片",
+          "type": "img"
+        },
+        {
+          "legacy": "zzac13",
+          "key": "enabled",
+          "label": "状态",
+          "type": "bool"
+        },
+        {
+          "legacy": "zzac14",
+          "key": "phone",
+          "label": "联系电话",
+          "type": "phone"
+        },
+        {
+          "legacy": "zzac15",
+          "key": "sortOrder",
+          "label": "排序",
+          "type": "num"
+        }
+      ]
+    },
+    "teambuilding": {
+      "label": "团建活动",
+      "legacy_table": "zzad",
+      "pk_col": "zzad01",
+      "fields": [
+        {
+          "legacy": "zzad02",
+          "key": "category",
+          "label": "套餐分类",
+          "type": "dict",
+          "dict": [
+            "tcfl"
+          ],
+          "note": "取值解析为中文写入 categoryName"
+        },
+        {
+          "legacy": "zzad03",
+          "key": "title",
+          "label": "套餐主题",
+          "type": "text"
+        },
+        {
+          "legacy": "zzad04",
+          "key": "lat",
+          "label": "坐标x(纬度)",
+          "type": "lat"
+        },
+        {
+          "legacy": "zzad05",
+          "key": "lng",
+          "label": "坐标y(经度)",
+          "type": "lng"
+        },
+        {
+          "legacy": "zzad06",
+          "key": "address",
+          "label": "地址",
+          "type": "text"
+        },
+        {
+          "legacy": "zzad07",
+          "key": "headcount",
+          "label": "适合人数",
+          "type": "text"
+        },
+        {
+          "legacy": "zzad08",
+          "key": "duration",
+          "label": "时长",
+          "type": "text"
+        },
+        {
+          "legacy": "zzad09",
+          "key": "price",
+          "label": "价格",
+          "type": "text"
+        },
+        {
+          "legacy": "zzad10",
+          "key": "flow",
+          "label": "流程安排",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzad11",
+          "key": "service",
+          "label": "服务说明",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzad12",
+          "key": "notice",
+          "label": "注意事项",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzad13",
+          "key": "cover",
+          "label": "图片",
+          "type": "img"
+        },
+        {
+          "legacy": "zzad14",
+          "key": "enabled",
+          "label": "状态",
+          "type": "bool"
+        },
+        {
+          "legacy": "zzad15",
+          "key": "phone",
+          "label": "联系电话",
+          "type": "phone"
+        },
+        {
+          "legacy": "zzad16",
+          "key": "sortOrder",
+          "label": "排序",
+          "type": "num"
+        }
+      ]
+    },
+    "buddy": {
+      "label": "找搭子",
+      "legacy_table": "zzae",
+      "pk_col": "zzae01",
+      "fields": [
+        {
+          "legacy": "zzae02",
+          "key": "sportType",
+          "label": "运动类型",
+          "type": "dict",
+          "dict": [
+            "ydlx"
+          ],
+          "note": "取值解析为中文写入 sportTypeName"
+        },
+        {
+          "legacy": "zzae03",
+          "key": "title",
+          "label": "标题",
+          "type": "text"
+        },
+        {
+          "legacy": "zzae04",
+          "key": "content",
+          "label": "内容",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzae05",
+          "key": "lat",
+          "label": "坐标x(纬度)",
+          "type": "lat"
+        },
+        {
+          "legacy": "zzae06",
+          "key": "lng",
+          "label": "坐标y(经度)",
+          "type": "lng"
+        },
+        {
+          "legacy": "zzae07",
+          "key": "address",
+          "label": "地址",
+          "type": "text"
+        },
+        {
+          "legacy": "zzae08",
+          "key": "startTime",
+          "label": "活动时间",
+          "type": "date"
+        },
+        {
+          "legacy": "zzae09",
+          "key": "capacity",
+          "label": "人数",
+          "type": "text"
+        },
+        {
+          "legacy": "zzae10",
+          "key": "level",
+          "label": "运动水平",
+          "type": "text"
+        },
+        {
+          "legacy": "zzae11",
+          "key": "notice",
+          "label": "注意事项",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzae12",
+          "key": "cover",
+          "label": "图片",
+          "type": "img"
+        },
+        {
+          "legacy": "zzae13",
+          "key": "enabled",
+          "label": "状态",
+          "type": "bool"
+        },
+        {
+          "legacy": "zzae14",
+          "key": "link",
+          "label": "跳转链接",
+          "type": "url"
+        },
+        {
+          "legacy": "zzae15",
+          "key": "phone",
+          "label": "联系电话",
+          "type": "phone"
+        },
+        {
+          "legacy": "zzae16",
+          "key": "sortOrder",
+          "label": "排序",
+          "type": "num"
+        }
+      ]
+    },
+    "gear": {
+      "label": "体育用品",
+      "legacy_table": "zzaf",
+      "pk_col": "zzaf01",
+      "fields": [
+        {
+          "legacy": "zzaf02",
+          "key": "contact",
+          "label": "联系方式",
+          "type": "phone"
+        },
+        {
+          "legacy": "zzaf03",
+          "key": "summary",
+          "label": "相关介绍",
+          "type": "text"
+        },
+        {
+          "legacy": "zzaf04",
+          "key": "content",
+          "label": "详情介绍",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzaf05",
+          "key": "cover",
+          "label": "图片",
+          "type": "img"
+        },
+        {
+          "legacy": "zzaf06",
+          "key": "title",
+          "label": "标题",
+          "type": "text"
+        },
+        {
+          "legacy": "zzaf07",
+          "key": "buyUrl",
+          "label": "购买链接",
+          "type": "url"
+        }
+      ]
+    },
+    "event": {
+      "label": "赛事活动",
+      "legacy_table": "zzag",
+      "pk_col": "zzag01",
+      "fields": [
+        {
+          "legacy": "zzag02",
+          "key": "title",
+          "label": "标题名称",
+          "type": "text"
+        },
+        {
+          "legacy": "zzag03",
+          "key": "lat",
+          "label": "坐标x(纬度)",
+          "type": "lat"
+        },
+        {
+          "legacy": "zzag04",
+          "key": "lng",
+          "label": "坐标y(经度)",
+          "type": "lng"
+        },
+        {
+          "legacy": "zzag05",
+          "key": "address",
+          "label": "地址",
+          "type": "text"
+        },
+        {
+          "legacy": "zzag06",
+          "key": "startDate",
+          "label": "活动开始日期",
+          "type": "date"
+        },
+        {
+          "legacy": "zzag07",
+          "key": "endDate",
+          "label": "活动结束日期",
+          "type": "date"
+        },
+        {
+          "legacy": "zzag08",
+          "key": "content",
+          "label": "详情介绍",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzag09",
+          "key": "scoreQuery",
+          "label": "成绩查询",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzag10",
+          "key": "pastHighlights",
+          "label": "往期精彩",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzag11",
+          "key": "cover",
+          "label": "图片",
+          "type": "img"
+        },
+        {
+          "legacy": "zzag12",
+          "key": "enabled",
+          "label": "状态",
+          "type": "bool"
+        },
+        {
+          "legacy": "zzag13",
+          "key": "phone",
+          "label": "联系电话",
+          "type": "phone"
+        },
+        {
+          "legacy": "zzag14",
+          "key": "sortOrder",
+          "label": "排序",
+          "type": "num"
+        }
+      ]
+    },
+    "venue": {
+      "label": "场地",
+      "legacy_table": "zzah",
+      "pk_col": "zzah01",
+      "fields": [
+        {
+          "legacy": "zzah02",
+          "key": "title",
+          "label": "标题",
+          "type": "text"
+        },
+        {
+          "legacy": "zzah03",
+          "key": "lat",
+          "label": "坐标x(纬度)",
+          "type": "lat"
+        },
+        {
+          "legacy": "zzah04",
+          "key": "lng",
+          "label": "坐标y(经度)",
+          "type": "lng"
+        },
+        {
+          "legacy": "zzah05",
+          "key": "address",
+          "label": "地址",
+          "type": "text"
+        },
+        {
+          "legacy": "zzah06",
+          "key": "content",
+          "label": "内容",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzah07",
+          "key": "openTime",
+          "label": "开放时间",
+          "type": "text"
+        },
+        {
+          "legacy": "zzah08",
+          "key": "intro",
+          "label": "场地介绍",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzah09",
+          "key": "charges",
+          "label": "收费标准",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzah10",
+          "key": "notice",
+          "label": "注意事项",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzah11",
+          "key": "cover",
+          "label": "图片",
+          "type": "img"
+        },
+        {
+          "legacy": "zzah12",
+          "key": "enabled",
+          "label": "状态",
+          "type": "bool"
+        },
+        {
+          "legacy": "zzah13",
+          "key": "phone",
+          "label": "联系电话",
+          "type": "phone"
+        },
+        {
+          "legacy": "zzah14",
+          "key": "category",
+          "label": "类型",
+          "type": "dict",
+          "dict": [
+            "zzah_zzah14",
+            "xcx_cdyylx"
+          ],
+          "note": "取值解析为中文写入 categoryName"
+        },
+        {
+          "legacy": "zzah15",
+          "key": "sortOrder",
+          "label": "排序",
+          "type": "num"
+        }
+      ]
+    },
+    "company": {
+      "label": "企业简介",
+      "legacy_table": "zzai",
+      "pk_col": "zzai01",
+      "fields": [
+        {
+          "legacy": "zzai02",
+          "key": "title",
+          "label": "企业名称",
+          "type": "text"
+        },
+        {
+          "legacy": "zzai03",
+          "key": "lat",
+          "label": "坐标x(纬度)",
+          "type": "lat"
+        },
+        {
+          "legacy": "zzai04",
+          "key": "lng",
+          "label": "坐标y(经度)",
+          "type": "lng"
+        },
+        {
+          "legacy": "zzai05",
+          "key": "address",
+          "label": "地址",
+          "type": "text"
+        },
+        {
+          "legacy": "zzai06",
+          "key": "slogan",
+          "label": "宣传标语",
+          "type": "text"
+        },
+        {
+          "legacy": "zzai07",
+          "key": "content",
+          "label": "企业介绍",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzai08",
+          "key": "faculty",
+          "label": "师资力量",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzai09",
+          "key": "honors",
+          "label": "荣誉资质",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzai10",
+          "key": "phone",
+          "label": "联系电话",
+          "type": "phone"
+        },
+        {
+          "legacy": "zzai11",
+          "key": "cover",
+          "label": "封面图",
+          "type": "img"
+        }
+      ]
+    },
+    "construction": {
+      "label": "场地建设",
+      "legacy_table": "zzaj",
+      "pk_col": "zzaj01",
+      "fields": [
+        {
+          "legacy": "zzaj02",
+          "key": "title",
+          "label": "名称",
+          "type": "text"
+        },
+        {
+          "legacy": "zzaj03",
+          "key": "lat",
+          "label": "坐标x(纬度)",
+          "type": "lat"
+        },
+        {
+          "legacy": "zzaj04",
+          "key": "lng",
+          "label": "坐标y(经度)",
+          "type": "lng"
+        },
+        {
+          "legacy": "zzaj05",
+          "key": "address",
+          "label": "地址",
+          "type": "text"
+        },
+        {
+          "legacy": "zzaj06",
+          "key": "content",
+          "label": "球场建设",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzaj07",
+          "key": "showcase",
+          "label": "工程展示",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzaj08",
+          "key": "phone",
+          "label": "联系电话",
+          "type": "phone"
+        },
+        {
+          "legacy": "zzaj09",
+          "key": "cover",
+          "label": "封面图",
+          "type": "img"
+        },
+        {
+          "legacy": "zzaj10",
+          "key": "sortOrder",
+          "label": "排序",
+          "type": "num"
+        }
+      ]
+    },
+    "tutorial": {
+      "label": "视频号教学",
+      "legacy_table": "zzak",
+      "pk_col": "zzak01",
+      "fields": [
+        {
+          "legacy": "zzak02",
+          "key": "contact",
+          "label": "联系方式",
+          "type": "phone"
+        },
+        {
+          "legacy": "zzak03",
+          "key": "summary",
+          "label": "相关介绍",
+          "type": "text"
+        },
+        {
+          "legacy": "zzak04",
+          "key": "content",
+          "label": "详情介绍",
+          "type": "rich"
+        },
+        {
+          "legacy": "zzak05",
+          "key": "cover",
+          "label": "图片",
+          "type": "img"
+        },
+        {
+          "legacy": "zzak06",
+          "key": "title",
+          "label": "标题",
+          "type": "text"
+        },
+        {
+          "legacy": "zzak07",
+          "key": "feedToken",
+          "label": "feed-token",
+          "type": "text"
+        },
+        {
+          "legacy": "zzak08",
+          "key": "enabled",
+          "label": "状态",
+          "type": "bool"
+        },
+        {
+          "legacy": "zzak09",
+          "key": "sortOrder",
+          "label": "排序",
+          "type": "num"
+        }
+      ]
+    },
+    "asset": {
+      "label": "附件",
+      "legacy_table": "file",
+      "pk_col": "id",
+      "fields": [
+        {
+          "legacy": "table_name",
+          "key": "tableName",
+          "label": "所属表",
+          "type": "text"
+        },
+        {
+          "legacy": "table_Id",
+          "key": "tableId",
+          "label": "所属记录ID",
+          "type": "text"
+        },
+        {
+          "legacy": "name",
+          "key": "name",
+          "label": "附件名",
+          "type": "text"
+        },
+        {
+          "legacy": "sort",
+          "key": "sort",
+          "label": "排序",
+          "type": "num"
+        },
+        {
+          "legacy": "store_name",
+          "key": "storeName",
+          "label": "存储路径",
+          "type": "img"
+        },
+        {
+          "legacy": "file_name",
+          "key": "fileName",
+          "label": "文件名",
+          "type": "text"
+        },
+        {
+          "legacy": "mimetype",
+          "key": "mimeType",
+          "label": "MIME 类型",
+          "type": "text"
+        },
+        {
+          "legacy": "type",
+          "key": "type",
+          "label": "附件类型",
+          "type": "dict"
+        },
+        {
+          "legacy": "memo",
+          "key": "memo",
+          "label": "备注",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "kind_rename": {
+    "zzaa": "home_slot",
+    "zzab": "course",
+    "zzac": "study",
+    "zzad": "teambuilding",
+    "zzae": "buddy",
+    "zzaf": "gear",
+    "zzag": "event",
+    "zzah": "venue",
+    "zzai": "company",
+    "zzaj": "construction",
+    "zzak": "tutorial",
+    "file": "asset"
+  },
+  "relations": {
+    "note": "中间表 zz{域}_zzah 不再单独存行，内联到父实体 ext_json.relations.venues",
+    "venues": [
+      {
+        "key": "id",
+        "label": "场地ID"
+      },
+      {
+        "key": "title",
+        "label": "场地标题"
+      },
+      {
+        "key": "cover",
+        "label": "场地封面"
+      },
+      {
+        "key": "lat/lng",
+        "label": "场地坐标"
+      },
+      {
+        "key": "address",
+        "label": "场地地址"
+      },
+      {
+        "key": "order",
+        "label": "排序"
+      }
+    ],
+    "specs": [
+      {
+        "legacy": "zzab_spec01",
+        "key": "id",
+        "label": "规格ID",
+        "type": "num"
+      },
+      {
+        "legacy": "zzab_spec02",
+        "key": "courseId",
+        "label": "课程ID",
+        "type": "num"
+      },
+      {
+        "legacy": "zzab_spec03",
+        "key": "price",
+        "label": "课程价格",
+        "type": "text"
+      },
+      {
+        "legacy": "zzab_spec04",
+        "key": "sessions",
+        "label": "课程节数",
+        "type": "num"
+      },
+      {
+        "legacy": "zzab_spec05",
+        "key": "duration",
+        "label": "单节时长",
+        "type": "text"
+      },
+      {
+        "legacy": "zzab_spec06",
+        "key": "durationUnit",
+        "label": "时长单位",
+        "type": "text"
+      },
+      {
+        "legacy": "zzab_spec07",
+        "key": "name",
+        "label": "规格名称",
+        "type": "text"
+      },
+      {
+        "legacy": "zzab_spec08",
+        "key": "priceText",
+        "label": "价格显示",
+        "type": "text"
+      }
+    ]
+  }
+}
