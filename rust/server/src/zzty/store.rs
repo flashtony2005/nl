@@ -683,16 +683,73 @@ fn price_to_cents(v: Option<&Value>) -> Option<i64> {
 ///
 /// 主分类走 `data.category`（分类 code），写 `article_category` 并置 `is_primary=1`；
 /// 其余分类走 `data.categories`（code 数组），置 `is_primary=0`。
-pub async fn upsert(
+/// 一条写语句：编译期字面量 SQL + 绑定参数（SQL 不做运行期拼接）。
+pub(crate) type WriteSql = (&'static str, Vec<SqlValue>);
+
+/// ADR-0003 的回滚开关：`CONTENT_SERVICE=off` 退回重构前的「逐条提交」。
+/// 拆成纯函数是为了可测试，也避免测试之间争用进程级环境变量。
+fn atomic_writes_from(raw: Option<&str>) -> bool {
+    !matches!(raw, Some(v) if v.eq_ignore_ascii_case("off"))
+}
+
+fn atomic_writes() -> bool {
+    atomic_writes_from(std::env::var("CONTENT_SERVICE").ok().as_deref())
+}
+
+/// 同一批 SQL 的两种执行策略（§2.10：业务规则只写一份，不复制 SQL）。
+/// - `atomic=true`：`CmsDb::exec_tx` 在单个连接上 BEGIN…COMMIT，任一条失败整体 ROLLBACK。
+/// - `atomic=false`：回滚路径，逐条提交（重构前行为，中途失败会留半成品）。
+async fn run_writes(
     db: &CmsDb,
+    sqls: &[(&str, Vec<SqlValue>)],
+    atomic: bool,
+) -> Result<Vec<u64>, DbErr> {
+    if atomic {
+        return db.exec_tx(sqls).await;
+    }
+    let mut out = Vec::with_capacity(sqls.len());
+    for (sql, args) in sqls {
+        out.push(db.execute(*sql, args.clone()).await?);
+    }
+    Ok(out)
+}
+
+const UPSERT_ARTICLE_SQL: &str = "INSERT INTO articles
+        (id, tenant_id, title, summary, content, status, featured_image, gallery,
+         kind, ext_json, sort_order, featured, price, address, lat, lng,
+         start_at, end_at, contact, channel, legacy_table, legacy_id,
+         created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+          title = excluded.title, summary = excluded.summary, content = excluded.content,
+          status = excluded.status, featured_image = excluded.featured_image,
+          gallery = excluded.gallery, ext_json = excluded.ext_json,
+          sort_order = excluded.sort_order, featured = excluded.featured,
+          price = excluded.price, address = excluded.address,
+          lat = excluded.lat, lng = excluded.lng,
+          start_at = excluded.start_at, end_at = excluded.end_at,
+          contact = excluded.contact, channel = excluded.channel,
+          legacy_table = excluded.legacy_table, legacy_id = excluded.legacy_id,
+          updated_at = excluded.updated_at";
+const DEL_ARTICLE_CATEGORY_SQL: &str = "DELETE FROM article_category WHERE article_id = ?";
+const INS_ARTICLE_CATEGORY_SQL: &str = "INSERT OR IGNORE INTO article_category (article_id, category_id, is_primary, sort_order) SELECT ?, id, ?, ? FROM category WHERE scope = ? AND code = ?";
+const INS_ARTICLE_CATEGORY_EXTRA_SQL: &str = "INSERT OR IGNORE INTO article_category (article_id, category_id, is_primary, sort_order) SELECT ?, id, 0, ? FROM category WHERE scope = ? AND code = ?";
+
+/// 纯函数：把一次 upsert 展开成有序 SQL 列表，不触碰数据库。
+///
+/// 把「构造」与「执行策略」分开，是为了让注入失败测试能直接针对同一批 SQL
+/// 对比 atomic=true / false，而不必依赖 field_def 元数据缓存或 HTTP 层。
+/// `cat_fields` 由调用方在事务外读取 —— 它是字段配置，不是业务状态。
+fn build_upsert_sqls(
     kind: &str,
     id: &str,
     data: &Value,
     plan: &crate::zzty::schema::WritePlan,
-) -> Result<u64, DbErr> {
+    cat_fields: &[(String, String)],
+    now: &str,
+) -> Vec<WriteSql> {
     let article_id = format!("{kind}_{id}");
     let get = |k: &str| value_as_string(data.get(k));
-    let now = chrono::Utc::now().to_rfc3339();
     let gallery = data
         .get("gallery")
         .map(|v| v.to_string())
@@ -718,87 +775,61 @@ pub async fn upsert(
     let start_at = first_nonempty(data, &["startAt", "startTime", "startDate"]);
     let end_at = first_nonempty(data, &["endAt", "endDate"]);
 
-    let sql = "INSERT INTO articles
-        (id, tenant_id, title, summary, content, status, featured_image, gallery,
-         kind, ext_json, sort_order, featured, price, address, lat, lng,
-         start_at, end_at, contact, channel, legacy_table, legacy_id,
-         created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(id) DO UPDATE SET
-          title = excluded.title, summary = excluded.summary, content = excluded.content,
-          status = excluded.status, featured_image = excluded.featured_image,
-          gallery = excluded.gallery, ext_json = excluded.ext_json,
-          sort_order = excluded.sort_order, featured = excluded.featured,
-          price = excluded.price, address = excluded.address,
-          lat = excluded.lat, lng = excluded.lng,
-          start_at = excluded.start_at, end_at = excluded.end_at,
-          contact = excluded.contact, channel = excluded.channel,
-          legacy_table = excluded.legacy_table, legacy_id = excluded.legacy_id,
-          updated_at = excluded.updated_at";
-
-    let affected = db
-        .execute(
-            sql,
-            vec![
-                arg(&article_id),
-                arg("t_demo"),
-                arg(&get("title")),
-                arg(&get("summary")),
-                arg(&get("content")),
-                arg(&status),
-                arg(&get("cover")),
-                arg(&gallery),
-                arg(kind),
-                arg(&Value::Object(plan.ext.clone()).to_string()),
-                sort_order.into(),
-                featured.into(),
-                SqlValue::BigInt(price),
-                arg(&get("address")),
-                SqlValue::Double(lat),
-                SqlValue::Double(lng),
-                arg(&start_at),
-                arg(&end_at),
-                arg(&first_nonempty(data, &["contact", "phone"])),
-                arg(&get("channel")),
-                arg(&get("legacyTable")),
-                {
-                    let l = get("legacyId");
-                    arg(&if l.is_empty() { id.to_string() } else { l })
-                },
-                now.clone().into(),
-                now.into(),
-            ],
-        )
-        .await?;
+    let mut sqls: Vec<WriteSql> = Vec::new();
+    sqls.push((
+        UPSERT_ARTICLE_SQL,
+        vec![
+            arg(&article_id),
+            arg("t_demo"),
+            arg(&get("title")),
+            arg(&get("summary")),
+            arg(&get("content")),
+            arg(&status),
+            arg(&get("cover")),
+            arg(&gallery),
+            arg(kind),
+            arg(&Value::Object(plan.ext.clone()).to_string()),
+            sort_order.into(),
+            featured.into(),
+            SqlValue::BigInt(price),
+            arg(&get("address")),
+            SqlValue::Double(lat),
+            SqlValue::Double(lng),
+            arg(&start_at),
+            arg(&end_at),
+            arg(&first_nonempty(data, &["contact", "phone"])),
+            arg(&get("channel")),
+            arg(&get("legacyTable")),
+            {
+                let l = get("legacyId");
+                arg(&if l.is_empty() { id.to_string() } else { l })
+            },
+            arg(now),
+            arg(now),
+        ],
+    ));
 
     // 分类：按 field_def 声明逐个字段落库，维度（scope）来自 options_ref。
     // 此前这里用 `scope = kind` 匹配，而 category 表的 scope 是分类维度
     // （kcyylx / zzah_zzah14 / sytpsplx…），导致 upsert 写的分类永远关联不上。
-    db.execute(
-        "DELETE FROM article_category WHERE article_id = ?",
-        vec![arg(&article_id)],
-    )
-    .await?;
+    sqls.push((DEL_ARTICLE_CATEGORY_SQL, vec![arg(&article_id)]));
 
-    let cat_fields = crate::zzty::schema::category_fields(db, kind).await;
     let mut order: i32 = 0;
-    for (key, scope) in &cat_fields {
+    for (key, scope) in cat_fields {
         let code = get(key);
         if code.is_empty() {
             continue;
         }
-        db.execute(
-            "INSERT OR IGNORE INTO article_category (article_id, category_id, is_primary, sort_order) \
-             SELECT ?, id, ?, ? FROM category WHERE scope = ? AND code = ?",
+        sqls.push((
+            INS_ARTICLE_CATEGORY_SQL,
             vec![
                 arg(&article_id),
                 SqlValue::Int(Some(if order == 0 { 1 } else { 0 })),
-                SqlValue::Int(Some(order as i32)),
+                SqlValue::Int(Some(order)),
                 arg(scope),
                 arg(&code),
             ],
-        )
-        .await?;
+        ));
         order += 1;
     }
     // `categories` 数组补充分类（不参与主分类竞争）
@@ -814,23 +845,47 @@ pub async fn upsert(
                 if code.is_empty() {
                     continue;
                 }
-                db.execute(
-                    "INSERT OR IGNORE INTO article_category (article_id, category_id, is_primary, sort_order) \
-                     SELECT ?, id, 0, ? FROM category WHERE scope = ? AND code = ?",
+                sqls.push((
+                    INS_ARTICLE_CATEGORY_EXTRA_SQL,
                     vec![
                         arg(&article_id),
-                        SqlValue::Int(Some(order as i32)),
+                        SqlValue::Int(Some(order)),
                         arg(&scope),
                         arg(&code),
                     ],
-                )
-                .await?;
+                ));
                 order += 1;
             }
         }
     }
+    sqls
+}
 
-    Ok(affected)
+/// 写入 / 更新：语义列投影到 articles（可查询），ext_json 只存元数据声明的专属字段。
+///
+/// `plan` 由 [`crate::zzty::schema::plan_write`] 生成：它按 `field_def` 过滤掉
+/// 未知键与派生字段，并校验必填。**不再把整个请求体灌进 ext_json** ——
+/// 那是此前 title/cover/price 等列字段在 JSON 里重复存一份的根源。
+///
+/// 主分类走 `data.category`（分类 code），写 `article_category` 并置 `is_primary=1`；
+/// 其余分类走 `data.categories`（code 数组），置 `is_primary=0`。
+///
+/// R2（ADR-0003）：全部语句在一个 SQLite 事务内提交；任一步失败整体回滚，
+/// 不再留下「内容在、分类被清空」的半成品。API 响应与字段语义不变。
+pub async fn upsert(
+    db: &CmsDb,
+    kind: &str,
+    id: &str,
+    data: &Value,
+    plan: &crate::zzty::schema::WritePlan,
+) -> Result<u64, DbErr> {
+    // field_def 是配置读，放在事务外：它只决定「生成哪些 SQL」，不是业务状态。
+    let cat_fields = crate::zzty::schema::category_fields(db, kind).await;
+    let now = chrono::Utc::now().to_rfc3339();
+    let sqls = build_upsert_sqls(kind, id, data, plan, &cat_fields, &now);
+    let out = run_writes(db, &sqls, atomic_writes()).await?;
+    // 与重构前一致：返回 articles 那条 UPSERT 的受影响行数。
+    Ok(out.first().copied().unwrap_or(0))
 }
 
 fn row_opt_from(data: &Value, key: &str) -> Option<i64> {
@@ -852,26 +907,248 @@ fn first_nonempty(data: &Value, keys: &[&str]) -> String {
     String::new()
 }
 
-pub async fn remove(db: &CmsDb, kind: &str, id: &str) -> Result<u64, DbErr> {
+const DEL_ARTICLE_RELATION_SQL: &str =
+    "DELETE FROM article_relation WHERE from_id = ? OR to_id = ?";
+const DEL_ATTACHMENT_SQL: &str = "DELETE FROM attachment WHERE owner_id = ?";
+const DEL_ARTICLE_SQL: &str =
+    "DELETE FROM articles WHERE kind = ? AND (id = ? OR legacy_id = ?)";
+
+/// 纯函数：一次删除展开成 4 条有序 DELETE，供事务/回滚两种策略共用。
+fn build_remove_sqls(kind: &str, id: &str) -> Vec<WriteSql> {
     let article_id = format!("{kind}_{id}");
-    db.execute(
-        "DELETE FROM article_category WHERE article_id = ?",
-        vec![arg(&article_id)],
-    )
-    .await?;
-    db.execute(
-        "DELETE FROM article_relation WHERE from_id = ? OR to_id = ?",
-        vec![arg(&article_id), arg(&article_id)],
-    )
-    .await?;
-    db.execute(
-        "DELETE FROM attachment WHERE owner_id = ?",
-        vec![arg(&article_id)],
-    )
-    .await?;
-    db.execute(
-        "DELETE FROM articles WHERE kind = ? AND (id = ? OR legacy_id = ?)",
-        vec![arg(kind), arg(&article_id), arg(id)],
-    )
-    .await
+    vec![
+        (DEL_ARTICLE_CATEGORY_SQL, vec![arg(&article_id)]),
+        (
+            DEL_ARTICLE_RELATION_SQL,
+            vec![arg(&article_id), arg(&article_id)],
+        ),
+        (DEL_ATTACHMENT_SQL, vec![arg(&article_id)]),
+        (DEL_ARTICLE_SQL, vec![arg(kind), arg(&article_id), arg(id)]),
+    ]
+}
+
+/// R2（ADR-0003）：4 条 DELETE 在同一事务内；任一条失败整体回滚，
+/// 不再出现「分类/关系/附件已删、内容主记录还在」的半成品。
+/// 删除仍为物理删除（ADR-0003 决策 6：P4 不擅自改业务语义）。
+pub async fn remove(db: &CmsDb, kind: &str, id: &str) -> Result<u64, DbErr> {
+    let sqls = build_remove_sqls(kind, id);
+    let out = run_writes(db, &sqls, atomic_writes()).await?;
+    // 与重构前一致：返回 DELETE FROM articles 的受影响行数。
+    Ok(out.last().copied().unwrap_or(0))
+}
+
+// ── R2 事务集成测试（ADR-0003 验收） ──────────────────────────────
+//
+// 用「内存 SQLite + max_connections(1)」建最小表结构：所有连接看到同一套表，
+// 不产生临时文件，也不触碰生产 cms.db。DDL 刻意与真实库的关键约束一致
+// （article_category / article_relation 的复合主键），否则 INSERT OR IGNORE
+// 的幂等性会与生产行为不符。
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sea_orm::{ConnectOptions, ConnectionTrait, Database, DatabaseConnection};
+
+    const DDL: &[&str] = &[
+        "CREATE TABLE articles (
+            id TEXT PRIMARY KEY, tenant_id TEXT, title TEXT, summary TEXT, content TEXT,
+            status TEXT, featured_image TEXT, gallery TEXT, kind TEXT, ext_json TEXT,
+            sort_order INTEGER, featured INTEGER, price INTEGER, address TEXT,
+            lat REAL, lng REAL, start_at TEXT, end_at TEXT, contact TEXT, channel TEXT,
+            legacy_table TEXT, legacy_id TEXT, created_at TEXT, updated_at TEXT)",
+        "CREATE TABLE category (
+            id TEXT PRIMARY KEY, tenant_id TEXT, scope TEXT NOT NULL,
+            code TEXT NOT NULL, name TEXT NOT NULL DEFAULT '')",
+        "CREATE TABLE article_category (
+            article_id TEXT NOT NULL, category_id TEXT NOT NULL,
+            is_primary INTEGER NOT NULL DEFAULT 0, sort_order INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (article_id, category_id))",
+        "CREATE TABLE attachment (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL)",
+        "CREATE TABLE article_relation (
+            from_id TEXT NOT NULL, to_id TEXT NOT NULL, relation TEXT NOT NULL,
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (from_id, to_id, relation))",
+        // store::upsert 会读 field_def 决定分类字段；空表即「无分类字段」，
+        // row_to_def 对缺列是容错的，故这里只建 all() 的 SQL 真正引用的列。
+        "CREATE TABLE field_def (
+            tenant_id TEXT, kind TEXT, field_key TEXT, enabled INTEGER, sort_order INTEGER)",
+    ];
+
+    const ABORT_INSERT_TRIGGER: &str =
+        "CREATE TRIGGER r2_abort_ins BEFORE INSERT ON article_category \
+         BEGIN SELECT RAISE(ABORT, 'injected failure'); END;";
+    const ABORT_DELETE_TRIGGER: &str =
+        "CREATE TRIGGER r2_abort_del BEFORE DELETE ON attachment \
+         BEGIN SELECT RAISE(ABORT, 'injected failure'); END;";
+
+    async fn fixture() -> (CmsDb, DatabaseConnection) {
+        let mut opt = ConnectOptions::new("sqlite::memory:");
+        opt.max_connections(1);
+        let conn = Database::connect(opt).await.expect("打开内存 SQLite");
+        for ddl in DDL {
+            conn.execute_unprepared(ddl).await.expect("建最小表结构");
+        }
+        conn.execute_unprepared(
+            "INSERT INTO category (id, tenant_id, scope, code, name) \
+             VALUES ('c1','t_demo','r2scope','A','A')",
+        )
+        .await
+        .expect("插入可匹配分类");
+        (CmsDb::local(conn.clone()), conn)
+    }
+
+    fn plan() -> crate::zzty::schema::WritePlan {
+        crate::zzty::schema::WritePlan {
+            ext: Map::new(),
+            dropped: Vec::new(),
+            missing: Vec::new(),
+        }
+    }
+
+    fn cat_fields() -> Vec<(String, String)> {
+        vec![("category".into(), "r2scope".into())]
+    }
+
+    fn payload(title: &str) -> Value {
+        json!({ "title": title, "category": "A", "categories": ["A"] })
+    }
+
+    fn sqls_for(title: &str, id: &str) -> Vec<WriteSql> {
+        build_upsert_sqls(
+            "course",
+            id,
+            &payload(title),
+            &plan(),
+            &cat_fields(),
+            "2026-11-12T00:00:00Z",
+        )
+    }
+
+    async fn count(db: &CmsDb, sql: &str) -> i64 {
+        db.query_one(sql, vec![])
+            .await
+            .expect("count 查询")
+            .expect("count 必有一行")
+            .try_get::<i64>("", "n")
+            .expect("count 读为 i64")
+    }
+
+    fn n(sql: &str) -> String {
+        format!("SELECT count(*) AS n FROM {sql}")
+    }
+
+    #[tokio::test]
+    async fn flag_parsing_is_case_insensitive() {
+        assert!(atomic_writes_from(None), "未设置时默认开启事务");
+        assert!(atomic_writes_from(Some("on")));
+        assert!(!atomic_writes_from(Some("off")));
+        assert!(!atomic_writes_from(Some("OFF")));
+    }
+
+    /// ADR-0003 验收 1：第 3 类语句注入失败 → 主记录与分类全部回滚。
+    #[tokio::test]
+    async fn atomic_upsert_rolls_back_on_injected_failure() {
+        let (db, conn) = fixture().await;
+        run_writes(&db, &sqls_for("baseline", "base"), true)
+            .await
+            .expect("基线写入");
+        let before = (
+            count(&db, &n("articles")).await,
+            count(&db, &n("article_category")).await,
+        );
+
+        conn.execute_unprepared(ABORT_INSERT_TRIGGER).await.unwrap();
+        let err = run_writes(&db, &sqls_for("doomed", "doom"), true).await;
+        assert!(err.is_err(), "事务路径必须把注入失败冒泡为 Err（handler 会转 500）");
+
+        let after = (
+            count(&db, &n("articles")).await,
+            count(&db, &n("article_category")).await,
+        );
+        assert_eq!(after, before, "事务失败后两张表必须与写前完全一致");
+        assert_eq!(
+            count(&db, &n("articles WHERE id='course_doom'")).await,
+            0,
+            "失败写入的主记录必须被 ROLLBACK"
+        );
+    }
+
+    /// 对照实验（§2.11 行为对比）：关掉事务开关会重现重构前的半成品状态，
+    /// 证明「事务」确实是修复项，而不是测试碰巧通过。
+    #[tokio::test]
+    async fn legacy_path_leaves_partial_state_on_failure() {
+        let (db, conn) = fixture().await;
+        conn.execute_unprepared(ABORT_INSERT_TRIGGER).await.unwrap();
+        let err = run_writes(&db, &sqls_for("doomed", "doom"), false).await;
+        assert!(err.is_err());
+        assert_eq!(
+            count(&db, &n("articles WHERE id='course_doom'")).await,
+            1,
+            "逐条提交下第一条 INSERT 已落盘，正是 R2 要消除的半成品"
+        );
+        assert_eq!(
+            count(&db, &n("article_category")).await,
+            0,
+            "且分类已被 DELETE 清空"
+        );
+    }
+
+    /// ADR-0003 验收 2：同一 (kind,id) 连续 upsert 两次不产生重复行。
+    #[tokio::test]
+    async fn upsert_is_idempotent() {
+        let (db, _conn) = fixture().await;
+        for _ in 0..2 {
+            run_writes(&db, &sqls_for("T", "same"), true)
+                .await
+                .expect("幂等写入");
+        }
+        assert_eq!(count(&db, &n("articles WHERE id='course_same'")).await, 1);
+        assert_eq!(
+            count(&db, &n("article_category WHERE article_id='course_same'")).await,
+            1,
+            "整组替换 + 复合主键保证分类不翻倍"
+        );
+    }
+
+    /// ADR-0003 验收 3：remove 的 4 条 DELETE 同事务，注入失败整体回滚。
+    #[tokio::test]
+    async fn remove_is_atomic() {
+        let (db, conn) = fixture().await;
+        run_writes(&db, &sqls_for("T", "gone"), true).await.unwrap();
+        for sql in [
+            "INSERT INTO article_relation (from_id,to_id,relation,sort_order) \
+             VALUES ('course_gone','x','venue',0)",
+            "INSERT INTO attachment (id, owner_id) VALUES ('a1','course_gone')",
+            ABORT_DELETE_TRIGGER,
+        ] {
+            conn.execute_unprepared(sql).await.unwrap();
+        }
+        let err = run_writes(&db, &build_remove_sqls("course", "gone"), true).await;
+        assert!(err.is_err(), "第 3 条 DELETE 被触发器中断");
+        for (label, sql) in [
+            ("主记录", "articles WHERE id='course_gone'"),
+            ("分类", "article_category WHERE article_id='course_gone'"),
+            ("关联", "article_relation WHERE from_id='course_gone'"),
+            ("附件", "attachment WHERE owner_id='course_gone'"),
+        ] {
+            assert_eq!(count(&db, &n(sql)).await, 1, "{label} 在删除失败后必须完好");
+        }
+    }
+
+    /// 公开入口端到端：store::upsert 走完「配置读 → 构造 SQL → 事务提交」。
+    #[tokio::test]
+    async fn public_upsert_commits_and_is_readable() {
+        let (db, _conn) = fixture().await;
+        crate::zzty::schema::invalidate_schema_cache();
+        let affected = upsert(
+            &db,
+            "r2kind",
+            "p1",
+            &json!({ "title": "P" }),
+            &plan(),
+        )
+        .await
+        .expect("公开 upsert 成功");
+        assert_eq!(affected, 1, "与重构前一致，返回 articles UPSERT 的影响行数");
+        assert_eq!(count(&db, &n("articles WHERE id='r2kind_p1'")).await, 1);
+    }
 }
