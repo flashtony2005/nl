@@ -95,6 +95,7 @@ rust/web/
 # 构建可复现：上面 npm 段全局忽略了 lock 文件，这里对管理台开例外
 !rust/admin/package-lock.json
 
-### R1 护栏运行产物（含时间戳，不入库；known_issues.json 是基线声明需入库）###
+### R1/R2 护栏运行产物（含时间戳，不入库；known_issues.json 是基线声明需入库）###
 docs/engineering/baseline/*_report.json
 docs/engineering/baseline/r1_run_summary.json
+docs/engineering/baseline/r2_run_summary.json
