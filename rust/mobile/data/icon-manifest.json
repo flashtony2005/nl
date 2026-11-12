@@ -1,0 +1,2166 @@
+{
+ "source": "zbmap-mini/images",
+ "total": 119,
+ "active": 50,
+ "unused": 69,
+ "deadRefs": [
+  "2023/02/26/map_bottom.png",
+  "2023/04/30/guanwei.png",
+  "admin.png",
+  "feedback.png",
+  "grey_bus.png",
+  "hat.png",
+  "home/1.png",
+  "home/2.png",
+  "home/zb01.jpg",
+  "laba.png",
+  "magazine.png",
+  "map.png",
+  "message_mypage.png",
+  "new.png",
+  "notes_mypage.png",
+  "tag.png",
+  "tel.png",
+  "users.png",
+  "weather.png",
+  "wechat.png"
+ ],
+ "h5Map": {
+  "tab_home": "home/首页-未选中状态.png",
+  "tab_home_on": "home/首页-选中状态.png",
+  "tab_map": "home/导览-未选中状态.png",
+  "tab_map_on": "home/导览-选中状态.png",
+  "tab_my": "home/未选中-我的.png",
+  "tab_my_on": "home/我的-选中状态.png",
+  "grid_sight": "左步景点.png",
+  "grid_sight_mini": "home/左步景点.png",
+  "grid_food": "特色美食.png",
+  "grid_food_mini": "home/美味餐饮.png",
+  "grid_stay": "休憩好地.png",
+  "grid_stay_mini": "home/智慧导览.png",
+  "grid_park": "景区停车.png",
+  "grid_park_mini": "home/景区停车.png",
+  "grid_toilet": "旅游厕所.png",
+  "grid_toilet_mini": "home/旅游厕所.png",
+  "grid_route": "游径导览.png",
+  "grid_route_mini": "home/推荐路线.png",
+  "grid_news": "通知公告.png",
+  "grid_news_mini": "home/通知公告.png",
+  "grid_walk": "手绘地图.png",
+  "grid_walk_mini": "home/移步换景.png",
+  "search": "home/搜索.png",
+  "sec_route": "home/路线推荐/路线推荐.png",
+  "sec_food": "home/美食推荐/美食推荐.png",
+  "sec_famous": "home/热门推荐/热门推荐.png",
+  "lang_cn": "内页/景点详情/中.png",
+  "lang_en": "内页/景点详情/英.png",
+  "locate": "当前定位.png",
+  "route_bg": "home/路线背景.png",
+  "marker": "Marker.png",
+  "arrow": "right_arrow.png",
+  "logo": "漫游左步.png",
+  "logo_home": "home/漫游左步.png"
+ },
+ "icons": [
+  {
+   "path": "admin_mypage.png",
+   "bytes": 8706,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "blue_location.png",
+   "bytes": 3150,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "bus.png",
+   "bytes": 7773,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "chat.png",
+   "bytes": 4268,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "circle.png",
+   "bytes": 5416,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "green_arrow.png",
+   "bytes": 5401,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "home/导览-未选中状态.png",
+   "bytes": 6313,
+   "size": [
+    77,
+    74
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "tab_map"
+   ],
+   "homeVisible": true,
+   "homeRole": "tabBar 导览 未选中",
+   "homeRef": "app.json",
+   "homeNote": ""
+  },
+  {
+   "path": "home/导览-选中状态.png",
+   "bytes": 4632,
+   "size": [
+    78,
+    75
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "tab_map_on"
+   ],
+   "homeVisible": true,
+   "homeRole": "tabBar 导览 选中",
+   "homeRef": "app.json",
+   "homeNote": ""
+  },
+  {
+   "path": "home/左步景点.png",
+   "bytes": 5770,
+   "size": [
+    126,
+    126
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "grid_sight_mini"
+   ],
+   "homeVisible": true,
+   "homeRole": "宫格1 左步景点",
+   "homeRef": "index.wxml:31",
+   "homeNote": ""
+  },
+  {
+   "path": "home/我的-选中状态.png",
+   "bytes": 3402,
+   "size": [
+    75,
+    74
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "tab_my_on"
+   ],
+   "homeVisible": true,
+   "homeRole": "tabBar 我的 选中",
+   "homeRef": "app.json",
+   "homeNote": ""
+  },
+  {
+   "path": "home/推荐路线.png",
+   "bytes": 14922,
+   "size": [
+    126,
+    126
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "grid_route_mini"
+   ],
+   "homeVisible": true,
+   "homeRole": "宫格2 推荐路线",
+   "homeRef": "index.wxml:39",
+   "homeNote": ""
+  },
+  {
+   "path": "home/搜索.png",
+   "bytes": 1213,
+   "size": [
+    49,
+    49
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "search"
+   ],
+   "homeVisible": true,
+   "homeRole": "搜索按钮",
+   "homeRef": "index.wxml:13",
+   "homeNote": ""
+  },
+  {
+   "path": "home/搜索框.png",
+   "bytes": 3395,
+   "size": [
+    497,
+    112
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": "全库 0 引用，未使用素材"
+  },
+  {
+   "path": "home/旅游厕所.png",
+   "bytes": 5777,
+   "size": [
+    126,
+    126
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "grid_toilet_mini"
+   ],
+   "homeVisible": true,
+   "homeRole": "宫格5 旅游厕所",
+   "homeRef": "index.wxml:68",
+   "homeNote": ""
+  },
+  {
+   "path": "home/景区停车.png",
+   "bytes": 7263,
+   "size": [
+    126,
+    126
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "grid_park_mini"
+   ],
+   "homeVisible": true,
+   "homeRole": "宫格4 景区停车",
+   "homeRef": "index.wxml:55",
+   "homeNote": ""
+  },
+  {
+   "path": "home/景点介绍/景点介绍.png",
+   "bytes": 4220,
+   "size": [
+    251,
+    54
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": "只出现在 index.wxml:176-193 的注释块内，首页不渲染"
+  },
+  {
+   "path": "home/智慧导览.png",
+   "bytes": 7947,
+   "size": [
+    126,
+    126
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "grid_stay_mini"
+   ],
+   "homeVisible": true,
+   "homeRole": "宫格7 预约（图标名与标题不一致）",
+   "homeRef": "index.wxml:84",
+   "homeNote": ""
+  },
+  {
+   "path": "home/未选中-我的.png",
+   "bytes": 3521,
+   "size": [
+    74,
+    73
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "tab_my"
+   ],
+   "homeVisible": true,
+   "homeRole": "tabBar 我的 未选中",
+   "homeRef": "app.json",
+   "homeNote": ""
+  },
+  {
+   "path": "home/漫游左步.png",
+   "bytes": 9259,
+   "size": [
+    219,
+    59
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "logo_home"
+   ],
+   "homeVisible": true,
+   "homeRole": "站点 Logo",
+   "homeRef": "index.wxml:9",
+   "homeNote": ""
+  },
+  {
+   "path": "home/热门推荐/热门推荐.png",
+   "bytes": 4470,
+   "size": [
+    250,
+    53
+   ],
+   "mode": "RGBA",
+   "refCount": 2,
+   "status": "active",
+   "h5Keys": [
+    "sec_famous"
+   ],
+   "homeVisible": true,
+   "homeRole": "栏目标题横幅 名人栏目",
+   "homeRef": "index.wxml:223",
+   "homeNote": ""
+  },
+  {
+   "path": "home/移步换景.png",
+   "bytes": 6085,
+   "size": [
+    126,
+    126
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "grid_walk_mini"
+   ],
+   "homeVisible": true,
+   "homeRole": "宫格6 移步换景",
+   "homeRef": "index.wxml:76",
+   "homeNote": ""
+  },
+  {
+   "path": "home/美味餐饮.png",
+   "bytes": 10417,
+   "size": [
+    126,
+    126
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "grid_food_mini"
+   ],
+   "homeVisible": true,
+   "homeRole": "宫格3 美味餐饮",
+   "homeRef": "index.wxml:47",
+   "homeNote": ""
+  },
+  {
+   "path": "home/美食推荐/2.png",
+   "bytes": 471,
+   "size": [
+    183,
+    58
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": "全库 0 引用，未使用素材"
+  },
+  {
+   "path": "home/美食推荐/美食推荐.png",
+   "bytes": 4531,
+   "size": [
+    251,
+    52
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "sec_food"
+   ],
+   "homeVisible": true,
+   "homeRole": "栏目标题横幅 美食推荐",
+   "homeRef": "index.wxml:200",
+   "homeNote": ""
+  },
+  {
+   "path": "home/路线推荐/路线推荐.png",
+   "bytes": 5416,
+   "size": [
+    250,
+    57
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "sec_route"
+   ],
+   "homeVisible": true,
+   "homeRole": "栏目标题横幅 路线推荐",
+   "homeRef": "index.wxml:169",
+   "homeNote": ""
+  },
+  {
+   "path": "home/路线背景.png",
+   "bytes": 14758,
+   "size": [
+    793,
+    380
+   ],
+   "mode": "RGBA",
+   "refCount": 6,
+   "status": "active",
+   "h5Keys": [
+    "route_bg"
+   ],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": "首页 <router> 组件内该引用在注释块；生效引用在二级页 pages/index/router/router.wxml:12"
+  },
+  {
+   "path": "home/通知公告.png",
+   "bytes": 5422,
+   "size": [
+    126,
+    126
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "grid_news_mini"
+   ],
+   "homeVisible": true,
+   "homeRole": "宫格8 通知公告",
+   "homeRef": "index.wxml:92",
+   "homeNote": ""
+  },
+  {
+   "path": "home/首页-未选中状态.png",
+   "bytes": 3001,
+   "size": [
+    74,
+    74
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "tab_home"
+   ],
+   "homeVisible": true,
+   "homeRole": "tabBar 首页 未选中",
+   "homeRef": "app.json",
+   "homeNote": ""
+  },
+  {
+   "path": "home/首页-选中状态.png",
+   "bytes": 3046,
+   "size": [
+    74,
+    74
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "tab_home_on"
+   ],
+   "homeVisible": true,
+   "homeRole": "tabBar 首页 选中",
+   "homeRef": "app.json",
+   "homeNote": ""
+  },
+  {
+   "path": "home.png",
+   "bytes": 4045,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "img/d1.png",
+   "bytes": 4170,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "img/d2.png",
+   "bytes": 2792,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "img/d3.png",
+   "bytes": 8286,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 2,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "img/d4.png",
+   "bytes": 4964,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "img/d5.png",
+   "bytes": 7964,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "img/d6.png",
+   "bytes": 8357,
+   "size": [
+    203,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "img/mt.png",
+   "bytes": 3367,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "img/mt2.png",
+   "bytes": 2447,
+   "size": [
+    211,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "img/right.png",
+   "bytes": 2883,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 4,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "img/tx.png",
+   "bytes": 4587,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "location.png",
+   "bytes": 877,
+   "size": [
+    32,
+    32
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "main/10.png",
+   "bytes": 1035,
+   "size": [
+    74,
+    73
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "main/11.png",
+   "bytes": 1386,
+   "size": [
+    76,
+    76
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "main/3.png",
+   "bytes": 494,
+   "size": [
+    17,
+    31
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "main/9.png",
+   "bytes": 2809,
+   "size": [
+    75,
+    73
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "main/down.png",
+   "bytes": 777,
+   "size": [
+    72,
+    36
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "main/up.png",
+   "bytes": 761,
+   "size": [
+    72,
+    36
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "Marker.png",
+   "bytes": 3808,
+   "size": [
+    102,
+    102
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "marker"
+   ],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "my_cur.png",
+   "bytes": 1216,
+   "size": [
+    100,
+    100
+   ],
+   "mode": "P",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "R.png",
+   "bytes": 5081,
+   "size": [
+    900,
+    900
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "red_location.png",
+   "bytes": 11082,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "red_location2.png",
+   "bytes": 5216,
+   "size": [
+    60,
+    60
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "right_arrow.png",
+   "bytes": 2883,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "arrow"
+   ],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "school_icon.png",
+   "bytes": 11411,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "share.png",
+   "bytes": 8119,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/gong.png",
+   "bytes": 7100,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/gong_cur.png",
+   "bytes": 31656,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/home.png",
+   "bytes": 3713,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/home_cur.png",
+   "bytes": 25088,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/icon_collection.png",
+   "bytes": 3294,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/icon_collection_HL.png",
+   "bytes": 3312,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/icon_map.png",
+   "bytes": 9885,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/icon_map_HL.png",
+   "bytes": 4834,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/icon_my.png",
+   "bytes": 8641,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/icon_my_HL.png",
+   "bytes": 8664,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/icon_school.png",
+   "bytes": 4540,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/icon_school_HL.png",
+   "bytes": 4663,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/jing.png",
+   "bytes": 6826,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/jing_cur.png",
+   "bytes": 30038,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/my.png",
+   "bytes": 6423,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/my_cur.png",
+   "bytes": 1216,
+   "size": [
+    100,
+    100
+   ],
+   "mode": "P",
+   "refCount": 2,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/service.png",
+   "bytes": 7277,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "tabbar/service_cur.png",
+   "bytes": 29438,
+   "size": [
+    200,
+    200
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "休憩好地.png",
+   "bytes": 8492,
+   "size": [
+    124,
+    123
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [
+    "grid_stay"
+   ],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「住宿推荐 / Stay」"
+  },
+  {
+   "path": "内页/左步景点/1.png",
+   "bytes": 3187,
+   "size": [
+    61,
+    55
+   ],
+   "mode": "RGBA",
+   "refCount": 2,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "内页/左步景点/2.png",
+   "bytes": 682,
+   "size": [
+    24,
+    35
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "内页/左步景点/3.png",
+   "bytes": 656,
+   "size": [
+    31,
+    31
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "内页/左步景点/搜索.png",
+   "bytes": 1321,
+   "size": [
+    49,
+    49
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "内页/左步景点/热门推荐.png",
+   "bytes": 10333,
+   "size": [
+    239,
+    87
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "内页/推荐路线/3.png",
+   "bytes": 3182,
+   "size": [
+    75,
+    76
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "内页/推荐路线/4.png",
+   "bytes": 5546,
+   "size": [
+    75,
+    76
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "内页/推荐路线/5.png",
+   "bytes": 4367,
+   "size": [
+    83,
+    77
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "内页/推荐路线/6.png",
+   "bytes": 1555,
+   "size": [
+    68,
+    68
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "内页/推荐路线/8.png",
+   "bytes": 2438,
+   "size": [
+    90,
+    90
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "内页/景点详情/2.png",
+   "bytes": 3182,
+   "size": [
+    76,
+    76
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "内页/景点详情/3.png",
+   "bytes": 2451,
+   "size": [
+    76,
+    76
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "内页/景点详情/4.png",
+   "bytes": 4355,
+   "size": [
+    76,
+    76
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "内页/景点详情/中.png",
+   "bytes": 3835,
+   "size": [
+    76,
+    76
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "lang_cn"
+   ],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "内页/景点详情/英.png",
+   "bytes": 3738,
+   "size": [
+    76,
+    76
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "lang_en"
+   ],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "头像.png",
+   "bytes": 5808,
+   "size": [
+    202,
+    201
+   ],
+   "mode": "RGBA",
+   "refCount": 3,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "导览-未选中状态.png",
+   "bytes": 6313,
+   "size": [
+    77,
+    74
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "导览-选中状态.png",
+   "bytes": 4632,
+   "size": [
+    78,
+    75
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "左步景点.png",
+   "bytes": 10006,
+   "size": [
+    124,
+    123
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [
+    "grid_sight"
+   ],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「左步景点」"
+  },
+  {
+   "path": "当前定位.png",
+   "bytes": 6302,
+   "size": [
+    112,
+    111
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [
+    "locate"
+   ],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "我的-选中状态.png",
+   "bytes": 3402,
+   "size": [
+    75,
+    74
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "手绘地图.png",
+   "bytes": 16573,
+   "size": [
+    123,
+    123
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [
+    "grid_walk"
+   ],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": "全库 0 引用；小程序源码用 home/移步换景.png。按用户指定在 H5 用作「移步换景」图标"
+  },
+  {
+   "path": "搜索.png",
+   "bytes": 1213,
+   "size": [
+    49,
+    49
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "搜索框.png",
+   "bytes": 3395,
+   "size": [
+    497,
+    112
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "旅游厕所.png",
+   "bytes": 8128,
+   "size": [
+    123,
+    123
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [
+    "grid_toilet"
+   ],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「旅游厕所」"
+  },
+  {
+   "path": "景区停车.png",
+   "bytes": 11123,
+   "size": [
+    123,
+    123
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [
+    "grid_park"
+   ],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「景区停车」"
+  },
+  {
+   "path": "景点介绍/景点介绍.png",
+   "bytes": 4220,
+   "size": [
+    251,
+    54
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "智慧导览.png",
+   "bytes": 7947,
+   "size": [
+    126,
+    126
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "未选中-我的.png",
+   "bytes": 3521,
+   "size": [
+    74,
+    73
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "游径导览.png",
+   "bytes": 9508,
+   "size": [
+    123,
+    123
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [
+    "grid_route"
+   ],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「推荐路线」"
+  },
+  {
+   "path": "漫游左步.png",
+   "bytes": 36521,
+   "size": [
+    258,
+    84
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [
+    "logo"
+   ],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「Logo（258x84，H5 当前使用；home/ 219x59 版为源码引用，保留 logo_home 键）」"
+  },
+  {
+   "path": "漫游左步1.png",
+   "bytes": 39593,
+   "size": [
+    215,
+    95
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "热门推荐/住宿推荐.png",
+   "bytes": 77215,
+   "size": [
+    500,
+    321
+   ],
+   "mode": "P",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "热门推荐/名人栏目.png",
+   "bytes": 125662,
+   "size": [
+    500,
+    673
+   ],
+   "mode": "P",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "热门推荐/必游景点.png",
+   "bytes": 80328,
+   "size": [
+    500,
+    321
+   ],
+   "mode": "P",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "热门推荐/热门推荐.png",
+   "bytes": 4470,
+   "size": [
+    250,
+    53
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "特色美食.png",
+   "bytes": 11078,
+   "size": [
+    123,
+    123
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [
+    "grid_food"
+   ],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「美味餐饮」"
+  },
+  {
+   "path": "移步.png",
+   "bytes": 6935,
+   "size": [
+    112,
+    112
+   ],
+   "mode": "RGBA",
+   "refCount": 1,
+   "status": "active",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "美食推荐/2.png",
+   "bytes": 471,
+   "size": [
+    183,
+    58
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "美食推荐/美食推荐.png",
+   "bytes": 4531,
+   "size": [
+    251,
+    52
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "路线推荐/路线推荐.png",
+   "bytes": 5416,
+   "size": [
+    250,
+    57
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "路线背景.png",
+   "bytes": 14758,
+   "size": [
+    793,
+    380
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "通知公告.png",
+   "bytes": 10351,
+   "size": [
+    123,
+    123
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [
+    "grid_news"
+   ],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「通知公告」"
+  },
+  {
+   "path": "首页-未选中状态.png",
+   "bytes": 3001,
+   "size": [
+    74,
+    74
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  },
+  {
+   "path": "首页-选中状态.png",
+   "bytes": 3046,
+   "size": [
+    74,
+    74
+   ],
+   "mode": "RGBA",
+   "refCount": 0,
+   "status": "unused",
+   "h5Keys": [],
+   "homeVisible": false,
+   "homeRole": "",
+   "homeRef": "",
+   "homeNote": ""
+  }
+ ],
+ "homeVisibleCount": 19,
+ "homeVisible": {
+  "home/漫游左步.png": {
+   "role": "站点 Logo",
+   "ref": "index.wxml:9"
+  },
+  "home/搜索.png": {
+   "role": "搜索按钮",
+   "ref": "index.wxml:13"
+  },
+  "home/左步景点.png": {
+   "role": "宫格1 左步景点",
+   "ref": "index.wxml:31"
+  },
+  "home/推荐路线.png": {
+   "role": "宫格2 推荐路线",
+   "ref": "index.wxml:39"
+  },
+  "home/美味餐饮.png": {
+   "role": "宫格3 美味餐饮",
+   "ref": "index.wxml:47"
+  },
+  "home/景区停车.png": {
+   "role": "宫格4 景区停车",
+   "ref": "index.wxml:55"
+  },
+  "home/旅游厕所.png": {
+   "role": "宫格5 旅游厕所",
+   "ref": "index.wxml:68"
+  },
+  "home/移步换景.png": {
+   "role": "宫格6 移步换景",
+   "ref": "index.wxml:76"
+  },
+  "home/智慧导览.png": {
+   "role": "宫格7 预约（图标名与标题不一致）",
+   "ref": "index.wxml:84"
+  },
+  "home/通知公告.png": {
+   "role": "宫格8 通知公告",
+   "ref": "index.wxml:92"
+  },
+  "home/路线推荐/路线推荐.png": {
+   "role": "栏目标题横幅 路线推荐",
+   "ref": "index.wxml:169"
+  },
+  "home/美食推荐/美食推荐.png": {
+   "role": "栏目标题横幅 美食推荐",
+   "ref": "index.wxml:200"
+  },
+  "home/热门推荐/热门推荐.png": {
+   "role": "栏目标题横幅 名人栏目",
+   "ref": "index.wxml:223"
+  },
+  "home/首页-未选中状态.png": {
+   "role": "tabBar 首页 未选中",
+   "ref": "app.json"
+  },
+  "home/首页-选中状态.png": {
+   "role": "tabBar 首页 选中",
+   "ref": "app.json"
+  },
+  "home/导览-未选中状态.png": {
+   "role": "tabBar 导览 未选中",
+   "ref": "app.json"
+  },
+  "home/导览-选中状态.png": {
+   "role": "tabBar 导览 选中",
+   "ref": "app.json"
+  },
+  "home/未选中-我的.png": {
+   "role": "tabBar 我的 未选中",
+   "ref": "app.json"
+  },
+  "home/我的-选中状态.png": {
+   "role": "tabBar 我的 选中",
+   "ref": "app.json"
+  }
+ },
+ "homeNotVisible": {
+  "home/景点介绍/景点介绍.png": "只出现在 index.wxml:176-193 的注释块内，首页不渲染",
+  "home/路线背景.png": "首页 <router> 组件内该引用在注释块；生效引用在二级页 pages/index/router/router.wxml:12",
+  "home/搜索框.png": "全库 0 引用，未使用素材",
+  "home/美食推荐/2.png": "全库 0 引用，未使用素材",
+  "手绘地图.png": "全库 0 引用；小程序源码用 home/移步换景.png。按用户指定在 H5 用作「移步换景」图标",
+  "home/1.png": "不存在；index.js album 初始占位，运行时被远程 thumb 覆盖",
+  "home/2.png": "不存在；index.js album 初始占位，运行时被远程 thumb 覆盖",
+  "左步景点.png": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「左步景点」",
+  "特色美食.png": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「美味餐饮」",
+  "休憩好地.png": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「住宿推荐 / Stay」",
+  "景区停车.png": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「景区停车」",
+  "旅游厕所.png": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「旅游厕所」",
+  "游径导览.png": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「推荐路线」",
+  "通知公告.png": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「通知公告」",
+  "漫游左步.png": "全库 0 引用；B 套设计稿，按项目方指定对应 H5 宫格「Logo（258x84，H5 当前使用；home/ 219x59 版为源码引用，保留 logo_home 键）」"
+ },
+ "iconSets": {
+  "A_home_flat": {
+   "desc": "home/ 目录 126x126 扁平青绿插画，小程序 index.wxml 实际引用（源码事实）",
+   "h5Status": "保留为 *_mini 键，可一键切回",
+   "icons": {
+    "左步景点": "home/左步景点.png",
+    "美味餐饮": "home/美味餐饮.png",
+    "住宿(借用)": "home/智慧导览.png",
+    "景区停车": "home/景区停车.png",
+    "旅游厕所": "home/旅游厕所.png",
+    "推荐路线": "home/推荐路线.png",
+    "通知公告": "home/通知公告.png",
+    "移步换景": "home/移步换景.png",
+    "Logo(源码实际引用)": "home/漫游左步.png"
+   }
+  },
+  "B_root_illustration": {
+   "desc": "images/ 根目录 123x123 彩色插画，全库 0 引用；按项目方逐条指定用于 H5 首页",
+   "h5Status": "H5 当前默认（grid_* 主键）",
+   "icons": {
+    "左步景点": "左步景点.png",
+    "美味餐饮": "特色美食.png",
+    "住宿(Stay)": "休憩好地.png",
+    "景区停车": "景区停车.png",
+    "旅游厕所": "旅游厕所.png",
+    "推荐路线": "游径导览.png",
+    "通知公告": "通知公告.png",
+    "移步换景": "手绘地图.png",
+    "Logo(H5 当前)": "漫游左步.png"
+   }
+  }
+ }
+}

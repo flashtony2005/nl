@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>zzty 体育 · 官网主页</title>
+  <link rel="icon" href="data:," />
+  <script>
+    // 官网可挂在根(预览 8091)或子路径 /site(正式 8088/5188)。
+    // 运行时算绝对基址，动态注入 css 并按依赖顺序串行加载 js。
+    // 写成相对 ./app.css 时，访问 /site（无尾斜杠）会被预加载扫描器解析成 /app.css。
+    (function () {
+      var p = location.pathname;
+      var base = /\/$/.test(p) ? p : (/\.[a-zA-Z0-9]+$/.test(p) ? p.replace(/[^/]*$/, "") : p + "/");
+      window.__BASE__ = base;
+      if (!/\/$/.test(p) && !/\.[a-zA-Z0-9]+$/.test(p)) {
+        history.replaceState(null, "", p + "/" + location.search + location.hash);
+      }
+      var l = document.createElement("link");
+      l.rel = "stylesheet"; l.href = base + "app.css";
+      document.head.appendChild(l);
+      window.__LOAD_JS__ = function (files) {
+        (function next(i) {
+          if (i >= files.length) return;
+          var s = document.createElement("script");
+          s.src = base + files[i];
+          s.onload = function () { next(i + 1); };
+          s.onerror = function () {
+            document.getElementById("view").innerHTML =
+              '<div class="empty">资源加载失败：' + files[i] + '</div>';
+          };
+          document.body.appendChild(s);
+        })(0);
+      };
+    })();
+  </script>
+</head>
+<body data-theme="brand">
+  <!-- 吸顶导航：导航项由 app.js 依据「已开启的模块」动态生成，锚点与 section id 同源 -->
+  <header class="nav" id="top">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">体</span>
+        <span class="brand-text">
+          <span class="brand-name"><span data-site-title>zzty 体育</span><span class="brand-en">SPORTS</span></span>
+          <span class="brand-tag" data-site-tagline>全民健身 · 智慧场馆</span>
+        </span>
+      </a>
+      <nav class="nav-cluster" id="navLinks">
+        <span class="nav-items" id="navItems"></span>
+        <span class="nav-divider"></span>
+        <a class="nav-link nav-link--external" id="navGuide" href="/H5">手机导览 ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 内容：按 zzty-mini 首页顺序渲染（01 大图轮播 / 02 菜单 / 06-08 服务入口 / 广告位 / 课程 / 赛事 / 停车券） -->
+  <main id="view" class="view"></main>
+  <!-- 站内内容页（列表 / 详情）：桌面版式，不跳 H5 -->
+  <main id="subview" class="subview" hidden></main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <div class="foot-brand">
+        <span class="brand-mark">体</span>
+        <div>
+          <div class="brand-name" data-site-title>zzty 体育</div>
+          <div class="foot-sub">同一套 /zb/api/v2 真实接口驱动：官网主页 · 移动 H5 · 微信小程序</div>
+        </div>
+      </div>
+      <div class="foot-links" id="footLinks"></div>
+    </div>
+    <div class="wrap foot-bottom">© 2026 zzty 体育 · 全民健身智慧场馆平台</div>
+  </footer>
+
+  <!-- 详情弹层 -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-mask" id="modalMask"></div>
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <!-- 模板面板：主题配色 + 页面版式 + 功能模块；可保存到后台供全站生效 -->
+  <button class="tpl-fab" id="tplBtn" title="主页模板">⚙</button>
+  <div class="tpl-panel" id="tplPanel" hidden>
+    <div class="tpl-card">
+      <div class="tpl-head">
+        <strong>主页模板</strong>
+        <button class="tpl-close" id="tplClose" data-close>✕</button>
+      </div>
+      <div class="tpl-source" id="tplSource">当前来源：内置默认</div>
+      <div class="tpl-sec">
+        <div class="tpl-label">主题配色</div>
+        <div class="tpl-themes" id="tplThemes"></div>
+      </div>
+      <div class="tpl-sec">
+        <div class="tpl-label">页面版式</div>
+        <div class="tpl-layouts" id="tplLayouts"></div>
+      </div>
+      <div class="tpl-sec">
+        <div class="tpl-label">功能模块（可换功能）</div>
+        <div class="tpl-toggles" id="tplToggles"></div>
+      </div>
+      <div class="tpl-tip">切换主题会套用该模板的默认模块组合，之后可单独勾选微调。「保存到后台」后对全站访客生效；未保存时只影响本机预览。</div>
+      <div class="tpl-foot">
+        <button class="tpl-reset" id="tplReset">恢复默认</button>
+        <button class="tpl-export" id="tplExport">导出 JSON</button>
+        <button class="tpl-primary" id="tplSaveSite">保存到后台</button>
+      </div>
+      <div class="tpl-saved" id="tplSaved"></div>
+    </div>
+  </div>
+
+  <script>
+    window.__LOAD_JS__(["core.js", "layouts.js", "pages.js", "app.js"]);
+  </script>
+</body>
+</html>
