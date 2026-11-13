@@ -357,15 +357,15 @@ pub async fn kind_view(db: &CmsDb, kind: &str) -> Value {
 }
 
 /// 所有类型的 schema 快照（管理台一次拉全，小程序按需拉单个）。
+///
+/// R3（ADR-0002）：业务域清单来自 `content_types` 表经 `SchemaRegistry` 载入，
+/// 内部域 `asset` 以 `enabled=0` 表达，不再靠这里的 `.filter(k != "asset")`；
+/// 后台菜单（content.tsx）本来就从本端点取 kinds，新增域因此自动出现。
 pub async fn full_schema(db: &CmsDb) -> Value {
     if let Some(hit) = full_cache().read().ok().and_then(|g| g.as_ref().cloned()) {
         return hit;
     }
-    let kinds = crate::zzty::store::KINDS
-        .iter()
-        .filter(|k| **k != "asset")
-        .map(|k| (*k).to_string())
-        .collect::<Vec<_>>();
+    let kinds = crate::zzty::registry::visible_kinds();
     let mut out = Vec::new();
     for k in kinds {
         out.push(kind_view(db, &k).await);

@@ -218,6 +218,45 @@ pub async fn ensure_seeded(db: &CmsDb) {
     }
 }
 
+/// ADR-0002 决策 3：把只存在于 `store.rs::KINDS` 常量里的内部域 `asset`
+/// 显式建模为 `content_types` 的一行（`enabled=0`，由元数据决定可见性）。
+///
+/// - `INSERT OR IGNORE` 只补不覆盖：后台若改过这一行，保持原值；
+/// - 不写 `_migrations`（这是数据行补齐，不是 schema 变更），
+///   因此 `capture_baseline` 的 DDL / 迁移摘要与 R0 完全一致；
+/// - 普通业务域仍完全由 DB 决定，这里不复活后台删掉的域。
+pub async fn ensure_internal_types(db: &CmsDb) {
+    let now = now_iso();
+    let sql = "INSERT OR IGNORE INTO content_types \
+        (kind, tenant_id, label, tab_label, hint, icon, id_prefix, field_schema, \
+         list_columns, home_slots, sort_default, sort_order, is_default, enabled, \
+         created_at, updated_at) \
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+    let args = vec![
+        s("asset"),
+        s("t_demo"),
+        s("素材资产（内部域）"),
+        s("素材"),
+        s("内部资源域：附件与素材索引，不作为内容类型出现在前台与后台表单"),
+        s("🗂"),
+        s("asset_"),
+        s("[]"),
+        s("[]"),
+        s("[]"),
+        SqlValue::BigInt(Some(0)),
+        SqlValue::BigInt(Some(99)),
+        SqlValue::BigInt(Some(0)),
+        SqlValue::BigInt(Some(0)),
+        s(now.clone()),
+        s(now),
+    ];
+    match db.execute(sql, args).await {
+        Ok(n) if n > 0 => eprintln!("[content_types] 补齐内部域 asset（enabled=0）"),
+        Ok(_) => {}
+        Err(e) => eprintln!("[content_types] WARN 内部域 asset 补齐失败：{e}"),
+    }
+}
+
 fn parse_json_col(raw: &str) -> Value {
     serde_json::from_str(raw.trim()).unwrap_or_else(|_| json!([]))
 }
@@ -314,7 +353,18 @@ pub async fn put_type(
         )
         .await
         .map_err(|e| ApiError::bad(format!("保存类型定义失败：{e}")))?;
+    // ADR-0002：enabled / sort_order 变更会改变业务域清单，写后显式 bump。
+    bump_registry(&st.db).await;
     ok(d)
+}
+
+/// 元数据写入后重载 SchemaRegistry（不轮询）；失败只告警，保留上一版快照。
+async fn bump_registry(db: &CmsDb) {
+    // 类型定义改了 label/hint，/schema 的整包缓存也要一起失效。
+    crate::zzty::schema::invalidate_schema_cache();
+    if let Err(e) = crate::zzty::registry::reload(db).await {
+        eprintln!("[registry] WARN 类型定义写后重载失败：{e}");
+    }
 }
 
 /// POST /api/zuobu/content-types/seed?force=1 —— 从文件重新播种。
@@ -328,6 +378,7 @@ pub async fn reseed(
     let n = seed_from_file(&st.db, force)
         .await
         .map_err(|e| ApiError::bad(e))?;
+    bump_registry(&st.db).await;
     ok(json!({ "seeded": n, "force": force, "types": all_defs(&st.db, true).await }))
 }
 

@@ -1451,9 +1451,14 @@ pub async fn bootstrap(db: &CmsDb) {
     // 类型定义在 ETL 之前就位：seed_zuobu 要从 content_types 取 id 前缀，
     // 不能等数据灌完再建表。表非空时不覆盖后台改过的定义。
     crate::content_types::ensure_seeded(db).await;
+    // ADR-0002：内部域 asset 从代码常量搬进 content_types（enabled=0）。
+    crate::content_types::ensure_internal_types(db).await;
     // 字段元数据（ext_json 说明书）：必须在业务数据写入之前就位，
     // 否则 upsert 的 plan_write 拿不到定义，所有专属字段都会被判为「未声明」丢弃。
     crate::zzty::schema::ensure_seeded(db).await;
+    // ADR-0002 / R3：所有派生常量（业务域清单 / 读取列 / 物理列）在此时
+    // 一次性从数据库载入；必须在上面的种子之后，因为要确保 asset 行已存在。
+    crate::zzty::registry::bootstrap(db).await;
 
     // 导览域（marker/route）已裁：默认不再自动播种，避免清库后被悄悄灌回。
     // 需要时显式 `POST /api/admin/seed/zuobu`，或设 ZUOBU_SEED_AUTO=1 临时恢复旧行为。

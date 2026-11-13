@@ -86,23 +86,13 @@ pub async fn hydrate_columns(db: &crate::cmsdb::CmsDb) {
     const IMPLICIT: &[&str] = &["id", "tenant_id", "created_at", "updated_at"];
     let mut map: HashMap<&'static str, Vec<ColDef>> = HashMap::new();
     for d in TABLES {
-        let rows = db
-            .query_all(&format!("PRAGMA table_info({})", d.table), vec![])
-            .await
-            .unwrap_or_default();
-        if rows.is_empty() {
+        // R3（ADR-0002）：物理列清单统一由 SchemaRegistry 读 PRAGMA 并缓存，
+        // 不再在网关里另起一套表结构查询，避免两处对账逻辑分叉。
+        let actual: Vec<(String, String)> =
+            crate::zzty::registry::pragma_columns(db, d.table).await;
+        if actual.is_empty() {
             continue;
         }
-        let actual: Vec<(String, String)> = rows
-            .iter()
-            .map(|r| {
-                (
-                    r.try_get::<String>("", "name").unwrap_or_default(),
-                    r.try_get::<String>("", "type").unwrap_or_default().to_ascii_uppercase(),
-                )
-            })
-            .filter(|(n, _)| !n.is_empty())
-            .collect();
         let declared: HashSet<&str> = d.columns.iter().map(|c| c.sql).collect();
         let actual_names: HashSet<&str> = actual.iter().map(|(n, _)| n.as_str()).collect();
         for c in d.columns {

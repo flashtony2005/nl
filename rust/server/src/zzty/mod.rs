@@ -11,6 +11,7 @@
 
 pub mod admin;
 pub mod dict;
+pub mod registry;
 pub mod schema;
 pub mod store;
 
@@ -76,6 +77,8 @@ pub fn router(db: CmsDb) -> Router {
     Router::new()
         .route("/health", get(health))
         .route("/kinds", get(kinds))
+        // R3 自检：`SchemaRegistry` 真源状态（新增端点，不在 12 端点基线内）。
+        .route("/registry", get(registry_status))
         // 官网主页模板：公开读 + 后台写。静态段必须排在 `/{kind}` 之前，
         // 否则会被当成业务域 kind 走 list/one。
         .route("/site_template", get(site_template_get).post(site_template_put))
@@ -124,7 +127,7 @@ async fn health(State(db): State<CmsDb>) -> Response {
         "model": "articles(kind+cross-domain cols) + category + article_category + article_relation + attachment",
         "schema_version": 3,
         "field_naming": "semantic",
-        "kinds": store::KINDS,
+        "kinds": registry::all_kinds(),
         // 前端据此判断 /site_template 是否已部署：老二进制没有这个键，
         // 官网会静默回退到 webdist/template.json，不会打出一条 400 探测错误。
         "site_template": true,
@@ -195,7 +198,12 @@ async fn site_template_put(
 }
 
 async fn kinds() -> Response {
-    ok(json!({ "kinds": store::KINDS }))
+    ok(json!({ "kinds": registry::all_kinds() }))
+}
+
+/// GET /registry —— R3 单一真源自检：模式 / 版本 / 全部域 / 可见域 / 派生列。
+async fn registry_status() -> Response {
+    ok(registry::status())
 }
 
 /// 列表查询。路径 `{kind}` 是入口，另有四个可 SQL 化的参数：
@@ -319,8 +327,19 @@ async fn seed_fields(
     }
     let force = matches!(q.get("force").map(String::as_str), Some("1") | Some("true"));
     match schema::seed(&db, force).await {
-        Ok(n) => ok(json!({ "seeded": n, "force": force })),
+        Ok(n) => {
+            bump_registry(&db).await;
+            ok(json!({ "seeded": n, "force": force }))
+        }
         Err(e) => err(StatusCode::BAD_REQUEST, &e),
+    }
+}
+
+/// 元数据写入后显式 bump `SchemaRegistry` 版本号（ADR-0002 不做定时轮询）。
+/// 重载失败只告警，不让一次后台编辑把服务打挂；下次启动会自动重试。
+async fn bump_registry(db: &CmsDb) {
+    if let Err(e) = registry::reload(db).await {
+        eprintln!("[registry] WARN 元数据写后重载失败，沿用上一版快照：{e}");
     }
 }
 
@@ -342,7 +361,10 @@ async fn patch_field(
         return err(StatusCode::FORBIDDEN, "写操作需要管理员凭据：X-Admin-Token，或 owner/editor 登录令牌");
     }
     match schema::update_field(&db, &kind, &key, &patch).await {
-        Ok(v) => ok(v),
+        Ok(v) => {
+            bump_registry(&db).await;
+            ok(v)
+        }
         Err(e) => err(StatusCode::BAD_REQUEST, &e),
     }
 }

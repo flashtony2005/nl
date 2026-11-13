@@ -23,25 +23,18 @@ use sea_orm::Value as SqlValue;
 use serde_json::{json, Map, Value};
 use std::collections::HashMap;
 
-/// 业务域白名单（语义化 kind）。`kind` 只能来自这里，杜绝 SQL 注入。
-/// 旧编号 kind（zzaa..zzak / zzab_spec / *_zzah / file）已退役，不再接受。
-pub const KINDS: &[&str] = &[
-    "home_slot", "course", "study", "teambuilding", "buddy", "gear",
-    "event", "venue", "company", "construction", "tutorial", "asset",
-];
-
-/// 只 SELECT TEXT 列（含 0031 新增的跨域列），保证 Turso(Named) 与本地 SQLite(Sea)
-/// 两种 Row 都能安全读取。数值列在 `row_entity` 里单独走 `row_opt_i64` / `row_f64`。
-const SELECT_COLS: &[&str] = &[
-    "id", "kind", "title", "summary", "content", "status", "featured_image", "gallery",
-    "ext_json", "created_at", "updated_at", "author", "tags", "slug", "locale",
-    "price", "address", "lat", "lng", "start_at", "end_at", "contact", "channel",
-    "legacy_table", "legacy_id", "sort_order", "featured",
-];
+/// R3（ADR-0002）：业务域白名单不再硬编码。运行时真源是 `content_types` 表，
+/// 由 `zzty::registry` 在启动期载入；`SCHEMA_REGISTRY=off` 时回退到
+/// `registry::LEGACY_KINDS`（即 R2 前的原值）。`is_kind` 仍是所有 v2 路由
+/// 入口的防注入白名单，只是判定依据换成了数据库元数据。
+///
+/// R3 前 `SELECT_COLS` 也是硬编码的 27 列；现在由 `field_def.store='column'`
+/// 的声明 + 框架列 + `PRAGMA table_info(articles)` 派生，见 registry 模块。
 
 /// join 场景下的列前缀（`a.id, a.kind, ...`）。
+/// 列名来自 registry，已逐个通过 `[a-z_]` 白名单 + 物理列存在性校验。
 fn cols_prefixed() -> String {
-    SELECT_COLS
+    crate::zzty::registry::select_cols()
         .iter()
         .map(|c| format!("a.{c}"))
         .collect::<Vec<_>>()
@@ -63,7 +56,7 @@ fn out_key(col: &str) -> &str {
 }
 
 pub fn is_kind(kind: &str) -> bool {
-    KINDS.contains(&kind)
+    crate::zzty::registry::is_kind(kind)
 }
 
 fn arg(s: &str) -> SqlValue {
@@ -139,8 +132,8 @@ fn row_entity(r: &Row) -> Option<Value> {
         }
     }
 
-    for c in SELECT_COLS {
-        match *c {
+    for c in crate::zzty::registry::select_cols() {
+        match c.as_str() {
             "ext_json" => {}
             // 时间列统一按语义名输出（startAt/endAt）；各域原键名（startDate/
             // startTime/endDate）若还在 ext_json 里会一并保留，便于旧页面过渡。
@@ -182,8 +175,8 @@ fn row_entity(r: &Row) -> Option<Value> {
                 }
             }
             "lat" | "lng" => {
-                if let Some(f) = row_f64(r, *c) {
-                    out.insert((*c).to_string(), json!(f));
+                if let Some(f) = row_f64(r, &c) {
+                    out.insert(c.clone(), json!(f));
                 }
             }
             "legacy_id" => {
@@ -210,9 +203,9 @@ fn row_entity(r: &Row) -> Option<Value> {
                 );
             }
             _ => {
-                let v = row_str(r, c);
+                let v = row_str(r, &c);
                 if !v.is_empty() {
-                    out.insert(out_key(c).to_string(), Value::String(v));
+                    out.insert(out_key(&c).to_string(), Value::String(v));
                 }
             }
         }

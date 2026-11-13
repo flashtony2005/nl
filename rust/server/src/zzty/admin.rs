@@ -28,7 +28,7 @@ use serde_json::{json, Value};
 use super::{admin_ok, err, ok};
 use crate::cmsdb::CmsDb;
 use crate::db::now_iso;
-use crate::zzty::store::{self, KINDS};
+use crate::zzty::store;
 
 fn arg(s: &str) -> SqlValue {
     s.to_string().into()
@@ -106,8 +106,9 @@ pub async fn overview(State(db): State<CmsDb>) -> Response {
         by_kind.insert(kind, json!(n));
     }
     // 业务域补零：前端不必自己兜底（没内容的域也要出现在概览里）。
-    for k in KINDS {
-        by_kind.entry((*k).to_string()).or_insert(json!(0));
+    // R3：清单来自 content_types（见 registry），新增域自动进概览。
+    for k in crate::zzty::registry::all_kinds() {
+        by_kind.entry(k).or_insert(json!(0));
     }
 
     let categories = count(&db, "SELECT COUNT(*) AS n FROM category").await;
