@@ -4,7 +4,9 @@
 
 权威事实来源（SSOT）：
   1. 业务数据：rust/server/cms.db 的 articles / 关联表；
-  2. 业务域清单：rust/server/src/zzty/store.rs::KINDS 与 contracts/v2.yaml；
+  2. 业务域清单：**content_types 表**（ADR-0002 / R3 起），
+     旧断言「store.rs::KINDS」已随 R3 删除硬编码常量而失效；
+     contracts/v2.yaml 与 registry.rs::LEGACY_KINDS 只作契约/回滚基准对照；
   3. 官网模板：site_settings.web_home_template。
 接口输出与配置必须能追溯到上述来源。
 
@@ -37,6 +39,7 @@ ROOT = HERE.parents[2]
 DB = ROOT / "rust" / "server" / "cms.db"
 CONTRACT = ROOT / "contracts" / "v2.yaml"
 STORE_RS = ROOT / "rust" / "server" / "src" / "zzty" / "store.rs"
+REGISTRY_RS = ROOT / "rust" / "server" / "src" / "zzty" / "registry.rs"
 OUT = HERE / "reconcile_report.json"
 
 _FINDINGS = []
@@ -70,9 +73,13 @@ def brief(x, n=150):
     return s if len(s) <= n else s[:n] + "..."
 
 
-def rust_kinds():
-    src = STORE_RS.read_text(encoding="utf-8")
-    m = re.search(r"pub const KINDS[^=]*=\s*&\[(.*?)\];", src, re.S)
+def legacy_kinds():
+    """R3：回滚基准常量从 `store.rs::KINDS` 迁到 `registry.rs::LEGACY_KINDS`。
+
+    它**不再是运行时真源**，只用于 K006 的一致性监控（防止回滚路径落后）。
+    """
+    src = REGISTRY_RS.read_text(encoding="utf-8")
+    m = re.search(r"pub const LEGACY_KINDS[^=]*=\s*&\[(.*?)\];", src, re.S)
     return re.findall(r'"([a-z_]+)"', m.group(1)) if m else []
 
 
@@ -104,16 +111,26 @@ def run(base):
     kinds = yaml_kinds()
     s, kind_resp = http_data(base, "/zb/api/v2/kinds")
     runtime_kinds = (kind_resp.get("data") or {}).get("kinds") if isinstance(kind_resp, dict) else []
-    src_kinds = rust_kinds()
+    # R3（ADR-0002）：业务域清单的唯一真源是 content_types 表，且排序口径
+    # 与 SchemaRegistry 的 `ORDER BY sort_order, kind` 保持一致。
+    ct_kinds = [r[0] for r in conn.execute(
+        "SELECT kind FROM content_types ORDER BY sort_order, kind")]
     check("K001", "SSOT", s == 200 and len(runtime_kinds) == 12,
           "运行时 /kinds 有 12 个业务域", "%s %d" % (s, len(runtime_kinds or [])))
     check("K002", "SSOT", runtime_kinds == kinds,
           "运行时 kinds == contracts/v2.yaml kinds", "运行=%s 契约=%s" % (brief(runtime_kinds, 120), brief(kinds, 120)))
-    check("K003", "SSOT", runtime_kinds == src_kinds,
-          "运行时 kinds == store.rs::KINDS", "运行=%s 源码=%s" % (brief(runtime_kinds, 120), brief(src_kinds, 120)))
+    check("K003", "SSOT", runtime_kinds == ct_kinds,
+          "运行时 /kinds == content_types 全部域（ADR-0002 唯一真源）",
+          "运行=%s DB=%s" % (brief(runtime_kinds, 120), brief(ct_kinds, 120)))
+    # K006：回滚基准不得落后于真源（R3 前这条隐含在 K003 里，现单独列出）。
+    legacy = legacy_kinds()
+    check("K006", "SSOT", bool(legacy) and set(legacy) <= set(runtime_kinds or []),
+          "registry.rs::LEGACY_KINDS ⊆ 运行时域（回滚路径可用）",
+          "legacy=%d runtime=%d 缺=%s" % (len(legacy), len(runtime_kinds or []),
+                                        sorted(set(legacy) - set(runtime_kinds or []))),
+          severity="DRIFT")
     kinds = runtime_kinds or kinds
 
-    ct_kinds = [r[0] for r in conn.execute("SELECT kind FROM content_types ORDER BY sort_order")]
     fd_kinds = [r[0] for r in conn.execute("SELECT DISTINCT kind FROM field_def ORDER BY 1")]
     check("K004", "SSOT", set(ct_kinds) == set(kinds),
           "content_types.kind 覆盖全部业务域",

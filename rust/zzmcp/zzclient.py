@@ -231,37 +231,48 @@ class ZzClient:
         return self.get(p)
 
     def schema_merged(self, ttl: int | None = None) -> dict:
-        """`/schema` + 缺席的 `/schema/{kind}` 合并后的全量契约，带磁盘缓存。
+        """`/schema`（字段元数据）+ `/kinds`（域清单）合并后的全量契约，带磁盘缓存。
 
-        后端 `full_schema` 里有一行 `.filter(|k| **k != "asset")`，asset 只存在于
-        `KINDS`/`health` 和单域接口中。不修后端（会改变后台表单可见的业务域），
-        这里按 `/kinds` 补齐，保证「能发布的域」与「能分类的域」一致。
-        缓存是为了别让每次 CLI 调用都打 12 次 HTTP；默认 5 分钟。
+        R3 之前后端 `full_schema` 用 `.filter(k != "asset")` 故意漏掉内部域，
+        客户端要按 `/kinds` **逐个 GET `/schema/{kind}`** 补齐字段，等于在 Python
+        侧维护了第 4 套真源（且一次调用要打十几次 HTTP）。
+
+        R3（ADR-0002）起两个端点都来自同一份数据库元数据：
+          - `/schema`  = 可见域（enabled=1）的字段定义，后台表单真源；
+          - `/kinds`   = 完整业务域清单（含 enabled=0 的内部域），域清单真源。
+        因此这里只把 `/kinds` 里缺的域补成一个空壳（内部域本来就没有字段定义），
+        **不再逐个拉 `/schema/{kind}`，也不在客户端硬编码任何域名**。
+        内部域仍要出现在分类器候选里（_verify_classify 的「资产」用例），
+        否则 R3 会把一个既有能力悄悄弄丢。
+
+        缓存带 `kindsComplete` 标记：R3 前的旧缓存自动失效，不必手工删文件。
         """
         ttl = ttl if ttl is not None else int(os.environ.get("ZZTY_SCHEMA_TTL") or 300)
         cache = _token_cache_path().with_name("schema-cache.json")
         try:
             if cache.is_file():
                 d = json.loads(cache.read_text(encoding="utf-8"))
-                if d.get("baseUrl") == self.base_url and time.time() - d.get("ts", 0) < ttl:
+                if (d.get("baseUrl") == self.base_url
+                        and d.get("kindsComplete") is True
+                        and time.time() - d.get("ts", 0) < ttl):
                     return d["schema"]
         except Exception:
             pass
         base = self.schema() or {}
         have = {k.get("kind") for k in (base.get("kinds") or [])}
-        missing = [k for k in self.kinds() if k not in have]
-        for k in missing:
-            try:
-                one = self.schema(k)
-                if one and one.get("fields"):
-                    base.setdefault("kinds", []).append(one)
-            except ZzError:
-                continue  # 单域也取不到就跳过，不阻断其它域
+        try:
+            all_kinds = self.kinds()
+        except ZzError:
+            all_kinds = []
+        for k in all_kinds:
+            if k and k not in have:
+                base.setdefault("kinds", []).append(
+                    {"kind": k, "label": k, "hint": "", "fieldCount": 0, "fields": []})
         try:
             cache.parent.mkdir(parents=True, exist_ok=True)
             cache.write_text(
-                json.dumps({"baseUrl": self.base_url, "ts": time.time(), "schema": base},
-                           ensure_ascii=False),
+                json.dumps({"baseUrl": self.base_url, "ts": time.time(),
+                            "schema": base, "kindsComplete": True}, ensure_ascii=False),
                 encoding="utf-8",
             )
         except Exception:
