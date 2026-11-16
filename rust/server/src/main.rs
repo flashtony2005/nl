@@ -24,6 +24,7 @@ mod audit;
 mod auth;
 mod cmsdb;
 mod content_types;
+mod content_write;
 mod db;
 mod error;
 // 附件服务 /file/api/download/**（从原 zuobu.rs 剥离，v2 唯一图片来源）。

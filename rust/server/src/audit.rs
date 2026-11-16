@@ -13,16 +13,112 @@ use serde_json::{json, Value};
 
 use crate::{
     api_keys,
-    auth::{self, Auth}, db::now_iso,
+    auth::{self, Auth}, cmsdb::CmsDb, db::now_iso,
     error::{ok_list, ApiError, ApiResult},
     state::AppState,
 };
+
+/// R4：领域写入的统一归因上下文。
+/// 与请求级中间件的区别：这里记录的是「谁对哪条业务记录做了什么」，
+/// 而不是「哪个 HTTP 请求返回了什么状态码」。两层审计共用 audit_log 表，
+/// 由 `kind` 字段（写在 method 列前缀）区分。
+#[derive(Clone, Debug, Default)]
+pub struct WriteCtx {
+    pub actor: String,
+    pub role: String,
+    pub tenant: String,
+    /// 入口语义标记：v2 / gateway / ai
+    pub source: &'static str,
+    /// HTTP 方法或 AI capability 名
+    pub action: String,
+    /// 请求路径或领域操作名
+    pub path: String,
+    /// 上游 X-Request-Id（无则留空）
+    pub request_id: String,
+}
 
 fn sval(s: String) -> SqlValue {
     SqlValue::String(Some(s))
 }
 fn ival(v: i64) -> SqlValue {
     SqlValue::BigInt(Some(v))
+}
+
+/// R4：构造领域写入的审计行（同一条 SQL 直接进入业务事务）。
+/// `op_id` 即响应头 `X-Operation-Id`，也是 audit_log.id —— 不新增列、不改表结构。
+pub fn operation_sql(
+    op_id: &str,
+    ctx: &WriteCtx,
+    status: i64,
+) -> (&'static str, Vec<SqlValue>) {
+    let sql = "INSERT INTO audit_log \
+        (id, tenant_id, user_id, username, method, path, status, duration_ms, request_id, created_at) \
+        VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)";
+    let vals = vec![
+        sval(op_id.to_string()),
+        sval(ctx.tenant.clone()),
+        sval(ctx.actor.clone()),
+        sval(if ctx.role.is_empty() {
+            ctx.source.to_string()
+        } else {
+            format!("{} ({})", ctx.actor, ctx.role)
+        }),
+        sval(format!("DOMAIN.{}", ctx.action)),
+        sval(ctx.path.clone()),
+        ival(status),
+        sval(ctx.request_id.clone()),
+        sval(now_iso()),
+    ];
+    (sql, vals)
+}
+
+/// 事务失败时的尽力审计：业务写入已整体回滚，但「有一次失败尝试」仍须留痕。
+/// 独立于事务执行，失败只打日志，不影响返回给调用方的错误。
+pub async fn record_failure(db: &CmsDb, op_id: &str, ctx: &WriteCtx, err: &str) {
+    let (sql, mut vals) = operation_sql(op_id, ctx, 500);
+    // audit_log 没有 detail 列：把失败原因附在 username 之外唯一可写的短文本字段
+    // path 上会破坏「按路径检索」，因此写入 request_id 的命名空间前缀，保持可查询。
+    if vals.len() >= 9 {
+        vals[8] = sval(format!("{} | failed: {}", ctx.request_id, err.chars().take(120).collect::<String>()));
+    }
+    if let Err(e) = db.execute(sql, vals).await {
+        eprintln!("[audit] 领域写入失败审计写入失败：{e}");
+    }
+}
+
+/// AI 决策审计：实库没有 `ai_audit_log` 表（C1），统一落到 audit_log。
+pub async fn record_ai_decision(
+    db: &CmsDb,
+    actor: &str,
+    role: &str,
+    tenant: &str,
+    capability: &str,
+    decision: &str,
+    target: &str,
+    detail: &str,
+) {
+    let status = match decision {
+        "denied" => 403,
+        "escalated" => 202,
+        _ => 200,
+    };
+    let sql = "INSERT INTO audit_log \
+        (id, tenant_id, user_id, username, method, path, status, duration_ms, request_id, created_at) \
+        VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)";
+    let vals = vec![
+        sval(uuid::Uuid::new_v4().to_string()),
+        sval(tenant.to_string()),
+        sval(actor.to_string()),
+        sval(format!("{} ({})", actor, role)),
+        sval(format!("AI.{decision}")),
+        sval(capability.to_string()),
+        ival(status),
+        sval(format!("{target} | {detail}")),
+        sval(now_iso()),
+    ];
+    if let Err(e) = db.execute(sql, vals).await {
+        eprintln!("[audit] AI 决策审计写入失败：{e}");
+    }
 }
 
 /// 复用上游 request-id（便于网关串联追踪），否则生成 UUID；长度上限 64。

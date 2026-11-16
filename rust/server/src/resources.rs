@@ -10,7 +10,7 @@
 //! - SQL 列 snake_case ↔ JSON camelCase 由 ColDef 映射；
 //! - 数组/对象字段以 JSON 字符串落 TEXT 列，读出时还原。
 
-use axum::{extract::{Path, Query, State}, Json};
+use axum::{extract::{Path, Query, State}, http::{header::HeaderName, HeaderValue}, Json};
 use sea_orm::{Statement, Value as SqlValue};
 use serde_json::{json, Map, Value};
 use std::collections::{HashMap, HashSet};
@@ -277,6 +277,28 @@ fn def(key: &str) -> Result<&'static TableDef, ApiError> {
         .iter()
         .find(|t| t.key == key)
         .ok_or_else(|| ApiError::not_found(format!("未知资源：{key}")))
+}
+
+/// R4：通用网关写 articles 时使用的归因上下文（与 v2 / ai 共用同一审计表）。
+fn write_ctx(auth: &Auth, action: &str, path: String) -> crate::audit::WriteCtx {
+    crate::audit::WriteCtx {
+        actor: auth.0.username.clone(),
+        role: auth.0.role.clone(),
+        tenant: auth.0.tenant.clone(),
+        source: "gateway",
+        action: action.into(),
+        path,
+        request_id: String::new(),
+    }
+}
+
+/// R4：operationId 只走响应头，不碰 JSON 信封（12 端点基线保持 0 差异）。
+fn with_operation_id(mut resp: axum::response::Response, op_id: &str) -> axum::response::Response {
+    if let Ok(v) = HeaderValue::from_str(op_id) {
+        resp.headers_mut()
+            .insert(HeaderName::from_static("x-operation-id"), v);
+    }
+    resp
 }
 
 
@@ -549,6 +571,18 @@ pub async fn create(
         ins_cols.join(", "),
         placeholders
     );
+    if d.key == "articles" {
+        // R4：articles 的写入统一走 ContentService（同一事务 + 领域审计 + operationId）。
+        // SQL 仍由本入口构造，保持网关的列白名单/类型转换语义不变。
+        let ctx = write_ctx(&auth, "CREATE", format!("/api/{key}"));
+        let receipt = crate::content_write::execute(&st.db, &ctx, vec![(sql, vals)])
+            .await
+            .map_err(|e| ApiError::bad(format!("创建失败：{e}")))?;
+        return match fetch_row(&st, d, &id).await? {
+            Some(m) => Ok(with_operation_id(ok(Value::Object(m))?, &receipt.operation_id)),
+            None => Err(ApiError::bad("创建后读取失败")),
+        };
+    }
     st.db
         .execute_statement(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite, sql, vals))
         .await
@@ -605,6 +639,16 @@ pub async fn update(
         d.table,
         sets.join(", ")
     );
+    if d.key == "articles" {
+        let ctx = write_ctx(&auth, "UPDATE", format!("/api/{key}/{id}"));
+        let receipt = crate::content_write::execute(&st.db, &ctx, vec![(sql, vals)])
+            .await
+            .map_err(|e| ApiError::bad(format!("更新失败：{e}")))?;
+        return match fetch_row(&st, d, &id).await? {
+            Some(m) => Ok(with_operation_id(ok(Value::Object(m))?, &receipt.operation_id)),
+            None => Err(ApiError::not_found("记录不存在")),
+        };
+    }
     st.db
         .execute_statement(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite, sql, vals))
         .await
@@ -625,98 +669,29 @@ pub async fn remove(
     let d = def(&key)?;
     deny_if_audit_only(d.delete_perm)?;
     ensure(&auth, d.delete_perm.unwrap_or(&format!("{}.delete", d.perm_prefix)))?;
+    let sql = format!("DELETE FROM {} WHERE id = ? AND tenant_id = ?", d.table);
+    let vals = vec![sval(id.clone()), sval(auth.0.tenant.clone())];
+    if d.key == "articles" {
+        let ctx = write_ctx(&auth, "DELETE", format!("/api/{key}/{id}"));
+        let receipt = crate::content_write::execute(&st.db, &ctx, vec![(sql, vals)])
+            .await
+            .map_err(|e| ApiError::bad(format!("删除失败：{e}")))?;
+        return Ok(with_operation_id(
+            ok(json!({ "deleted": id }))?,
+            &receipt.operation_id,
+        ));
+    }
     st.db
         .execute_statement(Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Sqlite,
-            format!("DELETE FROM {} WHERE id = ? AND tenant_id = ?", d.table),
-            vec![sval(id.clone()), sval(auth.0.tenant.clone())],
+            sql,
+            vals,
         ))
         .await
         .map_err(|e| ApiError::bad(format!("删除失败：{e}")))?;
     ok(json!({ "deleted": id }))
 }
 
-/// POST /api/approvals/{id}/decide —— 审批裁决（领域动作，非泛型 CRUD）
-/// 权限：ai.approvals.decide（Owner）。这是「AI 是执行者，不是超级管理员」的落点。
-pub async fn decide(
-    State(st): State<AppState>,
-    auth: Auth,
-    Path(id): Path<String>,
-    Json(body): Json<Value>,
-) -> ApiResult {
-    ensure(&auth, "ai.approvals.decide")?;
-    let status = body.get("status").and_then(|v| v.as_str()).unwrap_or("");
-    if !matches!(status, "approved" | "rejected") {
-        return Err(ApiError::bad("status 必须为 approved | rejected"));
-    }
-    let now = now_iso();
-    let res = st
-        .db
-        .execute_statement(Statement::from_sql_and_values(
-            sea_orm::DatabaseBackend::Sqlite,
-            "UPDATE approvals SET status = ?, decided_at = ?, updated_at = ? \
-             WHERE id = ? AND tenant_id = ? AND status = 'pending'",
-            vec![
-                sval(status.into()),
-                sval(now.clone()),
-                sval(now.clone()),
-                sval(id.clone()),
-                sval(auth.0.tenant.clone()),
-            ],
-        ))
-        .await
-        .map_err(|e| ApiError::bad(format!("裁决失败：{e}")))?;
-    if res == 0 {
-        // 幂等保护：不存在 / 已裁决（重复裁决不产生第二次效果）
-        return Err(ApiError::not_found("审批不存在或已裁决"));
-    }
-    // 批准 → 执行携带的 AI 动作（G4 链路最后一环）
-    // 通用化：以「裁决者」身份重放 payload 中的 capability + input，走
-    // ai::run_capability 同一条 Policy → Action → Audit 链路（owner 持有
-    // 全部权限码 → 直接执行；同时执行本身也写入审计，闭环更完整）。
-    // 审批通过后重放 payload 里的 capability（域模型能力已随 B 方案移除，仅存文章 4 能力）。
-    if status == "approved" {
-        if let Some(Some(m)) = fetch_row(&st, def("approvals")?, &id).await?.as_ref().map(|m| Some(m.clone())) {
-            // payload 列经 from_text 已解析为 JSON 对象（{...} 开头）；
-            // 兜底兼容仍是字符串的场景。解析出 {capability, input} 后重放。
-            let cap: Option<Value> = m.get("payload").cloned().and_then(|p| match p {
-                Value::Object(_) => Some(p),
-                Value::String(s) => serde_json::from_str::<Value>(&s).ok(),
-                _ => None,
-            });
-            if let Some(cap) = cap {
-                let capability = cap.get("capability").and_then(|v| v.as_str()).unwrap_or("").to_string();
-                let input = cap.get("input").cloned().unwrap_or(json!({}));
-                if !capability.is_empty() {
-                    let _ = crate::ai::run_capability(&st, &auth, &capability, &input).await;
-                }
-            }
-        }
-    }
-    // G4 审计闭环：裁决动作本身留痕（approved / rejected）
-    {
-        let sql = "INSERT INTO ai_audit_log (id, tenant_id, actor, actor_role, capability, decision, target_id, detail, created_at) \
-                   VALUES (?, ?, ?, ?, 'ai.approvals.decide', ?, ?, ?, ?)";
-        let vals = vec![
-            sval(uuid::Uuid::new_v4().to_string()),
-            sval(st.tenant.clone()),
-            sval(auth.0.username.clone()),
-            sval(auth.0.role.clone()),
-            sval(status.into()),
-            sval(id.clone()),
-            sval(format!("审批裁决：{}", status)),
-            sval(now_iso()),
-        ];
-        let db = st.db.clone();
-        tokio::spawn(async move {
-            let _ = db.execute_statement(sea_orm::Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite, sql, vals)).await;
-        });
-    }
-    // B1 推送：把裁决结果告知发起人
-    crate::notify::approval_decided(&st, status, "审批请求");
-
-    match fetch_row(&st, def("approvals")?, &id).await? {
-        Some(m) => ok(Value::Object(m)),
-        None => Err(ApiError::bad("裁决后读取失败")),
-    }
-}
+// R4（C1 死链清理）：原 `POST /api/approvals/{id}/decide` 已删除。
+// 事实依据：`approvals` 与 `ai_audit_log` 在实库均不存在；该 handler 也从未注册到
+// 路由表（main.rs 无 `resources::decide`），是纯死代码。删除后不减少任何可达能力。

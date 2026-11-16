@@ -17,7 +17,7 @@ pub mod store;
 
 use axum::{
     extract::{Path, Query, State},
-    http::{HeaderMap, StatusCode},
+    http::{header::HeaderName, HeaderMap, HeaderValue, StatusCode},
     response::{IntoResponse, Response},
     routing::{delete, get, post, put},
     Json, Router,
@@ -36,6 +36,47 @@ const SITE_TPL_TENANT: &str = "t_demo";
 
 fn ok(data: Value) -> Response {
     Json(json!({ "ok": true, "data": data })).into_response()
+}
+
+/// R4：把 operationId 放进响应头（JSON 信封保持原样，12 端点基线不受影响）。
+fn with_operation_id(mut resp: Response, op_id: &str) -> Response {
+    if let Ok(v) = HeaderValue::from_str(op_id) {
+        resp.headers_mut()
+            .insert(HeaderName::from_static("x-operation-id"), v);
+    }
+    resp
+}
+
+/// R4：从请求里取写入归因。JWT 优先（有真实 username/role/tenant），
+/// 其次服务间 X-Admin-Token（记为 service/admin），最后留空由审计行标记 source。
+fn write_ctx(headers: &HeaderMap, action: &str, path: String) -> crate::audit::WriteCtx {
+    let jwt = headers
+        .get(axum::http::header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.strip_prefix("Bearer "))
+        .and_then(crate::auth::verify);
+    let (actor, role, tenant) = match jwt {
+        Some(c) => (c.username, c.role, c.tenant),
+        None => (
+            "service".into(),
+            "admin".into(),
+            "t_demo".into(),
+        ),
+    };
+    let request_id = headers
+        .get("x-request-id")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("")
+        .to_string();
+    crate::audit::WriteCtx {
+        actor,
+        role,
+        tenant,
+        source: "v2",
+        action: action.into(),
+        path,
+        request_id,
+    }
 }
 
 fn err(status: StatusCode, msg: &str) -> Response {
@@ -397,16 +438,21 @@ async fn upsert(
     if !plan.is_ok() {
         return err(StatusCode::BAD_REQUEST, &plan.err_text());
     }
-    match store::upsert(&db, &kind, &id, &data, &plan).await {
-        Ok(_) => ok(json!({
+    let ctx = write_ctx(&headers, "UPSERT", format!("/zb/api/v2/{kind}/{id}"));
+    match store::upsert(&db, &kind, &id, &data, &plan, &ctx).await {
+        Ok(receipt) => with_operation_id(ok(json!({
             "id": id,
             "kind": kind,
             // 被丢弃的键：未在 field_def 声明，或属于只读派生（categoryName 等）。
             // 回传给调用方，避免「保存成功但字段消失」无从排查。
             "droppedFields": plan.dropped,
             "extFields": plan.ext.keys().cloned().collect::<Vec<_>>(),
-        })),
-        Err(e) => err(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        })), &receipt.operation_id),
+        // 失败也回传同一个 operationId，便于把错误响应与 status=500 审计行对上。
+        Err(e) => with_operation_id(
+            err(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+            &e.operation_id,
+        ),
     }
 }
 
@@ -421,9 +467,16 @@ async fn remove(
     if !store::is_kind(&kind) {
         return err(StatusCode::BAD_REQUEST, "未知业务域");
     }
-    match store::remove(&db, &kind, &id).await {
-        Ok(n) => ok(json!({ "deleted": n })),
-        Err(e) => err(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+    let ctx = write_ctx(&headers, "DELETE", format!("/zb/api/v2/{kind}/{id}"));
+    match store::remove(&db, &kind, &id, &ctx).await {
+        Ok(receipt) => with_operation_id(
+            ok(json!({ "deleted": receipt.affected.last().copied().unwrap_or(0) })),
+            &receipt.operation_id,
+        ),
+        Err(e) => with_operation_id(
+            err(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+            &e.operation_id,
+        ),
     }
 }
 

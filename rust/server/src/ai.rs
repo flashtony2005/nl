@@ -42,33 +42,28 @@ fn find_cap(name: &str) -> Option<&'static CapDef> {
 }
 
 
-/// 写审计（永不因审计失败阻断主流程——但记录到 stderr）
-fn audit(st: &AppState, actor: &str, role: &str, capability: &str, decision: &'static str, target: String, detail: String) {
-    let sql = "INSERT INTO ai_audit_log (id, tenant_id, actor, actor_role, capability, decision, target_id, detail, created_at) \
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-    let vals = vec![
-        sval(Uuid::new_v4().to_string()),
-        sval(st.tenant.clone()),
-        sval(actor.to_string()),
-        sval(role.to_string()),
-        sval(capability.to_string()),
-        sval(decision.to_string()),
-        sval(target),
-        sval(detail),
-        sval(now_iso()),
-    ];
-    let db = st.db.clone();
-    let sql = sql.to_string();
-    // 写审计异步化：不阻塞主流程；失败仅记日志
-    tokio::spawn(async move {
-        if let Err(e) = db.execute_statement(Statement::from_sql_and_values(sea_orm::DatabaseBackend::Sqlite, sql, vals)).await {
-            eprintln!("[audit] 写入失败：{e}");
-        }
-    });
+/// 写审计（R4：实库没有 ai_audit_log，统一落到 audit_log；失败仅记日志，不阻断主流程）
+async fn audit(st: &AppState, actor: &str, role: &str, capability: &str, decision: &'static str, target: String, detail: String) {
+    crate::audit::record_ai_decision(
+        &st.db, actor, role, &st.tenant, capability, decision, &target, &detail,
+    ).await;
 }
 
 fn sval(s: String) -> SqlValue {
     SqlValue::String(Some(s))
+}
+
+/// R4：AI 直写也走统一 ContentService，归因到真实调用者。
+fn write_ctx(actor: &str, role: &str, tenant: &str, action: &str) -> crate::audit::WriteCtx {
+    crate::audit::WriteCtx {
+        actor: actor.to_string(),
+        role: role.to_string(),
+        tenant: tenant.to_string(),
+        source: "ai",
+        action: action.into(),
+        path: format!("ai:{action}"),
+        request_id: String::new(),
+    }
 }
 
 #[derive(serde::Deserialize)]
@@ -106,57 +101,19 @@ pub(crate) async fn run_capability(
         Err(denied) => {
             let editor_may_escalate = cap.escalatable && role == "editor";
             if !editor_may_escalate {
-                audit(st, &actor, &role, cap.name, "denied", "-".into(), "权限不足且不可升级".into());
+                audit(st, &actor, &role, cap.name, "denied", "-".into(), "权限不足且不可升级".into()).await;
                 return Err(denied);
             }
-            // ── 升级为审批（发布场景，article / content 通用）──
-            let content_id = input.get("content_id").and_then(|v| v.as_str()).unwrap_or("").to_string();
-            let article_id = input.get("article_id").and_then(|v| v.as_str()).unwrap_or("").to_string();
-            let (subj_id, kind) = if !content_id.is_empty() {
-                (content_id, "content")
-            } else if !article_id.is_empty() {
-                (article_id, "article")
-            } else {
-                return Err(ApiError::bad("input.content_id / article_id 必填"));
-            };
-            let title = subject_title(st, &subj_id).await?.unwrap_or_else(|| subj_id.clone());
-            let approval_id = Uuid::new_v4().to_string();
-            let now = now_iso();
-            let payload = json!({
-                "capability": cap.name,
-                "input": input.clone(),
-            })
-            .to_string();
-            st.db
-                .execute_statement(Statement::from_sql_and_values(
-                    sea_orm::DatabaseBackend::Sqlite,
-                    "INSERT INTO approvals (id, tenant_id, action, target, requested_by, risk, status, summary, payload, created_at, updated_at) \
-                     VALUES (?, ?, 'publish', ?, ?, 'mid', 'pending', ?, ?, ?, ?)",
-                    vec![
-                        sval(approval_id.clone()),
-                        sval(st.tenant.clone()),
-                        sval(format!("{kind}:{title}")),
-                        sval(format!("{actor}（AI 代发起）")),
-                        sval(format!("AI 能力 {} 需要你的裁决", cap.name)),
-                        sval(payload),
-                        sval(now.clone()),
-                        sval(now),
-                    ],
-                ))
-                .await
-                .map_err(|e| ApiError::bad(format!("创建审批失败：{e}")))?;
-            audit(st, &actor, &role, cap.name, "escalated", approval_id.clone(), "缺发布权 → 转人工审批".into());
-            // B1 推送：通知 Owner 有待裁决请求
-            crate::notify::approval_created(st, &title);
-            Ok(json!({
-                "decision": "needs_approval",
-                "approvalId": approval_id,
-                "message": format!("「{title}」的发布请求已提交，等待 Owner 批准。"),
-            }))
+            // R4（C1）：`approvals` 表已被迁移 0029 删除，裁决路由也从未注册。
+            // 原「写审批行 → 返回 needs_approval」必然 500，属不可达分支，已移除；
+            // 这里保留审计留痕并给出明确 403，不再伪造一个无法裁决的 approvalId。
+            audit(st, &actor, &role, cap.name, "escalated", "-".into(),
+                  "缺发布权；审批链已随 C1 清理移除，请由 owner 执行".into()).await;
+            return Err(ApiError::forbidden(cap.required_perm));
         }
         Ok(()) => {
             // ── Action（直接执行）──
-            let result = execute(st, cap.name, input).await?;
+            let result = execute(st, &actor, &role, cap.name, input).await?;
             audit(
                 st,
                 &actor,
@@ -165,13 +122,13 @@ pub(crate) async fn run_capability(
                 "executed",
                 result.get("targetId").and_then(|v| v.as_str()).unwrap_or("-").to_string(),
                 "直接执行".into(),
-            );
+            ).await;
             Ok(json!({ "decision": "executed", "result": result }))
         }
     }
 }
 
-async fn execute(st: &AppState, cap: &str, input: &Value) -> Result<Value, ApiError> {
+async fn execute(st: &AppState, actor: &str, role: &str, cap: &str, input: &Value) -> Result<Value, ApiError> {
     match cap {
         "content.articles.draft" => {
             let topic = input.get("topic").and_then(|v| v.as_str()).unwrap_or("新品");
@@ -192,38 +149,36 @@ async fn execute(st: &AppState, cap: &str, input: &Value) -> Result<Value, ApiEr
                     "template",
                 ),
             };
-            st.db
-                .execute_statement(Statement::from_sql_and_values(
-                    sea_orm::DatabaseBackend::Sqlite,
-                    "INSERT INTO articles (id, tenant_id, title, summary, content, status, author, tags, created_at, updated_at) \
-                     VALUES (?, ?, ?, ?, ?, 'draft', 'AI 助手', '[]', ?, ?)",
-                    vec![
-                        sval(id.clone()),
-                        sval(st.tenant.clone()),
-                        sval(title.clone()),
-                        sval(format!("{topic}相关介绍（AI 初稿）")),
-                        sval(content),
-                        sval(now.clone()),
-                        sval(now),
-                    ],
-                ))
+            let sql = "INSERT INTO articles (id, tenant_id, title, summary, content, status, author, tags, created_at, updated_at) \
+                     VALUES (?, ?, ?, ?, ?, 'draft', 'AI 助手', '[]', ?, ?)".to_string();
+            let vals = vec![
+                sval(id.clone()),
+                sval(st.tenant.clone()),
+                sval(title.clone()),
+                sval(format!("{topic}相关介绍（AI 初稿）")),
+                sval(content),
+                sval(now.clone()),
+                sval(now),
+            ];
+            let ctx = write_ctx(actor, role, &st.tenant, "AI.DRAFT");
+            crate::content_write::execute(&st.db, &ctx, vec![(sql, vals)])
                 .await
                 .map_err(|e| ApiError::bad(format!("写库失败：{e}")))?;
             Ok(json!({ "action": "draft_created", "targetId": id, "title": title, "generator": gen }))
         }
         "content.articles.publish" => {
             let id = require_article_id(input)?;
-            touch_article(st, &id, "published").await?;
+            touch_article(st, actor, role, &id, "published").await?;
             Ok(json!({ "action": "published", "targetId": id }))
         }
         "content.seo.optimize" => {
             let id = require_article_id(input)?;
-            append_article(st, &id, "\n\n【SEO】关键词建议：桂花栗子、欧包、社区烘焙坊、当季限定").await?;
+            append_article(st, actor, role, &id, "\n\n【SEO】关键词建议：桂花栗子、欧包、社区烘焙坊、当季限定").await?;
             Ok(json!({ "action": "seo_appended", "targetId": id }))
         }
         "content.translate" => {
             let id = require_article_id(input)?;
-            append_article(st, &id, "\n\n【EN】Osmanthus chestnut bread — autumn limited, baked fresh daily.").await?;
+            append_article(st, actor, role, &id, "\n\n【EN】Osmanthus chestnut bread — autumn limited, baked fresh daily.").await?;
             Ok(json!({ "action": "translated", "targetId": id }))
         }
         _ => Err(ApiError::bad("能力未实现")),
@@ -258,34 +213,30 @@ async fn query_title(st: &AppState, table: &str, id: &str) -> Result<Option<Stri
     Ok(r.and_then(|row| row.try_get::<String>("", "title").ok()))
 }
 /// 文章状态切换（发布 / 下线）
-async fn touch_article(st: &AppState, id: &str, status: &str) -> Result<(), ApiError> {
-    st.db
-        .execute_statement(Statement::from_sql_and_values(
-            sea_orm::DatabaseBackend::Sqlite,
-            "UPDATE articles SET status = ?, updated_at = ? WHERE id = ? AND tenant_id = ?",
-            vec![sval(status.into()), sval(now_iso()), sval(id.into()), sval(st.tenant.clone())],
-        ))
+async fn touch_article(st: &AppState, actor: &str, role: &str, id: &str, status: &str) -> Result<(), ApiError> {
+    let sql = "UPDATE articles SET status = ?, updated_at = ? WHERE id = ? AND tenant_id = ?".to_string();
+    let vals = vec![sval(status.into()), sval(now_iso()), sval(id.into()), sval(st.tenant.clone())];
+    let ctx = write_ctx(actor, role, &st.tenant, "AI.PUBLISH");
+    crate::content_write::execute(&st.db, &ctx, vec![(sql, vals)])
         .await
         .map_err(|e| ApiError::bad(format!("更新失败：{e}")))?;
     Ok(())
 }
 
-async fn append_article(st: &AppState, id: &str, tail: &str) -> Result<(), ApiError> {
+async fn append_article(st: &AppState, actor: &str, role: &str, id: &str, tail: &str) -> Result<(), ApiError> {
     let cur = match article_content(st, id).await? {
         Some(c) => c,
         None => return Err(ApiError::not_found("文章不存在")),
     };
-    st.db
-        .execute_statement(Statement::from_sql_and_values(
-            sea_orm::DatabaseBackend::Sqlite,
-            "UPDATE articles SET content = ?, updated_at = ? WHERE id = ? AND tenant_id = ?",
-            vec![
-                sval(format!("{cur}{tail}")),
-                sval(now_iso()),
-                sval(id.into()),
-                sval(st.tenant.clone()),
-            ],
-        ))
+    let sql = "UPDATE articles SET content = ?, updated_at = ? WHERE id = ? AND tenant_id = ?".to_string();
+    let vals = vec![
+        sval(format!("{cur}{tail}")),
+        sval(now_iso()),
+        sval(id.into()),
+        sval(st.tenant.clone()),
+    ];
+    let ctx = write_ctx(actor, role, &st.tenant, "AI.APPEND");
+    crate::content_write::execute(&st.db, &ctx, vec![(sql, vals)])
         .await
         .map_err(|e| ApiError::bad(format!("更新失败：{e}")))?;
     Ok(())

@@ -871,14 +871,16 @@ pub async fn upsert(
     id: &str,
     data: &Value,
     plan: &crate::zzty::schema::WritePlan,
-) -> Result<u64, DbErr> {
+    ctx: &crate::audit::WriteCtx,
+) -> Result<crate::content_write::WriteReceipt, crate::content_write::WriteFailure> {
     // field_def 是配置读，放在事务外：它只决定「生成哪些 SQL」，不是业务状态。
     let cat_fields = crate::zzty::schema::category_fields(db, kind).await;
     let now = chrono::Utc::now().to_rfc3339();
-    let sqls = build_upsert_sqls(kind, id, data, plan, &cat_fields, &now);
-    let out = run_writes(db, &sqls, atomic_writes()).await?;
-    // 与重构前一致：返回 articles 那条 UPSERT 的受影响行数。
-    Ok(out.first().copied().unwrap_or(0))
+    let sqls = build_upsert_sqls(kind, id, data, plan, &cat_fields, &now)
+        .into_iter()
+        .map(|(sql, args)| (sql.to_string(), args))
+        .collect();
+    crate::content_write::execute(db, ctx, sqls).await
 }
 
 fn row_opt_from(data: &Value, key: &str) -> Option<i64> {
@@ -923,11 +925,17 @@ fn build_remove_sqls(kind: &str, id: &str) -> Vec<WriteSql> {
 /// R2（ADR-0003）：4 条 DELETE 在同一事务内；任一条失败整体回滚，
 /// 不再出现「分类/关系/附件已删、内容主记录还在」的半成品。
 /// 删除仍为物理删除（ADR-0003 决策 6：P4 不擅自改业务语义）。
-pub async fn remove(db: &CmsDb, kind: &str, id: &str) -> Result<u64, DbErr> {
-    let sqls = build_remove_sqls(kind, id);
-    let out = run_writes(db, &sqls, atomic_writes()).await?;
-    // 与重构前一致：返回 DELETE FROM articles 的受影响行数。
-    Ok(out.last().copied().unwrap_or(0))
+pub async fn remove(
+    db: &CmsDb,
+    kind: &str,
+    id: &str,
+    ctx: &crate::audit::WriteCtx,
+) -> Result<crate::content_write::WriteReceipt, crate::content_write::WriteFailure> {
+    let sqls = build_remove_sqls(kind, id)
+        .into_iter()
+        .map(|(sql, args)| (sql.to_string(), args))
+        .collect();
+    crate::content_write::execute(db, ctx, sqls).await
 }
 
 // ── R2 事务集成测试（ADR-0003 验收） ──────────────────────────────
@@ -964,6 +972,11 @@ mod tests {
         // row_to_def 对缺列是容错的，故这里只建 all() 的 SQL 真正引用的列。
         "CREATE TABLE field_def (
             tenant_id TEXT, kind TEXT, field_key TEXT, enabled INTEGER, sort_order INTEGER)",
+        // R4：公开 upsert/remove 现在与业务 SQL 同事务写这条审计表。
+        "CREATE TABLE audit_log (
+            id TEXT PRIMARY KEY, tenant_id TEXT, user_id TEXT, username TEXT,
+            method TEXT, path TEXT, status INTEGER, duration_ms INTEGER,
+            request_id TEXT, created_at TEXT)",
     ];
 
     const ABORT_INSERT_TRIGGER: &str =
@@ -1132,16 +1145,57 @@ mod tests {
     async fn public_upsert_commits_and_is_readable() {
         let (db, _conn) = fixture().await;
         crate::zzty::schema::invalidate_schema_cache();
-        let affected = upsert(
+        let receipt = upsert(
             &db,
             "r2kind",
             "p1",
             &json!({ "title": "P" }),
             &plan(),
+            &crate::audit::WriteCtx {
+                tenant: "t_demo".into(),
+                action: "UPSERT".into(),
+                path: "/zb/api/v2/r2kind/p1".into(),
+                source: "v2",
+                ..Default::default()
+            },
         )
         .await
         .expect("公开 upsert 成功");
-        assert_eq!(affected, 1, "与重构前一致，返回 articles UPSERT 的影响行数");
+        assert_eq!(receipt.affected.first().copied().unwrap_or(0), 1,
+            "与重构前一致，返回 articles UPSERT 的影响行数");
+        assert!(!receipt.operation_id.is_empty(), "R4：必须返回 operationId");
         assert_eq!(count(&db, &n("articles WHERE id='r2kind_p1'")).await, 1);
+        assert_eq!(count(&db, &n("audit_log")).await, 1,
+            "R4：领域审计与业务写入必须同事务落库");
+
+        // AI 直写 adapter 用同一执行器：归因来源与 operationId 规则一致
+        // （AI 路由当前未注册，故用执行器层测试覆盖这一支，而非伪造 HTTP 入口）。
+        let ai_ctx = crate::audit::WriteCtx {
+            tenant: "t_demo".into(),
+            source: "ai",
+            action: "AI.DRAFT".into(),
+            path: "ai:AI.DRAFT".into(),
+            actor: "AI 助手".into(),
+            ..Default::default()
+        };
+        let ai = crate::content_write::execute(
+            &db,
+            &ai_ctx,
+            vec![(
+                "INSERT INTO articles (id, tenant_id, title, created_at, updated_at) \
+                 VALUES ('ai_r4_1','t_demo','AI draft','t','t')".to_string(),
+                vec![],
+            )],
+        )
+        .await
+        .expect("AI adapter 写入成功");
+        let rows = db
+            .query_all(
+                "SELECT id, path FROM audit_log WHERE id = ?",
+                vec![arg(&ai.operation_id)],
+            )
+            .await
+            .expect("查审计行");
+        assert_eq!(rows.len(), 1, "AI 写入也必须留一条领域审计");
     }
 }
