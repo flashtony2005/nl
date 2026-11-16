@@ -222,6 +222,10 @@ pub fn build_router(st: AppState) -> Router {
         // 这里只挂 /site 一个路径，根路径 / 仍保留为后台管理 SPA（/zzty/overview 为仪表盘），
         // 避免把管理后台冲掉。官网主页与 H5、小程序共用同一套真实 /zb/api/v2 接口。
         .nest_service("/site", ServeDir::new(web_dir()).append_index_html_on_directories(true))
+        // 旧模板站素材（R0 退役站，仅保留静态可达）：site_settings.home /
+        // rust/web/content/home.json 里的 /web/img/*.jpg 与模板站 /web/assets/*
+        // 此前 404。挂 ServeDir 让历史内容不裂图；不作为官网入口（官网是 /site）。
+        .nest_service("/web", ServeDir::new(web_template_dir()).append_index_html_on_directories(true))
         // ── zzty 业务域 v2 ──（Router<()>，用 nest_service 挂进 Router<AppState>）
         .nest_service("/zb/api/v2", zzty::router(st.db.clone()))
         // 附件卷（v2 图片 / 音视频）：从原导览兼容层剥离，独立保留。
@@ -273,6 +277,17 @@ fn web_dir() -> std::path::PathBuf {
     std::env::var("WEB_DIR")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|_| std::path::PathBuf::from("./webdist"))
+}
+
+/// 旧模板站静态目录（R0 退役的历史站）：`templates/web/` 含 index.html、
+/// `/web/img/*.jpg`、`/web/favicon.png`、`/web/assets/*`。站点配置
+/// `site_settings.home` 与 `rust/web/content/home.json` 仍引用 `/web/img/*`；
+/// 模板站本身已退役、不再作为官网入口，但素材需可达以免历史内容裂图。
+/// 环境变量 `WEB_TEMPLATE_DIR` 优先；缺省 `./templates/web`（相对 cwd=server/）。
+fn web_template_dir() -> std::path::PathBuf {
+    std::env::var("WEB_TEMPLATE_DIR")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|_| std::path::PathBuf::from("./templates/web"))
 }
 
 /// CORS 策略（P2 收紧，替代一刀切 very_permissive）：/// - CORS_ORIGINS 配置了白名单（逗号分隔）→ 仅放行这些来源；
