@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | **Accepted（设计）；R2 已实施第 1 步（2026-11-12），R4 待做** |
+| 状态 | **Implemented（R2 第 1 步 2026-11-12；R4 第 2 步 2026-11-16）** |
 | 日期 | 2026-11-12 |
 | 相关 | §2.6 可审计、§2.8 一致性、§3 一票否决项「关键状态不可恢复」、P2 风险 D1/D4 |
 
@@ -41,8 +41,7 @@
 ## 验收（R2 / R4）
 
 - **R2 范围**：注入式测试（在第 3/4 条 SQL 处人为失败）→ `articles` / `article_category` 保持写前状态，接口返回非 2xx；`remove` 的 4 条 DELETE 失败时主记录与三类关联全部完好；幂等测试；`capture_baseline.py` 12 端点摘要 0 差异；`articles` 行数与内容 hash 不变。
-- **R4 范围（本轮未做）**：4 个写入口各发一次请求 → `audit_log` 均产生带 `operationId` 的记录，字段口径一致；事务内写审计；写入口收敛。
-- 决策 2 的 `operationId` 与决策 5 的审计闭环均属 R4，R2 **不声称已完成**（§5.2-9 如实报告）。
+- **R4 范围（已完成）**：4 个写入口各发一次请求 → `audit_log` 均产生带 `operationId` 的记录，字段口径一致；事务内写审计；写入口收敛；C1 死链删除。实测 `audit_http_test.py` 19/19 PASS，详见 `11_R4_REPORT.md`。
 
 ## R2 实施记录（2026-11-12）
 
@@ -51,6 +50,14 @@
 - `CONTENT_SERVICE=off`（大小写不敏感）走旧路径，不改表结构、不改 API，可无数据迁移回滚。
 - 详细测试命令、原始输出、风险与回滚见 `09_R2_REPORT.md`。
 
+## R4 实施记录（2026-11-16）
+
+- **事实纠偏**：C1 死链主体是 `resources.rs::decide`（无路由、`approvals`/`ai_audit_log` 表均不存在），不是 ADR 初稿写的 `ai.rs`；`ai.rs` 的问题是审计写不进不存在的 `ai_audit_log`，以及写 `approvals` 的 escalation 分支必然 500。前者改为写 `audit_log`，后者删除并返回明确 403。
+- **收敛方式**：新增 `content_write::execute`，各入口只保留自己的 SQL 构造 adapter（业务规则不复制），执行策略（事务 + 领域审计 + operationId + 失败补审计）只有一份。`operationId` 复用 `audit_log.id`，通过 `X-Operation-Id` 响应头返回；JSON 信封与 12 端点基线 0 差异。
+- **覆盖缺口如实登记**：`POST /api/ai/invoke` 路由当前未在 `main.rs` 注册，AI adapter 只有执行器层单测，无 HTTP 证据；等路由恢复需补测。
+- **两层审计**：`/api/*` 原有请求级中间件审计保留，与领域审计并存；不是重复 bug，而是两种口径（HTTP 请求 vs 业务动作）。
+- **失败审计边界**：事务失败后 `status=500` 审计在事务外尽力写入，极端情况下可能丢失；错误响应同样带 `X-Operation-Id`，可关联。
+
 ## 回滚
 
-`CONTENT_SERVICE=off` feature flag 回到旧 `store::upsert` 路径；由于不改表结构、不改 API，回滚不需要数据迁移。若事务方案上线后发现锁竞争，可降级为「事务 + 更细粒度重试」，不改变已提交数据。
+`CONTENT_SERVICE=off` feature flag 同时关闭原子事务与领域审计，回到重构前逐条提交；由于不改表结构、不改 API，回滚不需要数据迁移。若事务方案上线后发现锁竞争，可降级为「事务 + 更细粒度重试」，不改变已提交数据。R4 另有 `.bak-r4` 二进制与 `cms.db.before_r4_*.db` 备份，见 `11_R4_REPORT.md`。

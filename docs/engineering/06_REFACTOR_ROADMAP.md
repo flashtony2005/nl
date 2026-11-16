@@ -11,7 +11,7 @@
 | P1 源码分析 | ✅ 完成 | `01_P1_SOURCE_ANALYSIS.md` + `MAPS/` 五张地图 |
 | P2 数据分析 | ✅ 完成 | `02_P2_DATA_MODEL.md` + `schema_dict/` 全库中文注释 |
 | P3 架构设计 | ✅ 完成 | `03_P3_ARCHITECTURE_DESIGN.md` + `ADR/` 4 条 |
-| P4 核心重构 | 🟡 **R0 / R1 / R2 / R3 已完成，R4–R6 未启动** | `07_R0_REPORT.md` / `08_R1_REPORT.md` / `09_R2_REPORT.md` / `10_R3_REPORT.md` + `baseline/` 10 个护栏脚本 |
+| P4 核心重构 | 🟡 **R0 / R1 / R2 / R3 / R4 已完成，R5–R6 未启动** | `07_R0_REPORT.md` / `08_R1_REPORT.md` / `09_R2_REPORT.md` / `10_R3_REPORT.md` / `11_R4_REPORT.md` + `baseline/` 12 个护栏脚本 |
 | P5 数据迁移 | ⏸ 未启动 | 迁移脚本 + 备份 + 回退（R5 时才涉及 schema 变更） |
 | P6 验证测试 | 🟡 **护栏已就绪并实跑通过**（R1），尚未做重构后差异验收 | `run_r1.py` / `capture_baseline.py --compare`；测试报告 + 差异报告 |
 | P7 发布验收 | ⏸ 未启动 | 发布记录 + 验收报告 |
@@ -53,6 +53,14 @@ R2 未覆盖项（归 R4 / P6）：其余 3 个写入口收敛、`operationId`�
 
 R3 未覆盖项（归 R4 / P6 / R6）：角色→权限矩阵统一（editor 5/1、viewer 1/2 项差异）、`content_types.field_schema` 历史 JSON 与 `field_def` 并存、其余 3 个写入口、审计闭环、四端 UI 回归、Linux 主机实跑。逐项见 `10_R3_REPORT.md` §风险与未完成事项。
 
+**R4 完成回填（2026-11-16）**
+
+| 编号 | 状态 | 实测结果 | 交付物 / 证据 |
+| --- | --- | --- | --- |
+| **R4** | ✅ 完成并发布 | `cargo test` **32/32**；R4 审计闭环影子实例 **19/19 PASS** —— v2 / 网关 create / update / delete 四类写入均有 `DOMAIN.*` 审计且 `X-Operation-Id == audit_log.id`，注入失败全回滚 + `status=500` 审计，`CONTENT_SERVICE=off` 对照不写领域审计，C1 两表缺失且裁决路由 405；`run_r4.py` **3/3**（内含 `run_r3.py` 8/8）；12 端点 vs R0 **0 差异**；tsc 0 / vitest 130 / 分类 15 / 查询 37 随前置通过；部署后冒烟 16 项全 200 | `11_R4_REPORT.md`、`ADR-0003`（Implemented + R4 实施记录）、`content_write.rs`、`audit_http_test.py`、`run_r4.py`、`R4_DEPLOY_LOG.txt`、`docs/OPERATIONS_MANUAL.md`、`scripts/package_release.py` |
+
+R4 未覆盖项（归 P6 / R6）：AI 路由未注册导致 AI adapter 无 HTTP 证据、角色矩阵双写、`api_keys.scopes` 未纳契约、四端 UI 回归、Linux 实跑、2 条历史孤儿附件。逐项见 `11_R4_REPORT.md` §风险与未完成事项。
+
 **禁止并行修改同一文件**（§5.2-5）：R2 与 R3 都涉及 `store.rs`，必须串行；R1 的脚本与 R2 的 Rust 源码可并行但需不同 Agent 明确边界。
 
 ## 2. 任务交付格式（§5.3，每个任务提交时逐项填写）
@@ -92,7 +100,9 @@ R3 未覆盖项（归 R4 / P6 / R6）：角色→权限矩阵统一（editor 5/1
 
 **R2 起固定增加**：`python docs/engineering/baseline/run_r2.py` —— 一条命令跑完 R1 三道护栏、影子实例端到端事务测试、以及与 R0 tag 的 12 端点 / Schema 摘要对比，并自动还原带时间戳的生成文件。R3–R6 每个增量都必须先跑它。
 
-**R3 起再固定增加**：`python docs/engineering/baseline/run_r3.py` —— 在 R2 之上再跑权限契约（集合 + 生成文件 hash）、SSOT「新增域只改 DB」影子测试、AI 只读自测与前端 tsc/vitest。R4–R6 每个增量先跑它，再跑各自新增的验收项。
+**R3 起再固定增加**：`python docs/engineering/baseline/run_r3.py` —— 在 R2 之上再跑权限契约（集合 + 生成文件 hash）、SSOT「新增域只改 DB」影子测试、AI 只读自测与前端 tsc/vitest。
+
+**R4 起再固定增加**：`python docs/engineering/baseline/run_r4.py` —— 在 R3 之上再跑 `cargo test` 与审计闭环影子测试（四写入口 / 失败回滚 / C1 / 回滚开关）。**R5–R6 每个增量先跑它**，再跑各自新增的验收项。
 
 ## 4. P5 数据迁移规范（预告）
 
@@ -108,7 +118,7 @@ R3 未覆盖项（归 R4 / P6 / R6）：角色→权限矩阵统一（editor 5/1
 | 单元测试 | `node .../vitest.mjs run` | ≥130/130 PASS，且不得减少用例 |
 | 类型检查 | `node .../tsc -p tsconfig.app.json --noEmit` | 0 errors |
 | Python 工具链 | `python _verify_classify.py` / `_verify_query.py` / `_verify_mcp.py` | 15/15、37/37、37/37 |
-| Rust | `cargo test` | **R3 起已实测通过：31/31 PASS**（R2 的 6 个事务用例 + R3 的 6 个 registry 用例）；R4–R6 每个增量必须复跑 |
+| Rust | `cargo test` | **R4 起已实测通过：32/32 PASS**（R2 的 6 个事务用例 + R3 的 6 个 registry 用例 + R4 写入服务开关/AI 适配层断言）；R5–R6 每个增量必须复跑 |
 | API 契约 | `capture_baseline.py --compare` | 0 非预期差异 |
 | 数据 | 只读对账 + 行数/hash 对比 | 56 条内容与关联表不丢 |
 | 权限 | 三角色 × 读写端点矩阵 | viewer 不可写，写操作均有审计 |
