@@ -14,22 +14,68 @@
 zzty-cms-YYYYMMDD/
 ├─ server/
 │  ├─ cms-server.exe          # Rust 后端（单文件）
-│  ├─ .env.example            # 配置模板：复制为 .env
+│  ├─ .env.example            # 配置模板：复制为 .env（已锁包内素材目录）
 │  ├─ start.cmd               # Windows 一键启动（8088 + 5188）
 │  ├─ webdist/                # 官网 /site
-│  ├─ h5dist/                 # 移动站 /H5
-│  └─ content/                # 小程序 UI 静态资源
-├─ admin/dist/                # 后台 SPA（根路径与 /zzty/*）
+│  ├─ h5dist/                 # 移动站 /H5（含 images/ + assets/zuobu-map.jpg）
+│  ├─ content/                # 小程序 UI 静态资源 /content/images/*
+│  ├─ templates/web/          # 官网旧模板静态站 + /web/img/*.jpg（见 §1.1）
+│  ├─ uploads/                # 用户上传 /uploads/*（业务媒体）
+│  ├─ zbfiles/                # 附件卷原图（文章 Upload/Picture/*）
+│  └─ thumbs/                 # 预生成缩略图 256/512/1024
+├─ admin/dist/                # 后台 SPA（根路径与 /zzty/*）+ 图标
+├─ mini-program/images/       # 小程序图片素材（logo / 首页 / img / main）
 ├─ zzmcp/                     # Python 零依赖 CLI + stdio MCP server
 │  ├─ zzcli.py, zzmcp.py, zzclient.py, classify.py, zzquery.py
 │  ├─ mcp.example.json        # MCP 客户端配置样例
 │  └─ README.md
 ├─ OPERATIONS_MANUAL.md       # 本手册
+├─ ASSETS_MANIFEST.md         # 素材清单（来源 / 未纳入项 / 已知边界）
 └─ smoke_test.py              # 部署后只读冒烟测试
 ```
 
 **刻意不打进包的内容**：`cms.db`（首次启动自动建库并写入种子账号）、`backups/`、`.env` 真实值、`target/`、`node_modules/`、任何 `.bak-*`。
 这样别人拿到的是干净实例，不会把你本机的数据和凭据带走。
+
+### 1.1 图片与素材说明（内容引用 → URL → 包内落点）
+
+所有素材**默认全部随包分发**，共 6 类。内容里的引用与包内落点、路由一一对应：
+
+| 内容里的 URL / 引用 | 包内落点 | 来源 | 路由 / 解析 |
+|---|---|---|---|
+| `admin/dist/icons/*`、`favicon.svg` | `admin/dist/` | 构建产物 | 后台 SPA |
+| `/content/images/*` | `server/content/images/` | 构建产物 | ServeDir `/content` |
+| `/h5/images/*`、`/h5/assets/zuobu-map.jpg` | `server/h5dist/{images,assets}/` | 构建产物 + 补齐 | ServeDir `/H5`、`/h5` |
+| `/web/img/*`、`/web/assets/*` | `server/templates/web/` | 旧模板站（14 文件） | ServeDir `/web`（已挂） |
+| `/uploads/*` | `server/uploads/` | 用户上传（97 文件） | ServeDir `/uploads` |
+| `Upload/Picture/*`（文章 featured_image/gallery） | `server/zbfiles/Upload/Picture/` | 附件卷（230 文件） | `/file/api/download` |
+| `thumb/{256,512,1024}/…` | `server/thumbs/` | 预生成缩略图（440 文件） | `/file/api/download` |
+| 小程序图片素材 | `mini-program/images/` | `zzty-mini`（42 文件） | 随源码分发 |
+
+**全量包 ≈ 300 MB**（含 uploads≈15 MB + zbfiles≈269 MB + thumbs≈17 MB）。这三类是文章内容引用的实体，缺了会大面积裂图。想要纯静态小包（≈10 MB）用：
+
+```bash
+python scripts/package_release.py --no-business-media
+```
+
+**`.env.example` 已锁定包内素材目录**，解压后复制为 `.env` 即可，不必手填：
+
+```dotenv
+CONTENT_DIR=./content
+ZUOBU_FILES=./zbfiles      # files_root() 默认先试 ../../zbfiles，必须显式锁定包内
+UPLOAD_DIR=./uploads
+WEB_TEMPLATE_DIR=./templates/web
+```
+
+> ✅ **路径一致性已实测**：`asset_path_audit.py --base-url http://127.0.0.1:5188` 对 DB 里
+> 40 个素材引用逐个发 HTTP 请求，before 33/40 真资源（7 个 `/web/img/*` 404），
+> 补挂 `/web` 路由 + 补齐 `zuobu-map.jpg` 后 **40/40 全部返回真实图片，0 异常**。
+> 数据库里的引用值本身无需改（都是相对路径/标准 URL），裂图是"文件缺失 + 路由未挂"
+> 导致的，已通过补文件 + 挂路由修正，不动数据。审计报告见
+> `asset_http_{before,after}.json`。
+>
+> 当前官网 `/site` 走 `webdist/`（zzty 体育模板），不依赖 `/web/*`；`/web` 只是让
+> `site_settings.home` 里残留的左步村历史内容不裂图。
 
 ---
 
@@ -87,6 +133,29 @@ python smoke_test.py --base-url http://127.0.0.1:8088
 
 检查：三个健康探针、`/kinds` 12 域、`/registry`（R3 自检）、`/schema/course`、`/site_template`、12 端点基线摘要。
 任何一项 FAIL 就先不要往里写内容。
+
+#### 素材路径验证（内容里的图片引用是否真可达）
+
+```bash
+# 静态落点检查（不依赖服务）
+python docs/engineering/baseline/asset_path_audit.py
+
+# HTTP 实测：对 DB 里所有素材引用逐个发请求，识别 404 与 SVG 占位图
+python docs/engineering/baseline/asset_path_audit.py --base-url http://127.0.0.1:5188
+```
+
+实测结果：40 个引用 **40/40 返回真实资源，0 异常**（`/web/img/*`、`/h5/assets/zuobu-map.jpg`、
+文章 `Upload/Picture/*` 全部 200 真图）。`--json out.json` 可导出报告。
+
+#### 包布局验证（别人解压后能不能用）
+
+```bash
+python docs/engineering/baseline/package_layout_test.py
+```
+
+解压全量包 → 复制包内 `.env.example` 为 `.env` → 在解压目录启动随机端口实例 →
+实测 `/web/*`、`/h5/*`、`/content/*`、附件路径与健康探针。实测 **10/10 PASS**，
+0 个 SVG 占位；另用生产库副本验证附件 `Upload/Picture/*` 走包内 `zbfiles` 3/3 真图。
 
 ### 3.2 源码仓库全量验收（开发者）
 

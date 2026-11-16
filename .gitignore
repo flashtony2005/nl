@@ -101,4 +101,6 @@ docs/engineering/baseline/r1_run_summary.json
 docs/engineering/baseline/r2_run_summary.json
 docs/engineering/baseline/r3_run_summary.json
 docs/engineering/baseline/r4_run_summary.json
+docs/engineering/baseline/asset_http_*.json
+docs/engineering/baseline/asset_path_audit_*.json
 dist-release/
