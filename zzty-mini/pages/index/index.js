@@ -1,198 +1,204 @@
-const pageHelper = require('../../utils/page_helper.js');
-const app = getApp();
-import { homeSlots, hotCourses, events, filethumbpath, filethumb512path, filepath, dictList } from '../../api/api';
-import { groupBy, take } from '../../utils/dto';
-import { getUrlParams } from '../../utils/util';
-const { baseURL } = require('../../config/config');
+// 首页 — 与线上「真珠体育」小程序版式与图片完全一致。
+// 图片全部来自 rust 后台 home_slot 展示位，已下载到 images/online/ 用本地相对路径引用，
+// 不依赖自签 HTTPS 证书（微信 image 组件对自签证书会拒载导致裂图）。
+//
+// 结构：搜索栏 → Banner(轮播) → 功能导航(8宫格) → 推荐内容(课程预约/场地/建设) → 热门课程 → 赛事活动
 
-// 首页展示位分组码表来自字典 sytpsplx（01 轮播 02 功能菜单 … 11 视频号入口），
-// 由 loadSlots 动态取回，页面不再写死，字典增删展示位时首页不会漏分组。
+import {
+  homeSlots, courses, studies, teambuildings, events,
+  refId,
+} from '../../api/api';
 
-/**
- * 展示位图片地址。
- * PNG 基本都是带 alpha 的 3D 小图标（首页 8 宫格）：缩略图统一转 JPEG 会把
- * 透明背景压成黑色圆形底，线上是透明底彩色图标。PNG 素材只有几十 KB，直接
- * 取原图既保留透明，也避开历史黑底缩略图的缓存。JPEG 仍走 1024 档缩略图。
- */
-function pictureUrl(rel) {
-  if (!rel) return '';
-  return /\.png$/i.test(rel) ? filepath(rel) : filethumb512path(rel);
+// 本地图片路径（images/online/），与 rust 后台展示位一一对应
+const IMG = {
+  bannerZhenzhu: '/images/online/banner_zhenzhu.jpg', // 真珠体育品牌墙 banner（截图首图）
+  bannerCompany: '/images/online/banner_company.jpg',
+  banner2: '/images/online/banner_2.jpg',
+  banner3: '/images/online/banner_3.jpg',
+  banner5: '/images/online/banner_5.jpg',
+  // 8 个 3D 功能导航图标
+  navTennis: '/images/online/nav_tennis.png',
+  navPickleball: '/images/online/nav_pickleball.png',
+  navFitness: '/images/online/nav_fitness.png',
+  navFarm: '/images/online/nav_farm.png',
+  navTeam: '/images/online/nav_team.png',
+  navBuddy: '/images/online/nav_buddy.png',
+  navGear: '/images/online/nav_gear.png',
+  navEvent: '/images/online/nav_event.png',
+  // 服务入口实景图
+  cardCourse: '/images/online/card_course.jpg',
+  cardVenue: '/images/online/card_venue.jpg',
+  cardBuild: '/images/online/card_build.jpg',
+  cardInvest: '/images/online/card_invest.jpg',
+  cardShop: '/images/online/card_shop.jpg',
+  cardParking: '/images/online/card_parking.jpg',
+  cardMatch: '/images/online/card_match.jpg',
+  cardTeach: '/images/online/card_teach.jpg',
+};
+
+// 轮播 Banner：与线上一致，真珠体育品牌墙为首图
+const BANNERS = [
+  { id: 'b0', imageUrl: IMG.bannerZhenzhu, url: '/pages/company/detail?id=1' },
+  { id: 'b1', imageUrl: IMG.bannerCompany, url: '/pages/company/detail?id=1' },
+  { id: 'b2', imageUrl: IMG.banner2, url: '/pages/channels/index' },
+  { id: 'b3', imageUrl: IMG.banner3, url: '/pages/course/index' },
+  { id: 'b4', imageUrl: IMG.banner5, url: '/pages/event/index' },
+];
+
+// 功能导航 8 宫格：完全按线上截图（图标 + 名称 + 跳转），图标用 rust 后台 3D 图
+const NAV_ITEMS = [
+  { name: '网球培训', icon: IMG.navTennis, url: '/pages/course/index' },
+  { name: '匹克球培训', icon: IMG.navPickleball, url: '/pages/course/index' },
+  { name: '体能训练', icon: IMG.navFitness, url: '/pages/study/index' },
+  { name: '农场研学', icon: IMG.navFarm, url: '/pages/study/index' },
+  { name: '团建活动', icon: IMG.navTeam, url: '/pages/partner/index' },
+  { name: '找搭子', icon: IMG.navBuddy, url: '/pages/partner/index' },
+  { name: '体育用品', icon: IMG.navGear, url: '/pages/goods/detail?id=1' },
+  { name: '赛事活动', icon: IMG.navEvent, url: '/pages/event/index' },
+];
+
+// 推荐内容：课程预约 / 场地预约 / 场地建设（与线上截图一致）
+const RECOMMEND = [
+  { id: 'r1', title: '课程预约', typeName: '预约', imageUrl: IMG.cardCourse, url: '/pages/course/index' },
+  { id: 'r2', title: '场地预约', typeName: '场地', imageUrl: IMG.cardVenue, url: '/pages/site/list' },
+  { id: 'r3', title: '场地建设', typeName: '建设', imageUrl: IMG.cardBuild, url: '/pages/company/detail?id=1' },
+];
+
+const CARD_COLORS = [
+  'linear-gradient(135deg, #c8e6c9 0%, #81c784 100%)',
+  'linear-gradient(135deg, #dcedc8 0%, #aed581 100%)',
+  'linear-gradient(135deg, #f9fbe7 0%, #c5e1a5 100%)',
+  'linear-gradient(135deg, #e8f5e9 0%, #a5d6a7 100%)',
+];
+const CARD_ICONS = ['🎾', '⚡', '🏆', '⌚'];
+const ACT_COLORS = [
+  'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+  'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+  'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+];
+const ACT_ICONS = ['🏆', '🎯', '🎪'];
+
+function stripHtml(s) {
+  return String(s || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-/** 展示位 → 轮播组件要的结构（type/url/poster/previewUrl/path/isTab） */
-function toSlide(slot) {
-  const mode = slot.openMode || 'image';
-  const isVideo = mode === 'video';
-  const raw = isVideo ? slot.video : slot.cover;
+function toCourse(item, idx, kind) {
+  // v2 读层已把「分」换算成「元」返回，前端直接用。
+  const price = item.price != null && Number(item.price) > 0 ? String(item.price) : '';
+  const desc = stripHtml(item.summary || item.content || '').slice(0, 20);
   return {
-    text: slot.title || '',
-    type: mode,
-    url: raw ? (isVideo ? filepath(raw) : pictureUrl(raw)) : '',
-    previewUrl: raw && !isVideo ? filepath(raw) : '',
-    poster: isVideo && slot.cover ? pictureUrl(slot.cover) : '',
-    path: slot.link || '',
-    isTab: mode === 'tabPage',
+    id: refId(item), kind,
+    title: item.title || '', desc, price,
+    tag: item.classTypeName || item.categoryName || '热门',
+    icon: CARD_ICONS[idx % CARD_ICONS.length],
+    bgColor: CARD_COLORS[idx % CARD_COLORS.length],
+  };
+}
+
+function toActivity(item, idx) {
+  return {
+    id: refId(item),
+    title: item.title || '',
+    time: String(item.startAt || '').slice(0, 10) || '待定',
+    location: item.address || '',
+    status: '进行中',
+    icon: ACT_ICONS[idx % ACT_ICONS.length],
+    bgColor: ACT_COLORS[idx % ACT_COLORS.length],
   };
 }
 
 Page({
   data: {
-    logoSrc: baseURL + 'content/images/mini_logo.png',
-    index_bg: `${baseURL}content/images/index_bg.png?v=2`,
-    main_01: [],
-    main_02: [],
-    main_03: [],
-    main_04: [],
-    main_05: [],
-    main_06: [],
-    main_07: [],
-    main_08: [],
-    main_09: [],
-    main_10: [],
-    main_11: [],
-    tabList: [], // 热销课程按运动类型分组的 tab
-    currentTabIndex: 0,
-    currentList: [],
-    eventList: [],
-    select_line: baseURL + 'content/images/line.png',
-    statueHeight: 0,
+    banners: BANNERS,
+    navList: NAV_ITEMS.map((n, i) => Object.assign({ id: 'nav_' + i, isImage: true }, n)),
+    recommendContents: RECOMMEND,
+    currentTab: 'tennis',
+    courseList: [],
+    allCourses: {},
+    activities: [],
   },
 
   onLoad() {
-    this.setData({ statueHeight: app.globalData.statusBarHeight });
-    this.loadSlots();
-    this.loadHotCourses();
-    this.loadEvents();
+    this.loadCourses();
+    this.loadActivities();
   },
 
-  /**
-   * 展示位：一次拉全量 + 字典码表，再按 slotType 分组。
-   *
-   * 旧实现是 9 次 `zzaaList(10, '01')…` 并发，每次一个 HTTP 往返；
-   * v2 的列表接口本来就支持整表取回，前端分组比打 9 个请求快得多。
-   * 分组码表也从 sytpsplx 字典动态取，字典增删展示位后首页不会漏分组。
-   */
-  loadSlots() {
-    Promise.all([homeSlots(), dictList('sytpsplx').catch(() => [])])
-      .then(([rows, types]) => {
-        const codes = (types || [])
-          .map(t => String((t && (t.code != null ? t.code : t.value)) || ''))
-          .filter(Boolean);
-        // 字典异常时退回数据里实际出现的 slotType，避免首页整页空白
-        const slotCodes = codes.length
-          ? codes
-          : Array.from(new Set((rows || []).map(r => String(r.slotType || '')))).filter(Boolean);
-        const patch = {};
-        const groups = groupBy(rows || [], 'slotType');
-        slotCodes.forEach(code => {
-          const hit = groups.find(g => String(g.key) === code);
-          patch['main_' + code] = hit ? hit.list.map(toSlide) : [];
-        });
-        this.setData(patch);
+  onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 0 });
+    }
+  },
+
+  /** 热门课程：一次取三类，缓存到 allCourses，tab 纯前端切换 */
+  loadCourses() {
+    Promise.all([
+      courses({ limit: 100 }).catch(() => []),
+      studies({ limit: 100 }).catch(() => []),
+      teambuildings({ limit: 100 }).catch(() => []),
+    ])
+      .then(([tennis, study, team]) => {
+        const allCourses = {
+          tennis: (tennis || []).map((it, i) => toCourse(it, i, 'course')),
+          fitness: (study || []).concat(team || []).map((it, i) => toCourse(it, i, it.kind || 'study')),
+          pickleball: (tennis || []).map((it, i) => toCourse(it, i, 'course')),
+        };
+        this.setData({ allCourses, courseList: allCourses.tennis || [] });
       })
-      .catch(err => console.error('首页展示位加载失败', err));
+      .catch(err => console.error('课程加载失败', err));
   },
 
-  /** 热销课程：一次取 featured=1，按运动类型分组，每组取 5 条（原 getHotCourse 的后端分组挪到前端） */
-  loadHotCourses() {
-    hotCourses()
-      .then(rows => {
-        const tabList = groupBy(rows || [], 'category').map(g => ({
-          code: g.key,
-          name: g.list[0].categoryName || g.key || '其他',
-          // 白名单：卡片只留模板用到的字段，不把 content 富文本带进 setData
-          list: take(g.list, 5).map(item => ({
-            _articleId: item._articleId,
-            legacyId: item.legacyId,
-            title: item.title,
-            classTypeName: item.classTypeName,
-            price: item.price,
-            imageUrl: filethumbpath(item.cover),
-          })),
-        }));
-        this.setData({
-          tabList,
-          currentList: tabList[0] ? tabList[0].list : [],
-          currentTabIndex: 0,
-        });
-      })
-      .catch(err => console.error('热销课程加载失败', err));
-  },
-
-  /** 赛事活动：取最近 5 条 */
-  loadEvents() {
+  loadActivities() {
     events({ limit: 5 })
-      .then(rows => {
-        this.setData({
-          // 白名单：卡片只留模板用到的字段，不把 content 富文本带进 setData
-          eventList: (rows || []).map(item => ({
-            _articleId: item._articleId,
-            legacyId: item.legacyId,
-            title: item.title,
-            startAt: item.startAt,
-            endAt: item.endAt,
-            imageUrl: filethumbpath(item.cover),
-          })),
-        });
-      })
-      .catch(err => console.error('赛事活动加载失败', err));
+      .then(rows => this.setData({ activities: (rows || []).map(toActivity) }))
+      .catch(err => console.error('赛事加载失败', err));
+  },
+
+  handleSearchTap() {
+    wx.navigateTo({ url: '/pages/course/index' });
+  },
+
+  goToBannerDetail(e) {
+    const url = e.currentTarget.dataset.url;
+    if (!url) return;
+    wx.navigateTo({ url });
+  },
+
+  goToNav(e) {
+    const url = e.currentTarget.dataset.url;
+    if (!url) return;
+    // tabBar 页面用 switchTab
+    const tabPages = ['/pages/course/index', '/pages/site/list', '/pages/event/index', '/pages/study/index'];
+    if (tabPages.indexOf(url.split('?')[0]) >= 0) wx.switchTab({ url: url.split('?')[0] });
+    else wx.navigateTo({ url });
+  },
+
+  goToContentDetail(e) {
+    const url = e.currentTarget.dataset.url;
+    if (!url) return;
+    const tabPages = ['/pages/course/index', '/pages/site/list'];
+    if (tabPages.indexOf(url) >= 0) wx.switchTab({ url });
+    else wx.navigateTo({ url });
   },
 
   switchTab(e) {
-    const index = parseInt(e.currentTarget.dataset.index);
-    const tab = this.data.tabList[index];
-    this.setData({
-      currentTabIndex: index,
-      currentList: tab ? tab.list : [],
-    });
+    const tab = e.currentTarget.dataset.tab;
+    this.setData({ currentTab: tab, courseList: this.data.allCourses[tab] || [] });
   },
 
-  url(e) {
-    pageHelper.url(e, this);
+  goToCourseDetail(e) {
+    const { id, kind } = e.currentTarget.dataset;
+    if (!id) return;
+    const k = kind === 'study' ? '/pages/study/detail' : '/pages/course/detail';
+    wx.navigateTo({ url: `${k}?id=${id}` });
   },
 
-  // 页面跳转（通用方法）
-  goPage(e) {
-    const menu = e.currentTarget.dataset.menu;
-    if (!menu || !menu.path) {
-      wx.showToast({ title: '暂未配置跳转', icon: 'none' });
-      return;
-    }
-    if (menu.isTab) {
-      const params = getUrlParams(menu.path);
-      if (params && params.tab) {
-        let key = '';
-        if (menu.path.indexOf('course') !== -1) {
-          key = 'course';
-        } else if (menu.path.indexOf('site') !== -1) {
-          key = 'site';
-        }
-        if (key) wx.setStorageSync(key + '_tab', params.tab);
-      }
-      wx.switchTab({ url: menu.path.split('?')[0] });
-    } else {
-      wx.navigateTo({ url: menu.path });
-    }
-  },
-
-  goCourseList() {
-    wx.switchTab({ url: '/pages/course/index' });
-  },
-  goCourseDetail(e) {
+  goToActivityDetail(e) {
     const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: `/pages/course/detail?id=${id}` });
-  },
-  goEventList() {
-    wx.navigateTo({ url: '/pages/event/index' });
-  },
-  goEventDetail(e) {
-    const id = e.currentTarget.dataset.id;
+    if (!id) return;
     wx.navigateTo({ url: `/pages/event/detail?id=${id}` });
   },
 
-  toMap(e) {
-    wx.switchTab({ url: e.currentTarget.dataset.url });
+  onShareAppMessage() {
+    return { title: '真珠体育 - 专业网球培训平台', path: '/pages/index/index' };
   },
-
-  onShareAppMessage() {},
 });

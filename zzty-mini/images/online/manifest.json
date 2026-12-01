@@ -1,0 +1,90 @@
+{
+  "home_slot_10": {
+    "file": "nav_farm.png",
+    "title": "农场研学"
+  },
+  "home_slot_11": {
+    "file": "nav_team.png",
+    "title": "团建活动"
+  },
+  "home_slot_12": {
+    "file": "nav_buddy.png",
+    "title": "找搭子"
+  },
+  "home_slot_13": {
+    "file": "nav_gear.png",
+    "title": "体育用品"
+  },
+  "home_slot_14": {
+    "file": "nav_event.png",
+    "title": "赛事活动"
+  },
+  "home_slot_15": {
+    "file": "card_course.jpg",
+    "title": "课程预约"
+  },
+  "home_slot_16": {
+    "file": "card_venue.jpg",
+    "title": "场地预约"
+  },
+  "home_slot_17": {
+    "file": "card_build.jpg",
+    "title": "场地建设"
+  },
+  "home_slot_18": {
+    "file": "card_invest.jpg",
+    "title": "赛事招商"
+  },
+  "home_slot_19": {
+    "file": "card_shop.jpg",
+    "title": "体育用品帖图"
+  },
+  "home_slot_20": {
+    "file": "card_video.jpg",
+    "title": "真珠体育首页视频"
+  },
+  "home_slot_21": {
+    "file": "card_parking.jpg",
+    "title": "停车券"
+  },
+  "home_slot_22": {
+    "file": "card_match.jpg",
+    "title": "打搭子联系电话"
+  },
+  "home_slot_23": {
+    "file": "banner_5.jpg",
+    "title": "首页轮播图5"
+  },
+  "home_slot_26": {
+    "file": "card_teach.jpg",
+    "title": "视频号教学贴图"
+  },
+  "home_slot_29": {
+    "file": "banner_zhenzhu.jpg",
+    "title": "真珠体育用品"
+  },
+  "home_slot_3": {
+    "file": "banner_company.jpg",
+    "title": "公司详情"
+  },
+  "home_slot_4": {
+    "file": "banner_2.jpg",
+    "title": "首页轮播图2"
+  },
+  "home_slot_5": {
+    "file": "banner_3.jpg",
+    "title": "首页轮播图3"
+  },
+  "home_slot_7": {
+    "file": "nav_tennis.png",
+    "title": "网球培训"
+  },
+  "home_slot_8": {
+    "file": "nav_pickleball.png",
+    "title": "匹克球培训"
+  },
+  "home_slot_9": {
+    "file": "nav_fitness.png",
+    "title": "体能训练"
+  }
+}

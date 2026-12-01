@@ -1,141 +1,109 @@
-
-<!-- <custom-nav 
-  title=""  
-  logoSrc="{{logoSrc}}"
-/> -->
-<view class="navigation-bar" style="background-image: url({{index_bg}});background-size: 100%;background-repeat: no-repeat;"> 
-  <view style="padding: {{statueHeight+50}}px 20rpx 0rpx 20rpx;border-radius: 20rpx;position: relative;">
-    <view style="width: 100%; height: 400rpx ">
-        <cmpt-swiper mode="aspectFill" indicatorDots="{{main_01.length>1}}" autoplay="{{true}}" height="400" images="{{main_01}}" /><!-- 
-      <swiper indicator-dots="{{true}}" autoplay="{{true}}" interval="{{5000}}" style="height: 95%;">
-        <block wx:for="{{movies}}" wx:key="index" wx:if="{{item.qgoa04=='0'}}">
-          <swiper-item data-url="{{item.qgoa07}}" bindtap="goToDetail">
-            <image class="topImage" src="{{download+item.qgoa03}}" mode='widthFix' />
-          </swiper-item>
-        </block>
-      </swiper> -->
+<view class="container">
+  <!-- 搜索栏 -->
+  <view class="search-bar" bindtap="handleSearchTap">
+    <view class="search-input">
+      <text class="search-icon">🔍</text>
+      <text class="search-placeholder">搜索课程、活动、场地</text>
     </view>
   </view>
 
-  <!-- 2. 功能图标区 --> 
-  <view class="menu-grid" wx:if="{{main_02 && main_02.length>0}}">
-    <view class="menu-item" wx:for="{{main_02}}" wx:key="text" bindtap="goPage" data-menu="{{item}}" >
-      <view class="menu-icon">
-        <image src="{{item.url}}" />
-      </view>
-      <view class="menu-text">{{item.text}}</view>
-    </view>
-  </view>
-
-
-  <!-- 3. 服务入口区（课程预约/场地预约/场地建设） -->
-
-  <view class="service-wrap">
-    <!-- 左侧大块：课程预约 -->
-    <view class="service-left" bindtap="goPage" data-menu="{{main_06[0]}}" data-url="{{main_06[0].path}}">
-      <image class="bg-img" src="{{main_06[0].url}}" mode="aspectFill"></image>
-      <view class="tag">{{main_06[0].text}}</view>
-    </view>
-    <!-- 右侧两小块 -->
-    <view class="service-right">
-      <!-- 上：场地预约 -->
-      <view class="service-right-item" bindtap="goPage" data-menu="{{main_07[0]}}" data-url="{{main_07[0].path}}">
-        <image class="bg-img" src="{{main_07[0].url}}" mode="aspectFill"></image>
-        <view class="tag">{{main_07[0].text}}</view>
-      </view>
-      <!-- 下：场地建设 -->
-      <view class="service-right-item" bindtap="goPage" data-menu="{{main_08[0]}}" data-url="{{main_08[0].path}}">
-        <image class="bg-img" src="{{main_08[0].url}}" mode="aspectFill"></image>
-        <view class="tag">{{main_08[0].text}}</view>
-      </view>
-    </view>
-  </view>
-</view>
-   
-  <!-- 4. 赛事/广告Banner -->
-  <view class="banner-wrap" wx:if="{{main_03 && main_03.length>0}}">
-      <view class="ad-banner">
-        <cmpt-swiper mode="aspectFill" indicatorDots="{{main_03.length>1}}" autoplay="{{true}}" height="400" images="{{main_03}}" />          
-        <!-- <view class="ad-text">赛事招商/广告招募贴图</view> -->
-      </view>
-  </view>
-
-  <view class="tab_name" style="position: relative;">热销课程
-    <view class="allClass" bindtap="goCourseList">查看全部</view>
-  </view>
-  <view class="outer">
-    <block wx:for="{{tabList}}" wx:key="id" >
-        <view wx:for-index="index"  style="position: relative;" class="{{currentTabIndex==index?'selected':'normal'}}" data-code="{{item.code}}" bindtap="switchTab" data-index="{{index}}">{{item.name}}
-        <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{currentTabIndex==index?'':'none'}}" src="{{select_line}}"></image>
-      </view>
+  <!-- 轮播Banner -->
+  <swiper class="banner" indicator-dots="true" autoplay="true" interval="3000" duration="500">
+    <block wx:for="{{banners}}" wx:key="id">
+      <swiper-item bindtap="goToBannerDetail" data-url="{{item.url}}">
+        <view class="banner-item">
+          <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" class="banner-image" />
+        </view>
+      </swiper-item>
     </block>
+  </swiper>
+
+  <!-- 功能导航 -->
+  <view class="nav-section" wx:if="{{navList.length > 0}}">
+    <view class="nav-grid">
+      <block wx:for="{{navList}}" wx:key="id">
+        <view class="nav-item" bindtap="goToNav" data-url="{{item.url}}" data-tab="{{item.isTab}}">
+          <view class="nav-icon" style="{{item.customStyle}}">
+            <image wx:if="{{item.isImage}}" src="{{item.icon}}" mode="aspectFit" />
+            <text wx:else>{{item.icon}}</text>
+          </view>
+          <text class="nav-text">{{item.name}}</text>
+        </view>
+      </block>
+    </view>
   </view>
 
-  <view class="venue-list"> 
-    <view class="event-item" wx:for="{{currentList}}" wx:key="_articleId" bindtap="goCourseDetail" data-id="{{item.legacyId}}">
-      <image class="event-thumb" src="{{item.imageUrl}}" mode="aspectFill" />
-      <view class="event-info">
-        <view>
-          <view class="venue-address venue-text-tittle">{{item.title || ''}}</view>
-          <view class="normal" wx:if="{{item.classTypeName}}">{{item.classTypeName}}</view>
-        </view>
-        <!-- 日期 + 按钮同行 --> 
-        <view class="event-bottom-row">
-          <view class="event-date">￥{{item.price || ''}}起</view>
-          <view class="event-btn">查看详情</view>
-        </view>
-      </view>
-    </view>  
-  </view>
-  <!-- 6. 体育用品Banner --> 
-  <view class="banner-wrap" wx:if="{{main_04 && main_04.length>0}}">
-      <view class="ad-banner">
-        <cmpt-swiper mode="aspectFill" indicatorDots="{{main_04.length>1}}" autoplay="{{true}}" height="400" images="{{main_04}}" />
-        <!-- <view class="ad-text">体育用品贴图</view> -->
-      </view>
-  </view>
-
-  
-    <!-- 7. 赛事活动区 -->
-    <view class="section" wx:if="{{eventList && eventList.length>0}}">
-      <view class="tab_name" style="position: relative;">赛事活动
-        <view class="allClass" bindtap="goEventList">查看全部</view>
-      </view>
-      <view class="event-list">
-        <view class="event-item" wx:for="{{eventList}}" wx:key="_articleId" bindtap="goEventDetail" data-id="{{item.legacyId}}">
-          <image class="event-thumb" src="{{item.imageUrl}}" mode="aspectFill" />
-          <view class="event-info">
-            <view class="event-name ellipsis-2">{{item.title}}</view>
-            <!-- 日期 + 按钮同行 -->
-            <view class="event-bottom-row">
-              <view class="event-date">{{item.startAt}}起</view>
-            </view>
-            <view class="event-bottom-row">
-              <view class="event-date">至 {{item.endAt}}</view>
-              <view class="event-btn">查看详情</view>
+  <!-- 推荐内容 -->
+  <view class="recommend-section" wx:if="{{recommendContents.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">推荐内容</text>
+      <navigator url="/pages/course/index" open-type="switchTab" class="section-more">查看更多</navigator>
+    </view>
+    <view class="recommend-list">
+      <block wx:for="{{recommendContents}}" wx:key="id">
+        <view class="recommend-item" bindtap="goToContentDetail" data-id="{{item.id}}" data-kind="{{item.kind}}" data-url="{{item.url}}">
+          <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" class="recommend-image" />
+          <view class="recommend-content">
+            <text class="recommend-title">{{item.title}}</text>
+            <text class="recommend-subtitle" wx:if="{{item.subtitle}}">{{item.subtitle}}</text>
+            <view class="recommend-meta">
+              <text class="recommend-type">{{item.typeName}}</text>
             </view>
           </view>
         </view>
-      </view>
+      </block>
     </view>
-  <!-- 9. 视频号教学 --> 
-  <view class="banner-wrap" wx:if="{{main_11 && main_11.length>0}}">
-      <view class="ad-banner">
-        <cmpt-swiper mode="aspectFill" indicatorDots="{{main_11.length>1}}" autoplay="{{true}}" height="400" images="{{main_11}}" />
-        <!-- <view class="ad-text">视频号教学贴图</view> -->
-      </view>
   </view>
 
-
-    <!-- 8. 真珠体育视频区 -->
-    <view class="section" wx:if="{{main_05 && main_05.length>0}}" style="padding: 0 20rpx 30rpx">
-      <view class="tab_name" style="position: relative;">真珠体育
-      </view>
-      <view class="video-container">
-        <cmpt-swiper mode="aspectFill" indicatorDots="{{main_05.length>1}}" autoplay="{{true}}" height="400" images="{{main_05}}" /> 
-      </view>
+  <!-- 热门课程 -->
+  <view class="course-section">
+    <view class="section-header">
+      <text class="section-title">热门课程</text>
+      <navigator url="/pages/course/index" open-type="switchTab" class="section-more">查看更多</navigator>
     </view>
+    <view class="course-tabs">
+      <view class="course-tab {{currentTab === 'tennis' ? 'active' : ''}}" bindtap="switchTab" data-tab="tennis">网球</view>
+      <view class="course-tab {{currentTab === 'fitness' ? 'active' : ''}}" bindtap="switchTab" data-tab="fitness">体能</view>
+      <view class="course-tab {{currentTab === 'pickleball' ? 'active' : ''}}" bindtap="switchTab" data-tab="pickleball">匹克球</view>
+    </view>
+    <view class="course-list">
+      <block wx:for="{{courseList}}" wx:key="id">
+        <view class="course-item" bindtap="goToCourseDetail" data-id="{{item.id}}" data-kind="{{item.kind}}">
+          <view class="course-icon" style="background: {{item.bgColor}}">{{item.icon}}</view>
+          <view class="course-info">
+            <text class="course-title">{{item.title}}</text>
+            <text class="course-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+            <view class="course-footer">
+              <text class="course-price" wx:if="{{item.price}}">¥{{item.price}}</text>
+              <text class="course-tag">{{item.tag}}</text>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+    <view class="course-empty" wx:if="{{courseList.length === 0}}">该分类暂无课程</view>
+  </view>
 
-
-
- 
+  <!-- 赛事活动 -->
+  <view class="activity-section" wx:if="{{activities.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">赛事活动</text>
+      <navigator url="/pages/event/index" class="section-more">查看更多</navigator>
+    </view>
+    <view class="activity-list">
+      <block wx:for="{{activities}}" wx:key="id">
+        <view class="activity-item" bindtap="goToActivityDetail" data-id="{{item.id}}">
+          <view class="activity-icon" style="background: {{item.bgColor}}">{{item.icon}}</view>
+          <view class="activity-info">
+            <text class="activity-title">{{item.title}}</text>
+            <view class="activity-meta">
+              <text class="activity-time">📅 {{item.time}}</text>
+              <text class="activity-location" wx:if="{{item.location}}">📍 {{item.location}}</text>
+            </view>
+            <text class="activity-status">{{item.status}}</text>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

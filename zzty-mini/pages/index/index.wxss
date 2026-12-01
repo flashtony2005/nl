@@ -1,526 +1,525 @@
-page{
-  background-color: #f6f6f6;
+/* 首页样式 - 现代时尚版 */
+/* Design: Glassmorphism + Modern Card Style */
+
+.container {
+  min-height: 100vh;
+  background: 
+    radial-gradient(ellipse at top left, rgba(26, 61, 27, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at bottom right, rgba(76, 175, 80, 0.1) 0%, transparent 50%),
+    linear-gradient(180deg, #f8faf8 0%, #ffffff 30%);
+  padding-bottom: 130rpx;
+  position: relative;
+  overflow: hidden;
 }
-.topImage{
-  width: 100%;
-  margin: 0 auto;
-  border-radius: 20rpx;
+
+.container::before {
+  content: '';
+  position: absolute;
+  top: -200rpx;
+  left: -100rpx;
+  width: 500rpx;
+  height: 500rpx;
+  background: radial-gradient(circle, rgba(26, 61, 27, 0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
 }
-.tab_name {
-  font-weight: bold;
-  color: #333; /* 选中时字体颜色 */
-  font-size: 36rpx;
-  padding: 20rpx 40rpx;
+
+.container::after {
+  content: '';
+  position: absolute;
+  top: -150rpx;
+  right: -150rpx;
+  width: 400rpx;
+  height: 400rpx;
+  background: radial-gradient(circle, rgba(76, 175, 80, 0.06) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
 }
 
+/* 搜索栏 - 玻璃态 */
+.search-bar {
+  padding: 24rpx 32rpx;
+  background: transparent;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
 
-.tab-bar {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-  }
-
-  .tab-item {
-
-    font-size: 14px;
-    color: #666666;
-    padding-bottom: 10px; /* 底部间隔 */
-    /* padding-left: 50rpx;
-    padding-right: 50rpx; */
-  }
-
-  .active {
-    font-weight: bold;
-    color: #000; /* 选中时字体颜色 */
-    font-size: 36rpx;
-  }
-
-  .venue-list {
-    margin: 0px 10px;
-  }
-
-  .venue-item {
-    display: flex;
-    align-items: flex-end;
-    margin-bottom: 10px;
-    padding: 10px;
-    background: #fdfdfd;
-    border-radius: 10px;
-    position: relative;
-  }
-  .venue-image {
-    width: 180rpx; /* 图片宽度 */
-    height: 180rpx; /* 图片高度 */
-    margin-right: 10px; /* 图片和文字之间的间距 */
-    border-radius: 15rpx;
-  }
-
-  .venue-info {
-    flex: 1; /* 占据剩余空间 */
-    height: 200rpx;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .venue-text-tittle{
-    font-weight: bold;
-    color: #000;
-    font-size: 32rpx;
-  }
-  .venue-address{
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-  }
-  .venue-text {
-    color: #666;
-  }
-  .venue-text-star{
-    color: #007aff;
-    background-color: #eceaff;
-    border: #c5c0e5 solid 1rpx;
-    width: auto;
-    padding: 4rpx;
-  }
-  .venue-but{
-    background: #007aff;
-    color: #ffffff;
-    padding: 5rpx 26rpx;
-    border-radius: 10rpx;
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
-  }
-
-  .icon {
-    width: 80px; /* 图案宽度 */
-    height: 20px; /* 图案高度 */
-    border-top-right-radius: 11px; /* 弧线圆角 */
-    position: absolute;
-    top: 0px;
-    right: 0px;
-  }
-  .course{
-    padding: 0 20rpx;
-    border:1px solid #c5c0e5;
-    border-radius: 25rpx;
-    margin: 0 10rpx;
-  }
-  .selected{
-    /* border-bottom: 4rpx solid #776af3; */
-    font-size: 32rpx;
-     color: #333333;
-    padding-bottom:20rpx;
-  }
-  .normal{
-    font-size: 28rpx;
-    color: #333333;
-    padding-bottom:20rpx;
-    border-bottom: 0;/*4rpx solid #f6f6f6;*/
-  }
-  .outer{
-    display: flex;
-    justify-content: space-between;
-    left:0;
-    right:0;
-    width: 360rpx;
-    border-radius: none;
-    padding: 20rpx 40rpx;
-  }
-  .allClass {
-    font-size: 32rpx;
-    padding: 20rpx 40rpx;
-    color: #333;
-    position: absolute;
-    right: 0px;
-    top: 5px;
-    font-weight: 300;
-  }
-
-
-
-/* 8宫格菜单 */
-.menu-grid {
+.search-input {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20rpx);
+  border-radius: 44rpx;
+  padding: 22rpx 36rpx;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-around;
-  padding: 40rpx 20rpx;
+  align-items: center;
+  box-shadow: 
+    0 4rpx 24rpx rgba(26, 61, 27, 0.06),
+    inset 0 2rpx 4rpx rgba(255, 255, 255, 0.8);
+  border: 1rpx solid rgba(255, 255, 255, 0.9);
 }
 
-.menu-item {
-  width: 25%;
+.search-icon {
+  font-size: 34rpx;
+  margin-right: 18rpx;
+  color: #1A3D1B;
+  opacity: 0.7;
+}
+
+.search-placeholder {
+  font-size: 28rpx;
+  color: #bbb;
+  letter-spacing: 1rpx;
+}
+
+/* Banner 轮播 - 电影感 */
+.banner {
+  height: 420rpx;
+  margin: 0 28rpx 32rpx;
+  border-radius: 32rpx;
+  overflow: hidden;
+  box-shadow: 
+    0 16rpx 60rpx rgba(26, 61, 27, 0.18),
+    0 4rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.banner-item {
+  position: relative;
+  height: 100%;
+  color: white;
+  display: flex;
+  align-items: center;
+  padding: 0 52rpx;
+  overflow: hidden;
+}
+
+.banner-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  object-fit: cover;
+}
+
+.banner-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+}
+
+.banner-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16rpx);
+  padding: 12rpx 28rpx;
+  border-radius: 28rpx;
+  font-size: 24rpx;
+  margin-bottom: 28rpx;
+  font-weight: 600;
+  letter-spacing: 3rpx;
+  text-transform: uppercase;
+  border: 1rpx solid rgba(255, 255, 255, 0.25);
+}
+
+.banner-title {
+  font-size: 56rpx;
+  font-weight: 800;
+  line-height: 1.25;
+  margin-bottom: 18rpx;
+  text-shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.2);
+  letter-spacing: -1rpx;
+}
+
+.banner-subtitle {
+  font-size: 28rpx;
+  opacity: 0.92;
+  margin-bottom: 32rpx;
+  letter-spacing: 2rpx;
+  font-weight: 300;
+}
+
+.banner-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  background: linear-gradient(135deg, #FFB800 0%, #FF8C00 100%);
+  color: #1A3D1B;
+  padding: 20rpx 48rpx;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  box-shadow: 
+    0 8rpx 28rpx rgba(255, 140, 0, 0.35),
+    0 2rpx 8rpx rgba(255, 140, 0, 0.15);
+  letter-spacing: 1rpx;
+}
+
+.banner-bg-text {
+  position: absolute;
+  right: 40rpx;
+  bottom: 10rpx;
+  font-size: 160rpx;
+  font-weight: 900;
+  opacity: 0.05;
+  z-index: 1;
+  letter-spacing: 12rpx;
+  writing-mode: vertical-rl;
+}
+
+/* 功能导航 - 玻璃态卡片 */
+.nav-section {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24rpx);
+  border-radius: 32rpx;
+  margin: 0 28rpx 28rpx;
+  padding: 40rpx 28rpx 36rpx;
+  box-shadow: 
+    0 8rpx 40rpx rgba(26, 61, 27, 0.06),
+    inset 0 1rpx 2rpx rgba(255, 255, 255, 0.9);
+  border: 1rpx solid rgba(255, 255, 255, 0.8);
+}
+
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12rpx 4rpx;
+}
+
+.nav-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 30rpx;
+  padding: 14rpx 0;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.menu-icon {
+.nav-item:active {
+  transform: scale(0.92);
+}
+
+.nav-icon {
   width: 100rpx;
   height: 100rpx;
-  border-radius: 50rpx;
+  border-radius: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-bottom: 16rpx;
+  box-shadow: 
+    0 8rpx 24rpx rgba(0, 0, 0, 0.08),
+    inset 0 2rpx 4rpx rgba(255, 255, 255, 0.5);
+  transition: all 0.3s ease;
 }
 
-.menu-icon image {
+.nav-icon image {
   width: 100rpx;
   height: 100rpx;
-  border-radius: 50rpx;
+  background-color: transparent;
 }
 
-.menu-text {
-  margin-top: 10rpx;
+.nav-icon text {
+  font-size: 46rpx;
+}
+
+.nav-text {
   font-size: 24rpx;
-  color: #333;
+  color: #555;
+  font-weight: 600;
+  letter-spacing: 0.5rpx;
 }
 
-
-
-.contain {
-  width: 100%;
-  height: 100vh; 
+/* 区块通用样式 */
+.recommend-section,
+.course-section,
+.activity-section {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24rpx);
+  border-radius: 32rpx;
+  margin: 0 28rpx 28rpx;
+  padding: 36rpx 32rpx;
+  box-shadow: 
+    0 8rpx 40rpx rgba(26, 61, 27, 0.05),
+    inset 0 1rpx 2rpx rgba(255, 255, 255, 0.9);
+  border: 1rpx solid rgba(255, 255, 255, 0.8);
 }
-
-.contain::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;
-}
-
-.main {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 40rpx;
-}
- 
-.swipper {
-  width: 100%;
-  height: 400rpx;
-}
- 
-/* 通用Banner */
-.ad-banner, .goods-banner {
-  width: 100%;
-  background: #f0f0f0;
-  margin-bottom: 30rpx;
-  position: relative;
-}
-
-.ad-image, .goods-image {
-  width: 100%;
-  height: 100%;
-}
-
-.ad-text, .goods-text {
-  position: absolute;
-  left: 20rpx;
-  bottom: 20rpx;
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #333;
-}
-
-/* 通用模块 */
-/* .section {
-  padding: 0 20rpx 30rpx; 
-} */
 
 .section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20rpx;
+  margin-bottom: 28rpx;
+  padding: 0 2rpx;
 }
 
 .section-title {
   font-size: 36rpx;
-  font-weight: bold;
-  color: #333;
+  font-weight: 800;
+  color: #222;
+  position: relative;
+  padding-left: 24rpx;
+  letter-spacing: -0.5rpx;
+}
+
+.section-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10rpx;
+  height: 38rpx;
+  background: linear-gradient(180deg, #FF6B35, #FFB800);
+  border-radius: 6rpx;
+  box-shadow: 0 4rpx 12rpx rgba(255, 107, 53, 0.3);
 }
 
 .section-more {
-  font-size: 28rpx;
-  color: #999;
+  font-size: 26rpx;
+  color: #aaa;
+  padding: 10rpx 20rpx;
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: 20rpx;
+  font-weight: 500;
 }
 
-/* 课程Tab */
-.tab-bar {
+/* 推荐内容列表 */
+.recommend-list {
   display: flex;
-  margin-bottom: 20rpx;
-  padding-bottom: 20rpx;
-  border-bottom: 1rpx solid #eee;
-}
-.tab-bar-item {
-  font-size: 30rpx; 
-  margin-right: 40rpx;
-  padding: 20rpx 0;
-  position: relative;
-}
-.tab-bar-item.active {
-  color: #007aff;
-  font-weight: bold;
-}
-.tab-bar-item.active::after {
-  content: "";
-  width: 60%;
-  height: 4rpx;
-  background: #007aff;
-  position: absolute;
-  bottom: -2rpx;
-  left: 20%;
-  border-radius: 2rpx;
+  flex-direction: column;
+  gap: 20rpx;
 }
 
-/* 课程列表 */
+.recommend-item {
+  display: flex;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  border-radius: 24rpx;
+  overflow: hidden;
+  transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  border: 1rpx solid rgba(0, 0, 0, 0.03);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
+}
+
+.recommend-image {
+  width: 220rpx;
+  height: 170rpx;
+  object-fit: cover;
+}
+
+.recommend-content {
+  flex: 1;
+  padding: 26rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.recommend-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 12rpx;
+  line-height: 1.45;
+  letter-spacing: 0.3rpx;
+}
+
+.recommend-subtitle {
+  font-size: 26rpx;
+  color: #888;
+  margin-bottom: 14rpx;
+  line-height: 1.35;
+}
+
+.recommend-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 24rpx;
+  color: #aaa;
+}
+
+.recommend-type {
+  background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+  color: #2E7D32;
+  padding: 8rpx 20rpx;
+  border-radius: 16rpx;
+  font-weight: 600;
+  font-size: 23rpx;
+}
+
+/* 热门课程 */
+.course-tabs {
+  display: flex;
+  gap: 14rpx;
+  margin-bottom: 26rpx;
+  padding: 0 2rpx;
+}
+
+.course-tab {
+  padding: 16rpx 36rpx;
+  font-size: 28rpx;
+  color: #777;
+  border-radius: 30rpx;
+  background: rgba(0, 0, 0, 0.04);
+  font-weight: 600;
+  transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  letter-spacing: 0.5rpx;
+}
+
+.course-tab.active {
+  color: white;
+  background: linear-gradient(135deg, #1A3D1B 0%, #2E7D32 50%, #43A047 100%);
+  box-shadow: 
+    0 8rpx 24rpx rgba(26, 61, 27, 0.28),
+    0 2rpx 8rpx rgba(26, 61, 27, 0.12);
+}
+
 .course-list {
   display: flex;
   flex-direction: column;
-  gap: 24rpx; /* 卡片之间间距 */
+  gap: 20rpx;
 }
 
 .course-item {
   display: flex;
   align-items: center;
-  background: #f8f8f8;
-  border-radius: 20rpx;
-  padding: 24rpx;
+  padding: 26rpx;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(8px);
+  border-radius: 26rpx;
+  transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  border: 1rpx solid rgba(0, 0, 0, 0.025);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
 }
 
-.course-thumb {
-  width: 220rpx;
-  height: 180rpx;
-  border-radius: 16rpx;
-  object-fit: cover;
+.course-icon {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48rpx;
+  margin-right: 26rpx;
+  box-shadow: 
+    0 8rpx 24rpx rgba(0, 0, 0, 0.1),
+    inset 0 2rpx 4rpx rgba(255, 255, 255, 0.3);
 }
 
 .course-info {
   flex: 1;
-  padding: 0 0 0 24rpx;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
 }
 
-.course-name {
-  font-size: 32rpx;
-  font-weight: bold;
+.course-title {
+  font-size: 31rpx;
+  font-weight: 700;
   color: #333;
   margin-bottom: 12rpx;
+  letter-spacing: 0.3rpx;
 }
 
 .course-desc {
   font-size: 26rpx;
-  color: #999;
-  margin-bottom: 24rpx; /* 与底部拉开间距 */
+  color: #888;
+  margin-bottom: 16rpx;
+  line-height: 1.35;
 }
 
-/* 价格 + 按钮 同一行 */
-.course-bottom-row {
+.course-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: auto;
 }
 
 .course-price {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #ff3a3a;
-}
-
-.course-btn {
-  background: #007aff;
-  color: #fff;
-  font-size: 26rpx;
-  padding: 10rpx 24rpx;
-  border-radius: 50rpx;
-}
-
-/* 赛事列表 与课程列表样式统一 */
-.event-list {
-  display: flex;
-  flex-direction: column;
-  gap: 24rpx;
-  margin:0 20rpx;
-}
-
-.event-item {
-  display: flex;
-  align-items: center;
-  background: #fff;
-  border-radius: 10rpx;
-  padding: 24rpx;
-}
-
-.event-thumb {
-  width: 180rpx;
-  height: 180rpx;
-  border-radius: 16rpx;
-  object-fit: cover;
-}
-
-.event-info {
-  flex: 1;
-  padding: 0 0 0 24rpx;
-  display: flex;
-  flex-direction: column;
-}
-
-.event-name {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 40rpx;
-}
-
-/* 日期、按钮同行，左右对齐 */
-.event-bottom-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.event-date {
-  font-size: 26rpx;
-  color: #999;
-}
-
-.event-btn { 
-  background: #007aff;
-  color: #ffffff;
-  padding: 5rpx 26rpx;
-  border-radius: 10rpx; 
-}
-
-/* 视频区 */
-.video-container {
-  width: 100%;
-  height: 300rpx;
-  margin-top: 20rpx; 
-  text-align: center;
-}
-.video-container channerl-video{
-  width:100%;
-}
-/* 服务入口区 整体布局 */
-.service-wrap {
-  display: flex;
-  padding: 0 20rpx 30rpx;
-  gap: 16rpx;
-  box-sizing: border-box;
-}
-
-/* 左侧大块 */
-.service-left {
-  flex: 1;
-  height: 400rpx;
-  border-radius: 16rpx;
-  overflow: hidden;
-  position: relative;
-}
-
-/* 右侧两列容器 */
-.service-right {
-  width: 48%;
-  display: flex;
-  flex-direction: column;
-  gap: 16rpx;
-}
-
-/* 右侧小块 */
-.service-right-item {
-  flex: 1;
-  border-radius: 16rpx;
-  overflow: hidden;
-  position: relative;
-}
-
-/* 背景图片铺满容器 */
-.bg-img {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 1;
-}
-
-/* 标签文字样式（和你给的参考图一致） */
-.tag {
-  position: absolute;
-  top: 0;
-  left: 0;
-  background: rgba(0, 122, 255, 0.7); /* 半透明蓝色背景，可改主题色 */
-  color: #fff;
-  font-size: 28rpx;
-  font-weight: bold;
-  padding: 5rpx 30rpx;
-  border-bottom-right-radius: 16rpx;
-  z-index: 2;
-}
-
-/* 可选：给不同入口用不同主题色 */
-.service-left .tag {
-  background: rgba(0, 122, 255, 0.7); /* 蓝色，对应课程预约 */
-}
-.service-right-item:nth-child(1) .tag {
-  background: rgba(76, 175, 80, 0.7); /* 绿色，对应场地预约 */
-}
-.service-right-item:nth-child(2) .tag {
-  background: rgba(255, 152, 0, 0.7); /* 橙色，对应场地建设 */
-}
-/* Banner外层容器，用来控制左右边距 */
-.banner-wrap {
-  padding: 40rpx 20rpx 0rpx;
-  box-sizing: border-box;
-}
- 
-.ad-image {
-  width: 100%;
-  height: 100%;
-}
-
-.ad-text {
-  position: absolute;
-  left: 20rpx;
-  bottom: 20rpx;
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #333;
-}
-/* 标题+竖线容器 */
-.section-title-wrap {
-  display: flex;
-  align-items: center;
-}
-
-/* 黑色竖线 */
-.title-line {
-  width: 6rpx;
-  height: 32rpx;
-  background-color: #000;
-  margin-right: 16rpx;
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20rpx;
-}
-
-.section-title {
   font-size: 36rpx;
-  font-weight: bold;
-  color: #333;
+  font-weight: 800;
+  color: #FF4D4F;
+  letter-spacing: -0.5rpx;
 }
 
-.section-more {
-  font-size: 28rpx;
-  color: #999;
+.course-tag {
+  font-size: 24rpx;
+  background: linear-gradient(135deg, #FFF7E6, #FFE7BA);
+  color: #D48806;
+  padding: 8rpx 20rpx;
+  border-radius: 16rpx;
+  font-weight: 700;
+}
+
+/* 赛事活动 */
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.activity-item {
+  display: flex;
+  padding: 26rpx;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(8px);
+  border-radius: 26rpx;
+  transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  border: 1rpx solid rgba(0, 0, 0, 0.025);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
+}
+
+.activity-icon {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42rpx;
+  margin-right: 26rpx;
+  color: white;
+  box-shadow: 
+    0 8rpx 24rpx rgba(0, 0, 0, 0.15),
+    inset 0 2rpx 4rpx rgba(255, 255, 255, 0.2);
+}
+
+.activity-info {
+  flex: 1;
+}
+
+.activity-title {
+  font-size: 31rpx;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 14rpx;
+  line-height: 1.35;
+  letter-spacing: 0.3rpx;
+}
+
+.activity-meta {
+  font-size: 26rpx;
+  color: #888;
+  margin-bottom: 16rpx;
+  line-height: 1.55;
+}
+
+.activity-status {
+  font-size: 24rpx;
+  background: linear-gradient(135deg, #F6FFED, #D9F7BE);
+  color: #389E0D;
+  padding: 8rpx 20rpx;
+  border-radius: 16rpx;
+  display: inline-block;
+  font-weight: 700;
+}
+
+/* 空态（本地数据不足时提示） */
+.course-empty {
+  text-align: center;
+  color: #aaa;
+  font-size: 26rpx;
+  padding: 48rpx 0;
 }
