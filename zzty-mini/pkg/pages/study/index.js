@@ -1,4 +1,4 @@
-import { studies, filethumbpath, refId } from '../../../../api/api';
+import { studies, filethumbpath, refId } from '../../../api/api';
 
 Page({
   data: {

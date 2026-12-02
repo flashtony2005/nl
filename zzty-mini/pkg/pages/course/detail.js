@@ -1,6 +1,6 @@
-import { courseDetail, attachmentsOf, filepath, img, bannerOf } from '../../../../api/api';
-import rich from '../../../../utils/rich';
-const { baseURL } = require('../../../../config/config');
+import { courseDetail, attachmentsOf, filepath, img, bannerOf } from '../../../api/api';
+import rich from '../../../utils/rich';
+const { baseURL } = require('../../../config/config');
 var WxParse = require('../../wxParse/wxParse.js');
 
 Page({

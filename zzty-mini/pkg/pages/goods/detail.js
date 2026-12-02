@@ -1,6 +1,6 @@
-import { gearDetail, attachmentsOf, filethumb512path, filepath, img, imgLocal, bannerOf } from '../../../../api/api';
-import rich from '../../../../utils/rich';
-const { baseURL } = require('../../../../config/config');
+import { gearDetail, attachmentsOf, filethumb512path, filepath, img, imgLocal, bannerOf } from '../../../api/api';
+import rich from '../../../utils/rich';
+const { baseURL } = require('../../../config/config');
 var WxParse = require('../../wxParse/wxParse.js');
 
 Page({

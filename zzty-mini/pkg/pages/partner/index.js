@@ -1,6 +1,6 @@
-import { categoriesOf, buddies, homeSlotsByType, refId, img } from '../../../../api/api';
-import { plainText } from '../../../../utils/dto';
-const { baseURL } = require('../../../../config/config');
+import { categoriesOf, buddies, homeSlotsByType, refId, img } from '../../../api/api';
+import { plainText } from '../../../utils/dto';
+const { baseURL } = require('../../../config/config');
 
 Page({
   data: {

@@ -1,4 +1,4 @@
-import { teambuildings, filethumbpath, refId } from '../../../../api/api';
+import { teambuildings, filethumbpath, refId } from '../../../api/api';
 
 Page({
   data: {

@@ -1,4 +1,4 @@
-import { events, filethumbpath, refId, img } from '../../../../api/api';
+import { events, filethumbpath, refId, img } from '../../../api/api';
 
 Page({
   data: {

@@ -1,7 +1,7 @@
-import { eventDetail, attachmentsOf, filethumb512path, filepath, img, imgLocal, bannerOf } from '../../../../api/api';
-import { fmtDateCHN } from '../../../../utils/time_helper';
-import rich from '../../../../utils/rich';
-const { baseURL } = require('../../../../config/config');
+import { eventDetail, attachmentsOf, filethumb512path, filepath, img, imgLocal, bannerOf } from '../../../api/api';
+import { fmtDateCHN } from '../../../utils/time_helper';
+import rich from '../../../utils/rich';
+const { baseURL } = require('../../../config/config');
 var WxParse = require('../../wxParse/wxParse.js');
 
 Page({

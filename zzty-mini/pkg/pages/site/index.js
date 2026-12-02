@@ -1,4 +1,4 @@
-import { venues, filethumbpath, refId } from '../../../../api/api';
+import { venues, filethumbpath, refId } from '../../../api/api';
 
 // 说明：`pages/site/list` 才是 tabBar 上的场地预约页（带 5 个分类 tab）。
 // 这一页保留为「全部场地」的纯列表入口（可被分享/深链直达），只查 venue 一类。

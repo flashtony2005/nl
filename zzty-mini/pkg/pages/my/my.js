@@ -1,6 +1,6 @@
 // pages/my/my.js
-const session = require('../../../../utils/session');
-const { list, homeSlotsByType, refId } = require('../../../../api/api');
+const session = require('../../../utils/session');
+const { list, homeSlotsByType, refId } = require('../../../api/api');
 
 Page({
   data: {

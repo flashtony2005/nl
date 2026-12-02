@@ -1,6 +1,6 @@
-import { constructionDetail, attachmentsOf, filethumb512path, filepath } from '../../../../api/api';
-import rich from '../../../../utils/rich';
-const { baseURL } = require('../../../../config/config');
+import { constructionDetail, attachmentsOf, filethumb512path, filepath } from '../../../api/api';
+import rich from '../../../utils/rich';
+const { baseURL } = require('../../../config/config');
 var WxParse = require('../../wxParse/wxParse.js');
 
 Page({

@@ -1,5 +1,5 @@
-import { categoriesOf, tutorials, filethumbpath, refId, img } from '../../../../api/api';
-const { baseURL } = require('../../../../config/config');
+import { categoriesOf, tutorials, filethumbpath, refId, img } from '../../../api/api';
+const { baseURL } = require('../../../config/config');
 
 Page({
   data: {
