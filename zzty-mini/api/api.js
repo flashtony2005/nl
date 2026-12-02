@@ -160,6 +160,12 @@ const LOCAL_IMG = {
   'pkg/images/data/venue_y3_g2.webp': '/pkg/images/data/venue_y3_g2.webp',
   'pkg/images/data/venue_y3_g3.webp': '/pkg/images/data/venue_y3_g3.webp',
 
+  // 线上 4 条视频附件（course_1 / venue_1 / gear_1 / gear_2）后端均返回同一支默认 MP4，
+  // 包内只留一份；imgLocal 命中后 videoList 才不会被 filter 掉。
+  'zzabVideo/94ff463f-2f88-4c18-bb08-9eae7eae3cc0.mp4': '/pkg/videos/zzty_default.mp4',
+  'zzahVideo/825f5873-772a-4f1d-a493-b622884e3133.mp4': '/pkg/videos/zzty_default.mp4',
+  'zzafVideo/4d9b701a-7dcc-4317-a172-bd8057ce3741.mp4': '/pkg/videos/zzty_default.mp4',
+  'zzafVideo/02b756c4-3255-4380-be5d-8fa861ad33ff.mp4': '/pkg/videos/zzty_default.mp4',
 
   'Upload/Picture/zzah/3eab8590-c68c-4848-a7fb-3ca9db19e809.jpg': '/images/data/venue_y4.webp',
   'Upload/Picture/zzah/5f8037ac-3cff-4a08-aed0-0dd109e8d82f.jpg': '/images/data/venue_team.webp',
