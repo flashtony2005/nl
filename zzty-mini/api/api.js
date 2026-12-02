@@ -150,6 +150,12 @@ const LOCAL_IMG = {
   'Upload/Picture/zzad/e800a1ae-bb69-4f1f-b24b-e9b18932ad96.jpg': '/pkg/images/data/a_teambuilding_1.webp',
   'Upload/Picture/zzae/6624e555-24b9-458f-878d-0ddd13a49632.jpg': '/pkg/images/data/buddy_tennis.webp',
   'Upload/Picture/zzaf/d21460b7-abb1-4630-aa96-0851968e3b35.jpg': '/pkg/images/data/gear_1.webp',
+  'pkg/images/data/gear_g1.webp': '/pkg/images/data/gear_g1.webp',
+  'pkg/images/data/gear_g2.webp': '/pkg/images/data/gear_g2.webp',
+  'pkg/images/data/gear_g3.webp': '/pkg/images/data/gear_g3.webp',
+  'pkg/images/data/gear_g4.webp': '/pkg/images/data/gear_g4.webp',
+  'pkg/images/data/gear_g5.webp': '/pkg/images/data/gear_g5.webp',
+
   'Upload/Picture/zzah/3eab8590-c68c-4848-a7fb-3ca9db19e809.jpg': '/images/data/venue_y4.webp',
   'Upload/Picture/zzah/5f8037ac-3cff-4a08-aed0-0dd109e8d82f.jpg': '/images/data/venue_team.webp',
   'Upload/Picture/zzah/d2933219-e8a1-4b6e-b9c7-b3b8f582428d.jpg': '/images/data/venue_1.webp',
