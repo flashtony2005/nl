@@ -12,9 +12,9 @@ const { baseURL } = require('../../config/config');
 // 各 kind 的详情页与展示文案。旧接口把这三类在服务端 UNION 成同一个 DTO，
 // 现在后端返回的是各自完整实体，页面自己按 kind 分流（信息量更大）。
 const DETAIL_PAGE = {
-  venue: '/pages/site/detail',
-  teambuilding: '/pages/train/detail',
-  study: '/pages/study/detail',
+  venue: '/pkg/pages/site/detail',
+  teambuilding: '/pkg/pages/train/detail',
+  study: '/pkg/pages/study/detail',
 };
 const KIND_LABEL = {
   venue: '',

@@ -3,7 +3,7 @@
 // 流程：wx.login 拿 code → POST /api/auth/wechat（服务端换 openid 并签 JWT）
 // → 存 token/user → 后续请求由 utils/request.js 自动带 Authorization。
 //
-// 关键点：**客户端不接触 AppSecret**。旧实现把 secret 写在 pkg/pages/my/my.js 里
+// 关键点：**客户端不接触 AppSecret**。旧实现把 secret 写在 pkg/pkg/pages/my/my.js 里
 // 直连 api.weixin.qq.com，小程序的代码包可被下载反编译，等于公开凭据。
 
 const { tokenKey, userKey } = require('../config/config');

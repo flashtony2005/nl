@@ -149,7 +149,7 @@ const getLocation = () => {
 };
 /**
  * 从 url 字符串中解析出所有参数，返回对象
- * @param {string} url 如 /pages/site/index?tab=01&name=test
+ * @param {string} url 如 /pkg/pages/site/index?tab=01&name=test
  * @return {object} 如 { tab: '01', name: 'test' }
  */
 function getUrlParams(url) {

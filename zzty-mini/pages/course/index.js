@@ -46,7 +46,7 @@ Page({
 
   goCourseDetail(e) {
     const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: '/pages/course/detail?id=' + id });
+    wx.navigateTo({ url: '/pkg/pages/course/detail?id=' + id });
   },
 
   onLoad() {

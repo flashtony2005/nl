@@ -155,6 +155,11 @@ const LOCAL_IMG = {
   'pkg/images/data/gear_g3.webp': '/pkg/images/data/gear_g3.webp',
   'pkg/images/data/gear_g4.webp': '/pkg/images/data/gear_g4.webp',
   'pkg/images/data/gear_g5.webp': '/pkg/images/data/gear_g5.webp',
+  'pkg/images/data/venue_1_g1.webp': '/pkg/images/data/venue_1_g1.webp',
+  'pkg/images/data/venue_y3_g1.webp': '/pkg/images/data/venue_y3_g1.webp',
+  'pkg/images/data/venue_y3_g2.webp': '/pkg/images/data/venue_y3_g2.webp',
+  'pkg/images/data/venue_y3_g3.webp': '/pkg/images/data/venue_y3_g3.webp',
+
 
   'Upload/Picture/zzah/3eab8590-c68c-4848-a7fb-3ca9db19e809.jpg': '/images/data/venue_y4.webp',
   'Upload/Picture/zzah/5f8037ac-3cff-4a08-aed0-0dd109e8d82f.jpg': '/images/data/venue_team.webp',

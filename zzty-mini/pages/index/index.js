@@ -37,11 +37,11 @@ const IMG = {
 const BANNERS = [
   // 与线上轮播一致：品牌墙→体育用品商城；公司简介→公司页；教学频道→教学视频；
   // 夏令营→赛事活动；荣誉展示柜→公司页（荣誉资质）
-  { id: 'b0', imageUrl: IMG.bannerZhenzhu, url: '/pages/goods/detail?id=1' },
-  { id: 'b1', imageUrl: IMG.bannerCompany, url: '/pages/company/detail?id=1' },
-  { id: 'b2', imageUrl: IMG.banner2, url: '/pages/channels/index' },
-  { id: 'b3', imageUrl: IMG.banner3, url: '/pages/event/index' },
-  { id: 'b4', imageUrl: IMG.banner5, url: '/pages/company/detail?id=1' },
+  { id: 'b0', imageUrl: IMG.bannerZhenzhu, url: '/pkg/pages/goods/detail?id=1' },
+  { id: 'b1', imageUrl: IMG.bannerCompany, url: '/pkg/pages/company/detail?id=1' },
+  { id: 'b2', imageUrl: IMG.banner2, url: '/pkg/pages/channels/index' },
+  { id: 'b3', imageUrl: IMG.banner3, url: '/pkg/pages/event/index' },
+  { id: 'b4', imageUrl: IMG.banner5, url: '/pkg/pages/company/detail?id=1' },
 ];
 
 // 功能导航 8 宫格：完全按线上截图（图标 + 名称 + 跳转），图标用 rust 后台 3D 图
@@ -51,9 +51,9 @@ const NAV_ITEMS = [
   { name: '体能训练', icon: IMG.navFitness, url: '/pages/course/index?code=03' },
   { name: '农场研学', icon: IMG.navFarm, url: '/pages/site/list?code=05' },
   { name: '团建活动', icon: IMG.navTeam, url: '/pages/site/list?code=04' },
-  { name: '找搭子', icon: IMG.navBuddy, url: '/pages/partner/index' },
-  { name: '体育用品', icon: IMG.navGear, url: '/pages/goods/detail?id=1' },
-  { name: '赛事活动', icon: IMG.navEvent, url: '/pages/event/index' },
+  { name: '找搭子', icon: IMG.navBuddy, url: '/pkg/pages/partner/index' },
+  { name: '体育用品', icon: IMG.navGear, url: '/pkg/pages/goods/detail?id=1' },
+  { name: '赛事活动', icon: IMG.navEvent, url: '/pkg/pages/event/index' },
 ];
 
 // 推荐内容：线上版式——左侧大卡「课程预约」占两行，右侧上下两小卡「场地预约 / 场地建设」
@@ -71,7 +71,7 @@ const RECOMMEND_SUB = [
     id: 'r3', title: '场地建设', color: 'orange',
     subtitle: '一站式体育场地解决方案', btnText: '点击联系我们',
     // 线上「场地建设」进的是工程部（中山市恩耀体育工程部），不是公司简介
-    imageUrl: IMG.cardBuild, url: '/pages/site/info?id=n179436867460',
+    imageUrl: IMG.cardBuild, url: '/pkg/pages/site/info?id=n179436867460',
   },
 ];
 
@@ -167,7 +167,7 @@ Page({
     if (!url) return;
     const [path, query] = url.split('?');
     // tabBar 页面用 switchTab（不能带参数），分类 code 交给目标页 onShow 从 storage 消费
-    const tabPages = ['/pages/course/index', '/pages/site/list', '/pages/event/index', '/pages/study/index'];
+    const tabPages = ['/pages/course/index', '/pages/site/list', '/pkg/pages/event/index', '/pkg/pages/study/index'];
     if (tabPages.indexOf(path) >= 0) {
       const m = (query || '').match(/code=([^&]+)/);
       if (m) {
@@ -192,7 +192,7 @@ Page({
   goToCourseDetail(e) {
     const { id, kind } = e.currentTarget.dataset;
     if (!id) return;
-    const k = kind === 'study' ? '/pages/study/detail' : '/pages/course/detail';
+    const k = kind === 'study' ? '/pkg/pages/study/detail' : '/pkg/pages/course/detail';
     wx.navigateTo({ url: `${k}?id=${id}` });
   },
 
