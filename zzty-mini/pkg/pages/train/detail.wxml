@@ -1,0 +1,90 @@
+<import src="../../wxParse/wxParse.wxml" />
+<view class="page">
+  <!-- 顶部大图 -->
+  <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
+    <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
+  </view>
+
+  <!-- 基础信息卡片 -->
+  <view class="info-card">
+    <view class="title-row">
+      <view class="title-left">
+        <view class="title-text">{{teambuilding.title || ''}}</view>
+        <view class="title-tag" wx:if="{{teambuilding.categoryName}}">{{teambuilding.categoryName}}</view>
+      </view>
+      <view class="action-btns">
+        <view class="action-btn" bindtap="goNav">
+          <image class="action-icon" src="{{addressImage}}" mode="aspectFit"></image>
+          <text>导航</text>
+        </view>
+        <view class="action-btn" bindtap="contact">
+          <image class="action-icon" src="{{phoneImage}}" mode="aspectFit"></image>
+          <text>电话</text>
+        </view>
+      </view>
+    </view>
+    <view class="title-address" style="padding-top:10rpx;">地址：{{teambuilding.address || ''}}</view>
+  </view>
+  <!-- 信息卡片 -->
+  <view class="a-info-card">
+    <view class="a-card-hd">活动明细</view>
+    <view class="a-info-row">
+      <text class="a-lab">适合人数</text>
+      <text class="a-val">{{teambuilding.headcount || ''}}</text>
+    </view>
+    <view class="a-info-row">
+      <text class="a-lab">时长</text>
+      <text class="a-val">{{teambuilding.duration || ''}}</text>
+    </view>
+    <view class="a-info-row">
+      <text class="a-lab">价格</text>
+      <text class="a-price">￥{{teambuilding.price || ''}}</text>
+    </view>
+  </view>
+  <!-- 标签栏 -->
+  <view id="tabCardWrap" class="tab-card">
+    <view class=" {{scrollTop>tabCardHeight?'totop':'outer'}}">
+      <block wx:for="{{scrollViewTitle}}" wx:key="id">
+        <view style="position: relative;" class="{{tabIdx==index?'selected':'normal'}}" data-index="{{index}}" bindtap="switchTab">{{item}}
+          <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIdx==index?'':'none'}}" src="{{select_line}}"></image>
+          <!-- <image mode="widthFix" style="width:30rpx;height: 40%;bottom: 20rpx;left: 22rpx;position: absolute; display: {{currentIndex==index?'':'none'}}" src="{{select_circle}}"></image> -->
+        </view>
+      </block>
+    </view>
+    <!-- <view class="tab-hd">
+      <view class="tab-item {{tabIdx==0?'active':''}}" bindtap="switchTab" data-index="0">流程安排</view>
+      <view class="tab-item {{tabIdx==1?'active':''}}" bindtap="switchTab" data-index="1">服务说明</view>
+      <view class="tab-item {{tabIdx==2?'active':''}}" bindtap="switchTab" data-index="2">注意事项</view>
+    </view> -->
+    <view class="tab-bd">
+      <view class="tab-content" hidden="{{tabIdx!=0}}">
+        <block wx:if="{{parsedTab[0]}}">
+        <template is="wxParse" data="{{wxParseData:flowData.nodes}}" />
+        </block>
+        <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">暂无内容</view>
+      </view>
+      <view class="tab-content" hidden="{{tabIdx!=1}}">
+        <block wx:if="{{parsedTab[0]}}">
+        <template is="wxParse" data="{{wxParseData:serviceData.nodes}}" />
+        </block>
+        <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">暂无内容</view>
+      </view>
+      <view class="tab-content" hidden="{{tabIdx!=2}}">
+        <block wx:if="{{parsedTab[0]}}">
+        <template is="wxParse" data="{{wxParseData:noticeData.nodes}}" />
+        </block>
+        <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">暂无内容</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部固定预约按钮 -->
+  <view class="footer-bar">
+    <view class="footer-bar-btn" bindtap="contact">立即咨询</view>
+  </view>
+</view>
+
+  <!-- 置顶按钮：滚动超过tab-card顶部距离才显示 -->
+  <view wx:if="{{scrollTop > tabCardHeight}}" class="back-top" bindtap="scrollToTop">
+    <image src="/images/top.png" mode="aspectFit"></image>
+  </view>

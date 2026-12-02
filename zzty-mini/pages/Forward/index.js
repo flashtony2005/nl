@@ -1,4 +1,4 @@
-// pages/my/index.js
+// pkg/pages/my/index.js
 // const app = getApp()
 
 var utils = require('../../utils/utils');

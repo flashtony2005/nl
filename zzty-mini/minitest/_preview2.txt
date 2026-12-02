@@ -1,0 +1,18 @@
+﻿cli.bat : - initialize
+所在位置 行:514 字符: 1
++ & $cli preview --project F:\project\zzty\zzty-mini --qr-format base64 ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (- initialize:String) [], RemoteEx 
+   ception
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+(node:9468) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. 
+Please use a userland alternative instead.
+(Use `寰俊寮€鍙戣€呭伐鍏?--trace-deprecation ...` to show where the warning was create
+d)
+鈭?IDE server has started, listening on http://127.0.0.1:53900
+- preparing
+- Fetching AppID () permissions
+鈭?Using AppID: wxb0697333f9553ba9
+- Preview

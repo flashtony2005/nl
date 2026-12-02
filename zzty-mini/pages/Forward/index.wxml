@@ -1,4 +1,4 @@
-<!--pages/my/index.wxml-->
+<!--pkg/pages/my/index.wxml-->
 
  
 <icon bindtap="onChooseAvatar"  src="../../images/头像.png" size="30" />

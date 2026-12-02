@@ -47,8 +47,16 @@ export const hotCourses = () => list('course', { featured: 1, limit: 200 });
 
 // ---------- 课程 ----------
 
-export const courses = ({ category, classType, kw, limit } = {}) =>
-  list('course', { category, classType, kw, limit: limit || 100 });
+// 分类必须带维度前缀（kcyylx:01）：裸 code `01` 会同时命中 kclb:01（私教课），
+// 后端按「任意维度 code 命中」处理，等于没过滤。
+export const courses = ({ category, classType, kw, featured, limit } = {}) =>
+  list('course', {
+    category: category ? `kcyylx:${category}` : '',
+    classType,
+    kw,
+    featured,
+    limit: limit || 100,
+  });
 export const courseDetail = id => one('course', id);
 
 // ---------- 场地预约 ----------
@@ -113,3 +121,120 @@ export const filethumbpath = dto.filethumbpath;
 export const filethumb512path = dto.filethumb512path;
 export const coverOf = dto.coverOf;
 export const refId = dto.refId;
+
+// ---------- 图片本地化 ----------
+// 小程序 image 组件对 8443 自签证书会拒载（表现为白图，Console 不一定报错），
+// 所以业务图统一走小程序包内副本；没命中再回落后端地址。
+const LOCAL_IMG = {
+  'Upload/Picture/zzaa/26872feb-b7cd-4d98-8a2c-3d5b518463bb.jpg': '/images/data/slot_5.webp',
+  'Upload/Picture/zzaa/379babb2-bdc9-436f-a874-d7e817cb5daa.jpg': '/images/data/slot_18.webp',
+  'Upload/Picture/zzaa/427945e5-7a2b-4ddf-bfd2-15833e0d3cbd.jpg': '/images/data/slot_4.webp',
+  'Upload/Picture/zzaa/5f05d9eb-1440-4abf-9d17-3cb48451b001.jpg': '/images/data/a_home_slot_17.webp',
+  'Upload/Picture/zzaa/61ac301b-6851-4a7a-9550-44de7d63bf13.jpg': '/images/data/slot_23.webp',
+  'Upload/Picture/zzaa/655e21b7-0fab-4067-891b-b45de5f29a7d.png': '/images/data/a_home_slot_12.webp',
+  'Upload/Picture/zzaa/738bec16-2ac3-4c99-ad33-7da1650a3497.jpg': '/images/data/a_home_slot_15.webp',
+  'Upload/Picture/zzaa/7c836cbb-6b82-4f54-83e4-1d908058ba47.png': '/images/data/a_home_slot_14.webp',
+  'Upload/Picture/zzaa/85b665e9-a909-4fe2-8f92-680cb6b0b45b.jpg': '/images/data/slot_29.webp',
+  'Upload/Picture/zzaa/95295874-b14c-4ad2-b7a9-f5268bd23fb5.jpeg': '/images/data/a_home_slot_21.webp',
+  'Upload/Picture/zzaa/95c588ef-1895-4658-9a28-9c881eb168b7.jpg': '/images/data/a_home_slot_22.webp',
+  'Upload/Picture/zzaa/a42205cc-a027-4823-b8ae-2aaab4047ff7.png': '/images/data/a_home_slot_13.webp',
+  'Upload/Picture/zzaa/abc822ff-7ddc-4f91-a450-a21f7629b754.jpg': '/images/data/a_home_slot_16.webp',
+  'Upload/Picture/zzaa/ae4c3a15-7001-4f4b-af7a-20c488e48753.png': '/images/data/a_home_slot_9.webp',
+  'Upload/Picture/zzaa/b870c7d1-e1fa-4b7b-b707-620ef1ea90ea.jpg': '/images/data/slot_3.webp',
+  'Upload/Picture/zzaa/bff7a31d-d205-44d7-8e69-754ecc8d779f.jpg': '/images/data/slot_26.webp',
+  'Upload/Picture/zzaa/c9f115da-68ff-40b4-9ff9-46022d6f3a42.png': '/images/data/a_home_slot_7.webp',
+  'Upload/Picture/zzaa/cf971c55-bc76-4af4-ab3a-ec41d01c2a39.png': '/images/data/a_home_slot_11.webp',
+  'Upload/Picture/zzaa/d413ca99-4c54-4316-b0fa-dc93f9fda308.png': '/images/data/a_home_slot_10.webp',
+  'Upload/Picture/zzaa/eb00deb9-dc1c-4495-a2a4-6b3d5edd8ab2.png': '/images/data/a_home_slot_8.webp',
+  'Upload/Picture/zzaa/fa52ac12-4c96-4107-8fb5-0b015ef84d58.jpg': '/images/data/slot_19.webp',
+  'Upload/Picture/zzad/e800a1ae-bb69-4f1f-b24b-e9b18932ad96.jpg': '/pkg/images/data/a_teambuilding_1.webp',
+  'Upload/Picture/zzae/6624e555-24b9-458f-878d-0ddd13a49632.jpg': '/pkg/images/data/buddy_tennis.webp',
+  'Upload/Picture/zzaf/d21460b7-abb1-4630-aa96-0851968e3b35.jpg': '/pkg/images/data/gear_1.webp',
+  'Upload/Picture/zzah/3eab8590-c68c-4848-a7fb-3ca9db19e809.jpg': '/images/data/venue_y4.webp',
+  'Upload/Picture/zzah/5f8037ac-3cff-4a08-aed0-0dd109e8d82f.jpg': '/images/data/venue_team.webp',
+  'Upload/Picture/zzah/d2933219-e8a1-4b6e-b9c7-b3b8f582428d.jpg': '/images/data/venue_1.webp',
+  'Upload/Picture/zzah/f2d4a409-c9e5-4dd7-a4d2-7fe1529cd96f.jpg': '/images/data/venue_2.webp',
+  'Upload/Picture/zzah/farm_screenshot.jpg': '/images/data/venue_farm.webp',
+  'Upload/Picture/zzak/743d0aa9-10ae-47b0-a59e-639ceb6f5e6d.jpg': '/pkg/images/data/a_tutorial_3.webp',
+};
+
+/** 优先返回包内副本，没命中再回落后端完整地址 */
+export const img = remote => {
+  const key = String(remote || '').replace(/^\/+/, '').trim();
+  return (key && LOCAL_IMG[key]) || dto.filepath(remote);
+};
+
+/** 只有包内有副本时才返回地址，否则空串（用于过滤掉一定加载不出来的图） */
+export const imgLocal = remote => {
+  const key = String(remote || '').replace(/^\/+/, '').trim();
+  return (key && LOCAL_IMG[key]) || '';
+};
+
+// ---------- 课程封面 ----------
+// 后端 course 没有 cover 字段（线上也是前端按课名配封面），
+// 这里统一按「分类 + 课名关键词」映射到从线上截图裁出的包内封面。
+const COURSE_COVER = {
+  tennis1: '/images/online/course_cover_private.webp',
+  tennis2: '/images/online/course_cover_tennis_2v1.webp',
+  tennis4: '/images/online/course_cover_tennis_4v1.webp',
+  tennisPh: '/images/online/course_cover_tennis_ph.webp',
+  tennisZao: '/images/online/course_cover_tennis_zao.webp',
+  tennisWan: '/images/online/course_cover_tennis_wan.webp',
+  tennisAfter: '/images/online/course_cover_afterschool.webp',
+  tennisWeekend: '/images/online/course_cover_weekend.webp',
+  pk1: '/images/online/course_cover_pk_1v1.webp',
+  pk2: '/images/online/course_cover_pk_2v1.webp',
+  pk4: '/images/online/course_cover_pk_4v1.webp',
+  pkClass: '/images/online/course_cover_pk_class.webp',
+  fit1: '/images/online/course_cover_fitness.webp',
+  fit2: '/images/online/course_cover_fit_2v1.webp',
+  fitTeam: '/images/online/course_cover_fit_team.webp',
+  fitRehab: '/images/online/course_cover_fit_rehab.webp',
+};
+
+export const courseCover = (title, categoryName) => {
+  const t = String(title || '');
+  const c = String(categoryName || '');
+  const isPk = c.indexOf('匹克球') >= 0 || t.indexOf('匹克球') >= 0;
+  const isFit = c.indexOf('体能') >= 0 || t.indexOf('体能') >= 0 || t.indexOf('康复评估') >= 0;
+  if (isPk) {
+    if (t.indexOf('一对四') >= 0) return COURSE_COVER.pk4;
+    if (t.indexOf('一对二') >= 0) return COURSE_COVER.pk2;
+    if (t.indexOf('课后班') >= 0) return COURSE_COVER.pkClass;
+    return COURSE_COVER.pk1;
+  }
+  if (isFit) {
+    if (t.indexOf('康复评估') >= 0) return COURSE_COVER.fitRehab;
+    if (t.indexOf('一对二') >= 0) return COURSE_COVER.fit2;
+    if (t.indexOf('一对四') >= 0 || t.indexOf('团课') >= 0) return COURSE_COVER.fitTeam;
+    return COURSE_COVER.fit1;
+  }
+  if (t.indexOf('普惠班') >= 0) return COURSE_COVER.tennisPh;
+  if (t.indexOf('早训班') >= 0) return COURSE_COVER.tennisZao;
+  if (t.indexOf('晚训班') >= 0) return COURSE_COVER.tennisWan;
+  if (t.indexOf('一对四') >= 0) return COURSE_COVER.tennis4;
+  if (t.indexOf('一对二') >= 0) return COURSE_COVER.tennis2;
+  if (t.indexOf('课后班') >= 0) return COURSE_COVER.tennisAfter;
+  if (t.indexOf('周末班') >= 0) return COURSE_COVER.tennisWeekend;
+  return COURSE_COVER.tennis1;
+};
+
+// ---------- 详情页顶部轮播 ----------
+// 旧 store 里的附件图（zzab/… zzah/… 等）本地没有副本，加载必白图；
+// 这里只保留包内确实有文件的附件，全都取不到时用条目自己的封面兜底，
+// 避免详情页顶部整块空白。
+export const bannerOf = (article, rows) => {
+  const a = article || {};
+  const local = (rows || [])
+    .filter(x => x.kind !== 'video')
+    .map(x => ({ ...x, url: imgLocal(x.url) }))
+    .filter(x => x.url);
+  if (local.length) return local;
+
+  // 课程：后端没有 cover，用按课名匹配的包内裁剪图
+  if (a.classTypeName) return [{ url: courseCover(a.title, a.categoryName) }];
+
+  const cover = a.cover || a.featuredImage || a.featured_image || '';
+  const u = imgLocal(cover);
+  return u ? [{ url: u }] : [];
+};

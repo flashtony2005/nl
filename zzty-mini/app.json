@@ -1,26 +1,9 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/my/my",
-    "pages/course/index",
-    "pages/course/detail",
-    "pages/site/index",
-    "pages/site/detail",
-    "pages/train/detail",
-    "pages/study/detail",
-    "pages/event/index",
-    "pages/event/detail",
-    "pages/partner/index",
-    "pages/partner/detail",
-    "pages/goods/detail",
-    "pages/study/index",
-    "pages/train/index",
-    "pages/card/index",
     "pages/site/list",
-    "pages/company/detail",
-    "pages/site/info",
-    "pages/channels/index",
-    "pages/channels/detail"
+    "pages/course/index",
+    "pages/card/index"
   ],
   "tabBar": {
     "color": "#421",
@@ -62,5 +45,29 @@
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "subPackages": [
+    {
+      "root": "pkg",
+      "pages": [
+        "pages/course/detail",
+        "pages/site/index",
+        "pages/site/detail",
+        "pages/site/info",
+        "pages/train/index",
+        "pages/train/detail",
+        "pages/study/index",
+        "pages/study/detail",
+        "pages/event/index",
+        "pages/event/detail",
+        "pages/partner/index",
+        "pages/partner/detail",
+        "pages/goods/detail",
+        "pages/company/detail",
+        "pages/channels/index",
+        "pages/channels/detail",
+        "pages/my/my"
+      ]
+    }
+  ]
 }

@@ -20,7 +20,7 @@
 
     <!-- 搜索按钮 -->
     <view class="search-icon" bindtap="doSearch">
-      <image src="../../images/search.png" mode="aspectFit"></image>
+      <image src="../../images/search.jpg" mode="aspectFit"></image>
     </view>
   </view>
   <!-- 一级Tab：运动类型 -->

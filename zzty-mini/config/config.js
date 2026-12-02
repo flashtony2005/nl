@@ -3,7 +3,11 @@
 // v2 契约：接口前缀 /zb/api/v2，返回统一 {ok, data}（见 contracts/v2.yaml）。
 // 旧的 /zb/api/web/**（及 /h5/**、/t/**、/api/zuobu/config）Java/v1 兼容层已整体下线，未知 /zb/api/ 路径返回 404 JSON，不要再往回接。
 
-const DEV_HOST = 'http://127.0.0.1:8099/'; // 本地 Rust 后台（开发者工具需勾「不校验合法域名」）
+// develop 走本地 HTTPS 反向代理（.devtls/https_proxy.py，8443 -> 8088）。
+// 微信基础库 >=3.8.7 的 image 组件硬性拒绝 HTTP 图片，勾「不校验合法域名」
+// 也无效；后端 8088 是 HTTP，必须经这层代理转成 HTTPS，首页图片才不会裂。
+// 启动：python zzty-mini/.devtls/https_proxy.py（保持窗口开着）。
+const DEV_HOST = 'https://127.0.0.1:8443/';
 const PROD_HOST = 'https://zhenzhutiyu.com/';
 
 module.exports = {

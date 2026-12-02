@@ -1,0 +1,32 @@
+﻿cli.bat : - initialize
+所在位置 行:514 字符: 1
++ & $cli close --project F:\project\zzty\zzty-mini *> F:\project\zzty\z ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (- initialize:String) [], RemoteEx 
+   ception
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+(node:32612) [DEP0040] DeprecationWarning: The `punycode` module is deprecated.
+ Please use a userland alternative instead.
+(Use `寰俊寮€鍙戣€呭伐鍏?--trace-deprecation ...` to show where the warning was create
+d)
+鈭?IDE server has started, listening on http://127.0.0.1:53900
+- preparing
+鈭?close
+cli.bat : - initialize
+所在位置 行:516 字符: 1
++ & $cli open --project F:\project\zzty\zzty-mini *> F:\project\zzty\zz ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (- initialize:String) [], RemoteEx 
+   ception
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+(node:37296) [DEP0040] DeprecationWarning: The `punycode` module is deprecated.
+ Please use a userland alternative instead.
+(Use `寰俊寮€鍙戣€呭伐鍏?--trace-deprecation ...` to show where the warning was create
+d)
+鈭?IDE server has started, listening on http://127.0.0.1:53900
+- preparing
+鈭?open

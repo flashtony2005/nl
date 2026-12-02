@@ -4,8 +4,8 @@ import {
   venueAll,
   teambuildings,
   studies,
-  filethumbpath,
   refId,
+  img,
 } from '../../api/api';
 const { baseURL } = require('../../config/config');
 
@@ -33,15 +33,24 @@ Page({
     now_right_0: baseURL + 'content/images/now_right_0.png',
   },
 
-  onLoad() {
+  onLoad(options) {
     // 场地页 tab 用的是「小程序场地预约类型」这一维度（01 网球场 … 05 农场研学），
     // 和 venue 自己的 category（球场类型）不是同一套，注意别混。
+    // options.code 支持从首页 8 宫格直达某个分类（04 团建活动 / 05 农场研学）。
+    const wantCode = options && options.code ? String(options.code) : '';
     categoriesOf('xcx_cdyylx')
       .then(categoryList => {
+        const list = categoryList || [];
+        let idx = 0;
+        if (wantCode) {
+          const i = list.findIndex(c => String(c.code) === wantCode);
+          if (i >= 0) idx = i;
+        }
+        const cur = list[idx];
         this.setData({
-          categoryList: categoryList || [],
-          tabIndex: 0,
-          tabCode: categoryList && categoryList[0] ? categoryList[0].code : '01',
+          categoryList: list,
+          tabIndex: idx,
+          tabCode: cur ? cur.code : '01',
         });
         this.getList();
       })
@@ -85,7 +94,7 @@ Page({
     return {
       _articleId: item._articleId,
       title: item.title,
-      coverImg: filethumbpath(item.cover),
+      coverImg: img(item.cover),
       detailUrl: DETAIL_PAGE[kind] || DETAIL_PAGE.venue,
       refId: refId(item),
       tagText: label || item.categoryName || '',

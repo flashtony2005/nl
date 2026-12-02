@@ -1,0 +1,107 @@
+<import src="../../wxParse/wxParse.wxml" />
+<view class="page">
+  <!-- 顶部轮播图 -->
+  <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
+    <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
+  </view>
+
+  <!-- 标题 + 类型 + 联系我们(图标+文字) -->
+  <view class="title-box">
+    <view class="title-left">
+      <view class="title-text">{{course.title || ''}}</view>
+      <view class="title-tag" wx:if="{{course.classTypeName}}">{{course.classTypeName}}</view>
+    </view>
+      <view class="action-btns">
+        <!-- <view class="action-btn" bindtap="goNav">
+          <image class="action-icon" src="{{addressImage}}" mode="aspectFit"></image>
+          <text>导航</text>
+        </view> -->
+        <view class="action-btn" bindtap="contact">
+          <image class="action-icon" src="{{phoneImage}}" mode="aspectFit"></image>
+          <text>电话</text>
+        </view>
+      </view> 
+  </view>
+
+  <!-- 课程信息卡片 -->
+  <view class="info-card">
+    <view class="card-hd">课程明细</view>
+    <view class="info-row" wx:if="{{course.ageRange}}">
+      <text class="lab">适合年龄</text>
+      <text class="val">{{course.ageRange}}</text>
+    </view>
+    <view class="info-row" wx:if="{{course.schedule}}">
+      <text class="lab">时间安排</text>
+      <text class="val">{{course.schedule}}</text>
+    </view>
+    <!-- <view class="info-row spec-row">
+      <view class="lab">规格</view>
+      <view class="spec-list">
+        <view class="spec-item {{specIdx==0?'active':''}}" bindtap="changeSpec" data-index="0">1节课</view>
+        <view class="spec-item {{specIdx==1?'active':''}}" bindtap="changeSpec" data-index="1">10节课</view>
+        <view class="spec-item {{specIdx==2?'active':''}}" bindtap="changeSpec" data-index="2">20节课</view>
+        <view class="spec-item {{specIdx==3?'active':''}}" bindtap="changeSpec" data-index="3">50节课</view>
+      </view>
+    </view> -->
+    <view class="info-row" wx:if="{{specList && specList.length > 0}}">
+      <text class="lab">规格</text>
+    </view>
+    <view class="spec-list" wx:if="{{specList && specList.length > 0}}">
+      <view wx:for="{{specList}}" wx:key="id" class="spec-item {{specIdx==index?'active':''}}" bindtap="changeSpec" data-index="{{index}}">{{item.name}}</view> 
+    </view>
+    <view class="info-row">
+      <text class="lab">价格</text>
+      <text class="price">{{priceText || ''}}</text>
+    </view>
+  </view>
+
+  <!-- 切换标签栏 -->
+  <view id="tabCardWrap" class="tab-card">
+    <view class=" {{scrollTop>tabCardHeight?'totop':'outer'}}">
+      <block wx:for="{{scrollViewTitle}}" wx:key="id">
+        <view style="position: relative;" class="{{tabIdx==index?'selected':'normal'}}" data-index="{{index}}" bindtap="changeTab">{{item}}
+          <image mode="widthFix" style="width:50rpx;height: 40%;bottom: 0rpx;left: 50%;transform: translateX(-50%);position: absolute; display: {{tabIdx==index?'':'none'}}" src="{{select_line}}"></image>
+          <!-- <image mode="widthFix" style="width:30rpx;height: 40%;bottom: 20rpx;left: 22rpx;position: absolute; display: {{currentIndex==index?'':'none'}}" src="{{select_circle}}"></image> -->
+        </view>
+      </block> 
+    </view>
+    <!-- <view class="tab-hd">
+      <view class="tab-item {{tabIdx==0?'active':''}}" bindtap="changeTab" data-index="0">课程介绍</view>
+      <view class="tab-item {{tabIdx==1?'active':''}}" bindtap="changeTab" data-index="1">上课地点</view>
+      <view class="tab-item {{tabIdx==2?'active':''}}" bindtap="changeTab" data-index="2">注意事项</view>
+    </view> -->
+    <view class="tab-bd">
+      <view class="content intro" hidden="{{tabIdx!=0}}">
+        <block wx:if="{{parsedTab[0]}}">
+          <template is="wxParse" data="{{wxParseData:introData.nodes}}" />
+        </block>
+        <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">暂无内容</view>
+        
+      </view>
+      <view class="content site-wrap" hidden="{{tabIdx!=1}}">
+        <view class="site-item" wx:for="{{venueList}}" wx:key="_articleId" bindtap="goVenue" data-id="{{item.legacyId}}">
+          <image class="site-img" src="{{item.coverImg}}" mode="aspectFill"></image>
+          <view class="site-text">
+            <view class="site-name">{{item.title || ''}}</view>
+            <view class="site-addr">{{item.address || ''}}</view>
+          </view>
+        </view>
+      </view>
+      <view class="content notice" hidden="{{tabIdx!=2}}">
+        <block wx:if="{{parsedTab[2]}}">
+          <template is="wxParse" data="{{wxParseData:noticeData.nodes}}" />
+        </block>
+        <view wx:else style="text-align:center;padding:60rpx 0;color:#999;">暂无内容</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部固定栏：立即咨询 -->
+  <view class="footer-bar">
+    <view class="footer-bar-btn" bindtap="contact">立即咨询</view>
+  </view>
+</view>
+  <!-- 置顶按钮：滚动超过tab-card顶部距离才显示 -->
+  <view wx:if="{{scrollTop > tabCardHeight}}" class="back-top" bindtap="scrollToTop">
+    <image src="/images/top.png" mode="aspectFit"></image>
+  </view>

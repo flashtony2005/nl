@@ -1,8 +1,9 @@
-import { homeSlotsByType, filethumbpath } from '../../api/api';
+import { homeSlotsByType } from '../../api/api';
 
 Page({
   data: {
-    coverImg: '',
+    // 海报走本地包内图：后端图走 8443 自签证书，image 组件会拒载导致白屏
+    coverImg: '/images/online/card_parking_poster.webp',
     url: '',
   },
 
@@ -21,15 +22,12 @@ Page({
   },
 
   onLoad() {
-    // 原 zzaaList(1,'09')：取停车券展示位的第一条
+    // 原 zzaaList(1,'09')：取停车券展示位的第一条，只用来拿「领取」跳转链接
     homeSlotsByType('09')
       .then(rows => {
         const first = (rows || [])[0];
         if (!first) return;
-        this.setData({
-          coverImg: filethumbpath(first.cover),
-          url: first.link || '',
-        });
+        this.setData({ url: first.link || '' });
       })
       .catch(err => console.error('停车券加载失败', err));
   },

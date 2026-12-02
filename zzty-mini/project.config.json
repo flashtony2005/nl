@@ -34,10 +34,16 @@
         "tabSize": 4
     },
     "packOptions": {
-        "ignore": [],
+        "ignore": [
+            {
+                "type": "folder",
+                "value": "/minitest"
+            }
+        ],
         "include": []
     },
     "appid": "wxb0697333f9553ba9",
     "libVersion": "3.1.1",
-    "simulatorPluginLibVersion": {}
+    "simulatorPluginLibVersion": {},
+    "testRoot": "minitest/"
 }

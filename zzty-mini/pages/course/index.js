@@ -1,4 +1,4 @@
-import { categoriesOf, courses, filethumbpath } from '../../api/api';
+import { categoriesOf, courses, courseCover } from '../../api/api';
 const { baseURL } = require('../../config/config');
 
 Page({
@@ -53,12 +53,20 @@ Page({
     // 筛选项来自 category 表（不是 dictionary）—— 列表过滤走的就是这张表的 scope+code
     Promise.all([categoriesOf('kcyylx'), categoriesOf('kclb')])
       .then(([sportTypes, classTypes]) => {
+        // 首页 8 宫格点「网球培训/匹克球培训/体能训练」时带了分类 code，
+        // 首次进入 onShow 早于这里的分类返回，先用 _pendingSport 暂存。
+        const list = sportTypes || [];
+        const pending = this._pendingSport || '';
+        const hit = pending ? list.findIndex(item => item.code == pending) : -1;
+        this._pendingSport = '';
         this.setData({
-          sportTypes: sportTypes || [],
+          sportTypes: list,
           classTypes: classTypes || [],
-          tabIndex: 0,
+          tabIndex: hit < 0 ? 0 : hit,
           subTabIndex: 0,
-          categoryCode: sportTypes && sportTypes[0] ? sportTypes[0].code : '0',
+          categoryCode: hit < 0
+            ? (list[0] ? list[0].code : '0')
+            : list[hit].code,
           classTypeCode: classTypes && classTypes[0] ? classTypes[0].code : '0',
         });
         this.getList();
@@ -86,7 +94,7 @@ Page({
             legacyId: item.legacyId,
             title: item.title,
             price: item.price,
-            coverImg: filethumbpath(item.cover),
+            coverImg: courseCover(item.title, item.categoryName),
           })),
         });
       })
@@ -98,12 +106,17 @@ Page({
 
   onShow() {
     const active = wx.getStorageSync('course_tab');
-    if (active) {
-      const index = this.data.sportTypes.findIndex(item => item.code == active);
-      this.setData({ tabIndex: index < 0 ? 0 : index, categoryCode: active });
-      this.getList();
-      wx.removeStorageSync('course_tab');
+    if (!active) return;
+    wx.removeStorageSync('course_tab');
+    const list = this.data.sportTypes || [];
+    if (!list.length) {
+      // 首次进入：分类还没拉回来，交给 onLoad 的回调处理
+      this._pendingSport = active;
+      return;
     }
+    const index = list.findIndex(item => item.code == active);
+    this.setData({ tabIndex: index < 0 ? 0 : index, categoryCode: active });
+    this.getList();
   },
 
   onShareAppMessage() {},

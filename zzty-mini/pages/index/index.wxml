@@ -33,49 +33,51 @@
     </view>
   </view>
 
-  <!-- 推荐内容 -->
-  <view class="recommend-section" wx:if="{{recommendContents.length > 0}}">
-    <view class="section-header">
-      <text class="section-title">推荐内容</text>
-      <navigator url="/pages/course/index" open-type="switchTab" class="section-more">查看更多</navigator>
-    </view>
-    <view class="recommend-list">
-      <block wx:for="{{recommendContents}}" wx:key="id">
-        <view class="recommend-item" bindtap="goToContentDetail" data-id="{{item.id}}" data-kind="{{item.kind}}" data-url="{{item.url}}">
-          <image wx:if="{{item.imageUrl}}" src="{{item.imageUrl}}" mode="aspectFill" class="recommend-image" />
-          <view class="recommend-content">
-            <text class="recommend-title">{{item.title}}</text>
-            <text class="recommend-subtitle" wx:if="{{item.subtitle}}">{{item.subtitle}}</text>
-            <view class="recommend-meta">
-              <text class="recommend-type">{{item.typeName}}</text>
-            </view>
-          </view>
+  <!-- 推荐内容：线上版式——左侧大卡（课程预约）+ 右侧上下两小卡，无标题栏 -->
+  <view class="recommend-section" wx:if="{{recommendMain && recommendSub.length > 0}}">
+    <view class="recommend-grid">
+      <view class="rec-card rec-main" bindtap="goToContentDetail" data-url="{{recommendMain.url}}">
+        <image class="rec-main-img" src="{{recommendMain.imageUrl}}" mode="aspectFill" />
+        <view class="rec-badge rec-badge-blue">{{recommendMain.title}}</view>
+      </view>
+      <view class="rec-card rec-sub {{item.color}}" wx:for="{{recommendSub}}" wx:key="id"
+            bindtap="goToContentDetail" data-url="{{item.url}}">
+        <view class="rec-badge rec-badge-{{item.color}}">{{item.title}}</view>
+        <image class="rec-sub-img" src="{{item.imageUrl}}" mode="aspectFill" />
+        <view class="rec-sub-body">
+          <text class="rec-sub-title">{{item.subtitle}}</text>
+          <view class="rec-sub-btn">{{item.btnText}}</view>
         </view>
-      </block>
+      </view>
     </view>
   </view>
 
-  <!-- 热门课程 -->
+  <!-- 赛事招商合作 -->
+  <view class="invest-card" bindtap="goToContentDetail" data-url="/pages/company/detail?id=1">
+    <image class="invest-img" src="{{investImage}}" mode="widthFix" />
+  </view>
+
+  <!-- 热销课程：标题 + 查看全部 + 三 tab（网球课 / 匹克球 / 体能训练） -->
   <view class="course-section">
     <view class="section-header">
-      <text class="section-title">热门课程</text>
-      <navigator url="/pages/course/index" open-type="switchTab" class="section-more">查看更多</navigator>
+      <text class="section-title">热销课程</text>
+      <navigator url="/pages/course/index" open-type="switchTab" class="section-more">查看全部</navigator>
     </view>
     <view class="course-tabs">
-      <view class="course-tab {{currentTab === 'tennis' ? 'active' : ''}}" bindtap="switchTab" data-tab="tennis">网球</view>
-      <view class="course-tab {{currentTab === 'fitness' ? 'active' : ''}}" bindtap="switchTab" data-tab="fitness">体能</view>
-      <view class="course-tab {{currentTab === 'pickleball' ? 'active' : ''}}" bindtap="switchTab" data-tab="pickleball">匹克球</view>
+      <view class="course-tab {{courseTab === 'tennis' ? 'active' : ''}}" bindtap="switchCourseTab" data-tab="tennis">网球课</view>
+      <view class="course-tab {{courseTab === 'pickleball' ? 'active' : ''}}" bindtap="switchCourseTab" data-tab="pickleball">匹克球</view>
+      <view class="course-tab {{courseTab === 'fitness' ? 'active' : ''}}" bindtap="switchCourseTab" data-tab="fitness">体能训练</view>
     </view>
     <view class="course-list">
       <block wx:for="{{courseList}}" wx:key="id">
         <view class="course-item" bindtap="goToCourseDetail" data-id="{{item.id}}" data-kind="{{item.kind}}">
-          <view class="course-icon" style="background: {{item.bgColor}}">{{item.icon}}</view>
+          <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFill" class="course-cover" />
           <view class="course-info">
             <text class="course-title">{{item.title}}</text>
-            <text class="course-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+            <text class="course-type">{{item.tag}}</text>
             <view class="course-footer">
-              <text class="course-price" wx:if="{{item.price}}">¥{{item.price}}</text>
-              <text class="course-tag">{{item.tag}}</text>
+              <view class="course-price" wx:if="{{item.priceNum}}">¥{{item.priceNum}}<text class="course-price-suffix">起</text></view>
+              <view class="course-detail-btn">查看详情</view>
             </view>
           </view>
         </view>
@@ -84,26 +86,25 @@
     <view class="course-empty" wx:if="{{courseList.length === 0}}">该分类暂无课程</view>
   </view>
 
-  <!-- 赛事活动 -->
-  <view class="activity-section" wx:if="{{activities.length > 0}}">
+  <!-- 真珠体育用品 -->
+  <view class="content-card" bindtap="goToContentDetail" data-url="/pages/goods/detail?id=1">
+    <image class="content-card-img" src="{{shopImage}}" mode="widthFix" />
+  </view>
+
+  <!-- 教学频道 -->
+  <view class="content-card" bindtap="goToContentDetail" data-url="/pages/channels/index">
+    <image class="content-card-img" src="{{teachImage}}" mode="widthFix" />
+  </view>
+
+  <!-- 真珠体育：公司航拍（本地自签证书下 video 无法直连后端，用封面+播放按钮还原线上未播放态） -->
+  <view class="company-section">
     <view class="section-header">
-      <text class="section-title">赛事活动</text>
-      <navigator url="/pages/event/index" class="section-more">查看更多</navigator>
+      <text class="section-title">真珠体育</text>
     </view>
-    <view class="activity-list">
-      <block wx:for="{{activities}}" wx:key="id">
-        <view class="activity-item" bindtap="goToActivityDetail" data-id="{{item.id}}">
-          <view class="activity-icon" style="background: {{item.bgColor}}">{{item.icon}}</view>
-          <view class="activity-info">
-            <text class="activity-title">{{item.title}}</text>
-            <view class="activity-meta">
-              <text class="activity-time">📅 {{item.time}}</text>
-              <text class="activity-location" wx:if="{{item.location}}">📍 {{item.location}}</text>
-            </view>
-            <text class="activity-status">{{item.status}}</text>
-          </view>
-        </view>
-      </block>
+    <view class="company-video-wrap">
+      <image class="company-video-poster" src="{{companyVideoPoster}}" mode="aspectFill" />
+      <view class="video-play-btn"></view>
+      <text class="video-duration">01:48</text>
     </view>
   </view>
 </view>

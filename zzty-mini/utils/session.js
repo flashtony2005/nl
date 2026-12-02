@@ -3,11 +3,25 @@
 // 流程：wx.login 拿 code → POST /api/auth/wechat（服务端换 openid 并签 JWT）
 // → 存 token/user → 后续请求由 utils/request.js 自动带 Authorization。
 //
-// 关键点：**客户端不接触 AppSecret**。旧实现把 secret 写在 pages/my/my.js 里
+// 关键点：**客户端不接触 AppSecret**。旧实现把 secret 写在 pkg/pages/my/my.js 里
 // 直连 api.weixin.qq.com，小程序的代码包可被下载反编译，等于公开凭据。
 
 const { tokenKey, userKey } = require('../config/config');
 const { wxLogin, me } = require('../api/api');
+
+// develop 环境：本地后端默认未配 WX_APPID/WX_SECRET，wx.login 换 JWT 必然 503，
+// 且是 wx.request 网络层红字、catch 吞不掉。浏览类页面（首页/课程/场地/赛事）
+// 走公开读接口，本就不需要登录态，因此 develop 默认跳过静默登录。
+// 配好微信密钥后，把 ENABLE_DEV_LOGIN 设为 true 即可恢复。
+const ENABLE_DEV_LOGIN = false;
+
+function envVersion() {
+  try {
+    return (__wxConfig && __wxConfig.envVersion) || 'release';
+  } catch (e) {
+    return 'release';
+  }
+}
 
 function getToken() {
   try {
@@ -58,6 +72,8 @@ let pending = null;
  */
 function ensureLogin() {
   if (getToken()) return Promise.resolve(getUser());
+  // develop 且未开启开发登录：不发请求，避免无密钥的 503 红字。
+  if (envVersion() === 'develop' && !ENABLE_DEV_LOGIN) return Promise.resolve(null);
   if (pending) return pending;
 
   pending = loginCode()
