@@ -56,15 +56,20 @@ body.is-home .view { padding: 0 0 calc(var(--tab-h) + 20px); }
 .sw-dots { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; gap: 6px; z-index: 3; }
 .sw-dot { width: 6px; height: 6px; border: 0; padding: 0; border-radius: 3px; background: rgba(255,255,255,.55); cursor: pointer; transition: width .2s; }
 .sw-dot.is-active { width: 16px; background: #fff; }
-.home-hero { padding: 0 10px; }
-.sw--hero { height: 200px; }        /* 小程序 400rpx */
+/* 轮播对齐小程序 .banner：height 420rpx / margin 0 28rpx 32rpx / radius 32rpx */
+.home-hero { margin: 0 14px 16px; padding: 0; }
+.sw--hero { height: 210px; border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(26,61,27,.18), 0 2px 6px rgba(0,0,0,.04); }
 .sw--ad { height: 150px; }
 
 /* 02 八宫格 */
-.menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 0; padding: 20px 10px 10px; }
+/* 对齐小程序 .nav-section(margin 0 16rpx 20rpx / padding 16rpx 8rpx 8rpx) + .nav-grid(row-gap 24rpx) */
+.menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 0;
+  margin: 0 8px 10px; padding: 8px 4px 4px; }
 .menu-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--text); min-width: 0; }
-.menu-icon { width: 50px; height: 50px; border-radius: 25px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
-.menu-icon img { width: 50px; height: 50px; object-fit: contain; }
+/* 对齐小程序 .nav-icon 96rpx ≈ 48px */
+.menu-icon { width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.menu-icon img { width: 48px; height: 48px; object-fit: contain; }
 .menu-text { margin-top: 5px; font-size: 12px; color: #333; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* 06/07/08 服务入口：左大图 + 右上下两小图 */
@@ -174,6 +179,8 @@ body.is-home .view { padding: 0 0 calc(var(--tab-h) + 20px); }
 .price-row { color: #ff3a3a; font-weight: 700; margin-top: 6px; }
 
 /* ---------------- 详情页 ---------------- */
+.detail-page { padding: 8px 8px 16px; }
+.detail-title { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: #1a1a1a; }
 .detail-hero { border-radius: 10px; overflow: hidden; background: var(--brand-soft); }
 .hero-img { width: 100%; height: 200px; object-fit: cover; display: block; }
 .detail-thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px 0; }
@@ -259,8 +266,11 @@ body.is-home .view { padding: 0 0 calc(var(--tab-h) + 20px); }
 .rec-sub-btn { align-self: flex-end; margin-top: auto; padding: 2px 9px; font-size: 10.5px; color: #fff;
   background: linear-gradient(135deg, #2f80ed, #1c6fd6); border-radius: 10px; white-space: nowrap; }
 
-/* 整图入口链接容器 */
-.content-card-link { display: block; }
+/* 整图入口：对齐小程序 .content-card { margin:0 16rpx 20rpx; border-radius:20rpx; overflow:hidden; line-height:0 }
+   小程序 .content-card-img { width:100%; display:block } —— 缺这条会让 2848px 原图撑爆布局 */
+.content-card { margin: 0 8px 10px; border-radius: 10px; overflow: hidden; line-height: 0; }
+.content-card-link { display: block; line-height: 0; }
+.content-card-img { width: 100%; height: auto; display: block; }
 
 /* 热销课程：白卡 + 三 tab（覆盖上面 rpx 死样式） */
 .course-section { background: #fff; border-radius: 14px; margin: 0 14px 14px; padding: 12px 11px 6px; }
