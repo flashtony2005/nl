@@ -53,7 +53,7 @@
   </view>
 
   <!-- 赛事招商合作 -->
-  <view class="invest-card" bindtap="goToContentDetail" data-url="/pkg/pages/company/detail?id=1">
+  <view class="invest-card" wx:if="{{investImage}}" bindtap="goToContentDetail" data-url="/pkg/pages/company/detail?id=1">
     <image class="invest-img" src="{{investImage}}" mode="widthFix" />
   </view>
 
@@ -87,12 +87,12 @@
   </view>
 
   <!-- 真珠体育用品 -->
-  <view class="content-card" bindtap="goToContentDetail" data-url="/pkg/pages/goods/detail?id=1">
+  <view class="content-card" wx:if="{{shopImage}}" bindtap="goToContentDetail" data-url="/pkg/pages/goods/detail?id=1">
     <image class="content-card-img" src="{{shopImage}}" mode="widthFix" />
   </view>
 
   <!-- 教学频道 -->
-  <view class="content-card" bindtap="goToContentDetail" data-url="/pkg/pages/channels/index">
+  <view class="content-card" wx:if="{{teachImage}}" bindtap="goToContentDetail" data-url="/pkg/pages/channels/index">
     <image class="content-card-img" src="{{teachImage}}" mode="widthFix" />
   </view>
 
