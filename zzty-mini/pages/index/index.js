@@ -1,17 +1,11 @@
 // 首页 — 与线上「真珠体育」小程序版式与图片完全一致。
 // 所有展示位内容（图片 / 标题 / 跳转 / 顺序）都来自 rust 后台 home_slot 展示位，
 // 图片经 img() 映射到包内 .webp 副本（规避微信 image 组件对自签 HTTPS 证书拒载）。
+// 品牌墙首图也是后台 home_slot_30（sort=0），无任何本地硬编码兜底。
 //
 // 结构：搜索栏 → Banner(轮播) → 功能导航(8宫格) → 推荐内容(课程预约/场地/建设) → 课程列表(线上正式版样式) → 赛事活动
 
 import { courses, refId, courseCover, homeSlots, img, imgLocal } from '../../api/api';
-
-// 品牌墙是线上截图首图，后台 home_slot 无对应条目（只有 4 张轮播图），
-// 作为唯一本地兜底保留；其余所有展示位内容全部从后台拉取。
-const BRAND_BANNER = {
-  id: 'brand', imageUrl: '/images/online/banner_zhenzhu.webp',
-  url: '/pkg/pages/goods/detail?id=1',
-};
 
 // 后台 slotType → 展示位分组（码表见字典 sytpsplx / content_types.field_schema）
 const SLOT = {
@@ -83,7 +77,7 @@ function toCourse(item, idx, kind) {
 
 Page({
   data: {
-    banners: [BRAND_BANNER],
+    banners: [],
     navList: [],
     recommendMain: null,
     recommendSub: [],
@@ -108,9 +102,9 @@ Page({
         const g = groupSlots(rows);
         const pick = t => (g[t] || [])[0];
 
-        // 轮播：品牌墙固定首图 + 后台 01 轮播图（线上共 5 张，取前 4 条后台图；
-        // 第 5 条 home_slot_29「真珠体育用品」虽被标 01，实际已用于用品入口，不重复进轮播）
-        const banners = [BRAND_BANNER].concat((g[SLOT.BANNER] || []).slice(0, 4).map(toBanner));
+        // 轮播：全部来自后台 01（home_slot_30 品牌墙 sort=0 排首图）。线上共 5 张，取前 5 条；
+        // home_slot_29「真珠体育用品」虽被标 01，实际已用于用品入口，排在末尾不进轮播
+        const banners = (g[SLOT.BANNER] || []).slice(0, 5).map(toBanner);
 
         // 8 宫格导航：后台 02
         const navList = (g[SLOT.NAV] || []).map(toNav);

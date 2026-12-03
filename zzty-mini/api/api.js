@@ -126,6 +126,8 @@ export const refId = dto.refId;
 // 小程序 image 组件对 8443 自签证书会拒载（表现为白图，Console 不一定报错），
 // 所以业务图统一走小程序包内副本；没命中再回落后端地址。
 const LOCAL_IMG = {
+  // 品牌墙轮播：后台 home_slot_30（真珠体育品牌墙），本地副本沿用线上截图
+  'Upload/Picture/zzaa/4ed51390-6719-4191-ba9c-4251c6c962c9.jpg': '/images/online/banner_zhenzhu.webp',
   'Upload/Picture/zzaa/26872feb-b7cd-4d98-8a2c-3d5b518463bb.jpg': '/images/data/slot_5.webp',
   'Upload/Picture/zzaa/379babb2-bdc9-436f-a874-d7e817cb5daa.jpg': '/images/data/slot_18.webp',
   'Upload/Picture/zzaa/427945e5-7a2b-4ddf-bfd2-15833e0d3cbd.jpg': '/images/data/slot_4.webp',
