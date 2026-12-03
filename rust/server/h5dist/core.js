@@ -29,7 +29,8 @@
     green:  { brand: "#0F9D63", dark: "#0A7D4E", soft: "#E8F7F0" },
   };
   // 与官网 SECTIONS 同名，额外补上小程序独有的 05 真珠体育视频区
-  var SECTIONS = ["hero", "menu", "venue", "ad03", "course", "construction", "ad04", "event", "ad11", "video", "card"];
+  // 与 zzty-mini/pages/index/index.wxml 的区块一一对应（不再包含小程序首页没有的 construction/event/card）
+  var SECTIONS = ["search", "hero", "menu", "venue", "ad03", "course", "ad04", "ad11", "video"];
   function defaults() {
     var s = {};
     SECTIONS.forEach(function (k) { s[k] = 1; });
@@ -268,10 +269,11 @@
     return t.content.firstElementChild;
   }
   // 不用 loading="lazy"：移动端快速滚动 / 整页截图会出现空白区块
-  function img(src, cls, alt) {
+  // 第 4 参数 extra 用于编辑态的 data-edit 埋点，正常访问为空。
+  function img(src, cls, alt, extra) {
     if (!src) return "";
     return '<img class="' + esc(cls || "") + '" src="' + esc(src) + '" alt="' + esc(alt || "") +
-      '" onerror="this.style.display=\'none\'">';
+      '" onerror="this.style.display=\'none\'"' + (extra || "") + '>';
   }
   function meaningful(html) {
     return String(html || "").replace(/<[^>]*>/g, "").replace(/&nbsp;/gi, " ").trim().length >= 8;
@@ -291,6 +293,16 @@
       return '<img src="' + esc(url) + '" alt="' + esc(alt) + '">';
     });
   }
+  // ---------------- 可视化编辑埋点 ----------------
+  // 只有 ?edit=1 才输出 data-edit，正常访问零开销。
+  // 格式：kind|id|field|label —— 后台模拟器据此拉详情、改字段、回写。
+  var EDIT_MODE = params.get("edit") === "1";
+  function editAttr(kind, item, field, label) {
+    if (!EDIT_MODE || !item) return "";
+    var id = refId(item);
+    if (!id) return "";
+    return ' data-edit="' + esc([kind, id, field, label || field].join("|")) + '"';
+  }
   function skeleton(msg) { return el('<div class="skeleton">' + esc(msg || "加载中…") + "</div>"); }
   function errorBox(err, retry) {
     var node = el('<div class="empty">加载失败：' + esc(err && err.message || err) +
@@ -307,5 +319,6 @@
     API: API, loadData: loadData, slotToRoute: slotToRoute, slotHref: slotHref,
     esc: esc, el: el, img: img, meaningful: meaningful, safeTags: safeTags, rich: rich,
     skeleton: skeleton, errorBox: errorBox,
+    EDIT_MODE: EDIT_MODE, editAttr: editAttr,
   };
 })();

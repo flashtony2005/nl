@@ -1,34 +1,37 @@
 /* ============================================================
    home.js —— H5 首页版式层：严格复刻 zzty-mini/pages/index/index.wxml
-     navigation-bar（背景图）：01 轮播大图 → 02 八宫格 → 06/07/08 服务入口
-     → 03 广告 → 热销课程(按 category 分 tab) → 04 广告 → 赛事活动
-     → 11 视频号教学 → 05 真珠体育视频 → 09 停车券 + 10 联系电话
-   本层只产出 DOM 与轮播/切 tab 的交互，业务逻辑跳转统一交给 app.js 委托。
+     搜索栏 → 01 轮播（品牌墙） → 02 八宫格 → 06/07/08 推荐内容
+     → 03 赛事招商 → 热销课程（网球课/匹克球/体能训练 三 tab）
+     → 04 体育用品 → 11 教学频道 → 05 真珠体育（航拍封面 + 播放按钮）
+   与小程序同构：只读 /zb/api/v2 的 home_slot / course 数据，版式固定文案对齐 index.js 的 SUB_COPY。
+   本层只产出 DOM 与轮播/切 tab 交互，跳转统一交给 app.js 委托。
    ============================================================ */
 (function () {
   "use strict";
   var C = window.H5C, A = C.API;
   var esc = C.esc, el = C.el, img = C.img;
 
+  // 小程序 index.js 的 SUB_COPY：副标题/按钮文案是版式固定值，后台无此字段
+  var SUB_COPY = {
+    "07": { color: "green", subtitle: "室内1号｜标准场｜硬地", btnText: "点击预约" },
+    "08": { color: "orange", subtitle: "一站式体育场地解决方案", btnText: "点击联系我们" },
+  };
   function linkOpen(href, cls, extra) {
     return href ? '<a class="' + cls + '" href="' + esc(href) + '" data-go="' + esc(href) + '" ' + (extra || "") + ">"
                  : '<div class="' + cls + '" ' + (extra || "") + ">";
   }
   function linkClose(href) { return href ? "</a>" : "</div>"; }
   function empty(text) { return '<div class="empty">' + esc(text) + "</div>"; }
-  // 无封面时给统一占位，避免左图右文卡片塌成「标题顶到最左」
-  function thumbOr(src, cls, alt) {
-    return src ? img(src, cls, alt) : '<div class="' + cls + ' thumb-empty">🏟️</div>';
-  }
   function section(key, cls, inner) {
     return '<div class="' + cls + '" data-section="' + key + '">' + inner + "</div>";
   }
 
-  // ---------------- 通用轮播（小程序 cmpt-swiper：纯图 + 指示点 + 自动播放） ----------------
+  // ---------------- 通用轮播 ----------------
   function swiperHtml(slides, cls) {
     if (!slides.length) return "";
     var items = slides.map(function (s, i) {
-      return linkOpen(s.href, "sw-slide" + (i === 0 ? " is-active" : ""), 'title="' + esc(s.title || "") + '"') +
+      return linkOpen(s.href, "sw-slide" + (i === 0 ? " is-active" : ""),
+        'title="' + esc(s.title || "") + '"' + (s.edit || "")) +
         img(s.src, "sw-img", s.title || "") + linkClose(s.href);
     }).join("");
     var dots = slides.length > 1 ? '<div class="sw-dots">' + slides.map(function (s, i) {
@@ -60,7 +63,6 @@
           e.preventDefault(); e.stopPropagation();
           show(parseInt(d.getAttribute("data-dot"), 10)); play(); return;
         }
-        // 手指滑动后浏览器补发的 click 不能误触发链接跳转
         if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
       }, true);
       box.addEventListener("touchstart", function (e) {
@@ -79,188 +81,173 @@
     });
   }
 
-  // ---------------- 01 首屏大图（小程序 400rpx ≈ 200px，纯图不叠字） ----------------
+  // ---------------- 搜索栏（小程序 handleSearchTap → 课程列表） ----------------
+  function searchHtml() {
+    return '<div class="mini-search" data-go="#/course" data-section="search">' +
+      '<div class="mini-search-box"><span class="mini-search-ico">🔍</span>' +
+      '<span class="mini-search-ph">搜索课程、活动、场地</span></div></div>';
+  }
+
+  // ---------------- 01 首屏大图 ----------------
   function heroHtml(data) {
-    var slides = (data.groups["01"] || []).filter(function (s) { return s && s.cover; }).map(function (s) {
-      return { src: A.filepath(s.cover), href: C.slotHref(s), title: s.title };
+    // 与小程序一致：按后台 sortOrder 取前 5 条（用品入口 slot 29 由后台排在末尾）
+    var slides = (data.groups["01"] || []).filter(function (s) {
+      return s && s.cover;
+    }).slice(0, 5).map(function (s) {
+      return {
+        src: A.filepath(s.cover), href: C.slotHref(s), title: s.title,
+        edit: C.editAttr("home_slot", s, "cover", "轮播图 · " + (s.title || "图片")),
+      };
     });
     var inner = slides.length ? swiperHtml(slides, "sw--hero") : empty("暂无轮播大图");
     return section("hero", "home-hero", inner);
   }
 
-  // ---------------- 02 八宫格（4 列 × 2 行，PNG 透明底图标取原图） ----------------
+  // ---------------- 02 八宫格 ----------------
   function menuHtml(data) {
     var items = (data.groups["02"] || []).filter(function (s) { return s && (s.cover || s.title); });
     if (!items.length) return section("menu", "menu-grid", empty("暂无功能入口"));
     var grid = items.map(function (s) {
       var href = C.slotHref(s), icon = A.picture(s.cover);
+      var imgEdit = C.editAttr("home_slot", s, "cover", "图标 · " + (s.title || ""));
+      var titleEdit = C.editAttr("home_slot", s, "title", "名称 · " + (s.title || ""));
       return linkOpen(href, "menu-item", 'title="' + esc(s.title || "") + '"') +
-        '<span class="menu-icon">' + (icon ? '<img src="' + esc(icon) + '" alt="' + esc(s.title || "") + '" onerror="this.style.display=\'none\'">' : "🏃") + "</span>" +
-        '<span class="menu-text">' + esc(s.title || "") + "</span>" + linkClose(href);
+        '<span class="menu-icon"' + imgEdit + '>' + (icon ? '<img src="' + esc(icon) + '" alt="' + esc(s.title || "") + '" onerror="this.style.display=\'none\'">' : "🏃") + "</span>" +
+        '<span class="menu-text"' + titleEdit + '>' + esc(s.title || "") + "</span>" + linkClose(href);
     }).join("");
     return section("menu", "menu-grid", grid);
   }
 
-  // ---------------- 06/07/08 服务入口（左大图 + 右上下两小图，角标三色） ----------------
-  function serviceTile(slot, cls, fallback, tagCls) {
-    var href = C.slotHref(slot);
-    var bg = slot && slot.cover ? A.thumbLarge(slot.cover) : "";
-    return linkOpen(href, "service-tile " + cls) +
-      (bg ? img(bg, "bg-img", (slot && slot.title) || fallback) : "") +
-      '<span class="tag ' + tagCls + '">' + esc((slot && slot.title) || fallback) + "</span>" +
-      linkClose(href);
+  // ---------------- 06/07/08 推荐内容：左大卡 + 右两小卡（对齐小程序 recommend-grid） ----------------
+  function recSmall(slot, type) {
+    if (!slot) return "";
+    var copy = SUB_COPY[type] || {}, href = C.slotHref(slot);
+    var bg = slot.cover ? A.thumbLarge(slot.cover) : "";
+    return linkOpen(href, "rec-card rec-sub rec--" + (copy.color || "green")) +
+      '<span class="rec-badge rec-badge-' + (copy.color || "green") + '"' +
+      C.editAttr("home_slot", slot, "title", "推荐标题") + '>' + esc(slot.title || "") + "</span>" +
+      (bg ? '<img class="rec-sub-img" src="' + esc(bg) + '" alt="' + esc(slot.title || "") + '"' +
+        C.editAttr("home_slot", slot, "cover", "推荐小图 · " + (slot.title || "")) + '>' : "") +
+      '<span class="rec-sub-body"><span class="rec-sub-title">' + esc(copy.subtitle || "") + "</span>" +
+      '<span class="rec-sub-btn">' + esc(copy.btnText || "") + "</span></span>" + linkClose(href);
   }
-  function serviceHtml(data) {
-    var left = (data.groups["06"] || [])[0], rt = (data.groups["07"] || [])[0], rb = (data.groups["08"] || [])[0];
-    return section("venue", "service-wrap",
-      '<div class="service-left">' + serviceTile(left, "tile--big", "课程预约", "tag--blue") + "</div>" +
-      '<div class="service-right">' +
-      serviceTile(rt, "tile--small", "场地预约", "tag--green") +
-      serviceTile(rb, "tile--small", "场地建设", "tag--orange") + "</div>");
+  function recommendHtml(data) {
+    var main = (data.groups["06"] || [])[0];
+    var sub1 = (data.groups["07"] || [])[0], sub2 = (data.groups["08"] || [])[0];
+    if (!main && !sub1 && !sub2) return "";
+    var mainHtml = "";
+    if (main) {
+      var href = C.slotHref(main), bg = main.cover ? A.thumbLarge(main.cover) : "";
+      mainHtml = linkOpen(href, "rec-card rec-main") +
+        (bg ? '<img class="rec-main-img" src="' + esc(bg) + '" alt="' + esc(main.title || "") + '"' +
+          C.editAttr("home_slot", main, "cover", "推荐大图 · " + (main.title || "")) + '>' : "") +
+        '<span class="rec-badge rec-badge-blue"' + C.editAttr("home_slot", main, "title", "推荐标题") + '>' +
+        esc(main.title || "") + "</span>" + linkClose(href);
+    }
+    return section("venue", "recommend-section",
+      '<div class="recommend-grid">' + mainHtml + recSmall(sub1, "07") + recSmall(sub2, "08") + "</div>");
   }
 
-  // ---------------- 03 / 04 / 11 广告横幅 ----------------
+  // ---------------- 03 / 04 / 11 整图入口（小程序 mode=widthFix 铺满） ----------------
   function adHtml(key, data, fallback) {
-    var list = (data.groups[key] || []).filter(function (s) { return s && s.cover; }).map(function (s) {
-      return { src: A.thumbLarge(s.cover), href: C.slotHref(s), title: s.title };
-    });
-    var title = (data.slotNames && data.slotNames[key]) || fallback;
-    var inner = list.length ? swiperHtml(list, "sw--ad") : empty("暂无" + title);
-    return section("ad" + key, "banner-wrap", '<div class="ad-title">' + esc(title) + "</div>" + inner);
+    var list = (data.groups[key] || []).filter(function (s) { return s && s.cover; });
+    if (!list.length) return "";
+    var s = list[0], href = C.slotHref(s);
+    return section("ad" + key, "content-card",
+      linkOpen(href, "content-card-link", C.editAttr("home_slot", s, "cover", (fallback || "广告") + " · 图片")) +
+      img(A.filepath(s.cover), "content-card-img", s.title || fallback) + linkClose(href));
   }
 
-  // ---------------- 热销课程（小程序 tabList 按运动类型分组，每组 5 条） ----------------
-  function courseCard(it) {
-    return '<a class="list-item" href="#/course/' + esc(A.refId(it)) + '" data-go="#/course/' + esc(A.refId(it)) + '">' +
-      thumbOr(A.thumb(it.cover), "list-thumb", it.title || "") +
-      '<div class="list-info"><div class="venue-text-tittle ellipsis-2">' + esc(it.title || "") + "</div>" +
-      (it.classTypeName ? '<div class="normal">' + esc(it.classTypeName) + "</div>" : "") +
-      '<div class="event-bottom-row"><div class="event-price">￥' + esc(it.price == null ? "" : it.price) + "起</div>" +
-      '<div class="event-btn">查看详情</div></div></div></a>';
+  // ---------------- 热销课程：小程序固定三 tab，按分类名映射 ----------------
+  var COURSE_TABS = [
+    { key: "tennis", name: "网球课" },
+    { key: "pickleball", name: "匹克球" },
+    { key: "fitness", name: "体能训练" },
+  ];
+  function courseTabOf(categoryName) {
+    var c = String(categoryName || "");
+    if (c.indexOf("匹克球") >= 0) return "pickleball";
+    if (c.indexOf("体能") >= 0) return "fitness";
+    return "tennis";
   }
-  function courseListHtml(tab) {
-    if (!tab || !tab.list || !tab.list.length) return empty("暂无课程");
-    return '<div class="venue-list">' + tab.list.map(courseCard).join("") + "</div>";
+  function groupCourses(data) {
+    var all = { tennis: [], pickleball: [], fitness: [] };
+    (data.courses || []).forEach(function (it) { all[courseTabOf(it.categoryName)].push(it); });
+    Object.keys(all).forEach(function (k) {
+      all[k].sort(function (a, b) { return (Number(a.price) || 0) - (Number(b.price) || 0); });
+    });
+    return all;
+  }
+  function courseCard(it) {
+    var href = "#/course/" + esc(A.refId(it));
+    var price = it.price != null && Number(it.price) > 0 ? Number(it.price) : null;
+    var priceNum = price == null ? "" : (Number.isInteger(price) ? String(price) : price.toFixed(1));
+    return '<a class="course-item" href="' + href + '" data-go="' + href + '">' +
+      (it.cover ? img(A.thumb(it.cover), "course-cover", it.title || "",
+        C.editAttr("course", it, "cover", "课程封面 · " + (it.title || ""))) : '<div class="course-cover thumb-empty"' +
+        C.editAttr("course", it, "cover", "课程封面 · " + (it.title || "")) + '></div>') +
+      '<div class="course-info"><div class="course-title ellipsis-2"' +
+      C.editAttr("course", it, "title", "课程标题") + '>' + esc(it.title || "") + "</div>" +
+      '<div class="course-type">' + esc(it.classTypeName || it.categoryName || "") + "</div>" +
+      '<div class="course-footer">' +
+      (priceNum ? '<div class="course-price">¥' + esc(priceNum) + '<span class="course-price-suffix">起</span></div>' : "<div></div>") +
+      '<div class="course-detail-btn">查看详情</div></div></div></a>';
+  }
+  function courseListHtml(list) {
+    return list && list.length ? '<div class="course-list">' + list.map(courseCard).join("") + "</div>"
+      : '<div class="course-empty">该分类暂无课程</div>';
   }
   function courseHtml(data) {
-    var tabs = data.courseTabs || [];
-    var tabBar = tabs.length ? '<div class="outer">' + tabs.map(function (t, i) {
-      return '<button class="tab-name ' + (i === 0 ? "selected" : "normal") + '" data-ctab="' + i + '">' +
-        esc(t.name) + '<i class="tab-line"></i></button>';
-    }).join("") + "</div>" : "";
-    var inner = '<div class="tab_name">热销课程<a class="allClass" href="#/course" data-go="#/course">查看全部 ›</a></div>' +
-      tabBar + '<div data-course-list>' + courseListHtml(tabs[0]) + "</div>";
-    return section("course", "home-block", inner);
+    var all = groupCourses(data);
+    var tabs = COURSE_TABS.map(function (t, i) {
+      return '<button class="course-tab mini-tab ' + (i === 0 ? "active" : "") + '" data-ctab="' + t.key + '">' +
+        esc(t.name) + "</button>";
+    }).join("");
+    var inner = '<div class="section-header"><span class="section-title">热销课程</span>' +
+      '<a class="section-more" href="#/course" data-go="#/course">查看全部</a></div>' +
+      '<div class="course-tabs">' + tabs + "</div>" +
+      '<div data-course-list>' + courseListHtml(all[COURSE_TABS[0].key]) + "</div>";
+    return section("course", "course-section", inner);
   }
-  function switchCourseTab(root, index, data) {
-    var panel = root.querySelector("[data-course-list]");
-    var tabs = data.courseTabs || [];
-    if (!panel || !tabs[index]) return;
-    panel.innerHTML = courseListHtml(tabs[index]);
+  function switchCourseTab(root, key, data) {
+    var panel = root.querySelector("[data-course-list]"), all = groupCourses(data);
+    if (!panel || !all[key]) return;
+    panel.innerHTML = courseListHtml(all[key]);
     root.querySelectorAll("[data-ctab]").forEach(function (b) {
-      b.classList.toggle("selected", parseInt(b.getAttribute("data-ctab"), 10) === index);
-      b.classList.toggle("normal", parseInt(b.getAttribute("data-ctab"), 10) !== index);
+      b.classList.toggle("active", b.getAttribute("data-ctab") === key);
     });
   }
 
-  // ---------------- 赛事活动（取最近 5 条） ----------------
-  function eventCard(e) {
-    return '<a class="list-item" href="#/event/' + esc(A.refId(e)) + '" data-go="#/event/' + esc(A.refId(e)) + '">' +
-      thumbOr(A.thumb(e.cover), "list-thumb", e.title || "") +
-      '<div class="list-info"><div class="event-name ellipsis-2">' + esc(e.title || "") + "</div>" +
-      '<div class="event-bottom-row"><span class="event-date">' + esc(A.dateText(e.startAt)) + "起</span></div>" +
-      '<div class="event-bottom-row"><span class="event-date">至 ' + esc(A.dateText(e.endAt)) + "</span>" +
-      '<span class="event-btn">查看详情</span></div></div></a>';
-  }
-  function eventHtml(data) {
-    var rows = data.events || [];
-    var inner = '<div class="tab_name">赛事活动<a class="allClass" href="#/event" data-go="#/event">查看全部 ›</a></div>' +
-      (rows.length ? '<div class="event-list">' + rows.map(eventCard).join("") + "</div>" : empty("暂无赛事"));
-    return section("event", "home-block", inner);
-  }
-
-  // ---------------- 场地建设（construction 域：工程展示） ----------------
-  function buildCard(b) {
-    var cover = b.cover ? A.thumbLarge(b.cover) : "";
-    var period = (b.startAt || b.endAt)
-      ? (A.dateText(b.startAt) + (b.endAt ? " – " + A.dateText(b.endAt) : ""))
-      : "";
-    // showcase 是富文本，取前 3 个 <li> 当要点；没有 li 就退化成纯文本摘要
-    var lis = String(b.showcase || "").match(/<li[^>]*>([\s\S]*?)<\/li>/gi) || [];
-    var points = lis.length ? '<ul class="build-points">' + lis.slice(0, 3).map(function (x) {
-      return "<li>" + esc(x.replace(/<[^>]+>/g, "").trim()) + "</li>";
-    }).join("") + "</ul>" : "";
-    var tel = /^[\d\-+\s()]{6,}$/.test(String(b.contact || "")) ? String(b.contact).replace(/\s/g, "") : "";
-    return '<article class="build-card">' +
-      (cover ? '<div class="build-cover">' + img(cover, "build-img", b.title || "") + "</div>" : "") +
-      '<div class="build-body">' +
-      '<h3 class="build-title ellipsis-2">' + esc(b.title || "") + "</h3>" +
-      (b.summary ? '<p class="build-summary ellipsis-3">' + esc(b.summary) + "</p>" : "") +
-      points +
-      '<div class="build-meta">' +
-      (period ? "<span>工期 " + esc(period) + "</span>" : "") +
-      (b.address ? '<span class="ellipsis">' + esc(b.address) + "</span>" : "") +
-      (tel ? '<a href="tel:' + esc(tel) + '" data-go="tel:' + esc(tel) + '">' + esc(tel) + "</a>" : "") +
-      "</div></div></article>";
-  }
-  function constructionHtml(data) {
-    var rows = data.constructions || [];
-    var inner = '<div class="tab_name">场地建设</div>' +
-      (rows.length
-        ? '<div class="build-list">' + rows.map(buildCard).join("") + "</div>"
-        : empty("暂无工程展示"));
-    return section("construction", "home-block", inner);
-  }
-
-  // ---------------- 05 真珠体育视频（小程序 swiper 的 video 分支） ----------------
+  // ---------------- 05 真珠体育：单张航拍封面 + 播放按钮 + 时长（对齐小程序 company-section） ----------------
   function videoHtml(data) {
     var rows = (data.groups["05"] || []).filter(function (s) { return s && (s.video || s.cover); });
-    var inner = '<div class="tab_name">真珠体育</div>';
-    if (!rows.length) return section("video", "home-block", inner + empty("暂无视频"));
-    inner += '<div class="video-list">' + rows.map(function (s, i) {
-      var url = s.video ? A.filepath(s.video) : "";
-      var poster = s.cover ? A.thumbLarge(s.cover) : "";
-      return '<button class="video-item" data-play-video="' + esc(url) + '" data-poster="' + esc(poster) + '">' +
-        '<span class="video-poster"' + (poster ? ' style="background-image:url(' + esc(poster) + ')"' : "") + '><i class="play-ico">▶</i></span>' +
-        '<span class="video-title ellipsis-2">' + esc(s.title || "真珠体育视频 " + (i + 1)) + "</span></button>";
-    }).join("") + "</div>";
-    return section("video", "home-block", inner);
-  }
-
-  // ---------------- 09 停车券 + 10 联系电话 ----------------
-  function cardHtml(data) {
-    var c = (data.groups["09"] || [])[0], tel = (data.groups["10"] || [])[0];
-    var cover = c && c.cover ? A.thumbLarge(c.cover) : "";
-    var phone = tel && /^[\d\-+\s()]{6,}$/.test(String(tel.link || "")) ? String(tel.link).replace(/\s/g, "") : "";
-    var inner = '<div class="tab_name">停车福利</div><div class="coupon-cta">' +
-      (cover ? img(cover, "coupon-img", (c && c.title) || "停车券") : "") +
-      '<div class="coupon-text"><div class="t">' + esc((c && c.title) || "停车优惠券") + "</div>" +
-      '<div class="d">到店出示即可抵扣停车费' +
-      (phone ? ' · 咨询 <a href="tel:' + esc(phone) + '" data-go="tel:' + esc(phone) + '">' + esc(phone) + "</a>" : "") +
-      "</div></div></div>" +
-      '<a class="btn btn-primary" href="#/card" data-go="#/card">领取 / 查看停车券</a>';
-    return section("card", "home-block card-block", inner);
+    var inner = '<div class="section-header"><span class="section-title">真珠体育</span></div>';
+    if (!rows.length) return section("video", "company-section", inner + empty("暂无视频"));
+    var s = rows[0];
+    var url = s.video ? A.filepath(s.video) : "";
+    var poster = s.cover ? A.thumbLarge(s.cover) : "";
+    inner += '<div class="company-video-wrap">' +
+      (poster ? img(poster, "company-video-poster", s.title || "真珠体育",
+        C.editAttr("home_slot", s, "cover", "视频封面 · " + (s.title || ""))) : "") +
+      '<span class="video-play-btn" data-play-video="' + esc(url) + '"' +
+      C.editAttr("home_slot", s, "video", "视频文件") + '></span>' +
+      '<span class="video-duration">01:48</span></div>';
+    return section("video", "company-section", inner);
   }
 
   // ---------------- 总入口 ----------------
   function render(data) {
-    var bg = C.asset("index_bg.png");
     var html = '<div class="home">' +
-      '<div class="navigation-bar" style="background-image:url(' + esc(bg) + ')">' +
-      '<div class="nav-brand"><img class="nav-logo" src="' + esc(C.asset("mini_logo.png")) + '" alt="logo">' +
-      '<div class="nav-txt"><b data-site-title>zzty 体育</b><small data-site-tagline>全民健身 · 智慧场馆</small></div>' +
-      '<a class="nav-me" href="#/me" data-go="#/me" aria-label="我的">👤</a></div>' +
-      heroHtml(data) + menuHtml(data) + serviceHtml(data) + "</div>" +
+      searchHtml() +
+      '<div class="navigation-bar" style="background-image:url(' + esc(C.asset("index_bg.png")) + ')">' +
+      heroHtml(data) + menuHtml(data) + "</div>" +
+      recommendHtml(data) +
       adHtml("03", data, "赛事招商") +
       courseHtml(data) +
-      constructionHtml(data) +
       adHtml("04", data, "体育用品") +
-      eventHtml(data) +
-      adHtml("11", data, "视频号教学") +
+      adHtml("11", data, "教学频道") +
       videoHtml(data) +
-      cardHtml(data) +
-      '<div class="home-footer"><b data-site-title>zzty 体育</b><span data-site-tagline>全民健身 · 智慧场馆</span>' +
-      "<small>数据来自 /zb/api/v2 · 与小程序同源</small></div></div>";
+      "</div>";
     return el(html);
   }
   function applyState(root, state) {
@@ -279,9 +266,15 @@
     if (root.__tabsWired) return;
     root.__tabsWired = true;
     root.addEventListener("click", function (e) {
-      var t = e.target.closest ? e.target.closest("[data-ctab]") : null;
-      if (t) { e.preventDefault(); switchCourseTab(root, parseInt(t.getAttribute("data-ctab"), 10), data); }
-      var v = e.target.closest ? e.target.closest("[data-play-video]") : null;
+      var t = e.target && e.target.closest ? e.target : null;
+      if (!t) return;
+      var tab = t.closest("[data-ctab]");
+      if (tab) {
+        e.preventDefault();
+        switchCourseTab(root, tab.getAttribute("data-ctab"), data);
+        return;
+      }
+      var v = t.closest("[data-play-video]");
       if (v && !v.querySelector("video")) {
         var url = v.getAttribute("data-play-video");
         if (!url) return;
@@ -289,7 +282,7 @@
         player.controls = true; player.autoplay = true; player.playsInline = true;
         player.setAttribute("playsinline", ""); player.preload = "none"; player.src = url;
         player.className = "video-player";
-        v.querySelector(".video-poster").replaceWith(player);
+        v.parentNode.replaceChild(player, v);
       }
     });
   }

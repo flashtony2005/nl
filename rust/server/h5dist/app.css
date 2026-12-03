@@ -227,3 +227,77 @@ body.is-home .view { padding: 0 0 calc(var(--tab-h) + 20px); }
 .empty { text-align: center; color: var(--muted); padding: 30px 0; font-size: 13px; }
 .empty .btn { margin-top: 12px; }
 .h5-toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); z-index: 99; background: rgba(0,0,0,.78); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+
+/* ============================================================
+   H5 首页对齐小程序 index.wxss（750rpx → 375px，1rpx = 0.5px）
+   原版式里的 rpx 单位浏览器不识别，这里统一用 px 重定义。
+   ============================================================ */
+.mini-search { padding: 12px 16px; background: transparent; position: sticky; top: 0; z-index: 100; }
+.mini-search-box { background: rgba(255,255,255,.85); border: 1px solid rgba(255,255,255,.9); border-radius: 22px;
+  padding: 11px 18px; display: flex; align-items: center; box-shadow: 0 2px 12px rgba(26,61,27,.06); }
+.mini-search-ico { font-size: 17px; margin-right: 9px; color: #1a3d1b; opacity: .7; }
+.mini-search-ph { font-size: 14px; color: #bbb; letter-spacing: .5px; }
+
+/* 06/07/08 推荐内容：左大卡跨两行 + 右两小卡 */
+.recommend-section { margin: 0 8px 10px; }
+.recommend-grid { display: grid; grid-template-columns: 1.42fr 1fr; grid-template-rows: repeat(2, 88px); gap: 6px; }
+.rec-card { position: relative; border-radius: 10px; overflow: hidden; text-decoration: none; color: inherit; display: block; }
+.rec-main { grid-row: 1 / span 2; background: #dfe7ef; }
+.rec-main-img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.rec-badge { position: absolute; top: 0; left: 0; padding: 3px 11px; font-size: 12px; font-weight: 700; color: #fff;
+  border-radius: 10px 0 10px 0; line-height: 1.4; z-index: 2; }
+.rec-badge-blue { background: linear-gradient(135deg, #2f80ed, #1c6fd6); }
+.rec-badge-green { background: linear-gradient(135deg, #5cb85c, #43a047); }
+.rec-badge-orange { background: linear-gradient(135deg, #f7a24a, #ee8b2b); }
+.rec-sub { display: flex; align-items: stretch; padding: 20px 7px 6px; box-sizing: border-box; }
+.rec--green { background: linear-gradient(135deg, #e6f1fb, #dcecf8 55%, #eef6ec); }
+.rec--orange { background: linear-gradient(135deg, #fdf2e5, #fbe9d5); }
+.rec-sub-img { width: 57px; height: 50px; border-radius: 6px; flex: 0 0 auto; margin-right: 6px; align-self: center; object-fit: cover; }
+.rec-sub-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rec-sub-title { font-size: 11.5px; color: #2b2b2b; font-weight: 600; line-height: 1.34;
+  max-height: 31px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.rec-sub-btn { align-self: flex-end; margin-top: auto; padding: 2px 9px; font-size: 10.5px; color: #fff;
+  background: linear-gradient(135deg, #2f80ed, #1c6fd6); border-radius: 10px; white-space: nowrap; }
+
+/* 整图入口链接容器 */
+.content-card-link { display: block; }
+
+/* 热销课程：白卡 + 三 tab（覆盖上面 rpx 死样式） */
+.course-section { background: #fff; border-radius: 14px; margin: 0 14px 14px; padding: 12px 11px 6px; }
+.course-section .section-header { margin-bottom: 14px; }
+.course-section .section-title { font-size: 17px; font-weight: 800; color: #1a1a1a; }
+.course-section .section-more { font-size: 13px; color: #aaa; background: rgba(0,0,0,.03); padding: 5px 10px; border-radius: 10px; }
+.course-tabs { display: flex; align-items: center; gap: 26px; padding: 9px 2px 7px; }
+.course-tab.mini-tab { position: relative; border: 0; background: none; padding: 0 0 6px; font-size: 14px; color: #444;
+  line-height: 1.2; white-space: nowrap; cursor: pointer; }
+.course-tab.mini-tab.active { color: #1e7bef; font-weight: 700; }
+.course-tab.mini-tab.active::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: 0; width: 20px; height: 2px; background: #1e7bef; border-radius: 1px; }
+.course-list { display: flex; flex-direction: column; }
+.course-item { display: flex; align-items: center; padding: 11px 0; text-decoration: none; color: inherit; }
+.course-cover { width: 88px; height: 88px; border-radius: 5px; margin-right: 12px; flex: 0 0 auto; object-fit: cover; }
+.course-info { flex: 1; min-width: 0; }
+.course-title { font-size: 15.5px; font-weight: 800; color: #1a1a1a; line-height: 1.34; }
+.course-type { font-size: 13px; color: #888; margin-top: 3px; }
+.course-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.course-price { font-size: 15px; color: #9a9a9a; }
+.course-price-suffix { font-size: 12px; margin-left: 1px; }
+.course-detail-btn { font-size: 13px; color: #fff; background: #1e7bef; padding: 6px 14px; border-radius: 4px; font-weight: 600; }
+.course-empty { text-align: center; color: #aaa; font-size: 13px; padding: 24px 0; }
+
+/* 真珠体育：航拍封面 + 播放按钮 + 时长 */
+.company-section { background: #fff; border-radius: 12px; margin: 0 8px 12px; padding: 12px 11px 11px; }
+.company-section .section-header { margin-bottom: 6px; }
+.company-video-wrap { position: relative; width: 100%; height: 200px; border-radius: 8px; overflow: hidden; background: #0b1a2b; }
+.company-video-poster { width: 100%; height: 100%; display: block; object-fit: cover; }
+.video-play-btn { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px;
+  background: rgba(255,255,255,.55); border-radius: 50%; cursor: pointer; }
+.video-play-btn::after { content: ''; position: absolute; left: 50%; top: 50%; margin: -12px 0 0 -7px;
+  border-left: 20px solid rgba(255,255,255,.95); border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+.video-duration { position: absolute; right: 8px; bottom: 7px; font-size: 11px; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.company-video-wrap .video-player { width: 100%; height: 200px; display: block; background: #000; }
+
+/* 首页背景渐变对齐小程序 container */
+body.is-home .home { background: radial-gradient(ellipse at top left, rgba(26,61,27,.15) 0%, transparent 50%),
+  radial-gradient(ellipse at bottom right, rgba(76,175,80,.1) 0%, transparent 50%), linear-gradient(180deg,#f8faf8 0%,#fff 30%); }
+body.is-home .navigation-bar { background-color: transparent; }

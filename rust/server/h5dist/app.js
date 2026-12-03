@@ -255,21 +255,24 @@
       if (!v) throw new Error("详情不存在");
       var gallery = (v.gallery && v.gallery.length) ? v.gallery : (v.cover ? [v.cover] : []);
       // 头图只铺一张，其余做成可点缩略图；小程序详情页不会把 5 张图纵向堆 1000px
+      var coverEdit = C.editAttr(kind, v, "cover", "封面图");
       var hero = gallery.length
-        ? '<div class="detail-hero">' + thumbNode(A.thumbLarge(gallery[0]), "hero-img", v.title || "", "hero-empty") + "</div>" +
+        ? '<div class="detail-hero"' + coverEdit + '>' + thumbNode(A.thumbLarge(gallery[0]), "hero-img", v.title || "", "hero-empty") + "</div>" +
           (gallery.length > 1 ? '<div class="detail-thumbs">' + gallery.slice(0, 5).map(function (g, i) {
             return '<img class="detail-thumb' + (i === 0 ? " is-active" : "") + '" data-detail-pic="' +
-              esc(A.thumbLarge(g)) + '" src="' + esc(A.thumb(g)) + '" alt="图 ' + (i + 1) + '">';
+              esc(A.thumbLarge(g)) + '" src="' + esc(A.thumb(g)) + '" alt="图 ' + (i + 1) + '"' + coverEdit + '>';
           }).join("") + "</div>" : "")
         : "";
       var intro = v.summary || v.intro || "";
       var tags = C.safeTags(v.tags).filter(function (t) { return t && t !== "[]"; });
       var html = hero +
-        '<div class="detail-block"><h2 class="detail-title">' + esc(v.title || DETAIL_TITLE[kind]) + "</h2>" +
-        (intro ? "<p>" + esc(intro) + "</p>" : "") +
+        '<div class="detail-block"><h2 class="detail-title"' + C.editAttr(kind, v, "title", "标题") + '>' +
+        esc(v.title || DETAIL_TITLE[kind]) + "</h2>" +
+        (intro ? "<p" + C.editAttr(kind, v, v.summary ? "summary" : "intro", "简介") + ">" + esc(intro) + "</p>" : "") +
         (tags.length ? '<div class="tags">' + tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + "</div>" : "") +
         "</div>" + detailFields(kind, v);
-      if (C.meaningful(v.content)) html += '<div class="detail-block"><h3>详情</h3><div class="rich">' + C.rich(v.content) + "</div></div>";
+      if (C.meaningful(v.content)) html += '<div class="detail-block"><h3>详情</h3><div class="rich"' +
+        C.editAttr(kind, v, "content", "详情正文") + '>' + C.rich(v.content) + "</div></div>";
       var cta = kind === "course" ? '<button class="btn btn-primary" data-claim="报名咨询请联系前台或小程序">立即报名</button>'
         : kind === "venue" ? '<a class="btn btn-primary" href="#/card" data-go="#/card">预约 · 领停车券</a>' : "";
       if (cta) html += '<div class="detail-cta">' + cta + "</div>";

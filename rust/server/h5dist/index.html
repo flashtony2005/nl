@@ -49,7 +49,9 @@
         t.querySelector("img").src = base + "images/home/" + t.getAttribute("data-icon") + "-1.png";
       });
       // 严格串行：core(接口/模板) → home(版式) → app(路由/事件)
+      // 编辑态（?edit=1）最后加载 edit.js：埋点高亮 + 点击 postMessage，不改业务数据。
       var files = ["core.js", "home.js", "app.js"];
+      if (new URLSearchParams(location.search).get("edit") === "1") files.push("edit.js");
       (function next(i) {
         if (i >= files.length) return;
         var s = document.createElement("script");
