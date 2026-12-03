@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@heroui/react'
 
 import { uploadFile } from '../../api/cms'
-import { getArticle, saveArticle, type Article } from '../../api/zzty'
+import { getArticle, listArticles, saveArticle, type Article } from '../../api/zzty'
 import { CmsPageHeader } from '../../components/cms/CmsPageHeader'
 
 /**
@@ -66,6 +66,7 @@ function SimulatorPage() {
   const [selection, setSelection] = useState<Selection | null>(null)
   const [article, setArticle] = useState<Article | null>(null)
   const [draft, setDraft] = useState('')
+  const [linkDraft, setLinkDraft] = useState('')
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState('')
@@ -109,12 +110,14 @@ function SimulatorPage() {
       setMsg('')
       setArticle(null)
       setDraft('')
+      setLinkDraft('')
       setLoading(true)
       getArticle(sel.kind, sel.id)
         .then((a) => {
           setArticle(a)
           const raw = (a as unknown as Record<string, unknown>)[sel.field]
           setDraft(raw == null ? '' : typeof raw === 'string' ? raw : JSON.stringify(raw))
+          setLinkDraft(a.link == null ? '' : String(a.link))
         })
         .catch((err: unknown) => {
           setMsg(`读取详情失败：${err instanceof Error ? err.message : String(err)}`)
@@ -138,6 +141,8 @@ function SimulatorPage() {
       delete payload.categories
       delete payload.relations
       payload[selection.field] = draft
+      // 跳转 URL（home_slot 等展示位）：始终保留并回写，避免整对象覆盖时丢失
+      if (linkDraft !== '' || 'link' in payload) payload.link = linkDraft
       await saveArticle(selection.kind, selection.id, payload)
       setMsg('已保存，正在刷新预览…')
       postToFrame({ type: 'reload' })
@@ -146,7 +151,7 @@ function SimulatorPage() {
     } finally {
       setSaving(false)
     }
-  }, [selection, article, draft, postToFrame])
+  }, [selection, article, draft, linkDraft, postToFrame])
 
   const onUpload = useCallback(async (files: FileList | null) => {
     if (!files || !files.length || !selection) return
@@ -169,7 +174,48 @@ function SimulatorPage() {
     }
   }, [selection])
 
+  // 轮播批量上传：每张图生成一条 home_slot(slotType=01) 记录，可统一配跳转 URL
+  const onBatchUpload = useCallback(async (files: FileList | null) => {
+    if (!files || !files.length) return
+    setSaving(true)
+    setMsg('')
+    try {
+      const existing = await listArticles('home_slot', { slotType: '01', limit: 200 })
+      const used = new Set(
+        existing.map((a) => String(a.legacyId || a._articleId || '')).filter(Boolean),
+      )
+      const stamp = Date.now()
+      let added = 0
+      for (let i = 0; i < files.length; i++) {
+        const up = await uploadFile(files[i])
+        // 新 id 取时间戳+序号，确保不与现有 legacyId 冲突
+        let nid = `${stamp}${i}`
+        while (used.has(nid)) nid = `${stamp}${i}_${Math.floor(Math.random() * 1000)}`
+        used.add(nid)
+        await saveArticle('home_slot', nid, {
+          title: `轮播图 ${added + 1}`,
+          slotType: '01',
+          cover: up.url,
+          gallery: [up.url],
+          link: linkDraft || '',
+          status: 'published',
+          channel: 'home',
+          sortOrder: 100 + added,
+        })
+        added++
+      }
+      setMsg(`已新增 ${added} 张轮播图（跳转：${linkDraft || '未设置'}），正在刷新预览…`)
+      postToFrame({ type: 'reload' })
+    } catch (err) {
+      setMsg(`批量上传失败：${err instanceof Error ? err.message : String(err)}`)
+    } finally {
+      setSaving(false)
+    }
+  }, [linkDraft, postToFrame])
+
   const media = selection ? isMediaField(selection.field) : false
+  const isBanner =
+    selection?.kind === 'home_slot' && article?.slotType === '01'
 
   return (
     <div className="p-1 md:p-2">
@@ -302,6 +348,42 @@ function SimulatorPage() {
                     rows={selection.field === 'content' ? 10 : 4}
                     className="w-full border border-os-border p-2 text-[12.5px] font-mono"
                   />
+                )}
+
+                {/* 跳转 URL 关联：展示位/链接类字段通用 */}
+                {!loading && (
+                  <div className="pt-2 border-t border-os-border mt-2">
+                    <div className="text-[12px] mb-1">跳转 URL 关联（link）</div>
+                    <input
+                      type="text"
+                      value={linkDraft}
+                      onChange={(e) => setLinkDraft(e.target.value)}
+                      placeholder="/pkg/pages/goods/detail?id=1 或 https://… 或 电话"
+                      className="w-full border border-os-border p-2 text-[12px] font-mono"
+                    />
+                    <div className="text-[11px] text-gray-400 mt-1">
+                      支持：包内页面路径 / 外链 http(s) / 电话号码；留空则不跳转
+                    </div>
+                  </div>
+                )}
+
+                {/* 轮播专属：一次传多张，统一配上面的跳转 URL */}
+                {!loading && isBanner && (
+                  <div className="pt-2 border-t border-os-border mt-2 bg-blue-50 p-2">
+                    <div className="text-[12px] mb-1 font-medium text-blue-800">
+                      轮播批量上传
+                    </div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(e) => void onBatchUpload(e.target.files)}
+                      className="text-[12px] w-full"
+                    />
+                    <div className="text-[11px] text-blue-700 mt-1">
+                      选多张图会新增多条轮播记录，每张都套用上面的跳转 URL。新增后立即刷新预览。
+                    </div>
+                  </div>
                 )}
               </div>
 
