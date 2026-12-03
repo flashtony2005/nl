@@ -146,6 +146,17 @@ select.ce-input { appearance: none; padding-right: 26px;
   width: 66px; height: 50px; object-fit: cover;
   border: 1px solid var(--rule); background: var(--paper-3);
 }
+/* 媒体上传按钮（复用后台 /api/upload） */
+.ce-upload { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.ce-upload-btn {
+  height: 30px; padding: 0 11px; white-space: nowrap;
+  border: 1px solid var(--brand); background: var(--brand); color: var(--paper);
+  font-family: inherit; font-size: 11px; letter-spacing: .02em; cursor: pointer;
+}
+.ce-upload-btn:hover { filter: brightness(1.12); }
+.ce-upload-btn:disabled { opacity: .55; cursor: wait; }
+.ce-upload-err { font-size: 10.5px; color: var(--neg, #b23b3b); }
+.ce-upload-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 
 /* 折叠区：无关字段只收纳，不删除 */
 .ce-extra { margin-top: 6px; padding-top: 14px; border-top: 1px dashed var(--rule); }

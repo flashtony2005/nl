@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@heroui/react'
 
+import { uploadFile, type UploadedFile } from '../../api/cms'
 import {
   createAttachment,
   deleteArticle,
@@ -736,6 +737,8 @@ function mediaUrl(v: unknown): string {
   const s = String(v ?? '').trim()
   if (!s || /[\s{}\[\]]/.test(s)) return ''
   if (/^(https?:)?\/\//i.test(s) || s.startsWith('data:')) return s
+  // 后台 /api/upload 上传的资源走 /uploads/* 静态目录，不要再拼下载前缀
+  if (/^\/uploads\//i.test(s)) return s
   const rel = s.replace(/^\/+/, '').replace(/^(?:api\/file\/download|file\/api\/download)\//i, '')
   return `/file/api/download/${rel}`
 }
@@ -762,6 +765,71 @@ function normalizeRich(html: string): string {
     `<img src="${u}" alt="${alt}">`,
   )
   return s
+}
+
+/**
+ * 媒体上传按钮：复用后台 /api/upload（需 content.media.upload 权限）。
+ * 上传成功后把返回的 url 交给 onUploaded——单值字段直接替换，图集追加。
+ * 保留文本框手填能力（历史相对路径 Upload/Picture/… 仍可编辑）。
+ */
+function MediaUpload({
+  accept,
+  multiple = false,
+  label = '上传',
+  onUploaded,
+}: {
+  accept: string
+  multiple?: boolean
+  label?: string
+  onUploaded: (urls: string[]) => void
+}) {
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+
+  const pick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? [])
+    e.target.value = '' // 允许重复选同一文件
+    if (!files.length) return
+    setBusy(true)
+    setErr('')
+    try {
+      const urls: string[] = []
+      for (const f of files) {
+        const up: UploadedFile = await uploadFile(f)
+        urls.push(up.url)
+      }
+      onUploaded(urls)
+    } catch {
+      setErr('上传失败')
+      window.setTimeout(() => setErr(''), 3000)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <span className="ce-upload">
+      <input
+        ref={fileRef}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        hidden
+        onChange={pick}
+      />
+      <button
+        type="button"
+        className="ce-upload-btn"
+        disabled={busy}
+        title={`${label}（走后台上传接口）`}
+        onClick={() => fileRef.current?.click()}
+      >
+        {busy ? '上传中…' : label}
+      </button>
+      {err && <span className="ce-upload-err">{err}</span>}
+    </span>
+  )
 }
 
 function FieldInput({ field, value, cats, onChange, missing = false }: FieldInputProps) {
@@ -917,6 +985,15 @@ function FieldInput({ field, value, cats, onChange, missing = false }: FieldInpu
                 onChange(e.target.value.split('\n').map((s) => s.trim()).filter(Boolean))
               }
             />
+            <div className="ce-upload-row">
+              <MediaUpload
+                accept="image/*"
+                multiple
+                label="上传图片"
+                onUploaded={(urls) => onChange([...arr, ...urls])}
+              />
+              <span className="ce-hint">可多选，追加到图集末尾</span>
+            </div>
             {arr.length > 0 && (
               <div className="ce-gallery">
                 {arr.slice(0, 8).map((u, i) => (
@@ -948,6 +1025,11 @@ function FieldInput({ field, value, cats, onChange, missing = false }: FieldInpu
               value={String(value ?? '')}
               onChange={(e) => onChange(e.target.value)}
             />
+            <MediaUpload
+              accept="image/*"
+              label="上传"
+              onUploaded={(urls) => urls[0] && onChange(urls[0])}
+            />
             {url ? (
               <img
                 className="ce-preview"
@@ -975,6 +1057,11 @@ function FieldInput({ field, value, cats, onChange, missing = false }: FieldInpu
               placeholder={field.placeholder || '视频地址，如 zzab/xxx.mp4'}
               value={String(value ?? '')}
               onChange={(e) => onChange(e.target.value)}
+            />
+            <MediaUpload
+              accept="video/*"
+              label="上传"
+              onUploaded={(urls) => urls[0] && onChange(urls[0])}
             />
             {url ? (
               <video className="ce-preview" src={url} preload="none" muted />
