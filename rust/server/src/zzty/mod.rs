@@ -19,7 +19,7 @@ use axum::{
     extract::{Path, Query, State},
     http::{header::HeaderName, HeaderMap, HeaderValue, StatusCode},
     response::{IntoResponse, Response},
-    routing::{delete, get, post, put},
+    routing::{delete, get, patch, post, put},
     Json, Router,
 };
 use crate::cmsdb::{Backend, CmsDb};
@@ -152,7 +152,10 @@ pub fn router(db: CmsDb) -> Router {
         .route("/fields/{kind}", get(fields_of))
         .route("/fields/{kind}/{key}", put(patch_field))
         .route("/{kind}", get(list))
-        .route("/{kind}/{id}", get(one).post(upsert).delete(remove))
+        .route(
+            "/{kind}/{id}",
+            get(one).post(upsert).patch(patch_article).delete(remove),
+        )
         .with_state(db)
 }
 
@@ -449,6 +452,34 @@ async fn upsert(
             "extFields": plan.ext.keys().cloned().collect::<Vec<_>>(),
         })), &receipt.operation_id),
         // 失败也回传同一个 operationId，便于把错误响应与 status=500 审计行对上。
+        Err(e) => with_operation_id(
+            err(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+            &e.operation_id,
+        ),
+    }
+}
+
+/// 局部更新：只改传入字段，缺失字段保持原值（ext_json 按键合并）。
+/// 与 POST 共用 admin 门禁与审计；记录不存在返回 404，不会误建新记录。
+async fn patch_article(
+    State(db): State<CmsDb>,
+    Path((kind, id)): Path<(String, String)>,
+    headers: HeaderMap,
+    Json(changes): Json<Value>,
+) -> Response {
+    if !admin_ok(&headers) {
+        return err(StatusCode::FORBIDDEN, "写操作需要管理员凭据：X-Admin-Token，或 owner/editor 登录令牌");
+    }
+    if !store::is_kind(&kind) {
+        return err(StatusCode::BAD_REQUEST, "未知业务域");
+    }
+    let ctx = write_ctx(&headers, "PATCH", format!("/zb/api/v2/{kind}/{id}"));
+    match store::patch(&db, &kind, &id, &changes, &ctx).await {
+        Ok(Some(receipt)) => with_operation_id(
+            ok(json!({ "id": id, "kind": kind, "patched": true })),
+            &receipt.operation_id,
+        ),
+        Ok(None) => err(StatusCode::NOT_FOUND, "记录不存在"),
         Err(e) => with_operation_id(
             err(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
             &e.operation_id,

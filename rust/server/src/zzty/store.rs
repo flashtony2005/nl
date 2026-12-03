@@ -883,6 +883,66 @@ pub async fn upsert(
     crate::content_write::execute(db, ctx, sqls).await
 }
 
+/// 局部更新（PATCH）：只改传入的字段，其余保持原值。
+///
+/// 与 [`upsert`] 的整对象覆盖不同：先读现有行，把传入键覆盖到顶层，
+/// `ext_json` 按键合并（未在本次出现的专属字段保留），再复用同一套
+/// `build_upsert_sqls` 落库 —— 分类由 `one()` 回填到顶层，因此先删后插
+/// 不会丢失未提及的分类。
+///
+/// 返回 `None` 表示记录不存在（调用方据此 404），不创建新记录。
+pub async fn patch(
+    db: &CmsDb,
+    kind: &str,
+    id: &str,
+    changes: &Value,
+    ctx: &crate::audit::WriteCtx,
+) -> Result<Option<crate::content_write::WriteReceipt>, crate::content_write::WriteFailure> {
+    let current = match one(db, kind, id).await {
+        Ok(Some(v)) => v,
+        Ok(None) => return Ok(None),
+        Err(e) => {
+            return Err(crate::content_write::WriteFailure {
+                operation_id: uuid::Uuid::new_v4().simple().to_string(),
+                error: e,
+            })
+        }
+    };
+
+    // 顶层字段：传入的覆盖，未传的保留（one() 已把 ext / 分类摊平到顶层）
+    let mut merged = match current.as_object() {
+        Some(m) => m.clone(),
+        None => serde_json::Map::new(),
+    };
+    if let Some(obj) = changes.as_object() {
+        for (k, v) in obj {
+            if v.is_null() {
+                continue; // null 视为"不改"，避免误删
+            }
+            merged.insert(k.clone(), v.clone());
+        }
+    }
+
+    // 真正按 field_def 清洗：合并后的整体过 plan_write，
+    // ext 键自然来自顶层已有的专属字段（one() 已摊平），无需额外读 ext_json。
+    let merged_value = Value::Object(merged);
+    let plan = crate::zzty::schema::plan_write(db, kind, &merged_value).await;
+    if !plan.is_ok() {
+        return Err(crate::content_write::WriteFailure {
+            operation_id: uuid::Uuid::new_v4().simple().to_string(),
+            error: DbErr(plan.err_text()),
+        });
+    }
+    let cat_fields = crate::zzty::schema::category_fields(db, kind).await;
+    let now = chrono::Utc::now().to_rfc3339();
+    let sqls = build_upsert_sqls(kind, id, &merged_value, &plan, &cat_fields, &now)
+        .into_iter()
+        .map(|(sql, args)| (sql.to_string(), args))
+        .collect();
+    let receipt = crate::content_write::execute(db, ctx, sqls).await?;
+    Ok(Some(receipt))
+}
+
 fn row_opt_from(data: &Value, key: &str) -> Option<i64> {
     match data.get(key) {
         Some(Value::Number(n)) => n.as_i64(),
