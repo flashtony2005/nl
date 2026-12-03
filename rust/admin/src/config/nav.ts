@@ -56,6 +56,13 @@ export const PRODUCT_NAV: NavNode[] = [
     desc: '11 个业务域共用一张内容表',
   },
   {
+    key: 'simulator',
+    label: '模拟器',
+    path: '/zzty/simulator',
+    icon: 'page',
+    desc: '可视化预览小程序，点选元素直接改图改字',
+  },
+  {
     key: 'categories',
     label: '分类',
     path: '/zzty/categories',
