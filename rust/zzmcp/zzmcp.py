@@ -163,10 +163,17 @@ def t_prepare(title: str, content: str = "", summary: str = "",
 
 def t_publish(payload: dict | None = None, kind: str = "", title: str = "",
               content: str = "", summary: str = "", article_id: str = "",
-              status: str = "", dry_run: bool = False) -> dict:
+              status: str = "", dry_run: bool = False, client_token: str = "") -> dict:
     """发布。payload 优先；否则用 title/content 走自动分类生成草稿。"""
     c = client()
     warns: list[str] = []
+    if client_token:
+        idem = _idem_load()
+        cached = idem.get(client_token)
+        if cached and cached.get("op") == "publish":
+            out = dict(cached.get("result") or {})
+            out["idempotentReplay"] = True
+            return _ok(out)
     if payload:
         data = dict(payload)
         kind = kind or data.pop("kind", "") or ""
@@ -206,6 +213,10 @@ def t_publish(payload: dict | None = None, kind: str = "", title: str = "",
     out["url"] = frontend_path(c.base_url, kind, aid)
     if res.get("droppedFields"):
         out["warnings"].append("以下字段被后端丢弃：" + ", ".join(res["droppedFields"]))
+    if client_token:
+        idem = _idem_load()
+        idem[client_token] = {"op": "publish", "kind": kind, "articleId": aid, "result": out}
+        _idem_save(idem)
     return _ok(out)
 
 
@@ -276,6 +287,111 @@ def t_delete(kind: str = "", article_id: str = "", confirm: bool = False) -> dic
     c = client()
     k, ident = resolve_ref(c, article_id, kind or "")
     return _ok({"kind": k, "id": ident, "result": c.delete_article(k, ident)})
+
+
+def t_patch(article_id: str, changes: dict, kind: str = "",
+            client_token: str = "", dry_run: bool = False) -> dict:
+    """局部更新：只写传入字段，其余（含 ext_json 未提及键与分类）保持原值。
+
+    client_token 提供幂等：同一 token 重复调用直接返回首次结果，不重复写库。
+    """
+    c = client()
+    aid = str(article_id or "").strip()
+    if not aid:
+        return _fail("article_id 必填")
+    if not isinstance(changes, dict) or not changes:
+        return _fail("changes 必填且必须是非空对象")
+    try:
+        k, ident = resolve_ref(c, aid, kind or "")
+    except Exception as e:
+        return _fail(f"无法解析内容引用：{e}")
+    if not k or not ident:
+        return _fail("无法确定 kind，请显式传 kind")
+
+    idem = _idem_load()
+    if client_token:
+        cached = idem.get(client_token)
+        if cached and cached.get("kind") == k and cached.get("articleId") == ident:
+            out = dict(cached.get("result") or {})
+            out["idempotentReplay"] = True
+            return _ok(out)
+
+    before = c.get_article(k, ident)
+    out = {
+        "kind": k, "articleId": f"{k}_{ident}", "id": ident,
+        "changes": changes, "dryRun": bool(dry_run),
+        "before": {x: before.get(x) for x in changes if x in before},
+    }
+    if dry_run:
+        out["wouldWrite"] = True
+        return _ok(out)
+    res = c.patch_article(k, ident, changes)
+    out["write"] = res
+    back = c.get_article(k, ident)
+    out["verify"] = {x: back.get(x) for x in changes}
+    out["url"] = frontend_path(c.base_url, k, ident)
+    if client_token:
+        idem[client_token] = {"kind": k, "articleId": ident, "result": out}
+        _idem_save(idem)
+    return _ok(out)
+
+
+def _idem_path() -> Path:
+    import os
+    p = os.environ.get("ZZTY_IDEMPOTENCY_CACHE")
+    return Path(p) if p else Path.home() / ".config" / "zztycli" / "idempotency.json"
+
+
+def _idem_load() -> dict:
+    try:
+        p = _idem_path()
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    except Exception:
+        return {}
+
+
+def _idem_save(idem: dict) -> None:
+    try:
+        p = _idem_path()
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(idem, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def t_upload(file_path: str, kind: str = "image", attach_to: str = "",
+             field: str = "cover", article_id: str = "", dry_run: bool = False) -> dict:
+    """上传本地图片/视频到 /api/upload，可顺带挂到某条内容的字段上。
+
+    attach_to 为空时只上传并返回 URL；给定时会用 zz_patch 把 URL 写入该字段。
+    """
+    c = client()
+    p = str(file_path or "").strip()
+    if not p:
+        return _fail("file_path 必填（本地文件路径）")
+    out: dict = {"file": p, "kind": kind, "dryRun": bool(dry_run)}
+    if dry_run:
+        out["wouldWrite"] = True
+        return _ok(out)
+    item = c.upload_file(p)
+    out["upload"] = item
+    url = item.get("url") or ""
+    if attach_to:
+        ref = str(article_id or attach_to).strip()
+        try:
+            k, ident = resolve_ref(c, ref, kind or "")
+        except Exception:
+            k, ident = "", ""
+        if not k or not ident:
+            out["warning"] = "无法确定 kind，已上传但未挂载；请用 zz_patch 手动写入"
+            return _ok(out)
+        patch_data = {field: url}
+        res = c.patch_article(k, ident, patch_data)
+        out["patch"] = res
+        out["kind"] = k
+        out["id"] = ident
+        out["url"] = frontend_path(c.base_url, k, ident)
+    return _ok(out)
 
 
 def t_raw(method: str, path: str, payload: dict | None = None) -> dict:
@@ -355,9 +471,41 @@ TOOLS: dict[str, dict] = {
                 "article_id": {"type": "string", "description": "自定义 id（数字或短串），留空自动生成"},
                 "status": {"type": "string", "enum": ["draft", "published"], "description": "默认 draft"},
                 "dry_run": {"type": "boolean", "description": "true 时只校验不写库"},
+                "client_token": {"type": "string", "description": "幂等键：同一 token 重复调用只写一次并回放首次结果，用于安全重试"},
             },
         },
         "fn": t_publish,
+    },
+    "zz_patch": {
+        "desc": "局部更新：只改传入的字段，其余字段（含未提及的 ext 键与分类）保持原值，避免整对象覆盖。传 client_token 可安全重试。记录不存在返回 404，不会新建。",
+        "schema": {
+            "type": "object",
+            "properties": {
+                "article_id": {"type": "string", "description": "内容 id 或 course_12 形式引用"},
+                "changes": {"type": "object", "description": "要改的字段，如 {\"title\":\"新标题\",\"link\":\"/pkg/pages/...\"}"},
+                "kind": {"type": "string", "description": "业务域；引用含 kind 时可省略"},
+                "client_token": {"type": "string", "description": "幂等键，重复调用回放首次结果"},
+                "dry_run": {"type": "boolean", "description": "true 时只预览不写库"},
+            },
+            "required": ["article_id", "changes"],
+        },
+        "fn": t_patch,
+    },
+    "zz_upload": {
+        "desc": "上传本地图片/视频到后台 /api/upload，返回可写进 cover/gallery/video 的 URL。传 attach_to 可顺带用 zz_patch 挂到某条内容。",
+        "schema": {
+            "type": "object",
+            "properties": {
+                "file_path": {"type": "string", "description": "本地文件路径（绝对路径更稳）"},
+                "kind": {"type": "string", "description": "挂载时的业务域；不挂载可省略"},
+                "attach_to": {"type": "string", "description": "要挂载的内容 id 或引用；留空只上传返回 URL"},
+                "article_id": {"type": "string", "description": "显式 id，优先于 attach_to"},
+                "field": {"type": "string", "description": "挂载字段名，默认 cover；图集用 gallery"},
+                "dry_run": {"type": "boolean", "description": "true 时校验路径不上传"},
+            },
+            "required": ["file_path"],
+        },
+        "fn": t_upload,
     },
     "zz_search": {
         "desc": "跨业务域检索内容（首选查询入口）。关键词会匹配标题、摘要、标签、正文、工程展示、地址；支持按 kind/分类/状态/时间/推荐位筛选与分页。返回 total/pages/items，每条带 score 与 matchedIn（命中位置）。零结果时 diagnostics 会说明是哪个条件卡住了。发布前先用它查重。",

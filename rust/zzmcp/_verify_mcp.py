@@ -107,7 +107,7 @@ def main() -> int:
         r = s.rpc("tools/list")
         tools = (r.get("result") or {}).get("tools") or []
         names = [t["name"] for t in tools]
-        ck("tools/list 返回 14 个工具", len(tools) == 14, f"n={len(tools)} {names}")
+        ck("tools/list 返回 16 个工具", len(tools) == 16, f"n={len(tools)} {names}")
         ck("每个工具都有 inputSchema", all(t.get("inputSchema", {}).get("type") == "object" for t in tools))
         ck("核心工具齐全",
            {"zz_classify", "zz_prepare", "zz_publish", "zz_get_schema"} <= set(names))
@@ -152,6 +152,32 @@ def main() -> int:
 
         g = s.call("zz_get", kind="venue", article_id="mcpverify1")
         ck("zz_get 读回刚落库的记录", (g.get("data") or {}).get("title") == "MCP 验收用场地（自动生成）")
+
+        # ---------- PATCH 局部更新 + 幂等 ----------
+        pt = s.call("zz_patch", article_id="venue_mcpverify1", changes={"summary": "PATCH 改过的摘要"})
+        ptd = pt.get("data") or {}
+        ck("zz_patch 单字段写入", pt.get("ok") and (ptd.get("verify") or {}).get("summary") == "PATCH 改过的摘要",
+           str(ptd.get("verify")))
+        gp = s.call("zz_get", kind="venue", article_id="mcpverify1")
+        gpdata = gp.get("data") or {}
+        ck("zz_patch 不丢其它字段", gpdata.get("title") == "MCP 验收用场地（自动生成）" and gpdata.get("category") == "01",
+           f"title={gpdata.get('title')} cat={gpdata.get('category')}")
+
+        pt2 = s.call("zz_patch", article_id="venue_mcpverify1", changes={"summary": "PATCH 改过的摘要"},
+                     client_token="verify-token-1")
+        pt3 = s.call("zz_patch", article_id="venue_mcpverify1", changes={"summary": "不应生效"},
+                     client_token="verify-token-1")
+        ck("client_token 幂等回放", pt3.get("ok") and (pt3.get("data") or {}).get("idempotentReplay") is True)
+        gp2 = s.call("zz_get", kind="venue", article_id="mcpverify1")
+        ck("幂等回放未重复写库", (gp2.get("data") or {}).get("summary") == "PATCH 改过的摘要",
+           str((gp2.get("data") or {}).get("summary")))
+
+        import os as _os
+        _os.environ["ZZTY_IDEMPOTENCY_CACHE"] = str(Path(__file__).resolve().parent / "_verify_idem.json")
+        ck("zz_upload 缺路径被拒", s.call("zz_upload").get("ok") is False)
+        up = s.call("zz_upload", file_path=str(Path(__file__).resolve().parent / "README.md"), dry_run=True)
+        ck("zz_upload dry_run 校验路径", up.get("ok") and (up.get("data") or {}).get("wouldWrite") is True)
+        Path(_os.environ["ZZTY_IDEMPOTENCY_CACHE"]).unlink(missing_ok=True)
 
         # ---------- 查询能力 ----------
         sr = s.call("zz_search", text="ZQVERIFY")

@@ -214,8 +214,71 @@ class ZzClient:
     def post(self, path: str, payload):
         return self.request("POST", path, payload)
 
+    def patch(self, path: str, payload):
+        return self.request("PATCH", path, payload)
+
     def delete(self, path: str):
         return self.request("DELETE", path)
+
+    def upload_file(self, file_path: str, field: str = "file") -> dict:
+        """上传本地文件到 /api/upload，返回 {url, name, type, sizeKb, ...}。
+
+        走 multipart/form-data；鉴权与 401 重登复用 request() 的语义，
+        但 body 是字节串而非 JSON，故在此单独构造并调用一次。
+        """
+        import mimetypes
+        import os
+        import uuid
+
+        if not os.path.isfile(file_path):
+            raise ZzError(400, f"文件不存在：{file_path}")
+        name = os.path.basename(file_path)
+        ctype = mimetypes.guess_type(name)[0] or "application/octet-stream"
+        with open(file_path, "rb") as f:
+            content = f.read()
+        if not content:
+            raise ZzError(400, "文件为空")
+
+        boundary = "----zzty" + uuid.uuid4().hex
+        parts = []
+        parts.append(f"--{boundary}\r\n".encode())
+        parts.append(
+            (f'Content-Disposition: form-data; name="{field}"; filename="{name}"\r\n'
+             f"Content-Type: {ctype}\r\n\r\n").encode("utf-8")
+        )
+        parts.append(content)
+        parts.append(f"\r\n--{boundary}--\r\n".encode())
+        body = b"".join(parts)
+        url = self.base_url + "/api/upload"
+
+        def once() -> tuple[int, str]:
+            headers = self._headers()
+            headers["content-type"] = f"multipart/form-data; boundary={boundary}"
+            headers["content-length"] = str(len(body))
+            req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+            try:
+                with self._opener.open(req, timeout=max(TIMEOUT, 60)) as r:
+                    return r.status, r.read().decode("utf-8", "ignore")
+            except urllib.error.HTTPError as e:
+                return e.code, e.read().decode("utf-8", "ignore")
+
+        status, text = once()
+        if status in (401, 403) and not self.admin_token:
+            self.login(force=True)
+            status, text = once()
+        if status >= 400:
+            try:
+                msg = json.loads(text).get("error") or text
+            except Exception:
+                msg = text
+            raise ZzError(status, f"HTTP {status} {str(msg)[:300]}")
+        parsed = json.loads(text) if text.strip().startswith("{") else {}
+        if parsed.get("ok") is False:
+            raise ZzError(status, str(parsed.get("error") or "上传失败"))
+        items = (parsed.get("data") or {}).get("items") or []
+        if not items:
+            raise ZzError(status, "上传未返回文件地址")
+        return items[0]
 
     # ── 语义化方法（CLI / MCP 共用）──────────────────────────────────────
     def health(self) -> dict:
@@ -305,6 +368,13 @@ class ZzClient:
     def upsert_article(self, kind: str, article_id: str, payload: dict) -> dict:
         return self.post(
             f"{API_PREFIX}/{urllib.parse.quote(kind)}/{urllib.parse.quote(article_id)}", payload
+        )
+
+    def patch_article(self, kind: str, article_id: str, changes: dict) -> dict:
+        """局部更新：只传要改的字段，其余（含 ext_json 未提及键）保持原值。"""
+        return self.patch(
+            f"{API_PREFIX}/{urllib.parse.quote(kind)}/{urllib.parse.quote(article_id)}",
+            changes,
         )
 
     def delete_article(self, kind: str, article_id: str) -> dict:

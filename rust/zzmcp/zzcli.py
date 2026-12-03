@@ -330,6 +330,15 @@ def cmd_publish(c: ZzClient, a) -> int:
         result["wouldWrite"] = True
         out(result)
         return 0
+    token = getattr(a, "client_token", "") or ""
+    if token:
+        idem = _idem_load()
+        cached = idem.get(token)
+        if cached and cached.get("op") == "publish":
+            replay = dict(cached.get("result") or {})
+            replay["idempotentReplay"] = True
+            out(replay)
+            return 0
     res = c.upsert_article(kind, article_id, payload)
     result["write"] = res
     # 回读确认：写接口返回 ok 不代表字段都落进去了
@@ -340,6 +349,10 @@ def cmd_publish(c: ZzClient, a) -> int:
         result["url"] = frontend_path(c.base_url, kind, article_id)
     except ZzError as e:
         result["verifyError"] = e.message
+    if token:
+        idem = _idem_load()
+        idem[token] = {"op": "publish", "kind": kind, "id": article_id, "result": result}
+        _idem_save(idem)
     out(result)
     return 0
 
@@ -470,6 +483,87 @@ def cmd_delete(c: ZzClient, a) -> int:
     return 0
 
 
+def cmd_patch(c: ZzClient, a) -> int:
+    changes = json.loads(a.changes) if a.changes else {}
+    if not changes:
+        print("需要 --changes JSON 对象", file=sys.stderr)
+        return 2
+    kind, ident = _ref_args(c, a)
+    idem = _idem_load()
+    if a.client_token:
+        cached = idem.get(a.client_token)
+        if cached and cached.get("kind") == kind and cached.get("id") == ident:
+            res = dict(cached.get("result") or {})
+            res["idempotentReplay"] = True
+            out(res)
+            return 0
+    if a.dry_run:
+        out({"ok": True, "kind": kind, "id": ident, "changes": changes,
+             "wouldWrite": True, "dryRun": True})
+        return 0
+    before = c.get_article(kind, ident)
+    res = c.patch_article(kind, ident, changes)
+    back = c.get_article(kind, ident)
+    result = {
+        "ok": True, "kind": kind, "id": ident, "changes": changes,
+        "before": {k: before.get(k) for k in changes if k in before},
+        "verify": {k: back.get(k) for k in changes}, "write": res,
+    }
+    if a.client_token:
+        idem[a.client_token] = {"kind": kind, "id": ident, "result": result}
+        _idem_save(idem)
+    out(result)
+    return 0
+
+
+def cmd_upload(c: ZzClient, a) -> int:
+    p = str(a.file_path or "").strip()
+    if not p:
+        print("需要文件路径", file=sys.stderr)
+        return 2
+    if a.dry_run:
+        from pathlib import Path as _P
+        ok_ = _P(p).is_file()
+        out({"ok": ok_, "file": p, "wouldWrite": True, "dryRun": True,
+             "error": "" if ok_ else "文件不存在"})
+        return 0 if ok_ else 2
+    item = c.upload_file(p)
+    result = {"ok": True, "file": p, "upload": item}
+    if getattr(a, "refs", None):
+        kind, ident = _ref_args(c, a)
+        field = a.field or "cover"
+        res = c.patch_article(kind, ident, {field: item.get("url") or ""})
+        result["patch"] = res
+        result["kind"] = kind
+        result["id"] = ident
+        result["field"] = field
+    out(result)
+    return 0
+
+
+def _idem_path():
+    import os
+    p = os.environ.get("ZZTY_IDEMPOTENCY_CACHE")
+    return Path(p) if p else Path.home() / ".config" / "zztycli" / "idempotency.json"
+
+
+def _idem_load() -> dict:
+    try:
+        p = _idem_path()
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    except Exception:
+        return {}
+
+
+def _idem_save(idem: dict) -> None:
+    try:
+        p = _idem_path()
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(idem, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
 def cmd_raw(c: ZzClient, a) -> int:
     data = json.loads(a.data) if a.data else None
     out({"ok": True, "data": c.raw(a.method, a.path, data)})
@@ -519,6 +613,7 @@ def main(argv: list[str] | None = None) -> int:
             sp.add_argument("--id", default="")
             sp.add_argument("--status", default="", choices=["", "draft", "published"])
             sp.add_argument("--dry-run", action="store_true")
+            sp.add_argument("--client-token", dest="client_token", default="", help="幂等键，安全重试")
 
     sp = add("search", cmd_search, "跨域检索（关键词 / 分类 / 状态 / 时间 / 分页）")
     sp.add_argument("text", nargs="?", default="", help="关键词，可空格分隔多个词（AND）")
@@ -571,6 +666,18 @@ def main(argv: list[str] | None = None) -> int:
     sp = add("delete", cmd_delete, "删除单条内容（引用同上，需 --yes）")
     sp.add_argument("refs", nargs="+")
     sp.add_argument("--yes", action="store_true")
+
+    sp = add("patch", cmd_patch, "局部更新：只改传入字段，其余保持原值（支持 --client-token 幂等）")
+    sp.add_argument("refs", nargs="+", help="内容引用：course_12 / course 12 / 12")
+    sp.add_argument("--changes", required=True, help='JSON 对象，如 \'{"title":"新标题"}\'')
+    sp.add_argument("--client-token", dest="client_token", default="", help="幂等键")
+    sp.add_argument("--dry-run", action="store_true")
+
+    sp = add("upload", cmd_upload, "上传本地图片/视频，可顺带挂到内容字段")
+    sp.add_argument("file_path", help="本地文件路径")
+    sp.add_argument("refs", nargs="*", help="可选内容引用，给定时挂载")
+    sp.add_argument("--field", default="cover", help="挂载字段，默认 cover；图集用 gallery")
+    sp.add_argument("--dry-run", action="store_true")
 
     sp = add("raw", cmd_raw, "逃生舱：调用任意 /zb/api/v2 路径")
     sp.add_argument("method")
