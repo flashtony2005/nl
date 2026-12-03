@@ -65,7 +65,7 @@ Page({
 
   goEventDetail(e) {
     const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: `/pages/event/detail?id=${id}` });
+    wx.navigateTo({ url: `/pkg/pages/event/detail?id=${id}` });
   },
 
   onShareAppMessage() {},

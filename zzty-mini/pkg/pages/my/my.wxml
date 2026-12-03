@@ -51,13 +51,13 @@
 					<text class="text-black">场地预约</text>
 				</view>
 			</view>
-			<view class="item arrow" bindtap="goPage" data-url="/pages/partner/index">
+			<view class="item arrow" bindtap="goPage" data-url="/pkg/pages/partner/index">
 				<view class="content">
 					<text class="icon-friend my-icon-project text-purple"></text>
 					<text class="text-black">找搭子</text>
 				</view>
 			</view>
-			<view class="item arrow" bindtap="goPage" data-url="/pages/event/index">
+			<view class="item arrow" bindtap="goPage" data-url="/pkg/pages/event/index">
 				<view class="content">
 					<text class="icon-like my-icon-project text-orange"></text>
 					<text class="text-black">赛事活动</text>

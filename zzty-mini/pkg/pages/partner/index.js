@@ -87,7 +87,7 @@ Page({
 
   goDetail(e) {
     const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: `/pages/partner/detail?id=${id}` });
+    wx.navigateTo({ url: `/pkg/pages/partner/detail?id=${id}` });
   },
 
   goNav(e) {

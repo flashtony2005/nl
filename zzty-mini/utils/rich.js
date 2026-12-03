@@ -36,7 +36,7 @@ function toHtml(content) {
  * 模板里用 `wxParseData:xxx.nodes` 取。
  */
 function parseInto(page, wxmlDataName, content) {
-  const WxParse = require('../wxParse/wxParse.js');
+  const WxParse = require('../pkg/wxParse/wxParse.js');
   WxParse.wxParse(wxmlDataName, 'html', toHtml(content), page, 5);
 }
 

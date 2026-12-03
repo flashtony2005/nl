@@ -78,7 +78,7 @@ Page({
       wx.showToast({ title: '企业信息暂未配置', icon: 'none' });
       return;
     }
-    wx.navigateTo({ url: `/pages/company/detail?id=${this.data.companyId}` });
+    wx.navigateTo({ url: `/pkg/pages/company/detail?id=${this.data.companyId}` });
   },
 
   /** 预约咨询电话：首页展示位 slotType=10 的跳转链接里存的就是号码 */

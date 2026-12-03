@@ -47,7 +47,7 @@ Page({
 
   goSiteDetail(e) {
     const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: `/pages/site/detail?id=${id}` });
+    wx.navigateTo({ url: `/pkg/pages/site/detail?id=${id}` });
   },
 
   onShareAppMessage() {},

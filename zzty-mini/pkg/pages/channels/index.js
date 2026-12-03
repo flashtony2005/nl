@@ -33,7 +33,7 @@ Page({
 
   goCourseDetail(e) {
     const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: '/pages/channels/detail?id=' + id });
+    wx.navigateTo({ url: '/pkg/pages/channels/detail?id=' + id });
   },
 
   onLoad() {
