@@ -50,6 +50,9 @@ pub const INTERNAL_KIND: &str = "asset";
 const FRAME_COLS: &[&str] = &[
     "id", "kind", "ext_json", "created_at", "updated_at",
     "author", "tags", "slug", "locale",
+    // 0036：内容绑定的描述版本，属于框架级元数据而非业务字段，
+    // 必须随每条读取返回，渲染端才能按 schemaVersionId 取对应布局。
+    "schema_version", "schema_version_id",
 ];
 
 /// R3 前 `store.rs::SELECT_COLS` 的原值，仅作回滚基准与「不得少列」断言。
@@ -390,7 +393,7 @@ mod tests {
                 locale TEXT, price INTEGER, address TEXT, lat REAL, lng REAL,
                 start_at TEXT, end_at TEXT, contact TEXT, channel TEXT,
                 legacy_table TEXT, legacy_id TEXT, sort_order INTEGER, featured INTEGER,
-                visibility TEXT)",
+                visibility TEXT, schema_version INTEGER DEFAULT 1, schema_version_id TEXT DEFAULT '')",
         ] {
             conn.execute_unprepared(ddl).await.expect("建表");
         }
@@ -440,7 +443,10 @@ mod tests {
         let s = build_snapshot(&db).await.expect("构建快照");
         assert_eq!(s.kinds.iter().map(|k| k.kind.as_str()).collect::<Vec<_>>(), LEGACY_KINDS);
         assert_eq!(s.kinds.iter().filter(|k| k.enabled).count(), 11);
-        assert_eq!(s.select_cols, LEGACY_SELECT_COLS);
+        let mut expected: Vec<String> = LEGACY_SELECT_COLS.iter().map(|s| s.to_string()).collect();
+        expected.push("schema_version".into());
+        expected.push("schema_version_id".into());
+        assert_eq!(s.select_cols, expected);
         assert!(s.version.starts_with("ct=12/"));
     }
 
@@ -488,7 +494,7 @@ mod tests {
         .unwrap();
         let s = build_snapshot(&db).await.expect("构建快照");
         assert!(s.select_cols.contains(&"visibility".to_string()));
-        assert_eq!(s.select_cols.len(), LEGACY_SELECT_COLS.len() + 1);
+        assert_eq!(s.select_cols.len(), LEGACY_SELECT_COLS.len() + 3);
     }
 
     #[tokio::test]

@@ -28,7 +28,7 @@
 
 use std::collections::HashMap;
 
-use crate::cmsdb::CmsDb;
+use crate::cmsdb::{CmsDb, DbErr};
 use sea_orm::Value as SqlValue;
 use serde_json::{json, Map, Value};
 
@@ -293,9 +293,25 @@ fn row_to_def(r: &crate::cmsdb::Row) -> FieldDef {
 /// - `kind = Some(k)`：`*` 与该类型专属字段合并，按 sort_order 排序 ——
 ///   这就是渲染一个表单所需的最小集合。
 pub async fn all(db: &CmsDb, kind: Option<&str>) -> Vec<FieldDef> {
+    match try_all(db, kind).await {
+        Ok(v) => v,
+        Err(e) => {
+            // 读路径可以降级为空（表单少几个字段好过整页 500），
+            // 但写路径必须走 try_all —— 见 plan_write。
+            eprintln!("[schema] field_def 查询失败，本次返回空 schema（kind={kind:?}）：{e}");
+            Vec::new()
+        }
+    }
+}
+
+/// 与 [`all`] 相同，但查询失败返回 `Err`。
+///
+/// 写路径必须用它：空 schema 会让 `plan_write` 把所有键判为「未声明」而丢弃，
+/// 最终把 `ext_json` 覆盖成 `{}` —— 一次数据库抖动就能批量清空专属字段。
+pub async fn try_all(db: &CmsDb, kind: Option<&str>) -> Result<Vec<FieldDef>, DbErr> {
     let ck = kind.unwrap_or("__all__").to_string();
     if let Some(hit) = def_cache().read().ok().and_then(|m| m.get(&ck).cloned()) {
-        return hit;
+        return Ok(hit);
     }
     let (sql, params) = match kind {
         Some(k) => (
@@ -312,20 +328,28 @@ pub async fn all(db: &CmsDb, kind: Option<&str>) -> Vec<FieldDef> {
             vec![],
         ),
     };
-    // C4：原来 .unwrap_or_default() 把 DB 异常吞成「空 schema」，
-    // 会让 plan_write 的必填/未知键校验静默放行。保留行为，但至少留下日志。
-    let rows = match db.query_all(sql, params).await {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("[schema] field_def 查询失败，本次返回空 schema（kind={kind:?}）：{e}");
-            return Vec::new();
-        }
-    };
+    let rows = db.query_all(sql, params).await?;
     let out: Vec<FieldDef> = rows.iter().map(row_to_def).collect();
     if let Ok(mut m) = def_cache().write() {
         m.insert(ck, out.clone());
     }
-    out
+    Ok(out)
+}
+
+/// 当前描述版本号：取已发布快照的最大版本，空库回落到 1。
+///
+/// 取代此前散落三处的硬编码（health=3 / /schema=2 / 种子=1）。
+pub async fn schema_version(db: &CmsDb) -> i64 {
+    match db
+        .query_one(
+            "SELECT MAX(version) AS v FROM content_type_versions WHERE tenant_id = 't_demo'",
+            vec![],
+        )
+        .await
+    {
+        Ok(Some(r)) => r.try_get::<i64>("", "v").unwrap_or(1),
+        _ => 1,
+    }
 }
 
 /// 单个 kind 的完整渲染视图：类型信息 + 合并后的字段清单。
@@ -370,7 +394,12 @@ pub async fn full_schema(db: &CmsDb) -> Value {
     for k in kinds {
         out.push(kind_view(db, &k).await);
     }
-    let value = json!({ "version": 2, "commonKind": COMMON_KIND, "kinds": out });
+    let ver = schema_version(db).await;
+    let value = json!({
+        "version": ver,
+        "commonKind": COMMON_KIND,
+        "kinds": out,
+    });
     if let Ok(mut m) = full_cache().write() {
         *m = Some(value.clone());
     }
@@ -382,15 +411,21 @@ pub struct WritePlan {
     pub ext: Map<String, Value>,
     pub dropped: Vec<String>,
     pub missing: Vec<String>,
+    /// 元数据读取失败等致命错误：非空时一律拒绝落库。
+    /// 此前查询失败被降级为空 schema，导致所有键判为「未声明」而把 ext_json 写成 `{}`。
+    pub error: Option<String>,
 }
 
 impl WritePlan {
     pub fn is_ok(&self) -> bool {
-        self.missing.is_empty()
+        self.error.is_none() && self.missing.is_empty()
     }
 
     /// 缺失必填时的可读报错。
     pub fn err_text(&self) -> String {
+        if let Some(e) = &self.error {
+            return e.clone();
+        }
         format!("缺少必填字段：{}", self.missing.join("、"))
     }
 }
@@ -402,7 +437,18 @@ impl WritePlan {
 /// 2. `store = derived` 一律剔除，避免 `categoryName` 这类快照被手改后与分类表不一致；
 /// 3. 元数据里没有的键直接丢弃并回传，调用方可据此发现「前端写了没人认识的字段」。
 pub async fn plan_write(db: &CmsDb, kind: &str, data: &Value) -> WritePlan {
-    let defs = all(db, Some(kind)).await;
+    // 写路径必须 fail-closed：元数据读不到就拒绝写，绝不降级成「空契约」。
+    let defs = match try_all(db, Some(kind)).await {
+        Ok(d) => d,
+        Err(e) => {
+            return WritePlan {
+                ext: Map::new(),
+                dropped: Vec::new(),
+                missing: Vec::new(),
+                error: Some(format!("字段元数据读取失败，拒绝写入：{e}")),
+            }
+        }
+    };
     let by_key: HashMap<&str, &FieldDef> = defs.iter().map(|d| (d.key.as_str(), d)).collect();
 
     let mut ext = Map::new();
@@ -436,7 +482,7 @@ pub async fn plan_write(db: &CmsDb, kind: &str, data: &Value) -> WritePlan {
         }
     }
 
-    WritePlan { ext, dropped, missing }
+    WritePlan { ext, dropped, missing, error: None }
 }
 
 /// 某类型的「分类型字段」：字段名 → 分类维度（`options_ref` 去掉 `category:` 前缀）。

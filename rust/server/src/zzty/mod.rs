@@ -164,12 +164,13 @@ async fn health(State(db): State<CmsDb>) -> Response {
         Backend::Turso { .. } => "turso",
         Backend::Local(_) => "local-sqlite",
     };
+    let sv = schema::schema_version(&db).await;
     ok(json!({
         "status": "up",
         "backend": backend,
         "primary": backend == "turso",
         "model": "articles(kind+cross-domain cols) + category + article_category + article_relation + attachment",
-        "schema_version": 3,
+        "schema_version": sv,
         "field_naming": "semantic",
         "kinds": registry::all_kinds(),
         // 前端据此判断 /site_template 是否已部署：老二进制没有这个键，
@@ -439,7 +440,13 @@ async fn upsert(
     // 先按 field_def 校验：必填缺失直接 400，不让半截数据落库。
     let plan = schema::plan_write(&db, &kind, &data).await;
     if !plan.is_ok() {
-        return err(StatusCode::BAD_REQUEST, &plan.err_text());
+        // 元数据读不出来是服务端故障（500），字段不合规才是调用方问题（400）
+        let code = if plan.error.is_some() {
+            StatusCode::INTERNAL_SERVER_ERROR
+        } else {
+            StatusCode::BAD_REQUEST
+        };
+        return err(code, &plan.err_text());
     }
     let ctx = write_ctx(&headers, "UPSERT", format!("/zb/api/v2/{kind}/{id}"));
     match store::upsert(&db, &kind, &id, &data, &plan, &ctx).await {

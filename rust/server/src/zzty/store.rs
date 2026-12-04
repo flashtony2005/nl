@@ -21,7 +21,7 @@
 use crate::cmsdb::{CmsDb, DbErr, DbVal, Row, RowData};
 use sea_orm::Value as SqlValue;
 use serde_json::{json, Map, Value};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// R3（ADR-0002）：业务域白名单不再硬编码。运行时真源是 `content_types` 表，
 /// 由 `zzty::registry` 在启动期载入；`SCHEMA_REGISTRY=off` 时回退到
@@ -194,6 +194,17 @@ fn row_entity(r: &Row) -> Option<Value> {
             "sort_order" => {
                 if let Some(n) = row_opt_i64(r, "sort_order") {
                     out.insert("sortOrder".into(), json!(n));
+                }
+            }
+            "schema_version" => {
+                if let Some(n) = row_opt_i64(r, "schema_version") {
+                    out.insert("schemaVersion".into(), json!(n));
+                }
+            }
+            "schema_version_id" => {
+                let v = row_str(r, "schema_version_id");
+                if !v.is_empty() {
+                    out.insert("schemaVersionId".into(), Value::String(v));
                 }
             }
             "featured" => {
@@ -711,8 +722,9 @@ const UPSERT_ARTICLE_SQL: &str = "INSERT INTO articles
         (id, tenant_id, title, summary, content, status, featured_image, gallery,
          kind, ext_json, sort_order, featured, price, address, lat, lng,
          start_at, end_at, contact, channel, legacy_table, legacy_id,
+         schema_version, schema_version_id,
          created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
           title = excluded.title, summary = excluded.summary, content = excluded.content,
           status = excluded.status, featured_image = excluded.featured_image,
@@ -723,6 +735,8 @@ const UPSERT_ARTICLE_SQL: &str = "INSERT INTO articles
           start_at = excluded.start_at, end_at = excluded.end_at,
           contact = excluded.contact, channel = excluded.channel,
           legacy_table = excluded.legacy_table, legacy_id = excluded.legacy_id,
+          schema_version = excluded.schema_version,
+          schema_version_id = excluded.schema_version_id,
           updated_at = excluded.updated_at";
 const DEL_ARTICLE_CATEGORY_SQL: &str = "DELETE FROM article_category WHERE article_id = ?";
 const INS_ARTICLE_CATEGORY_SQL: &str = "INSERT OR IGNORE INTO article_category (article_id, category_id, is_primary, sort_order) SELECT ?, id, ?, ? FROM category WHERE scope = ? AND code = ?";
@@ -740,6 +754,8 @@ fn build_upsert_sqls(
     plan: &crate::zzty::schema::WritePlan,
     cat_fields: &[(String, String)],
     now: &str,
+    schema_version: i64,
+    schema_version_id: &str,
 ) -> Vec<WriteSql> {
     let article_id = format!("{kind}_{id}");
     let get = |k: &str| value_as_string(data.get(k));
@@ -797,6 +813,8 @@ fn build_upsert_sqls(
                 let l = get("legacyId");
                 arg(&if l.is_empty() { id.to_string() } else { l })
             },
+            SqlValue::BigInt(Some(schema_version)),
+            arg(schema_version_id),
             arg(now),
             arg(now),
         ],
@@ -875,12 +893,55 @@ pub async fn upsert(
 ) -> Result<crate::content_write::WriteReceipt, crate::content_write::WriteFailure> {
     // field_def 是配置读，放在事务外：它只决定「生成哪些 SQL」，不是业务状态。
     let cat_fields = crate::zzty::schema::category_fields(db, kind).await;
+    let (sv, svid) = resolve_schema_version(db, kind, data).await;
     let now = chrono::Utc::now().to_rfc3339();
-    let sqls = build_upsert_sqls(kind, id, data, plan, &cat_fields, &now)
+    let sqls = build_upsert_sqls(kind, id, data, plan, &cat_fields, &now, sv, &svid)
         .into_iter()
         .map(|(sql, args)| (sql.to_string(), args))
         .collect();
     crate::content_write::execute(db, ctx, sqls).await
+}
+
+/// 解析本次写入应绑定的描述版本。
+///
+/// 优先级：调用方显式传入 → `content_types` 的当前指针 → v1 基线兜底。
+/// 保证「每条内容都有版本烙印」，而不是等前端记得传。
+async fn resolve_schema_version(db: &CmsDb, kind: &str, data: &Value) -> (i64, String) {
+    let explicit_v = data
+        .get("schemaVersion")
+        .and_then(|v| v.as_i64())
+        .or_else(|| data.get("schema_version").and_then(|v| v.as_i64()));
+    let explicit_id = data
+        .get("schemaVersionId")
+        .and_then(|v| v.as_str())
+        .or_else(|| data.get("schema_version_id").and_then(|v| v.as_str()))
+        .unwrap_or("");
+
+    // 显式给全了就直接用（供内容升级到指定版本时使用）
+    if let (Some(v), false) = (explicit_v, explicit_id.is_empty()) {
+        return (v, explicit_id.to_string());
+    }
+
+    let row = db
+        .query_one(
+            "SELECT current_version, current_version_id FROM content_types \
+             WHERE tenant_id = 't_demo' AND kind = ? LIMIT 1",
+            vec![arg(kind)],
+        )
+        .await
+        .ok()
+        .flatten();
+    if let Some(r) = row {
+        let v = r.try_get::<i64>("", "current_version").unwrap_or(1);
+        let id = r.try_get::<String>("", "current_version_id").unwrap_or_default();
+        if !id.is_empty() {
+            return (v, id);
+        }
+    }
+    if let Some(v) = explicit_v {
+        return (v, explicit_id.to_string());
+    }
+    (1, format!("ctv_t_demo_{kind}_v1"))
 }
 
 /// 局部更新（PATCH）：只改传入的字段，其余保持原值。
@@ -926,16 +987,50 @@ pub async fn patch(
     // 真正按 field_def 清洗：合并后的整体过 plan_write，
     // ext 键自然来自顶层已有的专属字段（one() 已摊平），无需额外读 ext_json。
     let merged_value = Value::Object(merged);
-    let plan = crate::zzty::schema::plan_write(db, kind, &merged_value).await;
+    let mut plan = crate::zzty::schema::plan_write(db, kind, &merged_value).await;
     if !plan.is_ok() {
         return Err(crate::content_write::WriteFailure {
             operation_id: uuid::Uuid::new_v4().simple().to_string(),
             error: DbErr(plan.err_text()),
         });
     }
+
+    // 保留历史 ext 键：field_def 里没有声明的键，不能因为一次 PATCH 就消失。
+    // 只从「原本就在 ext_json 里」的键中挑，避免把 one() 摊平出的 id/kind 等元字段灌进去。
+    let article_id = format!("{kind}_{id}");
+    let raw_ext: Map<String, Value> = db
+        .query_one(
+            "SELECT ext_json FROM articles WHERE id = ? LIMIT 1",
+            vec![arg(&article_id)],
+        )
+        .await
+        .ok()
+        .flatten()
+        .and_then(|r| r.try_get::<String>("", "ext_json").ok())
+        .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default();
+    if !raw_ext.is_empty() {
+        let defs = crate::zzty::schema::all(db, Some(kind)).await;
+        let declared: HashSet<&str> = defs.iter().map(|d| d.key.as_str()).collect();
+        let mut kept = 0usize;
+        for (k, v) in &raw_ext {
+            if !declared.contains(k.as_str()) && !plan.ext.contains_key(k) {
+                plan.ext.insert(k.clone(), v.clone());
+                kept += 1;
+            }
+        }
+        if kept > 0 {
+            eprintln!(
+                "[store] patch 保留 {kept} 个未在 field_def 声明的 ext 键（kind={kind} id={id}）"
+            );
+        }
+    }
+
     let cat_fields = crate::zzty::schema::category_fields(db, kind).await;
+    let (sv, svid) = resolve_schema_version(db, kind, &merged_value).await;
     let now = chrono::Utc::now().to_rfc3339();
-    let sqls = build_upsert_sqls(kind, id, &merged_value, &plan, &cat_fields, &now)
+    let sqls = build_upsert_sqls(kind, id, &merged_value, &plan, &cat_fields, &now, sv, &svid)
         .into_iter()
         .map(|(sql, args)| (sql.to_string(), args))
         .collect();
@@ -1067,6 +1162,7 @@ mod tests {
             ext: Map::new(),
             dropped: Vec::new(),
             missing: Vec::new(),
+            error: None,
         }
     }
 
@@ -1086,6 +1182,8 @@ mod tests {
             &plan(),
             &cat_fields(),
             "2026-11-12T00:00:00Z",
+            1,
+            "ctv_t_demo_course_v1",
         )
     }
 
