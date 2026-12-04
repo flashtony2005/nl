@@ -149,6 +149,8 @@
     constructions: function (p) { return get("/construction?" + qs(p)); },
     eventDetail: function (id) { return get("/event/" + encodeURIComponent(id)); },
     company: function (id) { return get(id ? "/company/" + encodeURIComponent(id) : "/company?limit=1"); },
+    // 声明式渲染：按内容绑定的描述版本下发 ui + 归一化数据
+    renderDetail: function (kind, id) { return get("/render/" + encodeURIComponent(kind) + "/" + encodeURIComponent(id)); },
     me: function () {
       var token = "";
       try { token = localStorage.getItem("zzty_token") || ""; } catch (e) {}
@@ -330,6 +332,10 @@
     defaults: defaults, sanitize: sanitize, loadSiteTemplate: loadSiteTemplate, applyTheme: applyTheme,
     API: API, loadData: loadData, slotToRoute: slotToRoute, slotHref: slotHref,
     esc: esc, el: el, img: img, meaningful: meaningful, safeTags: safeTags, rich: rich,
+    // 图片/时间工具：render.js（声明式渲染器）需要按同一套规则拼 URL，
+    // 否则 H5 详情与小程序会出现「一边能显示、一边裂图」。
+    thumb: thumb, thumbLarge: thumbLarge, filepath: filepath, picture: picture,
+    dateText: dateText, refId: refId,
     skeleton: skeleton, errorBox: errorBox,
     EDIT_MODE: EDIT_MODE, editAttr: editAttr,
   };

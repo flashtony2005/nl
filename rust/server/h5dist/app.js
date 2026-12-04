@@ -246,6 +246,24 @@
     var node = el('<div class="inner-page detail-page"><div data-detail>' + skeleton("加载详情…") + "</div></div>");
     view.replaceChildren(node);
     var box = node.querySelector("[data-detail]");
+
+    // 先试声明式渲染：内容绑定的描述有 ui 就用它，没有就回退旧版式。
+    // 灰度期靠这个分支兜底 —— 某个域没配描述时，行为与改造前完全一致。
+    A.renderDetail(kind, id)
+      .then(function (payload) {
+        var meta = (payload && payload.meta) || {};
+        if (meta.hasUi && window.H5Render) {
+          var r = window.H5Render.render(payload, box);
+          if (r && r.ok) return true;
+        }
+        return false;
+      })
+      .catch(function () { return false; })
+      .then(function (done) { if (!done) legacyDetail(kind, id, box); });
+  }
+
+  /** 旧版式：字段与顺序写死在这里，作为「没有描述」时的兜底路径。 */
+  function legacyDetail(kind, id, box) {
     var req;
     if (kind === "course") req = A.courseDetail(id);
     else if (kind === "venue") req = A.venueDetail(id);
