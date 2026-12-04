@@ -87,6 +87,16 @@ function visible(cond, ctx) {
 }
 
 /** 样式对象 → 内联字符串；数字按 750 基准直接补 rpx。 */
+/** 纯文本化：ext 字段里可能存了富文本片段，信息行不能把标签当字显示 */
+function plain(v) {
+  if (v === null || v === undefined) return '';
+  const s = String(v);
+  if (s.indexOf('<') >= 0 && s.indexOf('>') > s.indexOf('<')) {
+    return s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  return s;
+}
+
 function styleStr(style) {
   if (!style) return '';
   return Object.keys(style).map(k => {
@@ -135,13 +145,13 @@ function buildTree(payload) {
           .map(t => (typeof t === 'string' ? t : (t && t.name) || ''))
           .filter(Boolean);
         break;
-      case 'InfoRow':
-        node.props = {
-          icon: iconOf(p.icon),
-          label: p.label || '',
-          value: p.value === null || p.value === undefined ? '' : String(p.value),
-        };
+      case 'InfoRow': {
+        const text = plain(p.value);
+        // 值去标签后为空就不渲染，避免留下只有名称的空行
+        if (!text) return null;
+        node.props = { icon: iconOf(p.icon), label: p.label || '', value: text };
         break;
+      }
       case 'PriceHeader':
         node.props = {
           text: '¥' + (p.amountYuan === null || p.amountYuan === undefined ? '' : p.amountYuan),

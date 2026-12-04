@@ -1,4 +1,5 @@
-import { eventDetail, attachmentsOf, filethumb512path, filepath, img, imgLocal, bannerOf } from '../../../api/api';
+import {eventDetail, attachmentsOf, filethumb512path, filepath, img, imgLocal, bannerOf, renderDetail } from '../../../api/api';
+const renderer = require('../../render/index');
 import { fmtDateCHN } from '../../../utils/time_helper';
 import rich from '../../../utils/rich';
 const { baseURL } = require('../../../config/config');
@@ -6,6 +7,8 @@ var WxParse = require('../../wxParse/wxParse.js');
 
 Page({
   data: {
+    // 声明式渲染树；为空表示该内容没绑描述，走旧版式
+    tree: null,
     tabIdx: 0,
     event: {},
     imageList: [],
@@ -26,8 +29,30 @@ Page({
     parsingTab: [false, false, false],
   },
 
+  onNav: renderer.pageEvents.onNav,
+  onCall: renderer.pageEvents.onCall,
+  onTab: renderer.pageEvents.onTab,
+
   onLoad(options) {
-    const id = options.id;
+    const id = options.id || '';
+    // 先试声明式渲染：内容绑定的描述有 ui 就用渲染树，否则走旧版式
+    renderDetail('event', id)
+      .then(payload => {
+        const tree = payload && payload.meta && payload.meta.hasUi
+          ? renderer.buildTree(payload)
+          : null;
+        if (tree) {
+          this.setData({ tree });
+          return true;
+        }
+        return false;
+      })
+      .catch(() => false)
+      .then(done => { if (!done) this.loadLegacy(id); });
+  },
+
+  /** 旧版式：没有描述时走这里，行为与改造前一致 */
+  loadLegacy(id) {
     eventDetail(id)
       .then(res => {
         if (!res) return;

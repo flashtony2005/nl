@@ -1,5 +1,6 @@
 <import src="../../wxParse/wxParse.wxml" />
-<view class="page">
+<import src="../../render/render.wxml" />
+<view class="page {{tree ? 'is-hidden' : ''}}">
   <!-- 顶部大图 --> 
   <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
     <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
@@ -94,3 +95,8 @@
   <view wx:if="{{scrollTop > tabCardHeight}}" class="back-top" bindtap="scrollToTop">
     <image src="/images/top.png" mode="aspectFit"></image>
   </view>
+
+<!-- 声明式渲染：有描述时整页由它接管，旧 markup 隐藏 -->
+<view wx:if="{{tree}}" class="render-page">
+  <template is="rnode" data="{{node: tree}}" />
+</view>
