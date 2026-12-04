@@ -411,6 +411,13 @@ pub struct WritePlan {
     pub ext: Map<String, Value>,
     pub dropped: Vec<String>,
     pub missing: Vec<String>,
+    /// `store = attachment` 的字段：整组替换 attachment 表（kind, url, name）
+    pub attachments: Vec<(String, String, String)>,
+    /// 本次是否显式传了附件字段。false 时**不动** attachment 表 ——
+    /// 否则后台只改标题的整对象保存会把图集清空。
+    pub touch_attachments: bool,
+    /// `store = relation` 的字段：按 relation 分组整组替换 article_relation
+    pub relations: Vec<(String, Vec<String>)>,
     /// 元数据读取失败等致命错误：非空时一律拒绝落库。
     /// 此前查询失败被降级为空 schema，导致所有键判为「未声明」而把 ext_json 写成 `{}`。
     pub error: Option<String>,
@@ -445,6 +452,9 @@ pub async fn plan_write(db: &CmsDb, kind: &str, data: &Value) -> WritePlan {
                 ext: Map::new(),
                 dropped: Vec::new(),
                 missing: Vec::new(),
+                attachments: Vec::new(),
+                touch_attachments: false,
+                relations: Vec::new(),
                 error: Some(format!("字段元数据读取失败，拒绝写入：{e}")),
             }
         }
@@ -453,11 +463,28 @@ pub async fn plan_write(db: &CmsDb, kind: &str, data: &Value) -> WritePlan {
 
     let mut ext = Map::new();
     let mut dropped = Vec::new();
+    let mut attachments: Vec<(String, String, String)> = Vec::new();
+    let mut touch_attachments = false;
+    let mut relations: Vec<(String, Vec<String>)> = Vec::new();
     if let Some(obj) = data.as_object() {
         for (k, v) in obj {
             match by_key.get(k.as_str()) {
                 Some(d) if d.store == "ext" => {
                     ext.insert(k.clone(), v.clone());
+                }
+                Some(d) if d.store == "attachment" => {
+                    touch_attachments = true;
+                    collect_attachments(v, &mut attachments);
+                }
+                Some(d) if d.store == "relation" => {
+                    let rel = d
+                        .options_ref
+                        .as_deref()
+                        .unwrap_or("")
+                        .strip_prefix("relation:")
+                        .unwrap_or(d.key.as_str())
+                        .to_string();
+                    relations.push((rel, collect_ids(v)));
                 }
                 // 列字段、分类字段：走各自的写入路径，不重复存 JSON
                 Some(_) => {}
@@ -482,7 +509,61 @@ pub async fn plan_write(db: &CmsDb, kind: &str, data: &Value) -> WritePlan {
         }
     }
 
-    WritePlan { ext, dropped, missing, error: None }
+    WritePlan {
+        ext, dropped, missing, attachments, touch_attachments, relations, error: None,
+    }
+}
+
+/// 附件字段的值：字符串数组、对象数组（{url,kind,name}）或单个字符串都接受。
+fn collect_attachments(v: &Value, out: &mut Vec<(String, String, String)>) {
+    fn one(x: &Value, out: &mut Vec<(String, String, String)>) {
+        if let Some(s) = x.as_str() {
+            if !s.trim().is_empty() {
+                out.push(("image".into(), s.to_string(), String::new()));
+            }
+            return;
+        }
+        if let Some(o) = x.as_object() {
+            let url = o.get("url").and_then(Value::as_str).unwrap_or("");
+            if !url.trim().is_empty() {
+                out.push((
+                    o.get("kind").and_then(Value::as_str).unwrap_or("image").to_string(),
+                    url.to_string(),
+                    o.get("name").and_then(Value::as_str).unwrap_or("").to_string(),
+                ));
+            }
+        }
+    }
+    match v {
+        Value::Array(a) => a.iter().for_each(|x| one(x, out)),
+        _ => one(v, out),
+    }
+}
+
+/// 关联字段的值：id 数组、{id} 对象数组或单个 id。
+fn collect_ids(v: &Value) -> Vec<String> {
+    fn one(x: &Value, out: &mut Vec<String>) {
+        let id = x
+            .as_str()
+            .map(|s| s.to_string())
+            .or_else(|| {
+                x.as_object()
+                    .and_then(|o| o.get("id").or_else(|| o.get("articleId")))
+                    .and_then(Value::as_str)
+                    .map(|s| s.to_string())
+            })
+            .unwrap_or_default();
+        let id = id.trim();
+        if !id.is_empty() {
+            out.push(id.to_string());
+        }
+    }
+    let mut out = Vec::new();
+    match v {
+        Value::Array(a) => a.iter().for_each(|x| one(x, &mut out)),
+        _ => one(v, &mut out),
+    }
+    out
 }
 
 /// 某类型的「分类型字段」：字段名 → 分类维度（`options_ref` 去掉 `category:` 前缀）。

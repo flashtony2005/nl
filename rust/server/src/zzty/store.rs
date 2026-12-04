@@ -512,7 +512,7 @@ pub async fn one(db: &CmsDb, kind: &str, id: &str) -> Result<Option<Value>, DbEr
     let rows = db
         .query_all(
             &sql,
-            vec![arg(kind), arg(id), arg(&format!("{kind}_{id}"))],
+            vec![arg(kind), arg(id), arg(&article_key(kind, id))],
         )
         .await?;
     let mut entity = match rows.first().and_then(row_entity) {
@@ -679,6 +679,16 @@ fn price_to_cents(v: Option<&Value>) -> Option<i64> {
     }
 }
 
+/// 规范化文章主键：`/course/1` 与 `/course/course_1` 指向同一条记录。
+///
+/// 此前写路径直接 `format!("{kind}_{id}")`，传完整 id 时会拼成 `course_course_1`，
+/// 静默写出一条重复记录（附件/关联都挂到新 id 上，原记录看起来"丢了图集"）。
+fn article_key(kind: &str, id: &str) -> String {
+    let prefix = format!("{kind}_");
+    let bare = id.strip_prefix(&prefix).unwrap_or(id);
+    format!("{kind}_{bare}")
+}
+
 /// 写入 / 更新：语义列投影到 articles（可查询），ext_json 只存元数据声明的专属字段。
 ///
 /// `plan` 由 [`crate::zzty::schema::plan_write`] 生成：它按 `field_def` 过滤掉
@@ -741,6 +751,12 @@ const UPSERT_ARTICLE_SQL: &str = "INSERT INTO articles
 const DEL_ARTICLE_CATEGORY_SQL: &str = "DELETE FROM article_category WHERE article_id = ?";
 const INS_ARTICLE_CATEGORY_SQL: &str = "INSERT OR IGNORE INTO article_category (article_id, category_id, is_primary, sort_order) SELECT ?, id, ?, ? FROM category WHERE scope = ? AND code = ?";
 const INS_ARTICLE_CATEGORY_EXTRA_SQL: &str = "INSERT OR IGNORE INTO article_category (article_id, category_id, is_primary, sort_order) SELECT ?, id, 0, ? FROM category WHERE scope = ? AND code = ?";
+const INS_ATTACHMENT_SQL: &str = "INSERT INTO attachment \
+    (id, tenant_id, owner_id, legacy_table, kind, url, name, sort_order, created_at) \
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+const DEL_RELATION_SQL: &str = "DELETE FROM article_relation WHERE from_id = ? AND relation = ?";
+const INS_RELATION_SQL: &str = "INSERT INTO article_relation (from_id, to_id, relation, sort_order) \
+    VALUES (?, ?, ?, ?)";
 
 /// 纯函数：把一次 upsert 展开成有序 SQL 列表，不触碰数据库。
 ///
@@ -757,7 +773,7 @@ fn build_upsert_sqls(
     schema_version: i64,
     schema_version_id: &str,
 ) -> Vec<WriteSql> {
-    let article_id = format!("{kind}_{id}");
+    let article_id = article_key(kind, id);
     let get = |k: &str| value_as_string(data.get(k));
     let gallery = data
         .get("gallery")
@@ -811,7 +827,10 @@ fn build_upsert_sqls(
             arg(&get("legacyTable")),
             {
                 let l = get("legacyId");
-                arg(&if l.is_empty() { id.to_string() } else { l })
+                // 兜底用「去掉域前缀」的裸 id：传 /course/course_1 时 legacy_id 应该是 1，
+                // 否则下一次按裸 id 反查就查不到这条记录。
+                let bare = id.strip_prefix(&format!("{kind}_")).unwrap_or(id);
+                arg(&if l.is_empty() { bare.to_string() } else { l })
             },
             SqlValue::BigInt(Some(schema_version)),
             arg(schema_version_id),
@@ -867,6 +886,50 @@ fn build_upsert_sqls(
                 ));
                 order += 1;
             }
+        }
+    }
+
+    // 附件：只有本次显式传了附件字段才整组替换。
+    // 后台「只改标题」的整对象保存不会带 media，此时必须原样保留，否则图集被清空。
+    if plan.touch_attachments {
+        sqls.push((DEL_ATTACHMENT_SQL, vec![arg(&article_id)]));
+        for (i, (akind, url, name)) in plan.attachments.iter().enumerate() {
+            sqls.push((
+                INS_ATTACHMENT_SQL,
+                vec![
+                    arg(&format!("att_{}", uuid::Uuid::new_v4().simple())),
+                    arg("t_demo"),
+                    arg(&article_id),
+                    arg(""),
+                    arg(akind),
+                    arg(url),
+                    arg(name),
+                    SqlValue::Int(Some(i as i32)),
+                    arg(now),
+                ],
+            ));
+        }
+    }
+
+    // 关联：按 relation 分组整组替换。to_id 统一补目标域前缀（venue_1 / course_2）。
+    for (rel, ids) in &plan.relations {
+        sqls.push((DEL_RELATION_SQL, vec![arg(&article_id), arg(rel)]));
+        for (i, to) in ids.iter().enumerate() {
+            let prefix = format!("{rel}_");
+            let to_id = if to.starts_with(&prefix) {
+                to.clone()
+            } else {
+                format!("{prefix}{to}")
+            };
+            sqls.push((
+                INS_RELATION_SQL,
+                vec![
+                    arg(&article_id),
+                    arg(&to_id),
+                    arg(rel),
+                    SqlValue::Int(Some(i as i32)),
+                ],
+            ));
         }
     }
     sqls
@@ -997,7 +1060,12 @@ pub async fn patch(
 
     // 保留历史 ext 键：field_def 里没有声明的键，不能因为一次 PATCH 就消失。
     // 只从「原本就在 ext_json 里」的键中挑，避免把 one() 摊平出的 id/kind 等元字段灌进去。
-    let article_id = format!("{kind}_{id}");
+    let article_id = article_key(kind, id);
+    let defs = crate::zzty::schema::all(db, Some(kind)).await;
+    let declared: HashSet<&str> = defs.iter().map(|d| d.key.as_str()).collect();
+
+    // 保留历史 ext 键：field_def 里没有声明的键，不能因为一次 PATCH 就消失。
+    // 只从「原本就在 ext_json 里」的键中挑，避免把 one() 摊平出的 id/kind 等元字段灌进去。
     let raw_ext: Map<String, Value> = db
         .query_one(
             "SELECT ext_json FROM articles WHERE id = ? LIMIT 1",
@@ -1011,8 +1079,6 @@ pub async fn patch(
         .and_then(|v| v.as_object().cloned())
         .unwrap_or_default();
     if !raw_ext.is_empty() {
-        let defs = crate::zzty::schema::all(db, Some(kind)).await;
-        let declared: HashSet<&str> = defs.iter().map(|d| d.key.as_str()).collect();
         let mut kept = 0usize;
         for (k, v) in &raw_ext {
             if !declared.contains(k.as_str()) && !plan.ext.contains_key(k) {
@@ -1026,6 +1092,9 @@ pub async fn patch(
             );
         }
     }
+
+    // 附件与关联不需要在这里搬现有值：plan_write 只在字段被显式传入时才置
+    // touch_attachments / 收集 relations，没传就完全不产生 DELETE，天然保留。
 
     let cat_fields = crate::zzty::schema::category_fields(db, kind).await;
     let (sv, svid) = resolve_schema_version(db, kind, &merged_value).await;
@@ -1065,7 +1134,7 @@ const DEL_ARTICLE_SQL: &str =
 
 /// 纯函数：一次删除展开成 4 条有序 DELETE，供事务/回滚两种策略共用。
 fn build_remove_sqls(kind: &str, id: &str) -> Vec<WriteSql> {
-    let article_id = format!("{kind}_{id}");
+    let article_id = article_key(kind, id);
     vec![
         (DEL_ARTICLE_CATEGORY_SQL, vec![arg(&article_id)]),
         (
@@ -1162,6 +1231,9 @@ mod tests {
             ext: Map::new(),
             dropped: Vec::new(),
             missing: Vec::new(),
+            attachments: Vec::new(),
+            touch_attachments: false,
+            relations: Vec::new(),
             error: None,
         }
     }

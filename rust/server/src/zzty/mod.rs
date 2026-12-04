@@ -13,6 +13,7 @@ pub mod admin;
 pub mod dict;
 pub mod registry;
 pub mod schema;
+pub mod schemas;
 pub mod store;
 
 use axum::{
@@ -33,6 +34,92 @@ const ADMIN_TOKEN_ENV: &str = "ZZTY_ADMIN_TOKEN";
 /// 并列，互不影响；官网 /site 公开读、管理台带 JWT 写。
 const SITE_TPL_KEY: &str = "web_home_template";
 const SITE_TPL_TENANT: &str = "t_demo";
+
+/// 首页区块目录：key → 中文名。所有端共用同一份，避免各写一个数组。
+const SECTION_CATALOG: &[(&str, &str)] = &[
+    ("search", "搜索栏"),
+    ("hero", "首屏大图"),
+    ("menu", "功能菜单"),
+    ("venue", "服务入口"),
+    ("ad03", "赛事招商"),
+    ("course", "热销课程"),
+    ("construction", "场地建设"),
+    ("ad04", "体育用品"),
+    ("event", "赛事活动"),
+    ("ad11", "视频号教学"),
+    ("video", "真珠体育视频"),
+    ("card", "停车福利"),
+];
+
+/// 各端默认区块顺序 —— 同时是「这个端支持哪些区块」的唯一真源。
+/// 后台面板据此渲染开关，不再出现「勾了 construction 但 H5 根本没有这个区块」。
+const SURFACE_DEFAULTS: &[(&str, &[&str])] = &[
+    (
+        "mini",
+        &["search", "hero", "menu", "venue", "ad03", "course", "ad04", "ad11", "video"],
+    ),
+    (
+        "h5",
+        &["search", "hero", "menu", "venue", "ad03", "course", "ad04", "ad11", "video"],
+    ),
+    (
+        "site",
+        &["hero", "menu", "venue", "ad03", "course", "construction", "ad04", "event", "ad11", "card"],
+    ),
+];
+
+fn is_section_key(k: &str) -> bool {
+    SECTION_CATALOG.iter().any(|(c, _)| *c == k)
+}
+
+/// 补齐模板结构：sections 缺省为 1、surfaces 缺失用默认、附带 catalog。
+///
+/// 这样前端拿到的永远是「完整且自洽」的配置，不必各自维护 key 数组。
+fn normalize_template(raw: Value) -> Value {
+    let mut v = if raw.is_object() { raw } else { json!({}) };
+    let m = v.as_object_mut().expect("已是对象");
+
+    let mut sections = m
+        .get("sections")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    for (k, _) in SECTION_CATALOG {
+        sections.entry((*k).to_string()).or_insert(json!(1));
+    }
+    // 只保留目录里的键，防止历史脏键被前端当成有效开关
+    sections.retain(|k, _| is_section_key(k));
+    m.insert("sections".into(), Value::Object(sections));
+
+    let stored = m.get("surfaces").and_then(Value::as_object).cloned();
+    let mut surfaces = serde_json::Map::new();
+    for (name, def) in SURFACE_DEFAULTS {
+        let mut list: Vec<String> = stored
+            .as_ref()
+            .and_then(|s| s.get(*name))
+            .and_then(Value::as_array)
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str())
+                    .filter(|k| is_section_key(k))
+                    .map(|k| k.to_string())
+                    .collect()
+            })
+            .filter(|v: &Vec<String>| !v.is_empty())
+            .unwrap_or_else(|| def.iter().map(|s| (*s).to_string()).collect());
+        list.dedup();
+        surfaces.insert((*name).to_string(), json!(list));
+    }
+    m.insert("surfaces".into(), Value::Object(surfaces));
+    m.insert(
+        "catalog".into(),
+        json!(SECTION_CATALOG
+            .iter()
+            .map(|(k, l)| json!({ "key": k, "label": l }))
+            .collect::<Vec<_>>()),
+    );
+    v
+}
 
 fn ok(data: Value) -> Response {
     Json(json!({ "ok": true, "data": data })).into_response()
@@ -151,6 +238,18 @@ pub fn router(db: CmsDb) -> Router {
         .route("/fields/seed", post(seed_fields))
         .route("/fields/{kind}", get(fields_of))
         .route("/fields/{kind}/{key}", put(patch_field))
+        // 描述注册中心：JSON 描述管理（版本 / 草稿 / 发布门禁 / 组件目录）。
+        // 同样是静态段前缀，必须排在 `/{kind}` 之前。
+        .route("/schemas", get(schemas::list))
+        .route("/schemas/version/{id}", get(schemas::version_detail))
+        .route("/schemas/{kind}/versions", get(schemas::versions))
+        .route("/schemas/{kind}/compiled", get(schemas::compiled))
+        .route(
+            "/schemas/{kind}/draft",
+            post(schemas::create_draft).put(schemas::save_draft),
+        )
+        .route("/schemas/{kind}/publish", post(schemas::publish))
+        .route("/ui-components", get(schemas::components))
         .route("/{kind}", get(list))
         .route(
             "/{kind}/{id}",
@@ -198,9 +297,10 @@ async fn site_template_get(State(db): State<CmsDb>) -> Response {
     {
         Ok(Some(row)) => {
             let raw = store::row_str(&row, "value");
-            ok(serde_json::from_str::<Value>(&raw).unwrap_or(json!({})))
+            let parsed = serde_json::from_str::<Value>(&raw).unwrap_or(json!({}));
+            ok(normalize_template(parsed))
         }
-        _ => ok(json!({})),
+        _ => ok(normalize_template(json!({}))),
     }
 }
 
@@ -220,7 +320,21 @@ async fn site_template_put(
     if !data.is_object() {
         return err(StatusCode::BAD_REQUEST, "模板配置必须是 JSON 对象");
     }
-    let text = serde_json::to_string(&data).unwrap_or_else(|_| "{}".to_string());
+    // 校验原始输入：显式传空分面视为错误。
+    // 必须在归一化之前判断 —— 归一化会用默认值填补空数组，之后就看不出来了。
+    if let Some(surfaces) = data.get("surfaces").and_then(Value::as_object) {
+        for (name, list) in surfaces {
+            if list.as_array().map(|a| a.is_empty()).unwrap_or(true) {
+                return err(
+                    StatusCode::BAD_REQUEST,
+                    &format!("surfaces.{name} 不能为空（至少保留一个区块）"),
+                );
+            }
+        }
+    }
+    // 存之前归一化：过滤未知区块键、补齐 surfaces，保证读出来的永远自洽
+    let normalized = normalize_template(data);
+    let text = serde_json::to_string(&normalized).unwrap_or_else(|_| "{}".to_string());
     let now = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
     let args: Vec<SqlValue> = vec![
         SqlValue::String(Some(SITE_TPL_KEY.to_string())),
