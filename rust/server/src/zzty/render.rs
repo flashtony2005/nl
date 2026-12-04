@@ -10,7 +10,7 @@
 //! 两边对「图集该取 attachment 还是 gallery」的理解迟早分叉。
 
 use axum::{
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::{HeaderMap, StatusCode},
     response::Response,
 };
@@ -70,6 +70,7 @@ fn row_i(r: &crate::cmsdb::Row, k: &str) -> i64 {
 pub async fn render(
     State(db): State<CmsDb>,
     Path((kind, id)): Path<(String, String)>,
+    Query(q): Query<std::collections::HashMap<String, String>>,
     headers: HeaderMap,
 ) -> Response {
     if !store::is_kind(&kind) {
@@ -95,7 +96,20 @@ pub async fn render(
 
     // ── 2. 版本路由：优先按内容绑定的快照，缺失则回退当前发布版 ──────
     let bound_id = row_s(&row, "schema_version_id");
-    let snap = if !bound_id.is_empty() {
+    // `?preview=<versionId>`：后台可视化编排时用它预览「未发布的草稿」。
+    // 只允许同 kind 的版本，避免拿 A 域的描述去渲染 B 域的内容。
+    let preview_id = q.get("preview").map(|s| s.trim().to_string()).unwrap_or_default();
+    let previewing = !preview_id.is_empty();
+    let snap = if previewing {
+        db.query_one(
+            "SELECT id, version, view_schema_json, ui_schema_json, min_client_version \
+             FROM content_type_versions WHERE id = ? AND tenant_id = ? AND kind = ? LIMIT 1",
+            vec![arg(&preview_id), arg(TENANT), arg(&kind)],
+        )
+        .await
+        .ok()
+        .flatten()
+    } else if !bound_id.is_empty() {
         db.query_one(
             "SELECT id, version, view_schema_json, ui_schema_json, min_client_version \
              FROM content_type_versions WHERE id = ? LIMIT 1",
@@ -324,7 +338,7 @@ pub async fn render(
             "schemaVersion": schema_version,
             "schemaVersionId": schema_version_id,
             "minClientVersion": min_client,
-            "renderMode": "LIVE",
+            "renderMode": if previewing { "PREVIEW" } else { "LIVE" },
             "uiCached": cached,
             "uiCompiled": compiled,
             "hasUi": !ui.is_null(),
