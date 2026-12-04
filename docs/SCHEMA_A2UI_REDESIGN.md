@@ -8,7 +8,7 @@
 - **实施状态**：**Phase 1 / Phase 2 已完成**（2026-12-04）。
   Phase 1：迁移 `0036` 已应用（42 列 / 2 张新表 / 存量 v1）、治理脚本已执行、写路径四项改造上线。
   Phase 2：描述管理接口与后台页面（`/zzty/schemas`）、首页 `surfaces` 三端分面、`store=attachment/relation` 落库均已上线；course 已发布 v2（新增 `media` / `venues` 两个字段），17 条老内容仍绑 v1。
-  Phase 3（小程序 L2 渲染器）**3.1 / 3.2 已完成**：`GET /render/{kind}/{id}`（五源归一化 + 版本路由 + 缓存头）、`view_schema → ui_schema` 编译层（8 个块，深度上限 5）、`POST /schemas/compile-view` 预览接口；course 已发布 v3 作为首个 L1 布局样例。3.3（H5 渲染器）**已完成**：`h5dist/render.js` 支持 14 个组件、$bind/visibleIf/动作白名单、未知组件降级；`app.js` 详情页先试 `/render`，无 ui 时回退 `legacyDetail()`。3.4（小程序渲染器）未开始。
+  Phase 3（小程序 L2 渲染器）**3.1 / 3.2 已完成**：`GET /render/{kind}/{id}`（五源归一化 + 版本路由 + 缓存头）、`view_schema → ui_schema` 编译层（8 个块，深度上限 5）、`POST /schemas/compile-view` 预览接口；course 已发布 v3 作为首个 L1 布局样例。3.3（H5 渲染器）**已完成**：`h5dist/render.js` 支持 14 个组件、$bind/visibleIf/动作白名单、未知组件降级；`app.js` 详情页先试 `/render`，无 ui 时回退 `legacyDetail()`。3.3 补充：声明式渲染页已支持模拟器点选编辑（`$bind` 路径反推字段名 → `data-edit` 埋点；附件图不埋 cover 避免无效编辑）。3.4（小程序渲染器）未开始。
 
 ---
 
