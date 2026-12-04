@@ -77,7 +77,9 @@
   // ---------------- 渲染（所有区块一次常驻，开关只切 hidden） ----------------
   function renderPage() {
     view.innerHTML = "";
-    C.ORDER.forEach(function (key) {
+    // 顺序由后台分面 surfaces.site 决定；缺失时回退到内置 ORDER
+    var order = (state.surfaces && state.surfaces.site) || C.ORDER;
+    order.forEach(function (key) {
       var node = L.renderSection(key, DATA, state);
       if (node) view.appendChild(node);
     });

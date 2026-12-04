@@ -5,7 +5,7 @@
 //
 // 结构：搜索栏 → Banner(轮播) → 功能导航(8宫格) → 推荐内容(课程预约/场地/建设) → 课程列表(线上正式版样式) → 赛事活动
 
-import { courses, refId, courseCover, homeSlots, img, imgLocal } from '../../api/api';
+import { courses, refId, courseCover, homeSlots, img, imgLocal, siteTemplate } from '../../api/api';
 
 // 后台 slotType → 展示位分组（码表见字典 sytpsplx / content_types.field_schema）
 const SLOT = {
@@ -88,11 +88,39 @@ Page({
     courseTab: 'tennis',
     courseList: [],
     allCourses: { tennis: [], pickleball: [], fitness: [] },
+    // 区块显隐：默认全开，模板接口回来后按 surfaces.mini 覆盖
+    show: {
+      search: true, hero: true, menu: true, venue: true,
+      ad03: true, course: true, ad04: true, ad11: true, video: true,
+    },
   },
 
   onLoad() {
     this.loadHomeSlots();
     this.loadCourses();
+    this.loadTemplate();
+  },
+
+  /**
+   * 首页模板：surfaces.mini 决定这一端显示哪些区块。
+   * 顺序仍按 WXML 固定（小程序区块结构静态），这里只做显隐，避免整页重排。
+   */
+  loadTemplate() {
+    siteTemplate()
+      .then(tpl => {
+        const surfaces = (tpl && tpl.surfaces) || {};
+        const list = Array.isArray(surfaces.mini) ? surfaces.mini : null;
+        const sections = (tpl && tpl.sections) || {};
+        const show = {};
+        ['search', 'hero', 'menu', 'venue', 'ad03', 'course', 'ad04', 'ad11', 'video'].forEach(k => {
+          const inSurface = list ? list.indexOf(k) >= 0 : true;
+          show[k] = inSurface && sections[k] !== 0;
+        });
+        this.setData({ show });
+      })
+      .catch(() => {
+        // 模板接口不可用时保持全显示，不能让首页因为配置拉不到而空掉
+      });
   },
 
   /** 首页展示位：一次拉全 home_slot，按 slotType 分组渲染（标题/图/跳转/顺序全走后台） */

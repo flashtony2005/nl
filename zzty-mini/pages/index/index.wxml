@@ -1,6 +1,6 @@
 <view class="container">
   <!-- 搜索栏 -->
-  <view class="search-bar" bindtap="handleSearchTap">
+  <view class="search-bar" wx:if="{{show.search}}" bindtap="handleSearchTap">
     <view class="search-input">
       <text class="search-icon">🔍</text>
       <text class="search-placeholder">搜索课程、活动、场地</text>
@@ -8,7 +8,7 @@
   </view>
 
   <!-- 轮播Banner -->
-  <swiper class="banner" indicator-dots="true" autoplay="true" interval="3000" duration="500">
+  <swiper class="banner" wx:if="{{show.hero && banners.length > 0}}" indicator-dots="true" autoplay="true" interval="3000" duration="500">
     <block wx:for="{{banners}}" wx:key="id">
       <swiper-item bindtap="goToBannerDetail" data-url="{{item.url}}">
         <view class="banner-item">
@@ -19,7 +19,7 @@
   </swiper>
 
   <!-- 功能导航 -->
-  <view class="nav-section" wx:if="{{navList.length > 0}}">
+  <view class="nav-section" wx:if="{{navList.length > 0 && show.menu}}">
     <view class="nav-grid">
       <block wx:for="{{navList}}" wx:key="id">
         <view class="nav-item" bindtap="goToNav" data-url="{{item.url}}" data-tab="{{item.isTab}}">
@@ -34,7 +34,7 @@
   </view>
 
   <!-- 推荐内容：线上版式——左侧大卡（课程预约）+ 右侧上下两小卡，无标题栏 -->
-  <view class="recommend-section" wx:if="{{recommendMain && recommendSub.length > 0}}">
+  <view class="recommend-section" wx:if="{{recommendMain && recommendSub.length > 0 && show.venue}}">
     <view class="recommend-grid">
       <view class="rec-card rec-main" bindtap="goToContentDetail" data-url="{{recommendMain.url}}">
         <image class="rec-main-img" src="{{recommendMain.imageUrl}}" mode="aspectFill" />
@@ -53,12 +53,12 @@
   </view>
 
   <!-- 赛事招商合作 -->
-  <view class="invest-card" wx:if="{{investImage}}" bindtap="goToContentDetail" data-url="/pkg/pages/company/detail?id=1">
+  <view class="invest-card" wx:if="{{investImage && show.ad03}}" bindtap="goToContentDetail" data-url="/pkg/pages/company/detail?id=1">
     <image class="invest-img" src="{{investImage}}" mode="widthFix" />
   </view>
 
   <!-- 热销课程：标题 + 查看全部 + 三 tab（网球课 / 匹克球 / 体能训练） -->
-  <view class="course-section">
+  <view class="course-section" wx:if="{{show.course}}">
     <view class="section-header">
       <text class="section-title">热销课程</text>
       <navigator url="/pages/course/index" open-type="switchTab" class="section-more">查看全部</navigator>
@@ -87,17 +87,17 @@
   </view>
 
   <!-- 真珠体育用品 -->
-  <view class="content-card" wx:if="{{shopImage}}" bindtap="goToContentDetail" data-url="/pkg/pages/goods/detail?id=1">
+  <view class="content-card" wx:if="{{shopImage && show.ad04}}" bindtap="goToContentDetail" data-url="/pkg/pages/goods/detail?id=1">
     <image class="content-card-img" src="{{shopImage}}" mode="widthFix" />
   </view>
 
   <!-- 教学频道 -->
-  <view class="content-card" wx:if="{{teachImage}}" bindtap="goToContentDetail" data-url="/pkg/pages/channels/index">
+  <view class="content-card" wx:if="{{teachImage && show.ad11}}" bindtap="goToContentDetail" data-url="/pkg/pages/channels/index">
     <image class="content-card-img" src="{{teachImage}}" mode="widthFix" />
   </view>
 
   <!-- 真珠体育：公司航拍（本地自签证书下 video 无法直连后端，用封面+播放按钮还原线上未播放态） -->
-  <view class="company-section">
+  <view class="company-section" wx:if="{{show.video}}">
     <view class="section-header">
       <text class="section-title">真珠体育</text>
     </view>

@@ -55,6 +55,7 @@
       theme: "brand",
       layout: "classic",
       sections: Object.assign({}, THEME_SECTIONS.brand),
+      surfaces: { site: ORDER.slice() },
       site: { title: "zzty 体育", tagline: "全民健身 · 智慧场馆" },
     };
   }
@@ -65,6 +66,7 @@
       theme: THEME_SECTIONS[raw.theme] ? raw.theme : d.theme,
       layout: LAYOUTS.some(function (l) { return l.id === raw.layout; }) ? raw.layout : d.layout,
       sections: {},
+      surfaces: {},
       site: {
         title: String((raw.site && raw.site.title) || d.site.title).slice(0, 60),
         tagline: String((raw.site && raw.site.tagline) || d.site.tagline).slice(0, 120),
@@ -74,6 +76,14 @@
       var v = raw.sections && raw.sections[s.key];
       o.sections[s.key] = (typeof v === "number" || typeof v === "boolean") ? (v ? 1 : 0) : d.sections[s.key];
     });
+    // 官网端分面：只保留本端认识的 key，缺省回退到 ORDER
+    var keys = ORDER;
+    var given = (raw.surfaces && raw.surfaces.site) || [];
+    var list = [];
+    (Array.isArray(given) ? given : []).forEach(function (k) {
+      if (keys.indexOf(k) >= 0 && list.indexOf(k) < 0) list.push(k);
+    });
+    o.surfaces.site = list.length ? list : keys.slice();
     return o;
   }
   function loadLocal() {

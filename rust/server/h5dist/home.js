@@ -252,9 +252,33 @@
   }
   function applyState(root, state) {
     state = state || C.defaults();
-    root.querySelectorAll("[data-section]").forEach(function (n) {
+    var order = (state.surfaces && state.surfaces.h5) || null;
+    var wrap = root.querySelector(".home") || root;
+    var visible = {};
+    if (order && order.length) {
+      // 按后台分面顺序重排：只移动 .home 的直接子节点。
+      // hero/menu 嵌在 .navigation-bar 里（共用背景图），保持原位不动。
+      order.forEach(function (k) {
+        visible[k] = 1;
+        var n = wrap.querySelector('[data-section="' + k + '"]');
+        if (n && n.parentNode === wrap) wrap.appendChild(n);
+      });
+      // 不在本端分面里的区块（隐藏）统一沉到末尾，避免它们因为没被移动而跑到最前面
+      wrap.querySelectorAll('[data-section]').forEach(function (n) {
+        var k = n.getAttribute('data-section');
+        if (!visible[k] && n.parentNode === wrap) wrap.appendChild(n);
+      });
+    }
+    wrap.querySelectorAll("[data-section]").forEach(function (n) {
       var k = n.getAttribute("data-section");
-      var on = state.sections && state.sections[k] !== 0;
+      var on;
+      if (order && order.length) {
+        on = !!visible[k];
+      } else {
+        on = state.sections && state.sections[k] !== 0;
+      }
+      // 显式关掉的区块即使在该端顺序里也不显示
+      if (on && state.sections && state.sections[k] === 0) on = false;
       n.hidden = !on;
     });
     root.querySelectorAll("[data-site-title]").forEach(function (n) { n.textContent = state.site.title; });

@@ -31,10 +31,14 @@
   // 与官网 SECTIONS 同名，额外补上小程序独有的 05 真珠体育视频区
   // 与 zzty-mini/pages/index/index.wxml 的区块一一对应（不再包含小程序首页没有的 construction/event/card）
   var SECTIONS = ["search", "hero", "menu", "venue", "ad03", "course", "ad04", "ad11", "video"];
+  // 本端标识：后台的 surfaces.h5 决定这一端显示哪些区块、什么顺序。
+  var SURFACE = "h5";
   function defaults() {
     var s = {};
     SECTIONS.forEach(function (k) { s[k] = 1; });
-    return { theme: "brand", layout: "classic", sections: s,
+    var sf = {};
+    sf[SURFACE] = SECTIONS.slice();
+    return { theme: "brand", layout: "classic", sections: s, surfaces: sf,
              site: { title: "zzty 体育", tagline: "全民健身 · 智慧场馆" } };
   }
   function sanitize(raw) {
@@ -44,6 +48,7 @@
       theme: THEMES[raw.theme] ? raw.theme : d.theme,
       layout: String(raw.layout || d.layout),
       sections: {},
+      surfaces: {},
       site: {
         title: String((raw.site && raw.site.title) || d.site.title).slice(0, 60),
         tagline: String((raw.site && raw.site.tagline) || d.site.tagline).slice(0, 120),
@@ -54,6 +59,13 @@
       // 后台老配置没有 video 键时保持默认开启，不误关小程序真珠体育区
       o.sections[k] = (v === undefined || v === null) ? d.sections[k] : (v ? 1 : 0);
     });
+    // surfaces 只认本端支持过的 key，避免历史脏配置把页面搞乱
+    var order = (raw.surfaces && raw.surfaces[SURFACE]) || [];
+    var list = [];
+    (Array.isArray(order) ? order : []).forEach(function (k) {
+      if (SECTIONS.indexOf(k) >= 0 && list.indexOf(k) < 0) list.push(k);
+    });
+    o.surfaces[SURFACE] = list.length ? list : d.surfaces[SURFACE];
     return o;
   }
 

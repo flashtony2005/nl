@@ -34,6 +34,9 @@ export const dictList = catalog => request.get(`${v2}/dict/${catalog}`);
 export const categoriesOf = scope => request.get(`${v2}/categories/${scope}`);
 export const health = () => request.get(`${v2}/health`);
 
+/** 首页模板配置：主题 / 区块开关 / 各端分面（surfaces.mini 决定显示哪些区块） */
+export const siteTemplate = () => request.get(`${v2}/site_template`);
+
 // ---------- 首页 ----------
 
 /** 首页展示位全量：整表取回由页面按 slotType 分组，不带 slotType 才能一次拿全 */
