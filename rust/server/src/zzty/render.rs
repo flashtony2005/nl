@@ -207,14 +207,20 @@ pub async fn render(
             images.push(json!(url));
         }
     }
+    // 图片来自哪里：后台「点选改图」要据此决定能不能改（附件是整组替换，改 cover 无效）
+    let mut media_source = if images.is_empty() { "" } else { "attachment" };
     if images.is_empty() {
         if let Value::Array(g) = parse(&row_s(&row, "gallery"), json!([])) {
             images = g.into_iter().filter(|x| x.as_str().is_some()).collect();
+            if !images.is_empty() {
+                media_source = "gallery";
+            }
         }
     }
     let cover = row_s(&row, "featured_image");
     if images.is_empty() && !cover.is_empty() {
         images.push(json!(cover));
+        media_source = "cover";
     }
     if let Some(v) = ext.get("video").and_then(Value::as_str) {
         if !v.is_empty() && !videos.iter().any(|x| x.as_str() == Some(v)) {
@@ -298,7 +304,7 @@ pub async fn render(
         "contact": row_s(&row, "contact"),
         "tags": tags,
         "categories": { "primary": primary, "items": cat_items, "names": cat_names },
-        "media": { "images": images, "videos": videos },
+        "media": { "images": images, "videos": videos, "source": media_source },
         "relations": Value::Object(rel_map),
         "ext": ext,
     });

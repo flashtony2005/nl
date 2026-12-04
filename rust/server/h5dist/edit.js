@@ -44,7 +44,9 @@
       if (getComputedStyle(host).position === "static") host.style.position = "relative";
       var badge = document.createElement("span");
       badge.className = "zzty-badge";
-      badge.textContent = parts[2];
+      // 优先显示中文标签（parts[3]），没有才回退字段名 —— 徽标给运营看，
+      // "适合年龄" 比 "ageRange" 有用得多；字段名仍在 postMessage 里原样传给后台。
+      badge.textContent = parts[3] || parts[2];
       host.appendChild(badge);
     });
   }

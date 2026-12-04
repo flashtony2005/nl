@@ -67,6 +67,33 @@
     }
   }
 
+  // ── 编辑态埋点（后台模拟器点选改字段） ───────────────────
+  // 协议：data-edit="kind|id|field|label"，与 home.js / app.js 的 C.editAttr 完全一致。
+  // 字段名从 $bind 路径反推：/ext/ageRange → ageRange、/title → title。
+  // 只支持「标量字段」；/media、/relations、/categories 这类结构不埋点 ——
+  // 模拟器是按字段名整对象回写的，把结构当成字符串改会写坏数据。
+  function bindPath(v) {
+    return v && typeof v === "object" && typeof v.$bind === "string" ? v.$bind : null;
+  }
+  function fieldOfPath(path) {
+    if (!path) return null;
+    if (path.indexOf("/ext/") === 0) {
+      var f = path.slice(5);
+      return f.indexOf("/") >= 0 ? null : f;
+    }
+    if (path === "/title" || path === "/summary" || path === "/content") return path.slice(1);
+    return null;
+  }
+  // 已知字段的中文名：模拟器侧边栏直接展示这个标签
+  var FIELD_LABELS = {
+    title: "标题", summary: "摘要", content: "正文", price: "价格", cover: "封面图",
+  };
+  function markEdit(node, ctx, field, label) {
+    if (!ctx.edit || !field || !ctx.kind || !ctx.id) return;
+    var text = label || FIELD_LABELS[field] || field;
+    node.setAttribute("data-edit", [ctx.kind, ctx.id, field, text].join("|"));
+  }
+
   // ── 单位换算：designWidth 750 基准 ────────────────────────
   function applyStyle(node, style, scale) {
     if (!style) return;
@@ -170,6 +197,7 @@
     var v = evalValue(node.props && node.props.content, ctx);
     var d = div("r-text");
     d.textContent = v == null ? "" : String(v);
+    markEdit(d, ctx, fieldOfPath(bindPath(node.props && node.props.content)), null);
     applyStyle(d, node.style, ctx.scale);
     return d;
   };
@@ -197,6 +225,7 @@
     var val = div("r-row-value");
     val.textContent = p.value == null ? "" : String(p.value);
     d.appendChild(ic); d.appendChild(label); d.appendChild(val);
+    markEdit(d, ctx, fieldOfPath(bindPath(node.props && node.props.value)), p.label);
     bindActions(d, node.actions, "onTap", ctx);
     applyStyle(d, node.style, ctx.scale);
     return d;
@@ -215,6 +244,9 @@
       hot.textContent = "热销";
       d.appendChild(hot);
     }
+    if (bindPath(node.props && node.props.amountYuan) === "/priceYuan") {
+      markEdit(d, ctx, "price", "价格");
+    }
     applyStyle(d, node.style, ctx.scale);
     return d;
   };
@@ -223,6 +255,7 @@
     var p = evalValue(node.props || {}, ctx);
     var d = div("rich r-rich");
     d.innerHTML = C.rich ? C.rich(p.html || p.content || "") : String(p.html || "");
+    markEdit(d, ctx, fieldOfPath(bindPath(node.props && (node.props.html || node.props.content))), null);
     applyStyle(d, node.style, ctx.scale);
     return d;
   };
@@ -230,6 +263,8 @@
   COMPONENTS.RichTextTabs = function (node, ctx) {
     var p = evalValue(node.props || {}, ctx);
     var tabs = Array.isArray(p.tabs) ? p.tabs : [];
+    // 埋点要用「求值前」的 tabs —— 求值后 html 已经变成正文，拿不到 $bind 路径
+    var rawTabs = (node.props && node.props.tabs) || [];
     var wrap = div("r-tabs");
     var bar = div("r-tabs-bar");
     var body = div("r-tabs-body");
@@ -239,6 +274,8 @@
       b.textContent = t.label || "页签" + (i + 1);
       var pane = div("r-tab-pane" + (i === 0 ? " is-active" : ""));
       pane.innerHTML = C.rich ? C.rich(t.html || "") : String(t.html || "");
+      var raw = rawTabs[i] || {};
+      markEdit(pane, ctx, fieldOfPath(bindPath(raw.html)), t.label || "页签");
       b.addEventListener("click", function () {
         bar.querySelectorAll(".r-tab").forEach(function (x) { x.classList.remove("is-active"); });
         body.querySelectorAll(".r-tab-pane").forEach(function (x) { x.classList.remove("is-active"); });
@@ -294,6 +331,10 @@
       f.src = C.thumbLarge(p.fallbackCover);
       f.alt = "";
       wrap.appendChild(f);
+    }
+    // 附件是整组替换语义，改 cover 不会影响展示 —— 这种情况不埋点，避免"改了没反应"
+    if (ctx.mediaSource !== "attachment") {
+      markEdit(wrap, ctx, "cover", "封面图");
     }
     applyStyle(wrap, node.style, ctx.scale);
     return wrap;
@@ -423,7 +464,15 @@
     }
     var designWidth = Number(ui.designWidth) || 750;
     var width = host.clientWidth || 375;
-    var ctx = { data: data, scale: width / designWidth, item: null };
+    var ctx = {
+      data: data,
+      scale: width / designWidth,
+      item: null,
+      edit: !!C.EDIT_MODE,
+      kind: meta.kind || data.kind || "",
+      id: data.id || "",
+      mediaSource: (data.media && data.media.source) || "",
+    };
 
     var index = {};
     ui.components.forEach(function (c) { if (c && c.id) index[c.id] = c; });
