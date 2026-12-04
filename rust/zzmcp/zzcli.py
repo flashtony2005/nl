@@ -13,6 +13,10 @@
     python zzcli.py classify --title "秋季网球启蒙班" --file 稿件.md
     python zzcli.py publish --file 稿件.md --kind auto --dry-run
     python zzcli.py publish --json payload.json --status published
+    python zzcli.py prepare --file 稿件.md            # 只出草稿不写库
+    python zzcli.py pub course_12                     # 上线
+    python zzcli.py unpub course_12                   # 下线回草稿
+    python zzcli.py bulk course_1,course_2 --status published
     python zzcli.py delete course 12 --yes
 
 约定：
@@ -541,6 +545,142 @@ def cmd_upload(c: ZzClient, a) -> int:
     return 0
 
 
+def cmd_prepare(c: ZzClient, a) -> int:
+    """只出草稿不写库：定域 → 抽字段 → 校验必填 → 查重，结果给人/Agent 过目。"""
+    title, summary, content = read_material(a)
+    if not title and not content:
+        print("需要 --title / --text / --file 之一", file=sys.stderr)
+        return 2
+    dupes = None
+    if not a.no_dupes and title:
+        try:
+            dupes = find_duplicates(c, title, content or summary)
+        except ZzError:
+            dupes = None
+
+    if a.kind and a.kind != "auto":
+        from classify import local_draft
+        payload, warns = local_draft(title, summary, content, a.kind)
+        payload["status"] = a.status
+        res = {"kind": a.kind, "payload": payload, "status": a.status,
+               "missing": validate(c, a.kind, payload), "warnings": warns}
+    else:
+        res = do_classify(c, title, summary, content)
+        if not res.get("kind"):
+            if dupes:
+                res["duplicates"] = dupes["duplicates"][:3]
+            if a.json:
+                out(res)
+            else:
+                print("判不准，需要人工指定 --kind。候选：")
+                for alt in res.get("alternatives") or []:
+                    print(f"  {alt['kind']:14} {alt['label']:8} {alt['score']:>5}  " +
+                          "; ".join(alt["reasons"][:3]))
+            return 3
+        res["payload"]["status"] = a.status
+        res["status"] = a.status
+        res["missing"] = validate(c, res["kind"], res["payload"])
+
+    if dupes:
+        res["duplicates"] = dupes["duplicates"][:3]
+        if dupes.get("count"):
+            res["warnings"] = list(res.get("warnings") or []) + [
+                f"发现 {dupes['count']} 条疑似重复，发布前请确认是否覆盖已有内容"]
+    res["wouldWrite"] = False
+
+    if a.json:
+        out(res)
+        return 0
+    print(f"业务域  {res['kind']}   状态 {a.status}   必填缺口 {res['missing'] or '无'}")
+    if res.get("confidence") is not None:
+        print(f"置信    {res['confidence']}   " + "; ".join((res.get("reasons") or [])[:4]))
+    if res.get("category"):
+        cat = res["category"]
+        print(f"分类    {cat.get('field')}={cat.get('code')} ({cat.get('name')})")
+    for w in res.get("warnings") or []:
+        print(f"提示    {w}")
+    for d in res.get("duplicates") or []:
+        print(f"疑似重复 {d.get('kind')}_{d.get('id')}  {d.get('title')}  相似度 {d.get('score')}")
+    print("\npayload 草稿（未写库）：")
+    print(json.dumps(res.get("payload") or {}, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _set_status_cli(c: ZzClient, a, status: str) -> int:
+    kind, ident = _ref_args(c, a)
+    before = c.get_article(kind, ident)
+    prev = str(before.get("status") or "")
+    res = {"ok": True, "kind": kind, "id": ident, "from": prev, "to": status}
+    if prev == status:
+        res["unchanged"] = True
+        out(res)
+        return 0
+    if a.dry_run:
+        res["wouldWrite"] = True
+        out(res)
+        return 0
+    res["write"] = c.patch_article(kind, ident, {"status": status})
+    back = c.get_article(kind, ident)
+    res["verify"] = {"status": back.get("status")}
+    res["url"] = frontend_path(c.base_url, kind, ident)
+    out(res)
+    return 0
+
+
+def cmd_pub(c: ZzClient, a) -> int:
+    """上线：status → published，只改状态不动正文。"""
+    return _set_status_cli(c, a, "published")
+
+
+def cmd_unpub(c: ZzClient, a) -> int:
+    """下线回草稿：status → draft，内容不删。"""
+    return _set_status_cli(c, a, "draft")
+
+
+def cmd_bulk(c: ZzClient, a) -> int:
+    """批量：改状态或删除，逐条独立处理并汇总。"""
+    refs: list[str] = []
+    for r in a.refs or []:
+        refs += _split(r)
+    if not refs:
+        print("需要至少一个内容引用", file=sys.stderr)
+        return 2
+    if a.delete and not a.yes:
+        print("批量删除不可逆，请加 --yes", file=sys.stderr)
+        return 2
+    if not a.delete and not a.status:
+        print("需要 --status published|draft，或 --delete --yes", file=sys.stderr)
+        return 2
+
+    results: list[dict] = []
+    ok_n = fail_n = 0
+    for r in refs:
+        try:
+            kind, ident = resolve_ref(c, r, a.kind or "")
+            if a.delete:
+                c.delete_article(kind, ident)
+                results.append({"ref": r, "deleted": f"{kind}_{ident}"})
+            else:
+                before = c.get_article(kind, ident)
+                prev = str(before.get("status") or "")
+                if prev == a.status:
+                    results.append({"ref": r, "unchanged": True, "status": prev})
+                elif a.dry_run:
+                    results.append({"ref": r, "wouldWrite": True,
+                                    "from": prev, "to": a.status})
+                else:
+                    c.patch_article(kind, ident, {"status": a.status})
+                    back = c.get_article(kind, ident)
+                    results.append({"ref": r, "from": prev, "to": back.get("status")})
+            ok_n += 1
+        except Exception as e:  # noqa: BLE001 —— 单条失败不影响其余
+            results.append({"ref": r, "error": f"{type(e).__name__}: {e}"})
+            fail_n += 1
+    out({"ok": fail_n == 0, "requested": len(refs), "succeeded": ok_n,
+         "failed": fail_n, "dryRun": bool(a.dry_run), "items": results})
+    return 0 if fail_n == 0 else 1
+
+
 def _idem_path():
     import os
     p = os.environ.get("ZZTY_IDEMPOTENCY_CACHE")
@@ -677,6 +817,30 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument("file_path", help="本地文件路径")
     sp.add_argument("refs", nargs="*", help="可选内容引用，给定时挂载")
     sp.add_argument("--field", default="cover", help="挂载字段，默认 cover；图集用 gallery")
+    sp.add_argument("--dry-run", action="store_true")
+
+    sp = add("prepare", cmd_prepare, "只出草稿不写库：定域 + 校验 + 查重")
+    sp.add_argument("--title", default="")
+    sp.add_argument("--summary", default="")
+    sp.add_argument("--text", default="")
+    sp.add_argument("--file", default="")
+    sp.add_argument("--kind", default="auto", help="auto 或具体 kind")
+    sp.add_argument("--status", default="draft", choices=["draft", "published"])
+    sp.add_argument("--no-dupes", dest="no_dupes", action="store_true", help="跳过查重")
+    sp.add_argument("--json", action="store_true")
+
+    for name, fn, desc in (("pub", cmd_pub, "上线：status → published（只改状态）"),
+                           ("unpub", cmd_unpub, "下线回草稿：status → draft（不删内容）")):
+        sp = add(name, fn, desc)
+        sp.add_argument("refs", nargs="+", help="内容引用：course_12 / course 12 / 12")
+        sp.add_argument("--dry-run", action="store_true")
+
+    sp = add("bulk", cmd_bulk, "批量改状态 / 批量删除（逐条独立，失败不影响其余）")
+    sp.add_argument("refs", nargs="+", help="内容引用，可用逗号分隔多个")
+    sp.add_argument("--status", default="", choices=["", "published", "draft"])
+    sp.add_argument("--kind", default="", help="统一业务域，引用自带 kind 时可省略")
+    sp.add_argument("--delete", action="store_true", help="批量删除（需 --yes）")
+    sp.add_argument("--yes", action="store_true")
     sp.add_argument("--dry-run", action="store_true")
 
     sp = add("raw", cmd_raw, "逃生舱：调用任意 /zb/api/v2 路径")

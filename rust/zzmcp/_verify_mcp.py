@@ -107,12 +107,15 @@ def main() -> int:
         r = s.rpc("tools/list")
         tools = (r.get("result") or {}).get("tools") or []
         names = [t["name"] for t in tools]
-        ck("tools/list 返回 16 个工具", len(tools) == 16, f"n={len(tools)} {names}")
+        ck("tools/list 返回 21 个工具", len(tools) == 21, f"n={len(tools)} {names}")
         ck("每个工具都有 inputSchema", all(t.get("inputSchema", {}).get("type") == "object" for t in tools))
         ck("核心工具齐全",
            {"zz_classify", "zz_prepare", "zz_publish", "zz_get_schema"} <= set(names))
         ck("查询入口齐全",
            {"zz_search", "zz_stats", "zz_check_duplicate", "zz_list", "zz_get"} <= set(names))
+        ck("生命周期与批量工具齐全",
+           {"zz_publish_now", "zz_unpublish", "zz_bulk_status",
+            "zz_bulk_delete", "zz_bulk_publish"} <= set(names))
 
         w = s.call("zz_whoami")
         ck("zz_whoami 连通后端", w.get("ok") and w["data"]["backend"] == "local-sqlite",
@@ -178,6 +181,48 @@ def main() -> int:
         up = s.call("zz_upload", file_path=str(Path(__file__).resolve().parent / "README.md"), dry_run=True)
         ck("zz_upload dry_run 校验路径", up.get("ok") and (up.get("data") or {}).get("wouldWrite") is True)
         Path(_os.environ["ZZTY_IDEMPOTENCY_CACHE"]).unlink(missing_ok=True)
+
+        # ---------- 生命周期 + 批量 ----------
+        pn = s.call("zz_publish_now", article_id="venue_mcpverify1")
+        pnd = pn.get("data") or {}
+        ck("zz_publish_now 上线", pn.get("ok") and (pnd.get("verify") or {}).get("status") == "published",
+           str(pnd.get("verify")))
+        pn2 = s.call("zz_publish_now", article_id="venue_mcpverify1")
+        ck("已上线时返回 unchanged 不重复写", (pn2.get("data") or {}).get("unchanged") is True)
+        gs = s.call("zz_get", article_id="venue_mcpverify1")
+        ck("上线只改状态不丢字段", (gs.get("data") or {}).get("title") == "MCP 验收用场地（自动生成）")
+
+        up2 = s.call("zz_unpublish", article_id="venue_mcpverify1")
+        ck("zz_unpublish 回草稿", (up2.get("data") or {}).get("verify", {}).get("status") == "draft",
+           str(up2.get("data", {}).get("verify")))
+
+        bs = s.call("zz_bulk_status", refs=["venue_mcpverify1"], status="published")
+        bsd = bs.get("data") or {}
+        ck("zz_bulk_status 批量上线", bs.get("ok") and bsd.get("succeeded") == 1
+           and bsd.get("failed") == 0, str(bsd.get("succeeded")))
+        bs2 = s.call("zz_bulk_status", refs="venue_mcpverify1", status="draft")
+        ck("zz_bulk_status 接受逗号分隔字符串", (bs2.get("data") or {}).get("succeeded") == 1)
+        bs3 = s.call("zz_bulk_status", refs=["venue_mcpverify1", "venue_不存在_zzz"], status="draft")
+        bs3d = bs3.get("data") or {}
+        ck("批量里单条失败不影响其余", bs3d.get("failed") == 1
+           and bs3d.get("succeeded") >= 1, f"ok={bs3d.get('succeeded')} fail={bs3d.get('failed')}")
+        bs4 = s.call("zz_bulk_status", refs=["venue_mcpverify1"], status="archived")
+        ck("zz_bulk_status 拒绝非法状态", bs4.get("ok") is False)
+
+        bd = s.call("zz_bulk_delete", refs=["venue_mcpverify1"], confirm=False)
+        ck("zz_bulk_delete 未确认时拒绝", bd.get("ok") is False)
+
+        bp = s.call("zz_bulk_publish", dry_run=True, items=[
+            {"kind": "venue", "title": "批量验收占位（不会落库）", "category": "01"},
+            {"kind": "venue"},
+        ])
+        bpd = bp.get("data") or {}
+        ck("zz_bulk_publish 逐条隔离（1 成 1 败）", bpd.get("succeeded") == 1
+           and bpd.get("failed") == 1, f"ok={bpd.get('succeeded')} fail={bpd.get('failed')}")
+        ck("zz_bulk_publish 缺标题的条目被记失败", any(
+            not x.get("ok") and "title" in str(x.get("error"))
+            for x in bpd.get("items") or []))
+        ck("zz_bulk_publish dry_run 未落库", (bp.get("data") or {}).get("dryRun") is True)
 
         # ---------- 查询能力 ----------
         sr = s.call("zz_search", text="ZQVERIFY")

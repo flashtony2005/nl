@@ -72,6 +72,18 @@ python zzcli.py dupes --title "秋季网球启蒙班"      # 发布前查重
 
 python zzcli.py list course --limit 5
 python zzcli.py get course n179436744024           # 也可直接 get n179436744024
+
+# 只出草稿不写库（定域 + 抽字段 + 校验 + 查重）
+python zzcli.py prepare --file 稿件.md
+
+# 局部更新：只改传入字段，别处刚改的内容不会被覆盖回旧值
+python zzcli.py patch course_12 --changes '{"title":"新标题"}'
+python zzcli.py upload 封面.webp course_12 --field cover
+
+# 上下线与批量
+python zzcli.py pub course_12                      # 上线
+python zzcli.py unpub course_12                    # 下线回草稿
+python zzcli.py bulk course_1,course_2 --status published
 python zzcli.py delete course n179436744024 --yes
 ```
 
@@ -104,7 +116,7 @@ zz_prepare("…", status="draft")          → 完整 payload + 疑似重复（d
 zz_publish(payload={…})                  → 写库 + 回读 + 返回 /H5/#/course/xxx
 ```
 
-## 工具清单（14 个）
+## 工具清单（21 个）
 
 | 工具 | 作用 |
 |---|---|
@@ -112,16 +124,26 @@ zz_publish(payload={…})                  → 写库 + 回读 + 返回 /H5/#/co
 | `zz_list_kinds` | 12 个业务域 + 字段数 + 用途 |
 | `zz_get_schema` | 单个域的字段契约（必填/控件/字典来源/说明） |
 | `zz_list_categories` | 分类维度候选值（kcyylx / sytpsplx / …） |
-| `zz_search` | **跨域检索（首选查询入口）**：全文 + kind/分类/状态/时间/推荐位 + 分页，每条带 `score` 与 `matchedIn`，零结果带诊断 |
+| `zz_search` | **跨域检索（首选查询入口）**：全文 + kind/分类/状态/时间/价格/配图/未分类 + 分页，每条带 `score` 与 `matchedIn`，零结果带诊断 |
 | `zz_stats` | 内容盘面：各域总数/已发布/草稿、未分类条目、近 N 天更新 |
 | `zz_check_duplicate` | 发布前查重：标题相似度 + 正文重合 |
 | `zz_classify` | **判域 + 理由 + 候选排序 + 分类建议**，不写库 |
 | `zz_prepare` | 判域 + 抽取价格/日期/地址/电话/图片 + 校验必填 + 疑似重复，不写库 |
-| `zz_publish` | 校验后写库、回读、返回前台链接（默认 draft） |
+| `zz_publish` | 校验后写库、回读、返回前台链接（默认 draft，支持 `client_token` 幂等） |
+| `zz_patch` | **局部更新**：只改传入字段，未提及的 ext 键与分类保持原值，不再整对象覆盖 |
+| `zz_upload` | 上传本地图片/视频到 `/api/upload`，可顺带挂到内容字段 |
+| `zz_publish_now` | 上线：`status → published`，只改状态不动正文 |
+| `zz_unpublish` | 下线回草稿：`status → draft`，内容不删 |
+| `zz_bulk_status` | 批量上线/下线，逐条独立、单条失败不影响其余 |
+| `zz_bulk_publish` | 批量发布多条 payload，逐条校验，缺必填只记失败 |
+| `zz_bulk_delete` | 批量删除（需 `confirm=true`），逐条返回结果 |
 | `zz_list` | 单域清单（`zz_search` 的简化版，可按状态/关键词/分页） |
 | `zz_get` | 读全字段，引用支持 `course_12` / `course:12` / 纯 id 自动反查 |
 | `zz_delete` | 删除（需 `confirm=true`，引用同上） |
 | `zz_raw` | 逃生舱：任意 `/zb/api/v2` 路径，仍受后端鉴权 |
+
+写操作全部走 `PATCH /zb/api/v2/{kind}/{id}`（局部更新），只有新建才用 `POST`；
+因此「改一个字段」不会再把别处刚改的内容覆盖回旧值。
 
 ### 查询能力边界（为什么客户端再包一层）
 
@@ -155,8 +177,11 @@ zz_publish(payload={…})                  → 写库 + 回读 + 返回 /H5/#/co
   `/kinds` 补齐并缓存 5 分钟（`ZZTY_SCHEMA_TTL`）。要根治得去掉那行 filter，
   但会改变后台「内容管理」里可见的业务域，需单独评估 UI 影响。
 - **图片只能引用已有 URL**：AI 生成的图片要先进文件服务再填 `cover`/`gallery`；
-  `/zb/api/v2/manage/attachments` 只登记 URL，不做上传。
-- **没有幂等键**：同一稿件重复 `publish` 会生成新 id。批量导入前先
+  `/zb/api/v2/manage/attachments` 只登记 URL，不做上传。本地素材用 `zz_upload` /
+  `zzcli.py upload` 走 `/api/upload`（会落盘到 `rust/server/uploads/`）。
+- **整对象写仍可能覆盖**：`zz_publish` 对同一 id 是全量覆盖。改已有内容一律用
+  `zz_patch`；只在新建时用 `zz_publish`。
+- **`zz_publish` 幂等键只对同一 token 有效**：换 token 重试仍会新建。批量导入前先
   `zz_check_duplicate` / `zzcli.py dupes`，或按 `zz_search` 结果决定覆盖哪个 id。
 - **分类器是关键词表**：新业务的说法（比如「匹克球社团」）需要往 `SIGNALS` 补词；
   改完跑 `_verify_classify.py` 防回退。
@@ -166,5 +191,5 @@ zz_publish(payload={…})                  → 写库 + 回读 + 返回 /H5/#/co
 ```bash
 python _verify_classify.py   # 15 条分类样本，命中率与理由
 python _verify_query.py      # 37 项查询层验收（只读，不改数据）
-python _verify_mcp.py        # 37 项 JSON-RPC 线协议验收（含真写+删除清理）
+python _verify_mcp.py        # 56 项 JSON-RPC 线协议验收（含真写、局部更新、批量与删除清理）
 ```

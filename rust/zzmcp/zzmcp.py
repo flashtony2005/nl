@@ -59,8 +59,12 @@ def _fail(msg: str, status: int = -1) -> dict:
 
 
 def guard(fn, *args, **kwargs) -> dict:
+    """把实现函数包成工具回执：成功套 _ok，异常转 _fail（不把栈抛给客户端）。
+
+    新增工具一律用它，省掉每个函数里重复的 try/except。
+    """
     try:
-        return fn(*args, **kwargs)
+        return _ok(fn(*args, **kwargs))
     except ZzError as e:
         return _fail(e.message, e.status)
     except Exception as e:  # noqa: BLE001 —— 工具不能把栈抛给客户端
@@ -231,10 +235,12 @@ def _as_list(v) -> list[str]:
 
 def t_search(text: str = "", kinds=None, status: str = "", category=None,
              featured: bool | None = None, channel: str = "", since: str = "",
-             until: str = "", limit: int = 20, page: int = 1, sort: str = "",
-             fields: str = "slim", deep: bool = True,
+             until: str = "", has_image: bool | None = None,
+             uncategorized: bool = False, price_min: float | None = None,
+             price_max: float | None = None, limit: int = 20, page: int = 1,
+             sort: str = "", fields: str = "slim", deep: bool = True,
              title_only: bool = False) -> dict:
-    """跨域检索。比 zz_list 强：全文 + 分类 + 状态 + 时间 + 分页。"""
+    """跨域检索。比 zz_list 强：全文 + 分类 + 状态 + 时间 + 价格 + 配图 + 分页。"""
     return _ok(q_search(
         client(),
         text=text or "",
@@ -245,6 +251,10 @@ def t_search(text: str = "", kinds=None, status: str = "", category=None,
         channel=channel or "",
         since=since or "",
         until=until or "",
+        has_image=has_image,
+        uncategorized=bool(uncategorized),
+        price_min=price_min,
+        price_max=price_max,
         sort=sort or "",
         limit=limit or 20,
         page=page or 1,
@@ -394,6 +404,141 @@ def t_upload(file_path: str, kind: str = "image", attach_to: str = "",
     return _ok(out)
 
 
+def _set_status(c: ZzClient, ref: str, kind: str, status: str,
+                dry_run: bool = False) -> dict:
+    """状态切换的唯一实现：只 PATCH status，绝不整对象回写。
+
+    状态已经是目标值时直接返回 unchanged，不产生无意义的写库与审计噪音。
+    """
+    r = str(ref or "").strip()
+    if not r:
+        raise ZzError(400, "article_id 必填")
+    k, ident = resolve_ref(c, r, kind or "")
+    before = c.get_article(k, ident)
+    prev = str(before.get("status") or "")
+    out = {
+        "kind": k, "articleId": f"{k}_{ident}", "id": ident,
+        "from": prev, "to": status, "dryRun": bool(dry_run),
+    }
+    if prev == status:
+        out["unchanged"] = True
+        out["url"] = frontend_path(c.base_url, k, ident)
+        return out
+    if dry_run:
+        out["wouldWrite"] = True
+        return out
+    out["write"] = c.patch_article(k, ident, {"status": status})
+    back = c.get_article(k, ident)
+    out["verify"] = {"status": back.get("status")}
+    out["url"] = frontend_path(c.base_url, k, ident)
+    return out
+
+
+def _refs_list(refs) -> list[str]:
+    """批量入参统一成 list[str]：接受数组，也接受逗号/空格分隔的字符串。"""
+    if not refs:
+        return []
+    if isinstance(refs, str):
+        return [x for x in refs.replace(",", " ").split() if x]
+    return [str(x).strip() for x in refs if str(x).strip()]
+
+
+def t_publish_now(article_id: str, kind: str = "", dry_run: bool = False) -> dict:
+    """把草稿推上线：status → published。只改状态，不动正文。"""
+    return guard(_set_status, client(), article_id, kind, "published", dry_run)
+
+
+def t_unpublish(article_id: str, kind: str = "", dry_run: bool = False) -> dict:
+    """下线回草稿：status → draft。前台随即不可见，内容不删。"""
+    return guard(_set_status, client(), article_id, kind, "draft", dry_run)
+
+
+def t_bulk_status(refs, status: str, kind: str = "", dry_run: bool = False) -> dict:
+    """批量改状态。逐条独立处理，单条失败不中断整批，最后给成功/失败汇总。"""
+    items = _refs_list(refs)
+    if not items:
+        return _fail("refs 必填：内容引用列表，或逗号分隔的字符串")
+    if status not in ("published", "draft"):
+        return _fail("status 只能是 published 或 draft")
+    c = client()
+    results: list[dict] = []
+    ok_n = fail_n = 0
+    for r in items:
+        try:
+            results.append(_set_status(c, r, kind, status, dry_run))
+            ok_n += 1
+        except Exception as e:  # noqa: BLE001 —— 单条失败要继续跑完其余
+            results.append({"ref": r, "error": f"{type(e).__name__}: {e}"})
+            fail_n += 1
+    return _ok({
+        "status": status, "requested": len(items), "succeeded": ok_n,
+        "failed": fail_n, "dryRun": bool(dry_run), "items": results,
+    })
+
+
+def t_bulk_delete(refs, confirm: bool = False, kind: str = "") -> dict:
+    """批量删除（不可逆，必须 confirm=true）。单条失败不影响其余。"""
+    if not confirm:
+        return _fail("批量删除不可逆，需 confirm=true", 400)
+    items = _refs_list(refs)
+    if not items:
+        return _fail("refs 必填：内容引用列表")
+    c = client()
+    results: list[dict] = []
+    ok_n = fail_n = 0
+    for r in items:
+        try:
+            k, ident = resolve_ref(c, r, kind or "")
+            c.delete_article(k, ident)
+            results.append({"ref": r, "deleted": f"{k}_{ident}"})
+            ok_n += 1
+        except Exception as e:  # noqa: BLE001
+            results.append({"ref": r, "error": f"{type(e).__name__}: {e}"})
+            fail_n += 1
+    return _ok({"requested": len(items), "deleted": ok_n,
+                "failed": fail_n, "items": results})
+
+
+def t_bulk_publish(items, dry_run: bool = False) -> dict:
+    """批量发布：items 为 payload 数组，每项自带 kind（或用 kind 统一指定）。
+
+    逐条走与 zz_publish 相同的校验/写库路径，单条缺必填只记失败、不影响其余。
+    """
+    if not isinstance(items, list) or not items:
+        return _fail("items 必填且必须是 payload 数组")
+    results: list[dict] = []
+    ok_n = fail_n = 0
+    for i, it in enumerate(items):
+        if not isinstance(it, dict):
+            results.append({"index": i, "error": "item 必须是对象"})
+            fail_n += 1
+            continue
+        item = dict(it)
+        kind = str(item.pop("kind", "") or "")
+        payload = item.pop("payload", None)
+        if not isinstance(payload, dict):
+            payload = item
+        if not payload.get("title"):
+            # 没有标题就无法定域，t_publish 会走自动分类并「成功」返回空草稿，
+            # 在批量场景里必须当失败处理，否则汇总数字会骗人。
+            results.append({"index": i, "ok": False, "error": "缺少 title（或 payload 为空）"})
+            fail_n += 1
+            continue
+        one = t_publish(payload=payload, kind=kind, dry_run=dry_run)
+        d = one.get("data") or {}
+        if one.get("ok") and d.get("articleId"):
+            ok_n += 1
+            results.append({"index": i, "ok": True, "articleId": d.get("articleId"),
+                            "status": d.get("status"), "url": d.get("url")})
+        else:
+            fail_n += 1
+            results.append({"index": i, "ok": False,
+                            "error": one.get("error") or d.get("error") or "未能写入",
+                            "missing": d.get("missing")})
+    return _ok({"requested": len(items), "succeeded": ok_n,
+                "failed": fail_n, "dryRun": bool(dry_run), "items": results})
+
+
 def t_raw(method: str, path: str, payload: dict | None = None) -> dict:
     return _ok(client().raw(method, path, payload))
 
@@ -507,6 +652,74 @@ TOOLS: dict[str, dict] = {
         },
         "fn": t_upload,
     },
+    "zz_publish_now": {
+        "desc": "把草稿推上线（status → published）。只改状态字段，不动正文与其他字段；已是发布态则返回 unchanged 不写库。",
+        "schema": {
+            "type": "object",
+            "properties": {
+                "article_id": {"type": "string", "description": "内容 id 或 course_12 形式引用"},
+                "kind": {"type": "string", "description": "业务域；引用含 kind 时可省略"},
+                "dry_run": {"type": "boolean", "description": "true 时只预览不写库"},
+            },
+            "required": ["article_id"],
+        },
+        "fn": t_publish_now,
+    },
+    "zz_unpublish": {
+        "desc": "下线回草稿（status → draft）。前台随即不可见，内容不删除，可再 zz_publish_now 恢复。",
+        "schema": {
+            "type": "object",
+            "properties": {
+                "article_id": {"type": "string"},
+                "kind": {"type": "string"},
+                "dry_run": {"type": "boolean"},
+            },
+            "required": ["article_id"],
+        },
+        "fn": t_unpublish,
+    },
+    "zz_bulk_status": {
+        "desc": "批量上线/下线：一次传多个内容引用，统一改状态。逐条独立处理，单条失败不影响其余，返回成功/失败明细。",
+        "schema": {
+            "type": "object",
+            "properties": {
+                "refs": {"type": "array", "items": {"type": "string"},
+                         "description": "内容引用列表，如 [\"course_12\",\"venue_7\"]；也接受逗号分隔字符串"},
+                "status": {"type": "string", "enum": ["published", "draft"]},
+                "kind": {"type": "string", "description": "统一业务域；引用自带 kind 时可省略"},
+                "dry_run": {"type": "boolean"},
+            },
+            "required": ["refs", "status"],
+        },
+        "fn": t_bulk_status,
+    },
+    "zz_bulk_delete": {
+        "desc": "批量删除（不可逆，必须 confirm=true）。逐条独立处理并返回每条结果，失败项会列出原因。",
+        "schema": {
+            "type": "object",
+            "properties": {
+                "refs": {"type": "array", "items": {"type": "string"},
+                         "description": "内容引用列表"},
+                "confirm": {"type": "boolean", "description": "必须显式 true"},
+                "kind": {"type": "string"},
+            },
+            "required": ["refs", "confirm"],
+        },
+        "fn": t_bulk_delete,
+    },
+    "zz_bulk_publish": {
+        "desc": "批量发布多条新内容：items 为 payload 数组，每项自带 kind（或 payload 内含 kind）。逐条走与 zz_publish 相同的校验与写库路径，缺必填的条目只记失败不中断。",
+        "schema": {
+            "type": "object",
+            "properties": {
+                "items": {"type": "array", "items": {"type": "object"},
+                          "description": "payload 数组，如 [{\"kind\":\"course\",\"title\":\"...\",...}]"},
+                "dry_run": {"type": "boolean", "description": "true 时只校验不写库"},
+            },
+            "required": ["items"],
+        },
+        "fn": t_bulk_publish,
+    },
     "zz_search": {
         "desc": "跨业务域检索内容（首选查询入口）。关键词会匹配标题、摘要、标签、正文、工程展示、地址；支持按 kind/分类/状态/时间/推荐位筛选与分页。返回 total/pages/items，每条带 score 与 matchedIn（命中位置）。零结果时 diagnostics 会说明是哪个条件卡住了。发布前先用它查重。",
         "schema": {
@@ -523,6 +736,11 @@ TOOLS: dict[str, dict] = {
                 "channel": {"type": "string"},
                 "since": {"type": "string", "description": "更新时间 >= YYYY-MM-DD"},
                 "until": {"type": "string", "description": "更新时间 <= YYYY-MM-DD"},
+                "has_image": {"type": "boolean", "description": "只看有配图 / 只看缺图"},
+                "uncategorized": {"type": "boolean",
+                                  "description": "只看该域有分类维度却未分类的条目"},
+                "price_min": {"type": "number", "description": "价格下限（含）"},
+                "price_max": {"type": "number", "description": "价格上限（含）"},
                 "sort": {"type": "string", "enum": ["relevance", "updated", "created", "title", "price"]},
                 "limit": {"type": "integer", "default": 20},
                 "page": {"type": "integer", "default": 1},
