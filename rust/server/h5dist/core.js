@@ -149,8 +149,13 @@
     constructions: function (p) { return get("/construction?" + qs(p)); },
     eventDetail: function (id) { return get("/event/" + encodeURIComponent(id)); },
     company: function (id) { return get(id ? "/company/" + encodeURIComponent(id) : "/company?limit=1"); },
-    // 声明式渲染：按内容绑定的描述版本下发 ui + 归一化数据
-    renderDetail: function (kind, id) { return get("/render/" + encodeURIComponent(kind) + "/" + encodeURIComponent(id)); },
+    // 声明式渲染：按内容绑定的描述版本下发 ui + 归一化数据。
+    // ?preview=<versionId> 由后台可视化编排注入，用于预览未发布的草稿。
+    renderDetail: function (kind, id) {
+      var pv = params.get("preview") || "";
+      return get("/render/" + encodeURIComponent(kind) + "/" + encodeURIComponent(id) +
+        (pv ? "?preview=" + encodeURIComponent(pv) : ""));
+    },
     me: function () {
       var token = "";
       try { token = localStorage.getItem("zzty_token") || ""; } catch (e) {}

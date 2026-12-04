@@ -108,6 +108,16 @@
     });
   }
 
+  /** 纯文本化：值里混进 HTML（有些 ext 字段存的是富文本片段）时别把标签当字显示 */
+  function plain(v) {
+    if (v == null) return "";
+    var s = String(v);
+    if (s.indexOf("<") >= 0 && s.indexOf(">") > s.indexOf("<")) {
+      return s.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    }
+    return s;
+  }
+
   function toast(msg) {
     var old = document.querySelector(".h5-toast");
     if (old) old.remove();
@@ -217,13 +227,15 @@
 
   COMPONENTS.InfoRow = function (node, ctx) {
     var p = evalValue(node.props || {}, ctx);
+    // 值去标签后为空就不渲染：否则会留下一条只有名称的空行
+    if (!plain(p.value)) return null;
     var d = div("r-row");
     var ic = div("r-row-icon");
     ic.textContent = iconOf(p.icon);
     var label = div("r-row-label");
     label.textContent = p.label || "";
     var val = div("r-row-value");
-    val.textContent = p.value == null ? "" : String(p.value);
+    val.textContent = plain(p.value);
     d.appendChild(ic); d.appendChild(label); d.appendChild(val);
     markEdit(d, ctx, fieldOfPath(bindPath(node.props && node.props.value)), p.label);
     bindActions(d, node.actions, "onTap", ctx);
