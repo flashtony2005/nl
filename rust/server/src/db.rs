@@ -1386,6 +1386,64 @@ const MIGRATIONS: &[Migration] = &[
             "CREATE INDEX IF NOT EXISTS idx_articles_kind_status_sort_full ON articles(kind, status, sort_order ASC, updated_at DESC, id DESC)",
         ],
     },
+    // ── 0036 版本化 JSON 描述中心（docs/SCHEMA_A2UI_REDESIGN.md）─────────
+    // lenient=true：ALTER 重复列属预期（空库与存量库两条路径结果一致）。
+    // 本迁移只做「加列 + 建表 + 建索引」，不改不删任何现有结构；
+    // 存量数据的版本号回填由 scripts/phase1_governance.py 负责，不放在迁移里。
+    Migration {
+        version: "0036_schema_versioning",
+        name: "版本化 JSON 描述中心：内容版本列 + 快照表 + 组件目录",
+        lenient: true,
+        sqls: &[
+            // articles：录入时绑定的描述版本（存量基线 v1，与 ext_json._v 解耦）
+            "ALTER TABLE articles ADD COLUMN schema_version INTEGER NOT NULL DEFAULT 1",
+            "ALTER TABLE articles ADD COLUMN schema_version_id TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE articles ADD COLUMN draft_snapshot TEXT NOT NULL DEFAULT ''",
+            "CREATE INDEX IF NOT EXISTS idx_articles_schema_ver ON articles(tenant_id, kind, schema_version)",
+
+            // content_types：升级为描述管理主控表（current 指针 + 草稿指针）
+            "ALTER TABLE content_types ADD COLUMN current_version INTEGER NOT NULL DEFAULT 1",
+            "ALTER TABLE content_types ADD COLUMN current_version_id TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE content_types ADD COLUMN draft_version_id TEXT NOT NULL DEFAULT ''",
+
+            // 不可变版本快照：form（录入）/ view（L1 区块）/ ui（L2 组件）
+            "CREATE TABLE IF NOT EXISTS content_type_versions (
+                id TEXT PRIMARY KEY,
+                tenant_id TEXT NOT NULL DEFAULT 't_demo',
+                kind TEXT NOT NULL,
+                version INTEGER NOT NULL,
+                status TEXT NOT NULL DEFAULT 'draft',
+                is_breaking INTEGER NOT NULL DEFAULT 0,
+                form_schema_json TEXT NOT NULL DEFAULT '{}',
+                view_schema_json TEXT NOT NULL DEFAULT '{}',
+                ui_schema_json TEXT NOT NULL DEFAULT '{}',
+                list_columns_json TEXT NOT NULL DEFAULT '[]',
+                default_ext_json TEXT NOT NULL DEFAULT '{}',
+                min_client_version TEXT NOT NULL DEFAULT '1.0.0',
+                changelog TEXT NOT NULL DEFAULT '',
+                created_by TEXT NOT NULL DEFAULT '',
+                published_by TEXT NOT NULL DEFAULT '',
+                published_at TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(tenant_id, kind, version)
+            )",
+            "CREATE INDEX IF NOT EXISTS idx_ctv_tenant_kind_status ON content_type_versions(tenant_id, kind, status, version DESC)",
+
+            // 组件目录白名单：声明式 JSON 只能引用这里登记过的类型
+            "CREATE TABLE IF NOT EXISTS ui_components (
+                type TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                category TEXT NOT NULL DEFAULT 'basic',
+                props_schema_json TEXT NOT NULL DEFAULT '{}',
+                supported_actions_json TEXT NOT NULL DEFAULT '[]',
+                min_client_version TEXT NOT NULL DEFAULT '1.0.0',
+                status TEXT NOT NULL DEFAULT 'active',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )",
+        ],
+    },
 ];
 
 /// 迁移执行器：确保 `_migrations` 记录表存在 → 逐版本判重 → 执行 → 记录。
