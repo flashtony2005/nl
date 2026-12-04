@@ -18,7 +18,6 @@ use tower_http::services::ServeDir;
 // 模板站 / SEO / 自动化 / GraphQL / OAuth / i18n / 公开表单）整体退役，
 // 对应 26 个模块与 tests_api.rs 已删除。这里只保留 v2 业务域、管理端、
 // 登录鉴权、附件服务及它们共享的基础设施。
-mod ai;
 mod api_keys;
 mod audit;
 mod auth;
@@ -29,7 +28,6 @@ mod db;
 mod error;
 // 附件服务 /file/api/download/**（从原 zuobu.rs 剥离，v2 唯一图片来源）。
 mod files;
-mod notify;
 mod perm;
 mod resources;
 mod security;

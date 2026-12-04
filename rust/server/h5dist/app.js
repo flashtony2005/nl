@@ -254,18 +254,20 @@
         var meta = (payload && payload.meta) || {};
         if (meta.hasUi && window.H5Render) {
           var r = window.H5Render.render(payload, box);
-          if (r && r.ok) return true;
+          if (r && r.ok) return { done: true };
         }
-        return false;
+        // 服务端在无描述时已把旧版数据一并返回，省掉第二次请求
+        return { done: false, legacy: payload && payload.legacy };
       })
-      .catch(function () { return false; })
-      .then(function (done) { if (!done) legacyDetail(kind, id, box); });
+      .catch(function () { return { done: false }; })
+      .then(function (res) { if (!res.done) legacyDetail(kind, id, box, res.legacy); });
   }
 
   /** 旧版式：字段与顺序写死在这里，作为「没有描述」时的兜底路径。 */
-  function legacyDetail(kind, id, box) {
+  function legacyDetail(kind, id, box, preloaded) {
     var req;
-    if (kind === "course") req = A.courseDetail(id);
+    if (preloaded) req = Promise.resolve(preloaded);
+    else if (kind === "course") req = A.courseDetail(id);
     else if (kind === "venue") req = A.venueDetail(id);
     else if (kind === "event") req = A.eventDetail(id);
     else req = A.company(id);

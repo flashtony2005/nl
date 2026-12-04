@@ -110,11 +110,6 @@ impl FieldDef {
             "enabled": self.enabled,
         })
     }
-
-    /// 是否只读派生字段（categoryName / validCoord / slotTypeName …）。
-    pub fn is_derived(&self) -> bool {
-        self.store == "derived"
-    }
 }
 
 fn opt_str(v: Option<&Value>) -> Option<String> {

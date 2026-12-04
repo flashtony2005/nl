@@ -22,6 +22,32 @@ use crate::cmsdb::CmsDb;
 
 const TENANT: &str = "t_demo";
 
+/// 编译结果缓存：key = `版本id@updated_at`。
+///
+/// 用 updated_at 做 key 而不是「发布时手动失效」：任何一次 UPDATE 都会换 key，
+/// 天然不会读到旧值 —— 少一个失效时机，就少一类「改了不生效」的 bug。
+/// 值只是编译后的 ui_schema（几 KB），克隆成本远低于重新 parse + compile。
+static UI_CACHE: std::sync::OnceLock<std::sync::RwLock<std::collections::HashMap<String, Value>>> =
+    std::sync::OnceLock::new();
+
+fn ui_cache() -> &'static std::sync::RwLock<std::collections::HashMap<String, Value>> {
+    UI_CACHE.get_or_init(|| std::sync::RwLock::new(std::collections::HashMap::new()))
+}
+
+fn cache_get(key: &str) -> Option<Value> {
+    ui_cache().read().ok().and_then(|m| m.get(key).cloned())
+}
+
+fn cache_put(key: String, v: Value) {
+    if let Ok(mut m) = ui_cache().write() {
+        // 粗粒度上限：版本数不会很多，但别让它无限长
+        if m.len() > 256 {
+            m.clear();
+        }
+        m.insert(key, v);
+    }
+}
+
 fn arg(s: &str) -> SqlValue {
     SqlValue::String(Some(s.to_string()))
 }
@@ -102,8 +128,9 @@ pub async fn render(
     let previewing = !preview_id.is_empty();
     let snap = if previewing {
         db.query_one(
-            "SELECT id, version, view_schema_json, ui_schema_json, min_client_version \
-             FROM content_type_versions WHERE id = ? AND tenant_id = ? AND kind = ? LIMIT 1",
+            "SELECT id, version, view_schema_json, ui_schema_json, min_client_version, updated_at \
+             FROM content_type_versions WHERE id = ? AND tenant_id = ? AND kind = ? \
+               AND status IN ('draft', 'published') LIMIT 1",
             vec![arg(&preview_id), arg(TENANT), arg(&kind)],
         )
         .await
@@ -111,7 +138,7 @@ pub async fn render(
         .flatten()
     } else if !bound_id.is_empty() {
         db.query_one(
-            "SELECT id, version, view_schema_json, ui_schema_json, min_client_version \
+            "SELECT id, version, view_schema_json, ui_schema_json, min_client_version, updated_at \
              FROM content_type_versions WHERE id = ? LIMIT 1",
             vec![arg(&bound_id)],
         )
@@ -125,7 +152,7 @@ pub async fn render(
         Some(s) => Some(s),
         None => db
             .query_one(
-                "SELECT id, version, view_schema_json, ui_schema_json, min_client_version \
+                "SELECT id, version, view_schema_json, ui_schema_json, min_client_version, updated_at \
                  FROM content_type_versions \
                  WHERE tenant_id = ? AND kind = ? AND status = 'published' \
                  ORDER BY version DESC LIMIT 1",
@@ -146,30 +173,41 @@ pub async fn render(
         schema_version = row_i(s, "version");
         schema_version_id = row_s(s, "id");
         min_client = row_s(s, "min_client_version");
-        let ui_json = parse(&row_s(s, "ui_schema_json"), json!({}));
-        let has_ui = ui_json
-            .get("components")
-            .and_then(Value::as_array)
-            .map(|a| !a.is_empty())
-            .unwrap_or(false);
-        if has_ui {
-            ui = ui_json;
+        let key = format!("{}@{}", schema_version_id, row_s(s, "updated_at"));
+        if let Some(hit) = cache_get(&key) {
+            ui = hit;
         } else {
-            let view_json = parse(&row_s(s, "view_schema_json"), json!({}));
-            if view_json.get("blocks").is_some() {
-                let (u, w) = compile::view_to_ui(&view_json);
-                ui = u;
-                compiled = true;
-                warnings = w;
+            let ui_json = parse(&row_s(s, "ui_schema_json"), json!({}));
+            let has_ui = ui_json
+                .get("components")
+                .and_then(Value::as_array)
+                .map(|a| !a.is_empty())
+                .unwrap_or(false);
+            if has_ui {
+                ui = ui_json;
+            } else {
+                let view_json = parse(&row_s(s, "view_schema_json"), json!({}));
+                if view_json.get("blocks").is_some() {
+                    let (u, w) = compile::view_to_ui(&view_json);
+                    ui = u;
+                    compiled = true;
+                    warnings = w;
+                }
+            }
+            if !ui.is_null() {
+                cache_put(key, ui.clone());
             }
         }
     }
 
     // ── 3. 五源归一化 ────────────────────────────────────────────────
+    // 没有描述时前端走旧版式，只需要 legacy 数据；这里的三次查询纯属浪费。
+    // 判定用「快照里有没有 ui」，而不是缓存命中后的 ui —— 缓存命中时数据仍要下发。
+    let has_ui = !ui.is_null();
     let ext = parse(&row_s(&row, "ext_json"), json!({}));
 
     // 分类
-    let cat_rows = db
+    let cat_rows = if !has_ui { Vec::new() } else { db
         .query_all(
             "SELECT c.scope, c.code, c.name, ac.is_primary \
              FROM article_category ac JOIN category c ON c.id = ac.category_id \
@@ -177,7 +215,7 @@ pub async fn render(
             vec![arg(&article_id)],
         )
         .await
-        .unwrap_or_default();
+        .unwrap_or_default() };
     let mut cat_items: Vec<Value> = Vec::new();
     let mut cat_names: Vec<Value> = Vec::new();
     let mut primary = Value::Null;
@@ -200,14 +238,14 @@ pub async fn render(
     }
 
     // 媒体：attachment 优先 → gallery → cover
-    let att_rows = db
+    let att_rows = if !has_ui { Vec::new() } else { db
         .query_all(
             "SELECT kind, url, name FROM attachment WHERE owner_id = ? \
              ORDER BY sort_order, id",
             vec![arg(&article_id)],
         )
         .await
-        .unwrap_or_default();
+        .unwrap_or_default() };
     let mut images: Vec<Value> = Vec::new();
     let mut videos: Vec<Value> = Vec::new();
     for r in &att_rows {
@@ -243,7 +281,7 @@ pub async fn render(
     }
 
     // 关联：按 relation 分组，带目标内容的标题/封面/地址
-    let rel_rows = db
+    let rel_rows = if !has_ui { Vec::new() } else { db
         .query_all(
             "SELECT r.relation, r.to_id, a.title, a.featured_image, a.address \
              FROM article_relation r LEFT JOIN articles a ON a.id = r.to_id \
@@ -251,7 +289,7 @@ pub async fn render(
             vec![arg(&article_id)],
         )
         .await
-        .unwrap_or_default();
+        .unwrap_or_default() };
     let mut rel_map: Map<String, Value> = Map::new();
     for r in &rel_rows {
         let rel = row_s(r, "relation");
@@ -323,6 +361,14 @@ pub async fn render(
         "ext": ext,
     });
 
+    // 没有描述时把旧版接口的数据一并带上：
+    // 前端就不必再发一次 /{kind}/{id}，一次往返完成渲染或回退。
+    let legacy = if has_ui {
+        None
+    } else {
+        store::one(&db, &kind, &id).await.ok().flatten()
+    };
+
     // ── 4. 端侧缓存：客户端已缓存该版本就不重复下发 ui ──────────────
     let cached_hdr = headers
         .get("x-cached-schemas")
@@ -345,6 +391,7 @@ pub async fn render(
             "warnings": warnings,
         },
         "ui": if cached { Value::Null } else { ui },
-        "data": data,
+        "legacy": legacy,
+        "data": if has_ui { data } else { Value::Null },
     }))
 }

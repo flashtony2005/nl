@@ -247,6 +247,22 @@ pub async fn create_draft(
         )
         .await
     {
+        // 并发下两个请求可能同时算出同一个 version，主键冲突。
+        // 再查一次：如果别人已经建好了，直接返回那条，仍然幂等。
+        if let Ok(Some(r)) = db
+            .query_one(
+                "SELECT id, version FROM content_type_versions \
+                 WHERE tenant_id = ? AND kind = ? AND status = 'draft' LIMIT 1",
+                vec![arg(TENANT), arg(&kind)],
+            )
+            .await
+        {
+            return ok(json!({
+                "id": r.try_get::<String>("", "id").unwrap_or_default(),
+                "version": r.try_get::<i64>("", "version").unwrap_or(0),
+                "created": false,
+            }));
+        }
         return err(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
     }
     let _ = db
@@ -473,34 +489,46 @@ pub async fn publish(
     }
 
     let now = now_iso();
-    if let Err(e) = db
-        .execute(
+    // 两条 UPDATE 必须同生共死：只发版本不动指针，内容就会一直绑旧版；
+    // 只动指针不发版本，内容会指向一个 draft。统一走 content_write 的事务。
+    let sqls = vec![
+        (
             "UPDATE content_type_versions SET status='published', published_by=?, \
-             published_at=?, min_client_version=?, updated_at=? WHERE id=?",
+             published_at=?, min_client_version=?, updated_at=? WHERE id=?"
+                .to_string(),
             vec![arg(&who), arg(&now), arg(&min_client), arg(&now), arg(&id)],
-        )
-        .await
-    {
-        return err(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
-    }
-    if let Err(e) = db
-        .execute(
+        ),
+        (
             "UPDATE content_types SET current_version=?, current_version_id=?, \
-             draft_version_id='', updated_at=? WHERE tenant_id=? AND kind=?",
+             draft_version_id='', updated_at=? WHERE tenant_id=? AND kind=?"
+                .to_string(),
             vec![
                 SqlValue::BigInt(Some(version)), arg(&id), arg(&now), arg(TENANT), arg(&kind),
             ],
-        )
-        .await
-    {
-        return err(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string());
+        ),
+    ];
+    let ctx = super::write_ctx(
+        &headers,
+        "SCHEMA_PUBLISH",
+        format!("/zb/api/v2/schemas/{kind}/publish"),
+    );
+    match crate::content_write::execute(&db, &ctx, sqls).await {
+        Ok(receipt) => {
+            // 版本变了，/schema 的 version 字段要跟着变（编译缓存按 updated_at 自动失效）
+            super::schema::invalidate_schema_cache();
+            super::with_operation_id(
+                ok(json!({
+                    "published": true, "kind": kind, "version": version,
+                    "id": id, "minClientVersion": min_client,
+                })),
+                &receipt.operation_id,
+            )
+        }
+        Err(e) => super::with_operation_id(
+            err(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+            &e.operation_id,
+        ),
     }
-    // 版本变了，/schema 的 version 字段要跟着变
-    super::schema::invalidate_schema_cache();
-    ok(json!({
-        "published": true, "kind": kind, "version": version,
-        "id": id, "minClientVersion": min_client,
-    }))
 }
 
 // ── GET /ui-components ───────────────────────────────────────────────────

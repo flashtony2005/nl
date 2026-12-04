@@ -182,9 +182,11 @@ pub fn view_to_ui(view: &Value) -> (Value, Vec<String>) {
                     "id": base, "type": "SpecList",
                     "props": {
                         "title": props.get("title").cloned().unwrap_or(json!("可选规格与费用")),
-                        "items": props.get("items").cloned().unwrap_or(bind("/ext/relations/specs")),
+                        "items": props.get("items").cloned().unwrap_or(bind("/relations/specs")),
                     },
-                    "visibleIf": when.unwrap_or_else(|| not_empty("/ext/relations/specs")),
+                    // 规格走 article_relation（渲染层已把 ext 兜底合并进 /relations/specs），
+                    // 绑定 /ext/relations/specs 会永远为空 —— 曾导致规格表从不显示。
+                    "visibleIf": when.unwrap_or_else(|| not_empty("/relations/specs")),
                     "fallback": { "strategy": "HIDE" },
                 }),
             ),
@@ -263,4 +265,69 @@ pub fn max_depth(ui: &Value) -> usize {
     }
     let root = ui.get("rootId").and_then(Value::as_str).unwrap_or("root");
     walk(root, &index, 1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn view(blocks: Value) -> Value {
+        json!({ "code": "t", "designWidth": 750, "blocks": blocks })
+    }
+
+    #[test]
+    fn specs_binds_relations_not_ext() {
+        let (ui, _) = view_to_ui(&view(json!([{ "type": "specs", "props": {} }])));
+        let spec = ui["components"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["type"] == "SpecList")
+            .expect("应生成 SpecList");
+        assert_eq!(spec["props"]["items"]["$bind"], "/relations/specs");
+        assert_eq!(spec["visibleIf"]["$bind"], "/relations/specs");
+    }
+
+    #[test]
+    fn unknown_block_is_skipped_with_warning() {
+        let (ui, warns) = view_to_ui(&view(json!([
+            { "type": "hero", "props": {} },
+            { "type": "nope", "props": {} }
+        ])));
+        assert_eq!(ui["components"].as_array().unwrap().len(), 2); // root + hero
+        assert!(warns.iter().any(|w| w.contains("未知块类型")));
+    }
+
+    #[test]
+    fn bind_shorthand_becomes_object() {
+        let (ui, _) = view_to_ui(&view(json!([
+            { "type": "title", "props": { "text": "$bind:/title" } }
+        ])));
+        let text = ui["components"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["type"] == "Text")
+            .unwrap();
+        assert_eq!(text["props"]["content"]["$bind"], "/title");
+    }
+
+    #[test]
+    fn depth_counts_root_and_children() {
+        let (ui, _) = view_to_ui(&view(json!([{ "type": "hero", "props": {} }])));
+        assert_eq!(max_depth(&ui), 2);
+    }
+
+    #[test]
+    fn cycle_does_not_hang() {
+        let ui = json!({
+            "rootId": "a",
+            "components": [
+                { "id": "a", "type": "Container", "children": ["b"] },
+                { "id": "b", "type": "Container", "children": ["a"] }
+            ]
+        });
+        // 环形引用必须在有限步内返回，不能栈溢出
+        assert!(max_depth(&ui) >= 2);
+    }
 }

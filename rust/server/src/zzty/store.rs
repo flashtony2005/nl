@@ -700,19 +700,16 @@ pub(crate) fn article_key(kind: &str, id: &str) -> String {
 /// 一条写语句：编译期字面量 SQL + 绑定参数（SQL 不做运行期拼接）。
 pub(crate) type WriteSql = (&'static str, Vec<SqlValue>);
 
-/// ADR-0003 的回滚开关：`CONTENT_SERVICE=off` 退回重构前的「逐条提交」。
-/// 拆成纯函数是为了可测试，也避免测试之间争用进程级环境变量。
+/// ADR-0003 的回滚开关解析。生产路径已迁到 `content_write`，
+/// 这里保留是因为「回滚策略」需要被测试覆盖（见本文件 tests）。
+#[cfg(test)]
 fn atomic_writes_from(raw: Option<&str>) -> bool {
     !matches!(raw, Some(v) if v.eq_ignore_ascii_case("off"))
 }
 
-fn atomic_writes() -> bool {
-    atomic_writes_from(std::env::var("CONTENT_SERVICE").ok().as_deref())
-}
-
 /// 同一批 SQL 的两种执行策略（§2.10：业务规则只写一份，不复制 SQL）。
-/// - `atomic=true`：`CmsDb::exec_tx` 在单个连接上 BEGIN…COMMIT，任一条失败整体 ROLLBACK。
-/// - `atomic=false`：回滚路径，逐条提交（重构前行为，中途失败会留半成品）。
+/// 仅测试使用：验证「原子 vs 逐条」两种策略的差异。
+#[cfg(test)]
 async fn run_writes(
     db: &CmsDb,
     sqls: &[(&str, Vec<SqlValue>)],
@@ -1179,7 +1176,8 @@ mod tests {
             status TEXT, featured_image TEXT, gallery TEXT, kind TEXT, ext_json TEXT,
             sort_order INTEGER, featured INTEGER, price INTEGER, address TEXT,
             lat REAL, lng REAL, start_at TEXT, end_at TEXT, contact TEXT, channel TEXT,
-            legacy_table TEXT, legacy_id TEXT, created_at TEXT, updated_at TEXT)",
+            legacy_table TEXT, legacy_id TEXT, created_at TEXT, updated_at TEXT,
+            schema_version INTEGER DEFAULT 1, schema_version_id TEXT DEFAULT '')",
         "CREATE TABLE category (
             id TEXT PRIMARY KEY, tenant_id TEXT, scope TEXT NOT NULL,
             code TEXT NOT NULL, name TEXT NOT NULL DEFAULT '')",
