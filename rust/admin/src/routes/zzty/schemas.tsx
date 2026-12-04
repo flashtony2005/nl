@@ -5,7 +5,9 @@ import { Button } from '@heroui/react'
 
 import {
   createSchemaDraft,
+  fetchSchema,
   getSchemaVersion,
+  listArticles,
   listSchemaVersions,
   listSchemas,
   listUiComponents,
@@ -13,6 +15,7 @@ import {
   saveSchemaDraft,
 } from '../../api/zzty'
 import { CmsPageHeader } from '../../components/cms/CmsPageHeader'
+import { ViewSchemaEditor } from '../../components/zzty/ViewSchemaEditor'
 
 /**
  * 描述管理（JSON 描述注册中心）。
@@ -36,6 +39,8 @@ function SchemasPage() {
   const [changelog, setChangelog] = useState('')
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  const [tab, setTab] = useState<'view' | 'form' | 'ui'>('view')
+  const [viewMode, setViewMode] = useState<'visual' | 'json'>('visual')
 
   const list = useQuery({ queryKey: ['zzty-schemas'], queryFn: listSchemas })
   const items = list.data?.items ?? []
@@ -66,6 +71,26 @@ function SchemasPage() {
 
   const comps = useQuery({ queryKey: ['zzty-ui-components'], queryFn: listUiComponents })
 
+  // 可视化编排需要两样东西：该域的字段清单（下拉候选）、一条样例内容（预览用）
+  const schema = useQuery({ queryKey: ['zzty-schema'], queryFn: fetchSchema })
+  const fields = useMemo(
+    () => schema.data?.kinds.find((k) => k.kind === activeKind)?.fields ?? [],
+    [schema.data, activeKind],
+  )
+  const sample = useQuery({
+    queryKey: ['zzty-sample', activeKind],
+    queryFn: () => listArticles(activeKind, { limit: 1 }),
+    enabled: !!activeKind,
+  })
+  const sampleId = useMemo(() => {
+    const a = sample.data?.[0] as unknown as Record<string, unknown> | undefined
+    if (!a) return ''
+    const legacy = a.legacyId
+    if (legacy != null && String(legacy) !== '') return String(legacy)
+    const aid = String(a._articleId || '')
+    return aid.startsWith(`${activeKind}_`) ? aid.slice(activeKind.length + 1) : aid
+  }, [sample.data, activeKind])
+
   useEffect(() => {
     const d = detail.data
     if (!d) return
@@ -90,6 +115,16 @@ function SchemasPage() {
       setMsg(`失败：${(e as Error).message}`)
     } finally {
       setBusy(false)
+    }
+  }
+
+  // 可视化面板不能因为 JSON 页签里的临时语法错误而白屏
+  function safeParse(text: string): Record<string, unknown> {
+    try {
+      const v = JSON.parse(text)
+      return v && typeof v === 'object' ? (v as Record<string, unknown>) : {}
+    } catch {
+      return {}
     }
   }
 
@@ -233,25 +268,77 @@ function SchemasPage() {
                 已发布版本只读。要修改请点「建草稿」生成 v{((picked?.version ?? 0) + 1)}。
               </div>
             )}
-            {(
-              [
-                ['录入契约 form_schema', formText, setFormText],
-                ['展示布局 view_schema（L1 区块）', viewText, setViewText],
-                ['组件布局 ui_schema（L2，Phase 3）', uiText, setUiText],
-              ] as const
-            ).map(([label, value, setter]) => (
-              <div key={label}>
-                <div className="text-[12px] text-os-text-secondary mb-1">{label}</div>
+
+            {/* 三套描述分页签，默认落在「展示布局」——运营最常改的就是它 */}
+            <div className="flex items-center gap-1 border-b border-os-border pb-2">
+              {([
+                ['view', '展示布局'],
+                ['form', '录入契约'],
+                ['ui', '组件布局'],
+              ] as const).map(([k, label]) => (
+                <button
+                  key={k}
+                  onClick={() => setTab(k)}
+                  className={`text-[12px] px-2.5 py-1 rounded ${
+                    tab === k ? 'bg-os-surface-muted text-os-text-primary font-medium' : 'text-os-text-muted'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+              {tab === 'view' && (
+                <div className="ml-auto flex items-center gap-1">
+                  <button
+                    onClick={() => setViewMode('visual')}
+                    className={`text-[11px] px-2 py-0.5 rounded ${viewMode === 'visual' ? 'bg-os-primary/10 text-os-primary' : 'text-os-text-muted'}`}
+                  >可视化</button>
+                  <button
+                    onClick={() => setViewMode('json')}
+                    className={`text-[11px] px-2 py-0.5 rounded ${viewMode === 'json' ? 'bg-os-primary/10 text-os-primary' : 'text-os-text-muted'}`}
+                  >JSON</button>
+                </div>
+              )}
+            </div>
+
+            {tab === 'view' && viewMode === 'visual' && (
+              <ViewSchemaEditor
+                kind={activeKind}
+                fields={fields}
+                value={safeParse(viewText)}
+                onChange={(next) => setViewText(JSON.stringify(next, null, 2))}
+                previewId={picked?.id}
+                sampleId={sampleId}
+                saving={busy}
+                onSave={() =>
+                  void run(async () => {
+                    // 没草稿就自动建一个：可视化编辑的默认动作应该是「存下来看效果」，
+                    // 而不是先让运营理解「草稿」这个概念再去点另一个按钮。
+                    const d = await createSchemaDraft(activeKind)
+                    await saveSchemaDraft(activeKind, {
+                      viewSchema: parse(viewText, 'view'),
+                      changelog,
+                    })
+                    setVersionId(d.id)
+                  }, '草稿已保存，预览已刷新')
+                }
+              />
+            )}
+
+            {(tab !== 'view' || viewMode === 'json') && (
+              <div>
+                <div className="text-[12px] text-os-text-secondary mb-1">
+                  {tab === 'form' ? '录入契约 form_schema' : tab === 'ui' ? '组件布局 ui_schema（L2）' : '展示布局 view_schema（JSON）'}
+                </div>
                 <textarea
-                  value={value}
+                  value={tab === 'form' ? formText : tab === 'ui' ? uiText : viewText}
                   readOnly={readonly}
-                  onChange={(e) => setter(e.target.value)}
-                  rows={label.startsWith('录入') ? 12 : 7}
+                  onChange={(e) => (tab === 'form' ? setFormText : tab === 'ui' ? setUiText : setViewText)(e.target.value)}
+                  rows={tab === 'form' ? 14 : 10}
                   spellCheck={false}
                   className="w-full border border-os-border p-2 text-[11.5px] font-mono bg-os-surface-muted/40"
                 />
               </div>
-            ))}
+            )}
             <div>
               <div className="text-[12px] text-os-text-secondary mb-1">变更说明</div>
               <input
