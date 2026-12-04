@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from classify import classify  # noqa: E402
-from zzcli import do_classify, frontend_path, new_id, validate  # noqa: E402
+from zzcli import do_classify, frontend_path, new_id, semantic_checks, validate  # noqa: E402
 from zzclient import ZzClient, ZzError  # noqa: E402
 from zzquery import find_duplicates as q_duplicates  # noqa: E402
 from zzquery import resolve_ref  # noqa: E402
@@ -139,8 +139,9 @@ def t_prepare(title: str, content: str = "", summary: str = "",
         from classify import local_draft
         payload, warns = local_draft(title, summary, content, kind)
         miss = validate(c, kind, payload)
+        serrs, swarns = semantic_checks(kind, payload)
         out = {"kind": kind, "payload": payload, "missing": miss,
-               "warnings": warns, "status": status}
+               "semanticErrors": serrs, "warnings": warns + swarns, "status": status}
         if dupes:
             out["duplicates"] = dupes["duplicates"][:3]
         return _ok(out)
@@ -151,11 +152,13 @@ def t_prepare(title: str, content: str = "", summary: str = "",
         return _ok(r)
     payload = r["payload"]
     payload["status"] = status
+    serrs, swarns = semantic_checks(r["kind"], payload)
     out = {"kind": r["kind"], "label": r.get("label"),
            "confidence": r.get("confidence"), "reasons": r.get("reasons"),
            "category": r.get("category"), "categoryOptions": r.get("categoryOptions"),
            "payload": payload, "missing": validate(c, r["kind"], payload),
-           "warnings": r.get("warnings")}
+           "semanticErrors": serrs,
+           "warnings": list(r.get("warnings") or []) + swarns}
     if dupes:
         out["duplicates"] = dupes["duplicates"][:3]
         if dupes["count"]:
@@ -198,13 +201,18 @@ def t_publish(payload: dict | None = None, kind: str = "", title: str = "",
     data.setdefault("status", "draft")
     aid = article_id or new_id(kind)
     miss = validate(c, kind, data)
+    serrs, swarns = semantic_checks(kind, data)
     out = {
         "kind": kind, "articleId": f"{kind}_{aid}", "id": aid,
         "status": data.get("status"), "dryRun": bool(dry_run),
-        "missing": miss, "warnings": warns, "payload": data,
+        "missing": miss, "semanticErrors": serrs,
+        "warnings": warns + swarns, "payload": data,
     }
     if miss:
         out["error"] = "必填字段缺失，未写库"
+        return {"ok": False, "data": out, "status": 400}
+    if serrs:
+        out["error"] = "字段自相矛盾，未写库：" + "；".join(serrs)
         return {"ok": False, "data": out, "status": 400}
     if dry_run:
         out["wouldWrite"] = True
@@ -332,6 +340,16 @@ def t_patch(article_id: str, changes: dict, kind: str = "",
         "changes": changes, "dryRun": bool(dry_run),
         "before": {x: before.get(x) for x in changes if x in before},
     }
+    # 局部更新必须按「改完之后的样子」校验：只看 changes 看不出 startAt/endAt 谁大
+    merged = dict(before)
+    merged.update(changes)
+    serrs, swarns = semantic_checks(k, merged)
+    if serrs:
+        out["semanticErrors"] = serrs
+        out["error"] = "改完后字段自相矛盾，未写库：" + "；".join(serrs)
+        return {"ok": False, "data": out, "status": 400}
+    if swarns:
+        out["warnings"] = swarns
     if dry_run:
         out["wouldWrite"] = True
         return _ok(out)

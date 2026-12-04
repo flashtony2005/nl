@@ -30,7 +30,24 @@ from pathlib import Path
 
 DEFAULT_BASE_URL = "http://127.0.0.1:8088"
 API_PREFIX = "/zb/api/v2"
-TIMEOUT = 20
+
+
+def _env_num(name: str, default: float) -> float:
+    try:
+        return float(os.environ.get(name) or default)
+    except (TypeError, ValueError):
+        return float(default)
+
+
+# 超时分级：读要快（列表页卡住不如早点报错），写要给后端留出落库时间，
+# 上传是整包字节流，大图/视频必须给足。都可用环境变量覆盖。
+TIMEOUT_READ = _env_num("ZZTY_TIMEOUT_READ", 20)
+TIMEOUT_WRITE = _env_num("ZZTY_TIMEOUT_WRITE", 30)
+TIMEOUT_UPLOAD = _env_num("ZZTY_TIMEOUT_UPLOAD", 120)
+# 读请求遇到连接失败/5xx 的额外重试次数（写请求不重试，避免重复落库）
+RETRIES = int(_env_num("ZZTY_RETRIES", 2))
+RETRY_BASE_DELAY = _env_num("ZZTY_RETRY_DELAY", 0.4)
+TIMEOUT = TIMEOUT_READ  # 向后兼容旧引用
 
 
 class ZzError(Exception):
@@ -139,7 +156,7 @@ class ZzClient:
             method="POST",
         )
         try:
-            with self._opener.open(req, timeout=TIMEOUT) as r:
+            with self._opener.open(req, timeout=TIMEOUT_WRITE) as r:
                 data = json.loads(r.read().decode("utf-8", "ignore"))
         except urllib.error.HTTPError as e:
             text = e.read().decode("utf-8", "ignore")
@@ -164,31 +181,52 @@ class ZzClient:
         return h
 
     # ── 传输层 ─────────────────────────────────────────────────────────
-    def request(self, method: str, path: str, data=None, envelope: bool = False):
+    def request(self, method: str, path: str, data=None, envelope: bool = False,
+                timeout: float | None = None):
         """统一信封：返回 `data`；`envelope=True` 时返回整个 {ok,data,total}。
 
-        写接口遇到 401/403 且当前是 JWT 模式时，重登一次再试（服务重启后
-        旧 JWT 全部失效，这是最常见的失败原因）。
+        - 超时分级：读用 TIMEOUT_READ、写用 TIMEOUT_WRITE，可用 timeout 覆盖。
+        - 重试退避：读请求遇到连不上或 5xx 会按 0.4s/1.0s 退避重试 RETRIES 次；
+          写请求**不重试**（POST upsert 不是幂等的，重试可能重复落库）。
+        - 401/403 且当前是 JWT 模式时重登一次再试（服务重启后旧 JWT 全失效，
+          这是最常见的失败原因）。
         """
         if not path.startswith("/"):
             path = "/" + path
         url = self.base_url + path
         body = json.dumps(data, ensure_ascii=False).encode("utf-8") if data is not None else None
+        is_read = method.upper() in ("GET", "HEAD")
+        t = timeout if timeout is not None else (TIMEOUT_READ if is_read else TIMEOUT_WRITE)
 
         def once() -> tuple[int, str]:
             headers = self._headers("application/json" if body else None)
             req = urllib.request.Request(url, data=body, headers=headers, method=method.upper())
             try:
-                with self._opener.open(req, timeout=TIMEOUT) as r:
+                with self._opener.open(req, timeout=t) as r:
                     return r.status, r.read().decode("utf-8", "ignore")
             except urllib.error.HTTPError as e:
                 return e.code, e.read().decode("utf-8", "ignore")
+            except (urllib.error.URLError, TimeoutError, OSError) as e:
+                # 连不上/超时不要抛原始异常（上层只认 ZzError），统一成 status=0
+                return 0, f"连接失败：{getattr(e, 'reason', e)}"
 
         status, text = once()
+        attempt = 0
+        while is_read and attempt < RETRIES and (status == 0 or status >= 500):
+            time.sleep(RETRY_BASE_DELAY * (2 ** attempt))
+            attempt += 1
+            status, text = once()
+
         if status in (401, 403) and not self.admin_token:
             self.login(force=True)
             status, text = once()
 
+        if status == 0:
+            raise ZzError(
+                -1,
+                f"无法连接 {self.base_url}：{text}"
+                + (f"（已重试 {attempt} 次）" if attempt else ""),
+            )
         if status >= 400:
             try:
                 msg = json.loads(text).get("error") or text
@@ -257,15 +295,19 @@ class ZzClient:
             headers["content-length"] = str(len(body))
             req = urllib.request.Request(url, data=body, headers=headers, method="POST")
             try:
-                with self._opener.open(req, timeout=max(TIMEOUT, 60)) as r:
+                with self._opener.open(req, timeout=TIMEOUT_UPLOAD) as r:
                     return r.status, r.read().decode("utf-8", "ignore")
             except urllib.error.HTTPError as e:
                 return e.code, e.read().decode("utf-8", "ignore")
+            except (urllib.error.URLError, TimeoutError, OSError) as e:
+                return 0, f"连接失败：{getattr(e, 'reason', e)}"
 
         status, text = once()
         if status in (401, 403) and not self.admin_token:
             self.login(force=True)
             status, text = once()
+        if status == 0:
+            raise ZzError(-1, f"上传失败，无法连接 {self.base_url}：{text}")
         if status >= 400:
             try:
                 msg = json.loads(text).get("error") or text

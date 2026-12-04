@@ -54,6 +54,17 @@ CASES = [
 ]
 
 
+# 展示位类型（slotType，字典 sytpsplx）的定向用例：
+# 正文写法与字典名不一致时最容易漏判，期望值是字典 code。
+CATEGORY_CASES = [
+    ("轮播-词干", "首页展示位更新", "首页图片轮播第 1 张换新。", "slotType", "01"),
+    ("轮播-整词", "首页展示位更新", "轮播图换新，尺寸 750x420。", "slotType", "01"),
+    ("轮播-口语", "首页展示位更新", "首页轮播位更新。", "slotType", "01"),
+    ("复合名切分", "首页展示位更新", "赛事招商贴图已上线。", "slotType", "03"),
+    ("用品帖图", "首页展示位更新", "体育用品帖图换成新款球拍。", "slotType", "04"),
+]
+
+
 def main() -> int:
     c = ZzClient()
     ok = 0
@@ -77,7 +88,26 @@ def main() -> int:
     total = len(CASES)
     print("-" * 108)
     print(f"命中 {ok}/{total}  ({ok * 100 // total}%)")
-    return 0 if ok == total else 1
+
+    print()
+    print("展示位类型（slotType）定向用例")
+    print("-" * 108)
+    cok = 0
+    for name, title, content, field, expect in CATEGORY_CASES:
+        try:
+            r = do_classify(c, title, "", content)
+            cat = r.get("category") or {}
+            got = cat.get("code") if cat.get("field") == field else None
+            how = cat.get("matchedBy") or ""
+        except Exception as e:  # noqa: BLE001
+            got, how = None, f"ERROR {e}"
+        hit = (got == expect)
+        cok += 1 if hit else 0
+        print(f"{name:16} {expect:14} {str(got):14} {'':>5}  {'✓' if hit else '✗':4} {how[:70]}")
+    print("-" * 108)
+    print(f"展示位命中 {cok}/{len(CATEGORY_CASES)}")
+
+    return 0 if (ok == total and cok == len(CATEGORY_CASES)) else 1
 
 
 if __name__ == "__main__":

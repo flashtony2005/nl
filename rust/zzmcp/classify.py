@@ -269,27 +269,91 @@ def extract_videos(text: str) -> list[str]:
     return re.findall(r"https?://[^\s\"'）)]+\.(?:mp4|m3u8|mov)", text, re.I)
 
 
-def _stem(name: str) -> str:
-    """字典项词干：`网球课`→`网球`、`体能训练`→`体能`。
+_SUFFIX_RE = re.compile(
+    r"(课程|培训|训练|图片|贴图|帖图|海报|套餐|活动|项目|类型|服务|课|班|图)$"
+)
+_SPLIT_RE = re.compile(r"[/、，,；;·|]+")
+_PAREN_RE = re.compile(r"[（(][^）)]*[）)]")
 
-    后台字典的命名带业务后缀（课/训练/套餐…），而正文里往往只写运动名。
+
+def _stem(name: str) -> str:
+    """字典项词干：`网球课`→`网球`、`体能训练`→`体能`、`轮播图`→`轮播`。
+
+    后台字典的命名带业务后缀（课/训练/图…），而正文里往往只写核心词。
     整词匹配会漏掉「网球一对一体验课」这类标题，所以再退一步用词干匹配。
     """
-    return re.sub(r"(课程|培训|训练|课|班|套餐|活动|项目|类型|服务)$", "", name or "").strip()
+    return _SUFFIX_RE.sub("", name or "").strip()
+
+
+def _name_variants(name: str) -> list[str]:
+    """字典项的全部可匹配写法。
+
+    `赛事招商/广告招募贴图` 这种复合名在正文里只会出现其中一段，光靠整词
+    永远匹配不上；`服务入口（左）` 的括号补充说明同理。这里拆成变体，
+    但**不按 `-` 拆**——`服务入口-左/右上/右下` 拆完会互相混淆。
+    """
+    n = (name or "").strip()
+    if not n:
+        return []
+    out: list[str] = []
+
+    def push(x: str) -> None:
+        x = (x or "").strip()
+        if len(x) >= 2 and x not in out:
+            out.append(x)
+
+    push(n)
+    base = _PAREN_RE.sub("", n).strip()
+    push(base)
+    for part in _SPLIT_RE.split(base):
+        push(part)
+    for part in list(out):
+        push(_stem(part))
+    return out
 
 
 def match_category(opts: list[dict], body: str) -> tuple[dict | None, str]:
-    """在正文里找字典项：先整词，再词干。返回 (命中项, 命中方式)。"""
+    """在正文里找字典项，返回 (命中项, 命中说明)。
+
+    三级匹配，优先级从高到低：
+    1. 整词——字典项原名完整出现；
+    2. 词干——剥掉 课/训练/图 等业务后缀（解决「轮播图」↔「图片轮播」）；
+    3. 变体——复合名切分后的子名。
+
+    同级取正文里最先出现的。若还有别的字典项也命中，会写进命中说明，
+    避免「正文同时提到轮播与功能菜单」时静默选一个、调用方毫不知情。
+    """
+    text = body or ""
+    scored: list[tuple[int, int, dict, str]] = []  # (质量, 位置, 字典项, 说明)
     for o in opts:
         n = (o.get("name") or "").strip()
-        if n and n in body:
-            return o, f"整词命中「{n}」"
-    for o in opts:
-        n = (o.get("name") or "").strip()
-        st = _stem(n)
-        if len(st) >= 2 and st in body:
-            return o, f"词干「{st}」命中（字典项「{n}」）"
-    return None, ""
+        if not n:
+            continue
+        stem = _stem(n)
+        best: tuple[int, int, str] | None = None
+        for v in _name_variants(n):
+            pos = text.find(v)
+            if pos < 0:
+                continue
+            quality = 3 if v == n else (2 if v == stem else 1)
+            if best is None or (quality, -pos) > (best[0], -best[1]):
+                best = (quality, pos, v)
+        if best is None:
+            continue
+        quality, pos, v = best
+        how = ("整词" if quality == 3 else "词干" if quality == 2 else "变体") + f"命中「{v}」"
+        if quality != 3:
+            how += f"（字典项「{n}」）"
+        scored.append((quality, pos, o, how))
+
+    if not scored:
+        return None, ""
+    scored.sort(key=lambda x: (-x[0], x[1]))
+    quality, _pos, hit, how = scored[0]
+    others = [str(s[2].get("name")) for s in scored[1:3] if s[2].get("name")]
+    if others:
+        how += "；另命中「" + "」「".join(others) + "」，请确认主次"
+    return hit, how
 
 
 def _hint_terms(hint: str) -> list[str]:

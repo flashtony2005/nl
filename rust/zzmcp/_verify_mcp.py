@@ -224,6 +224,41 @@ def main() -> int:
             for x in bpd.get("items") or []))
         ck("zz_bulk_publish dry_run 未落库", (bp.get("data") or {}).get("dryRun") is True)
 
+        # ---------- 跨字段 / 格式校验 ----------
+        bad = s.call("zz_publish", kind="event", dry_run=True, payload={
+            "title": "跨字段校验占位（不会落库）",
+            "startAt": "2026-11-22", "endAt": "2026-11-20"})
+        badd = bad.get("data") or {}
+        ck("起止时间写反被拦下", bad.get("ok") is False and "起止时间" in str(badd.get("error")),
+           str(badd.get("error"))[:60])
+
+        bl = s.call("zz_publish", kind="home_slot", dry_run=True, payload={
+            "title": "链接校验占位", "slotType": "01", "cover": "/uploads/x.webp",
+            "sortOrder": 1, "link": "/pkg/pages/a b"})
+        ck("link 含空格被拦下", bl.get("ok") is False
+           and "空格" in str((bl.get("data") or {}).get("error")), str(bl.get("data", {}).get("error"))[:60])
+
+        sl = s.call("zz_publish", kind="home_slot", dry_run=True, payload={
+            "title": "视频位占位", "slotType": "05", "cover": "/uploads/x.webp", "sortOrder": 1})
+        sld = sl.get("data") or {}
+        ck("视频位缺 video 只提示不拦",
+           sl.get("ok") is True and any("video 为空" in w for w in sld.get("warnings") or []),
+           str(sld.get("warnings"))[:80])
+
+        lp = s.call("zz_publish", kind="home_slot", dry_run=True, payload={
+            "title": "链接前缀提示", "slotType": "01", "cover": "/uploads/x.webp",
+            "sortOrder": 1, "link": "pkg/pages/goods/detail?id=1"})
+        ck("包内路径缺前导 / 给提示",
+           any("前导 /" in w for w in (lp.get("data") or {}).get("warnings") or []),
+           str((lp.get("data") or {}).get("warnings"))[:80])
+
+        s.call("zz_patch", article_id="venue_mcpverify1", changes={"startAt": "2026-12-10"})
+        badp = s.call("zz_patch", article_id="venue_mcpverify1", changes={"endAt": "2026-12-01"})
+        ck("PATCH 按改完之后的样子校验跨字段",
+           badp.get("ok") is False and "起止时间" in str((badp.get("data") or {}).get("error")),
+           str((badp.get("data") or {}).get("error"))[:60])
+        s.call("zz_patch", article_id="venue_mcpverify1", changes={"startAt": "", "endAt": ""})
+
         # ---------- 查询能力 ----------
         sr = s.call("zz_search", text="ZQVERIFY")
         sd = sr.get("data") or {}

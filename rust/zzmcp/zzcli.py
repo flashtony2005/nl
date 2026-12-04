@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 import sys
 import time
 from pathlib import Path
@@ -165,6 +166,71 @@ def validate(client: ZzClient, kind: str, payload: dict) -> list[str]:
         if v is None or (isinstance(v, str) and not v.strip()):
             miss.append(f"{f['key']}({f.get('label')})")
     return miss
+
+
+_DATE_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})")
+_LINK_OK_RE = re.compile(r"^(https?://|//|/|#|tel:|mailto:|weixin://|weixin:|alipays?://)", re.I)
+_PKG_PATH_RE = re.compile(r"^(pkg|pages|images)/")
+
+
+def semantic_checks(kind: str, payload: dict) -> tuple[list[str], list[str]]:
+    """跨字段/格式校验，返回 (errors, warnings)。
+
+    与 `validate()` 的分工：那个只管「必填有没有」，这个管「填了但是不是自相矛盾」。
+    errors 会拦住写库（数据明显错误，写进去前台就出错）；
+    warnings 只提示（可能是有意为之，比如先建记录后补图）。
+    """
+    errs: list[str] = []
+    warns: list[str] = []
+
+    # 1) 起止时间：日期字符串按字典序比较即可（YYYY-MM-DD）
+    s = str(payload.get("startAt") or "").strip()
+    e = str(payload.get("endAt") or "").strip()
+    if _DATE_RE.match(s) and _DATE_RE.match(e) and s[:10] > e[:10]:
+        errs.append(f"startAt({s[:10]}) 晚于 endAt({e[:10]})，起止时间写反了")
+
+    # 2) 价格
+    p = payload.get("price")
+    if p not in (None, ""):
+        try:
+            if float(p) < 0:
+                errs.append(f"price({p}) 是负数")
+        except (TypeError, ValueError):
+            warns.append(f"price({p!r}) 不是数字，前台可能显示异常")
+
+    # 3) 跳转链接
+    link = str(payload.get("link") or "").strip()
+    if link:
+        if " " in link:
+            errs.append("link 含空格，URL 会被截断")
+        elif _PKG_PATH_RE.match(link):
+            warns.append(f"link「{link[:40]}」像包内路径但缺前导 /，小程序里会跳不动")
+        elif not _LINK_OK_RE.match(link):
+            warns.append(f"link「{link[:40]}」不是常见形式（http(s):// 或 / 开头）")
+        if len(link) > 500:
+            warns.append("link 超过 500 字符，部分客户端会截断")
+
+    # 4) 首页展示位：类型与媒体是否配套（类型码见字典 sytpsplx）
+    if kind == "home_slot":
+        st = str(payload.get("slotType") or "").strip()
+        if st == "05" and not str(payload.get("video") or "").strip():
+            warns.append("展示位类型是「真珠体育视频」(05)，但 video 为空，前台会是空块")
+        if st in ("01", "03", "04") and not str(payload.get("cover") or "").strip():
+            warns.append(f"展示位类型 {st} 靠封面图展示，cover 为空时前台看不到")
+        if st and payload.get("sortOrder") in (None, ""):
+            warns.append("未设 sortOrder，同一展示位内的排序不稳定")
+
+    # 5) 坐标成对出现
+    coords = str(payload.get("coords") or "").strip()
+    if coords and "," in coords:
+        try:
+            lat, lng = [float(x) for x in coords.split(",", 1)]
+            if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+                errs.append(f"coords({coords}) 超出经纬度范围，注意是「纬度,经度」")
+        except ValueError:
+            warns.append(f"coords({coords!r}) 不是「纬度,经度」格式")
+
+    return errs, warns
 
 
 def frontend_path(base: str, kind: str, article_id: str) -> str:
@@ -315,19 +381,26 @@ def cmd_publish(c: ZzClient, a) -> int:
         payload["status"] = a.status
     article_id = a.id or new_id(kind)
     miss = validate(c, kind, payload)
+    serrs, swarns = semantic_checks(kind, payload)
+    warnings = warnings + swarns
     result = {
-        "ok": not miss,
+        "ok": not (miss or serrs),
         "kind": kind,
         "id": article_id,
         "articleId": f"{kind}_{article_id}",
         "status": payload.get("status"),
         "dryRun": bool(a.dry_run),
         "missing": miss,
+        "semanticErrors": serrs,
         "warnings": warnings,
         "payload": payload,
     }
     if miss:
         result["error"] = "必填字段缺失，未写库"
+        out(result)
+        return 2
+    if serrs:
+        result["error"] = "字段自相矛盾，未写库：" + "；".join(serrs)
         out(result)
         return 2
     if a.dry_run:
@@ -506,6 +579,16 @@ def cmd_patch(c: ZzClient, a) -> int:
              "wouldWrite": True, "dryRun": True})
         return 0
     before = c.get_article(kind, ident)
+    # 局部更新也要做跨字段校验：单看 changes 看不出 startAt/endAt 谁大，
+    # 必须先和现有值合并成「改完之后的样子」再校验。
+    merged = dict(before)
+    merged.update(changes)
+    serrs, swarns = semantic_checks(kind, merged)
+    if serrs:
+        out({"ok": False, "kind": kind, "id": ident, "changes": changes,
+             "semanticErrors": serrs,
+             "error": "改完后字段自相矛盾，未写库：" + "；".join(serrs)})
+        return 2
     res = c.patch_article(kind, ident, changes)
     back = c.get_article(kind, ident)
     result = {
@@ -513,6 +596,8 @@ def cmd_patch(c: ZzClient, a) -> int:
         "before": {k: before.get(k) for k in changes if k in before},
         "verify": {k: back.get(k) for k in changes}, "write": res,
     }
+    if swarns:
+        result["warnings"] = swarns
     if a.client_token:
         idem[a.client_token] = {"kind": kind, "id": ident, "result": result}
         _idem_save(idem)
@@ -581,6 +666,10 @@ def cmd_prepare(c: ZzClient, a) -> int:
         res["status"] = a.status
         res["missing"] = validate(c, res["kind"], res["payload"])
 
+    serrs, swarns = semantic_checks(res["kind"], res["payload"])
+    res["semanticErrors"] = serrs
+    res["warnings"] = list(res.get("warnings") or []) + swarns
+
     if dupes:
         res["duplicates"] = dupes["duplicates"][:3]
         if dupes.get("count"):
@@ -592,6 +681,8 @@ def cmd_prepare(c: ZzClient, a) -> int:
         out(res)
         return 0
     print(f"业务域  {res['kind']}   状态 {a.status}   必填缺口 {res['missing'] or '无'}")
+    if res.get("semanticErrors"):
+        print("冲突    " + "；".join(res["semanticErrors"]))
     if res.get("confidence") is not None:
         print(f"置信    {res['confidence']}   " + "; ".join((res.get("reasons") or [])[:4]))
     if res.get("category"):

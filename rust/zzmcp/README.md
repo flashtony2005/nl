@@ -145,6 +145,16 @@ zz_publish(payload={…})                  → 写库 + 回读 + 返回 /H5/#/co
 写操作全部走 `PATCH /zb/api/v2/{kind}/{id}`（局部更新），只有新建才用 `POST`；
 因此「改一个字段」不会再把别处刚改的内容覆盖回旧值。
 
+### 写库前的两道校验
+
+| 校验 | 查什么 | 不通过时 |
+|---|---|---|
+| `validate()` | 必填字段有没有（按 `/schema/{kind}` 的 required） | 拒绝写库 |
+| `semantic_checks()` | 填了但是不是自相矛盾：`startAt > endAt`、`price` 负数、`link` 含空格/缺前导 `/`、`coords` 越界、展示位类型与媒体不配套 | 矛盾项**拒绝写库**；可能是有意为之的（如视频位还没传 video）只给 warning |
+
+`zz_patch` 也会校验——它把「现有值 + 本次 changes」合并成改完之后的样子再判断，
+所以「只改 endAt 改成比 startAt 早」同样会被拦住。
+
 ### 查询能力边界（为什么客户端再包一层）
 
 后端 `GET /zb/api/v2/{kind}` 只支持 `?kw`（**只 LIKE 标题**）、`?category`（裸 code）、
@@ -170,6 +180,15 @@ zz_publish(payload={…})                  → 写库 + 回读 + 返回 /H5/#/co
   可用 `ZZTY_USER` / `ZZTY_PASS` 覆盖。JWT 用进程级随机密钥签名，**服务重启即失效**，
   客户端会自动重登（并缓存到 `~/.config/zztycli/token.json`）。
 
+网络相关的可调项（都有默认值，一般不用改）：
+
+| 环境变量 | 默认 | 作用 |
+|---|---|---|
+| `ZZTY_TIMEOUT_READ` | 20s | 读请求超时 |
+| `ZZTY_TIMEOUT_WRITE` | 30s | 写请求超时 |
+| `ZZTY_TIMEOUT_UPLOAD` | 120s | 上传超时（大图/视频） |
+| `ZZTY_RETRIES` | 2 | 读请求遇连接失败/5xx 的退避重试次数（写请求不重试，避免重复落库） |
+
 ## 已知边界
 
 - **`asset` 域没进全量 `/schema`**：后端 `schema::full_schema` 里有一行
@@ -184,12 +203,15 @@ zz_publish(payload={…})                  → 写库 + 回读 + 返回 /H5/#/co
 - **`zz_publish` 幂等键只对同一 token 有效**：换 token 重试仍会新建。批量导入前先
   `zz_check_duplicate` / `zzcli.py dupes`，或按 `zz_search` 结果决定覆盖哪个 id。
 - **分类器是关键词表**：新业务的说法（比如「匹克球社团」）需要往 `SIGNALS` 补词；
-  改完跑 `_verify_classify.py` 防回退。
+  改完跑 `_verify_classify.py` 防回退。字典项匹配做了词干（`轮播图`→`轮播`）与
+  复合名切分（`赛事招商/广告招募贴图`→`赛事招商`），所以正文写「图片轮播」也能
+  判到 01；但一句话同时提到多个展示位时仍会二选一，命中说明里会写明「另命中 X」，
+  需要人/Agent 复核。
 
 ## 自测
 
 ```bash
-python _verify_classify.py   # 15 条分类样本，命中率与理由
+python _verify_classify.py   # 15 条分类样本 + 5 条展示位类型定向用例
 python _verify_query.py      # 37 项查询层验收（只读，不改数据）
-python _verify_mcp.py        # 56 项 JSON-RPC 线协议验收（含真写、局部更新、批量与删除清理）
+python _verify_mcp.py        # 61 项 JSON-RPC 线协议验收（含真写、局部更新、批量、跨字段校验与删除清理）
 ```
