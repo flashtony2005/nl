@@ -5,6 +5,7 @@
 - **目标迁移**：`0036_schema_versioning`（在 `rust/server/src/db.rs` 的 `MIGRATIONS` 里追加 `Migration` 条目，**不是**独立 .sql 文件）
 - **适用栈**：Rust 后端（`/zb/api/v2`）+ SQLite + React 管理后台 + H5 静态渲染 + 原生微信小程序 + `zzcli` / `zzmcp`
 - **修订说明**：本稿在外部初稿基础上做了 5 处设计修订、补了 3 个前置隐患、砍了 2 个超前项，差异见第 11 节。
+- **实施状态**：**Phase 1 已完成**（2026-12-04）：迁移 `0036` 已应用（42 列 / 2 张新表 / 存量 v1）、治理脚本已执行（11 快照 / 54 内容 / gear_1 修复 / `_v` 归一）、写路径四项改造已上线并通过 61+37+15 项回归。Phase 2/3 未开始。
 
 ---
 
@@ -16,20 +17,20 @@
 
 ### 1.1 已核实的问题清单
 
-| # | 问题 | 实测证据 |
-|---|---|---|
-| 1 | **双真源**：`content_types.field_schema`（0021 建）与 `field_def`（0032 建）并存且漂移 | 11 个 kind **全部**存在 `cover` 重复定义；gear / company 仅重复 `cover`，其余 9 个还重复 `sortOrder`。`title` / `summary` / `content` / `cover` 一律误标 `target:"ext"` |
-| 2 | **控件类型错标** | `home_slot.field_schema` 中 `video` 标成 `widget:"image"` |
-| 3 | **无内容版本列** | `articles` 39 列，无 `schema_version` / `schema_version_id` |
-| 4 | **`_v` 三种分裂状态** | 整数 `2`：**26 条**；字符串 `"2"`：**5 条**（`venue_1`、`gear_1` 等）；完全缺失：**23 条**（`course_1`、`company_1`、`home_slot_30` 等） |
-| 5 | **写前契约校验不统一** | `gear_1` 的 `articles.content` 长度为 0，正文 294 字符躺在 `ext_json.content` 里 |
-| 6 | **同一语义双写** | `buddy_tennis` 的 `start_at` 与 `ext_json.startTime` 完全同值 |
-| 7 | **图集两条链路** | `articles.gallery` 非空只有 `home_slot`(22) + `tutorial`(1)；其余走 `attachment` 表（31 条 / 7 个 owner） |
-| 8 | **嵌套数组无法编辑** | `course.ext_json.relations.specs` 存在（3 条课程各 1/2/3 个规格），但 `field_def` 只能标 `widget:"hidden"` |
-| 9 | **无展示态描述层** | H5 首页顺序写死在 `h5dist/home.js::render()`；小程序是静态 `index.wxml`；后台又有一份 `editorLayout.ts`；官网还有 `webdist/core.js::SECTIONS` |
-| 10 | **版本号三个常量互相矛盾** | `/health` 的 `schema_version=3`、`/schema` 的 `version=2`、种子 `zzty.fields.json` 的 `version=1` |
-| 11 | **元数据写无审计** | `PUT /fields/{kind}/{key}`、`POST /site_template` 走 `/zb/` 前缀，绕过 `/api/` 的审计中间件 |
-| 12 | **三端区块 key 分叉** | 后台面板 10 个（含 `construction/event/card`），H5 9 个（含 `search/video`）。后台勾选 `construction` 对 H5 无效，H5 的 `search` 在面板里关不掉 |
+| #  | 问题                                                                     | 实测证据                                                                                                                                           |
+| -- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1  | **双真源**：`content_types.field_schema`（0021 建）与 `field_def`（0032 建）并存且漂移 | 11 个 kind **全部**存在 `cover` 重复定义；gear / company 仅重复 `cover`，其余 9 个还重复 `sortOrder`。`title` / `summary` / `content` / `cover` 一律误标 `target:"ext"` |
+| 2  | **控件类型错标**                                                             | `home_slot.field_schema` 中 `video` 标成 `widget:"image"`                                                                                         |
+| 3  | **无内容版本列**                                                             | `articles` 39 列，无 `schema_version` / `schema_version_id`                                                                                       |
+| 4  | **`_v` 三种分裂状态**                                                        | 整数 `2`：**26 条**；字符串 `"2"`：**5 条**（`venue_1`、`gear_1` 等）；完全缺失：**23 条**（`course_1`、`company_1`、`home_slot_30` 等）                                 |
+| 5  | **写前契约校验不统一**                                                          | `gear_1` 的 `articles.content` 长度为 0，正文 294 字符躺在 `ext_json.content` 里                                                                           |
+| 6  | **同一语义双写**                                                             | `buddy_tennis` 的 `start_at` 与 `ext_json.startTime` 完全同值                                                                                        |
+| 7  | **图集两条链路**                                                             | `articles.gallery` 非空只有 `home_slot`(22) + `tutorial`(1)；其余走 `attachment` 表（31 条 / 7 个 owner）                                                   |
+| 8  | **嵌套数组无法编辑**                                                           | `course.ext_json.relations.specs` 存在（3 条课程各 1/2/3 个规格），但 `field_def` 只能标 `widget:"hidden"`                                                     |
+| 9  | **无展示态描述层**                                                            | H5 首页顺序写死在 `h5dist/home.js::render()`；小程序是静态 `index.wxml`；后台又有一份 `editorLayout.ts`；官网还有 `webdist/core.js::SECTIONS`                            |
+| 10 | **版本号三个常量互相矛盾**                                                        | `/health` 的 `schema_version=3`、`/schema` 的 `version=2`、种子 `zzty.fields.json` 的 `version=1`                                                     |
+| 11 | **元数据写无审计**                                                            | `PUT /fields/{kind}/{key}`、`POST /site_template` 走 `/zb/` 前缀，绕过 `/api/` 的审计中间件                                                                 |
+| 12 | **三端区块 key 分叉**                                                        | 后台面板 10 个（含 `construction/event/card`），H5 9 个（含 `search/video`）。后台勾选 `construction` 对 H5 无效，H5 的 `search` 在面板里关不掉                              |
 
 ### 1.2 目标
 
@@ -76,11 +77,11 @@
 
 ### 2.1 三个正交实体
 
-| 实体 | 存哪 | 谁改 | 变化频率 |
-|---|---|---|---|
-| 能力边界（组件白名单） | `ui_components` | 开发（随小程序发版） | 极低 |
-| 协议快照（描述） | `content_type_versions` | 运营/开发，走发布流程 | 低，且不可变 |
-| 业务数据（内容） | `articles` + 关联表 | 运营/Agent | 高 |
+| 实体          | 存哪                      | 谁改          | 变化频率   |
+| ----------- | ----------------------- | ----------- | ------ |
+| 能力边界（组件白名单） | `ui_components`         | 开发（随小程序发版）  | 极低     |
+| 协议快照（描述）    | `content_type_versions` | 运营/开发，走发布流程 | 低，且不可变 |
+| 业务数据（内容）    | `articles` + 关联表        | 运营/Agent    | 高      |
 
 任何一层变化都不污染另外两层：改内容不动描述，改描述出 v(N+1)，加组件才动白名单。
 
@@ -90,10 +91,10 @@
 
 因此拆成两级，分期落地：
 
-| 级别 | 名称 | 描述什么 | 用于 | 期次 |
-|---|---|---|---|---|
-| **L1** | `view_schema_json`（区块级） | 区块顺序、显隐、每个区块的 props（如轮播取几条） | 首页、列表页 | Phase 2 |
-| **L2** | `ui_schema_json`（组件级） | 扁平组件表 + `$bind` + `visibleIf` + 声明式 action | 详情页 | Phase 3 |
+| 级别     | 名称                      | 描述什么                                       | 用于     | 期次      |
+| ------ | ----------------------- | ------------------------------------------ | ------ | ------- |
+| **L1** | `view_schema_json`（区块级） | 区块顺序、显隐、每个区块的 props（如轮播取几条）                | 首页、列表页 | Phase 2 |
+| **L2** | `ui_schema_json`（组件级）   | 扁平组件表 + `$bind` + `visibleIf` + 声明式 action | 详情页    | Phase 3 |
 
 两级共用同一个快照版本号，`content_type_versions` 同时存两个字段，L2 未就绪时 `ui_schema_json` 可为 `{}`。
 
@@ -127,11 +128,11 @@ CREATE INDEX IF NOT EXISTS idx_articles_schema_ver
   ON articles(tenant_id, kind, schema_version);
 ```
 
-| 列 | 说明 |
-|---|---|
-| `schema_version` | 录入时绑定的描述版本号。**存量基线为 1**（不是 2，理由见 5.4） |
+| 列                   | 说明                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| `schema_version`    | 录入时绑定的描述版本号。**存量基线为 1**（不是 2，理由见 5.4）                                               |
 | `schema_version_id` | 精确指向 `content_type_versions.id`，如 `ctv_t_demo_course_v1`；空串表示"按 kind 取当前版本"，渲染端必须容错 |
-| `draft_snapshot` | 已发布内容的二次修改暂存（JSON 文本），供真机扫码预览；确认发布后覆盖正式列并清空 |
+| `draft_snapshot`    | 已发布内容的二次修改暂存（JSON 文本），供真机扫码预览；确认发布后覆盖正式列并清空                                         |
 
 ### 3.3 content_types 增量补列
 
@@ -141,10 +142,10 @@ ALTER TABLE content_types ADD COLUMN current_version_id TEXT    NOT NULL DEFAULT
 ALTER TABLE content_types ADD COLUMN draft_version_id   TEXT    NOT NULL DEFAULT '';
 ```
 
-| 列 | 说明 |
-|---|---|
-| `current_version` / `current_version_id` | 新建内容默认选用的版本与快照 ID |
-| `draft_version_id` | 当前编辑中的草稿快照 ID，空串表示无未发布草稿 |
+| 列                                        | 说明                       |
+| ---------------------------------------- | ------------------------ |
+| `current_version` / `current_version_id` | 新建内容默认选用的版本与快照 ID        |
+| `draft_version_id`                       | 当前编辑中的草稿快照 ID，空串表示无未发布草稿 |
 
 > **`field_schema` 列保留但退役**：0036 执行时统一清空为 `'[]'`，代码侧标注 deprecated，`content_types.rs` 里未挂载的 `list_types` / `put_type` 一并清理。**不设"只读镜像"**——镜像仍是第二真源，只是多了同步动作。
 
@@ -177,14 +178,14 @@ CREATE INDEX IF NOT EXISTS idx_ctv_tenant_kind_status
   ON content_type_versions(tenant_id, kind, status, version DESC);
 ```
 
-| 字段 | 说明 |
-|---|---|
-| `status` | `draft`（可编辑）/ `published`（只读不可变）/ `archived`（归档） |
-| `is_breaking` | `1` 表示删字段/改类型等破坏性变更，升级时强制人工确认 |
-| `form_schema_json` | 录入态契约 |
-| `view_schema_json` | L1 区块级布局 |
-| `ui_schema_json` | L2 组件级布局，未启用时 `{}` |
-| `published_by` | 初稿缺这个字段，"发布不可变"没有留痕就等于没有约束 |
+| 字段                 | 说明                                               |
+| ------------------ | ------------------------------------------------ |
+| `status`           | `draft`（可编辑）/ `published`（只读不可变）/ `archived`（归档） |
+| `is_breaking`      | `1` 表示删字段/改类型等破坏性变更，升级时强制人工确认                    |
+| `form_schema_json` | 录入态契约                                            |
+| `view_schema_json` | L1 区块级布局                                         |
+| `ui_schema_json`   | L2 组件级布局，未启用时 `{}`                               |
+| `published_by`     | 初稿缺这个字段，"发布不可变"没有留痕就等于没有约束                       |
 
 约束（应用层强制）：同一 `(tenant_id, kind)` 同时只允许 1 条 `status='draft'`；`published` 行禁止 UPDATE 两个 schema 列。
 
@@ -206,24 +207,24 @@ CREATE TABLE IF NOT EXISTS ui_components (
 
 首批组件清单（Phase 3 启用，Phase 2 只用于 L1 区块）：
 
-| 分类 | type | 适用域 |
-|---|---|---|
-| layout | `Container` / `RichTextTabs` | 全部 / course·venue·study·company·event |
-| basic | `Text` / `TagGroup` / `InfoRow` / `PriceHeader` / `RichText` | 全部或多数域 |
-| media | `HeroMedia` / `VideoPlayer` / `WechatFeedCard` | 全部 / home_slot·venue·gear / tutorial |
+| 分类       | type                                                             | 适用域                                      |
+| -------- | ---------------------------------------------------------------- | ---------------------------------------- |
+| layout   | `Container` / `RichTextTabs`                                     | 全部 / course·venue·study·company·event    |
+| basic    | `Text` / `TagGroup` / `InfoRow` / `PriceHeader` / `RichText`     | 全部或多数域                                   |
+| media    | `HeroMedia` / `VideoPlayer` / `WechatFeedCard`                   | 全部 / home_slot·venue·gear / tutorial     |
 | business | `SpecList` / `VenueLinkCard` / `LocationCard` / `FixedActionBar` | course / course / venue·study·event / 全部 |
 
 ### 3.6 数据治理（0036 执行后一次性脚本）
 
-| 步骤 | 动作 | 规则 |
-|---|---|---|
-| 1 | 用 `field_def` 编译 11 份干净 `form_schema_json` | 去重 `cover`/`sortOrder`，主表列改回 `store:"column"`，`video` 改回 `widget:"video"`，字典选项改为 `optionsScope` 引用而非硬编码 |
-| 2 | 生成 v1 快照 | `id = ctv_t_demo_{kind}_v1`，`version=1`，`status='published'`，`published_at` 取执行时间 |
-| 3 | 回填 `content_types` 指针 | `current_version=1`、`current_version_id=ctv_t_demo_{kind}_v1` |
-| 4 | 回填 `articles` 版本列 | 全表 `schema_version=1`、`schema_version_id=ctv_t_demo_{kind}_v1` |
-| 5 | 清空 `content_types.field_schema` | 统一置 `'[]'` |
-| 6 | 修 `gear_1` 正文错位 | 把 `ext_json.content`（294 字符）搬回 `articles.content`，从 ext 删除该键 |
-| 7 | 统一 `_v` | 全部规范为整数 `2` 或直接删除；**新写入不再产生 `_v`**，该键仅作只读历史兼容 |
+| 步骤 | 动作                                         | 规则                                                                                                      |
+| -- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| 1  | 用 `field_def` 编译 11 份干净 `form_schema_json` | 去重 `cover`/`sortOrder`，主表列改回 `store:"column"`，`video` 改回 `widget:"video"`，字典选项改为 `optionsScope` 引用而非硬编码 |
+| 2  | 生成 v1 快照                                   | `id = ctv_t_demo_{kind}_v1`，`version=1`，`status='published'`，`published_at` 取执行时间                       |
+| 3  | 回填 `content_types` 指针                      | `current_version=1`、`current_version_id=ctv_t_demo_{kind}_v1`                                           |
+| 4  | 回填 `articles` 版本列                          | 全表 `schema_version=1`、`schema_version_id=ctv_t_demo_{kind}_v1`                                          |
+| 5  | 清空 `content_types.field_schema`            | 统一置 `'[]'`                                                                                              |
+| 6  | 修 `gear_1` 正文错位                            | 把 `ext_json.content`（294 字符）搬回 `articles.content`，从 ext 删除该键                                            |
+| 7  | 统一 `_v`                                    | 全部规范为整数 `2` 或直接删除；**新写入不再产生 `_v`**，该键仅作只读历史兼容                                                           |
 
 > 第 6、7 步是一次性数据修复，脚本执行前必须 `cms.db` 备份。
 
@@ -235,13 +236,14 @@ CREATE TABLE IF NOT EXISTS ui_components (
 
 服务端在组装下发给 H5 与小程序的数据时统一归一化，**只在这一层做**（避免 H5 的 `core.js` 与后端各写一套归一化，最终必然漂移）：
 
-| 路径 | 来源 | 约定 |
-|---|---|---|
-| `/` | `articles` 物理列 | `id/kind/title/summary/content/cover/price/priceYuan/featured/address/lat/lng/validCoord/startAt/endAt/contact/tags` |
-| `/ext/...` | `ext_json` | 解析后的纯净业务 JSON，如 `/ext/ageRange`、`/ext/relations/specs` |
-| `/categories/...` | `article_category` + `category` | `primary: {code,name,scope}`、`items[]`、`names[]` |
-| `/media/...` | `attachment` + `articles.gallery` | `images[]`（attachment 优先 → gallery 回退 → `[cover]`）、`videos[]`（attachment + `ext.video`） |
-| `/relations/...` | `article_relation` + 目标内容 | 按 relation 分组，如 `/relations/venue: [{id,title,address,cover}]` |
+| 路径                | 来源                                | 约定                                                                                                                   |
+| ----------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `/`               | `articles` 物理列                    | `id/kind/title/summary/content/cover/price/priceYuan/featured/address/lat/lng/validCoord/startAt/endAt/contact/tags` |
+| `/ext/...`        | `ext_json`                        | 解析后的纯净业务 JSON，如 `/ext/ageRange`、`/ext/relations/specs`                                                               |
+| `/categories/...` | `article_category` + `category`   | `primary: {code,name,scope}`、`items[]`、`names[]`                                                                     |
+| `/media/...`      | `attachment` + `articles.gallery` | `images[]`（attachment 优先 → gallery 回退 → `[cover]`）、`videos[]`（attachment + `ext.video`）                              |
+| `/relations/...`  | `article_relation` + 目标内容         | 按 relation 分组，如 `/relations/venue: [{id,title,address,cover}]`                                                       |
+
 
 ### 4.2 form_schema_json
 
@@ -270,14 +272,14 @@ CREATE TABLE IF NOT EXISTS ui_components (
 
 **`store` 枚举分两批**：
 
-| 值 | 落库位置 | 状态 |
-|---|---|---|
-| `column` | `articles.{column}`（多列用 `columns: ["lat","lng"]`） | 已有 |
-| `ext` | `ext_json`（支持点路径 `relations.specs`） | 已有 |
-| `category` | `article_category` | 已有 |
-| `derived` | 不落库，读时计算 | 已有 |
-| `attachment` | `attachment` 表 | **Phase 2 新增**，需扩 `WritePlan` |
-| `relation` | `article_relation` 表 | **Phase 2 新增**，需扩 `WritePlan` |
+| 值            | 落库位置                                              | 状态                            |
+| ------------ | ------------------------------------------------- | ----------------------------- |
+| `column`     | `articles.{column}`（多列用 `columns: ["lat","lng"]`） | 已有                            |
+| `ext`        | `ext_json`（支持点路径 `relations.specs`）               | 已有                            |
+| `category`   | `article_category`                                | 已有                            |
+| `derived`    | 不落库，读时计算                                          | 已有                            |
+| `attachment` | `attachment` 表                                    | **Phase 2 新增**，需扩 `WritePlan` |
+| `relation`   | `article_relation` 表                              | **Phase 2 新增**，需扩 `WritePlan` |
 
 > 现有 `plan_write()` 只特判 `store=="ext"`，其余一律跳过；`build_upsert_sqls()` 只写 articles 列 + ext_json + article_category。新增两种 store 要改 `WritePlan` 结构、事务内多表写与回滚，**是独立任务，不塞进 0036**。
 
@@ -348,7 +350,9 @@ CREATE TABLE IF NOT EXISTS ui_components (
 - **数据绑定**：`{ "$bind": "/路径" }`，循环内支持相对路径 `$item/字段`。
 - **条件显隐**：`notEmpty / empty / eq / neq / gt / lt`，无 eval。
 - **动作白名单**：`NAVIGATE_CONTENT`、`NAVIGATE_PAGE`、`OPEN_LOCATION`、`MAKE_PHONE_CALL`、`OPEN_FEED`、`OPEN_MINIPROGRAM`、`PREVIEW_IMAGE`。
-- **样式子集**：`designWidth` 固定 750，数值不带单位；小程序映射 rpx，H5 按预览框宽度等比换算。只开放 Flexbox 子集。
+- **样式子集**：`designWidth` 固定 750，数值不带单位；小程序映射 rpx，H5 按预览框宽度等比换算。只开放 Flexbox 子集。  
+  |  |  |  
+  | --- | --- |
 - **降级**：节点可声明 `fallback: { strategy: "HIDE" | "RENDER_COMPONENT" }`，未知组件静默跳过并上报，严禁白屏。
 
 ### 4.5 RenderPayload
@@ -404,11 +408,11 @@ CREATE TABLE IF NOT EXISTS ui_components (
 
 这三个不修，版本化会放大事故，而不是减少事故。
 
-| # | 隐患 | 现状 | 修法 |
-|---|---|---|---|
-| 1 | **PATCH 丢弃未声明 ext 键** | `store::patch` 把现有行摊平后重走 `plan_write`，未在 `field_def` 声明的 ext 键被静默删除。版本升级删字段后，老内容一被编辑就丢数据，与"历史零破坏"直接冲突 | patch 路径保留未知键（只合并不清理），或对未声明键直接 400 拒绝 |
-| 2 | **schema 查询失败被当成"无字段"** | `schema::all()` 查询失败返回空 `Vec`，`plan_write` 于是把所有键判为 unknown，`ext_json` 被写成 `{}` | 查询失败即返回 500，拒绝写库，绝不降级为空契约 |
-| 3 | **元数据写无审计** | `/zb/` 前缀绕过 `/api/` 审计中间件，`POST /site_template`、`PUT /fields/...` 都不留痕 | 快照表自带 `published_by/published_at`；审计表加 `detail` 列（或独立 `schema_audit`），记录 diff 摘要 |
+| # | 隐患                      | 现状                                                                                                    | 修法                                                                               |
+| - | ----------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 1 | **PATCH 丢弃未声明 ext 键**   | `store::patch` 把现有行摊平后重走 `plan_write`，未在 `field_def` 声明的 ext 键被静默删除。版本升级删字段后，老内容一被编辑就丢数据，与"历史零破坏"直接冲突 | patch 路径保留未知键（只合并不清理），或对未声明键直接 400 拒绝                                            |
+| 2 | **schema 查询失败被当成"无字段"** | `schema::all()` 查询失败返回空 `Vec`，`plan_write` 于是把所有键判为 unknown，`ext_json` 被写成 `{}`                       | 查询失败即返回 500，拒绝写库，绝不降级为空契约                                                        |
+| 3 | **元数据写无审计**             | `/zb/` 前缀绕过 `/api/` 审计中间件，`POST /site_template`、`PUT /fields/...` 都不留痕                                | 快照表自带 `published_by/published_at`；审计表加 `detail` 列（或独立 `schema_audit`），记录 diff 摘要 |
 
 ---
 
@@ -418,14 +422,14 @@ CREATE TABLE IF NOT EXISTS ui_components (
 
 **列表表格**（数据源 `content_types` + `content_type_versions` + `articles` 聚合）：
 
-| 列 | 说明 |
-|---|---|
-| 业务域（label / kind） | 11 个启用域 |
-| 当前线上版本 | `current_version` |
-| 草稿状态 | 有 `draft_version_id` 时显示徽标 |
-| 最低小程序版本 | `min_client_version`（仅展示） |
-| 关联内容数 | 按 `schema_version` 分组统计，标出"旧版本待升级"数量 |
-| 操作 | 编辑草稿 / 版本历史 Diff / 发布 / 克隆 |
+| 列                 | 说明                                   |
+| ----------------- | ------------------------------------ |
+| 业务域（label / kind） | 11 个启用域                              |
+| 当前线上版本            | `current_version`                    |
+| 草稿状态              | 有 `draft_version_id` 时显示徽标           |
+| 最低小程序版本           | `min_client_version`（仅展示）            |
+| 关联内容数             | 按 `schema_version` 分组统计，标出"旧版本待升级"数量 |
+| 操作                | 编辑草稿 / 版本历史 Diff / 发布 / 克隆           |
 
 **编辑器**：Tab1「录入表单设计」（字段表格或 JSON 源码）、Tab2「展示布局设计」（L1 区块 / L2 组件，带白名单提示）、右侧实时沙箱（Mock 或选真实内容）。
 
@@ -435,14 +439,14 @@ CREATE TABLE IF NOT EXISTS ui_components (
 
 ### 7.3 Action 对齐
 
-| Action | 小程序 | H5 模拟器 |
-|---|---|---|
-| `NAVIGATE_CONTENT` | `wx.navigateTo` 统一详情容器 | 切换预览目标 |
-| `NAVIGATE_PAGE` | `navigateTo` / `switchTab` | Toast 显示路径与参数 |
-| `OPEN_LOCATION` | `wx.openLocation` | 弹窗展示坐标与地址 |
-| `MAKE_PHONE_CALL` | `wx.makePhoneCall` | Toast 模拟拨号 |
-| `OPEN_FEED` | `wx.openChannelsActivity` | 视频号卡片占位 |
-| `OPEN_MINIPROGRAM` | `wx.navigateToMiniProgram` | Toast 显示目标路径 |
+| Action             | 小程序                        | H5 模拟器        |
+| ------------------ | -------------------------- | ------------- |
+| `NAVIGATE_CONTENT` | `wx.navigateTo` 统一详情容器     | 切换预览目标        |
+| `NAVIGATE_PAGE`    | `navigateTo` / `switchTab` | Toast 显示路径与参数 |
+| `OPEN_LOCATION`    | `wx.openLocation`          | 弹窗展示坐标与地址     |
+| `MAKE_PHONE_CALL`  | `wx.makePhoneCall`         | Toast 模拟拨号    |
+| `OPEN_FEED`        | `wx.openChannelsActivity`  | 视频号卡片占位       |
+| `OPEN_MINIPROGRAM` | `wx.navigateToMiniProgram` | Toast 显示目标路径  |
 
 ### 7.4 MCP / CLI 协同
 
@@ -454,33 +458,33 @@ CREATE TABLE IF NOT EXISTS ui_components (
 
 ### 8.1 描述与版本（`settings.manage`）
 
-| 方法与路径 | 说明 |
-|---|---|
-| `GET /zb/api/v2/schemas` | 描述管理列表（含版本、草稿态、内容数、待升级数） |
-| `GET /zb/api/v2/schemas/{kind}/versions` | 版本列表 |
-| `GET /zb/api/v2/schemas/version/{versionId}` | 快照详情 |
-| `POST /zb/api/v2/schemas/{kind}/draft` | 基于已发布版创建 v(N+1) 草稿 |
-| `PUT /zb/api/v2/schemas/{kind}/draft` | 保存草稿 |
-| `POST /zb/api/v2/schemas/{kind}/publish` | 4 道门禁 → 冻结 → 更新指针 |
-| `GET /zb/api/v2/ui-components` | 组件目录 |
+| 方法与路径                                        | 说明                       |
+| -------------------------------------------- | ------------------------ |
+| `GET /zb/api/v2/schemas`                     | 描述管理列表（含版本、草稿态、内容数、待升级数） |
+| `GET /zb/api/v2/schemas/{kind}/versions`     | 版本列表                     |
+| `GET /zb/api/v2/schemas/version/{versionId}` | 快照详情                     |
+| `POST /zb/api/v2/schemas/{kind}/draft`       | 基于已发布版创建 v(N+1) 草稿       |
+| `PUT /zb/api/v2/schemas/{kind}/draft`        | 保存草稿                     |
+| `POST /zb/api/v2/schemas/{kind}/publish`     | 4 道门禁 → 冻结 → 更新指针        |
+| `GET /zb/api/v2/ui-components`               | 组件目录                     |
 
 > 权限点实际是 **`settings.manage`**（`rust/server/src/perm.rs`），owner 天然拥有，editor 没有。
 
 ### 8.2 内容录入（`content.write` 语义，沿用现有 admin 门禁）
 
-| 方法与路径 | 说明 |
-|---|---|
-| `GET /zb/api/v2/schema/{kind}?version=N` | 指定版本录入契约 + 展开的字典选项 |
+| 方法与路径                                                   | 说明                      |
+| ------------------------------------------------------- | ----------------------- |
+| `GET /zb/api/v2/schema/{kind}?version=N`                | 指定版本录入契约 + 展开的字典选项      |
 | `POST /zb/api/v2/{kind}` / `PUT /zb/api/v2/{kind}/{id}` | 强校验 + store 分流 + 强制写版本列 |
-| `POST /zb/api/v2/{kind}/{id}/upgrade-schema` | 升级预览（返回字段差异），确认后落库 |
-| `POST /zb/api/v2/preview-token` | 生成 15 分钟预览 token |
+| `POST /zb/api/v2/{kind}/{id}/upgrade-schema`            | 升级预览（返回字段差异），确认后落库      |
+| `POST /zb/api/v2/preview-token`                         | 生成 15 分钟预览 token        |
 
 ### 8.3 端侧渲染（公开读）
 
-| 方法与路径 | 说明 |
-|---|---|
-| `GET /zb/api/v2/render/{kind}/{id}` | 标准 RenderPayload，支持 `X-Cached-Schemas` 省流量 |
-| `GET /zb/api/v2/render/preview/{token}` | 草稿态 RenderPayload（`renderMode="PREVIEW"`） |
+| 方法与路径                                   | 说明                                         |
+| --------------------------------------- | ------------------------------------------ |
+| `GET /zb/api/v2/render/{kind}/{id}`     | 标准 RenderPayload，支持 `X-Cached-Schemas` 省流量 |
+| `GET /zb/api/v2/render/preview/{token}` | 草稿态 RenderPayload（`renderMode="PREVIEW"`）  |
 
 ---
 
@@ -520,37 +524,37 @@ CREATE TABLE IF NOT EXISTS ui_components (
 
 1. **不引入 JSON Schema 标准校验器**——用 `field_def` 结构 + 轻量规则，保持零第三方依赖（`zzmcp` 目前纯标准库）。
 2. **不为共享渲染器改技术栈**（不上 Taro/UniApp）——共享的是描述与数据契约，渲染代码各写各的，用同一份 fixture 做视觉一致性测试。
-3. **不把富文本正文 JSON 化**——`content` / `notice` 继续存 HTML 字符串，只做 `RichText` 组件包装。
+3. **`不把富文本正文 JSON 化`**`——content / notice 继续存 HTML 字符串，只做 RichText 组件包装。`
 4. **不做全站一次性 SDUI**——按 Phase 2（首页/列表 L1）→ Phase 3（详情 L2）推进。
 5. **不启用 `min_client_version` 强校验**——等小程序具备版本上报能力后再开。
 
 **已知风险**：
 
-| 风险 | 缓解 |
-|---|---|
+| 风险           | 缓解                                  |
+| ------------ | ----------------------------------- |
 | 版本化后老内容升级丢字段 | Phase 1 先修 patch 保留未知键；升级走预览 + 人工确认 |
-| 描述层与渲染器实现漂移 | 服务端唯一归一化；用真实内容做 fixture 回归 |
-| 快照表膨胀 | `archived` 状态 + 只保留最近 N 个版本可查 |
-| 三端 key 再次分叉 | `surfaces` 由同一份 spec 派生，禁止各端硬编码数组 |
+| 描述层与渲染器实现漂移  | 服务端唯一归一化；用真实内容做 fixture 回归          |
+| 快照表膨胀        | `archived` 状态 + 只保留最近 N 个版本可查       |
+| 三端 key 再次分叉  | `surfaces` 由同一份 spec 派生，禁止各端硬编码数组   |
 
 ---
 
 ## 11. 与原稿的差异说明
 
-| # | 原稿 | 本稿 | 理由 |
-|---|---|---|---|
-| 1 | `field_schema` 改为"发布时自动同步的只读镜像" | 直接清空并退役，代码不读不写 | 镜像仍是第二真源，只是多了同步动作；且代码里除未挂载的死路由外已无人读它 |
-| 2 | Phase 1 内顺带支持 `store=attachment/relation` | 拆为 Phase 2 独立任务 | `plan_write` 只特判 `ext`，新增两种 store 要改 `WritePlan` + 事务多表写 + 回滚，工作量被严重低估 |
-| 3 | 存量基线 `schema_version=2` | 改为 **1** | 与 `ext_json._v=2`（结构版本）解耦，避免同号混淆 |
-| 4 | 同时引入 `draft_snapshot` 列 + `article_revision` 表 | Phase 1 只上 `draft_snapshot` | 两套草稿存储职责重叠，先上轻的 |
-| 5 | 权限点写 `settings.write` | 改为 **`settings.manage`** | 实际枚举值（`perm.rs:129`） |
-| 6 | 未提 PATCH 清 ext 键 | 列为前置隐患 #1 | 直接冲突于"历史内容零破坏" |
-| 7 | 未提 schema 查询失败降级 | 列为前置隐患 #2 | 会导致 `ext_json` 被写成 `{}` |
-| 8 | 未提元数据审计缺失 | 列为前置隐患 #3 + 快照表加 `published_by` | "不可变"没有留痕等于没有约束 |
-| 9 | 首页与详情页共用一套 `ui_schema_json` 同期上线 | 拆为 L1（区块级，Phase 2）/ L2（组件级，Phase 3） | 风险不对等，首页收益高且已有 bug，详情页结构稳定 |
-| 10 | 三端区块 key 分叉未处理 | `view_schema_json.surfaces` 按端分面 | 现有真实 bug：后台 10 个 vs H5 9 个，勾选不生效 |
-| 11 | `min_client_version` 自动推导并校验 | 只写入不校验 | 小程序端无版本上报，无法兜底 |
-| 12 | 迁移写作 `0036_xxx.sql` 独立文件 | 在 `db.rs` 的 `MIGRATIONS` 追加 `Migration` 条目 | 与既有 35 条迁移的落地方式一致 |
+| #  | 原稿                                             | 本稿                                         | 理由                                                                     |
+| -- | ---------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------- |
+| 1  | `field_schema` 改为"发布时自动同步的只读镜像"                | 直接清空并退役，代码不读不写                             | 镜像仍是第二真源，只是多了同步动作；且代码里除未挂载的死路由外已无人读它                                   |
+| 2  | Phase 1 内顺带支持 `store=attachment/relation`      | 拆为 Phase 2 独立任务                            | `plan_write` 只特判 `ext`，新增两种 store 要改 `WritePlan` + 事务多表写 + 回滚，工作量被严重低估 |
+| 3  | 存量基线 `schema_version=2`                        | 改为 **1**                                   | 与 `ext_json._v=2`（结构版本）解耦，避免同号混淆                                       |
+| 4  | 同时引入 `draft_snapshot` 列 + `article_revision` 表 | Phase 1 只上 `draft_snapshot`                | 两套草稿存储职责重叠，先上轻的                                                        |
+| 5  | 权限点写 `settings.write`                          | 改为 **`settings.manage`**                   | 实际枚举值（`perm.rs:129`）                                                   |
+| 6  | 未提 PATCH 清 ext 键                               | 列为前置隐患 #1                                  | 直接冲突于"历史内容零破坏"                                                         |
+| 7  | 未提 schema 查询失败降级                               | 列为前置隐患 #2                                  | 会导致 `ext_json` 被写成 `{}`                                                |
+| 8  | 未提元数据审计缺失                                      | 列为前置隐患 #3 + 快照表加 `published_by`            | "不可变"没有留痕等于没有约束                                                        |
+| 9  | 首页与详情页共用一套 `ui_schema_json` 同期上线               | 拆为 L1（区块级，Phase 2）/ L2（组件级，Phase 3）        | 风险不对等，首页收益高且已有 bug，详情页结构稳定                                             |
+| 10 | 三端区块 key 分叉未处理                                 | `view_schema_json.surfaces` 按端分面           | 现有真实 bug：后台 10 个 vs H5 9 个，勾选不生效                                       |
+| 11 | `min_client_version` 自动推导并校验                   | 只写入不校验                                     | 小程序端无版本上报，无法兜底                                                         |
+| 12 | 迁移写作 `0036_xxx.sql` 独立文件                       | 在 `db.rs` 的 `MIGRATIONS` 追加 `Migration` 条目 | 与既有 35 条迁移的落地方式一致                                                      |
 
 ---
 
