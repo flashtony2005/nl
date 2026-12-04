@@ -16,6 +16,7 @@ import { Route as HomeRouteImport } from './routes/home'
 import { Route as ChangePasswordRouteImport } from './routes/change-password'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ZztySimulatorRouteImport } from './routes/zzty/simulator'
+import { Route as ZztySchemasRouteImport } from './routes/zzty/schemas'
 import { Route as ZztyOverviewRouteImport } from './routes/zzty/overview'
 import { Route as ZztyFieldsRouteImport } from './routes/zzty/fields'
 import { Route as ZztyDictRouteImport } from './routes/zzty/dict'
@@ -58,6 +59,11 @@ const IndexRoute = IndexRouteImport.update({
 const ZztySimulatorRoute = ZztySimulatorRouteImport.update({
   id: '/zzty/simulator',
   path: '/zzty/simulator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZztySchemasRoute = ZztySchemasRouteImport.update({
+  id: '/zzty/schemas',
+  path: '/zzty/schemas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ZztyOverviewRoute = ZztyOverviewRouteImport.update({
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/zzty/dict': typeof ZztyDictRoute
   '/zzty/fields': typeof ZztyFieldsRoute
   '/zzty/overview': typeof ZztyOverviewRoute
+  '/zzty/schemas': typeof ZztySchemasRoute
   '/zzty/simulator': typeof ZztySimulatorRoute
 }
 export interface FileRoutesByTo {
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/zzty/dict': typeof ZztyDictRoute
   '/zzty/fields': typeof ZztyFieldsRoute
   '/zzty/overview': typeof ZztyOverviewRoute
+  '/zzty/schemas': typeof ZztySchemasRoute
   '/zzty/simulator': typeof ZztySimulatorRoute
 }
 export interface FileRoutesById {
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/zzty/dict': typeof ZztyDictRoute
   '/zzty/fields': typeof ZztyFieldsRoute
   '/zzty/overview': typeof ZztyOverviewRoute
+  '/zzty/schemas': typeof ZztySchemasRoute
   '/zzty/simulator': typeof ZztySimulatorRoute
 }
 export interface FileRouteTypes {
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/zzty/dict'
     | '/zzty/fields'
     | '/zzty/overview'
+    | '/zzty/schemas'
     | '/zzty/simulator'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/zzty/dict'
     | '/zzty/fields'
     | '/zzty/overview'
+    | '/zzty/schemas'
     | '/zzty/simulator'
   id:
     | '__root__'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/zzty/dict'
     | '/zzty/fields'
     | '/zzty/overview'
+    | '/zzty/schemas'
     | '/zzty/simulator'
   fileRoutesById: FileRoutesById
 }
@@ -222,6 +234,7 @@ export interface RootRouteChildren {
   ZztyDictRoute: typeof ZztyDictRoute
   ZztyFieldsRoute: typeof ZztyFieldsRoute
   ZztyOverviewRoute: typeof ZztyOverviewRoute
+  ZztySchemasRoute: typeof ZztySchemasRoute
   ZztySimulatorRoute: typeof ZztySimulatorRoute
 }
 
@@ -274,6 +287,13 @@ declare module '@tanstack/react-router' {
       path: '/zzty/simulator'
       fullPath: '/zzty/simulator'
       preLoaderRoute: typeof ZztySimulatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zzty/schemas': {
+      id: '/zzty/schemas'
+      path: '/zzty/schemas'
+      fullPath: '/zzty/schemas'
+      preLoaderRoute: typeof ZztySchemasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/zzty/overview': {
@@ -350,6 +370,7 @@ const rootRouteChildren: RootRouteChildren = {
   ZztyDictRoute: ZztyDictRoute,
   ZztyFieldsRoute: ZztyFieldsRoute,
   ZztyOverviewRoute: ZztyOverviewRoute,
+  ZztySchemasRoute: ZztySchemasRoute,
   ZztySimulatorRoute: ZztySimulatorRoute,
 }
 export const routeTree = rootRouteImport

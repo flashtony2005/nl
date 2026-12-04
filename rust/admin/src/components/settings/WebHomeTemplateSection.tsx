@@ -25,7 +25,9 @@ const LAYOUTS = [
   { id: 'compact', name: '紧凑列表', desc: '左图右文，信息密度高' },
 ]
 
-const SECTIONS = [
+// 区块目录：所有端共用的 key 与中文名（与后端 SECTION_CATALOG 一致）
+const CATALOG = [
+  { key: 'search', label: '搜索栏' },
   { key: 'hero', label: '首屏大图' },
   { key: 'menu', label: '功能菜单' },
   { key: 'venue', label: '服务入口' },
@@ -34,29 +36,54 @@ const SECTIONS = [
   { key: 'construction', label: '场地建设' },
   { key: 'ad04', label: '体育用品' },
   { key: 'event', label: '赛事活动' },
-  { key: 'ad11', label: '视频号' },
+  { key: 'ad11', label: '视频号教学' },
+  { key: 'video', label: '真珠体育视频' },
   { key: 'card', label: '停车福利' },
 ]
+
+const SURFACE_TABS = [
+  { id: 'mini', name: '小程序' },
+  { id: 'h5', name: 'H5' },
+  { id: 'site', name: '官网' },
+] as const
+
+// 各端默认区块顺序 —— 也就是「这个端支持哪些区块」的唯一真源
+const SURFACE_DEFAULTS: Record<string, string[]> = {
+  mini: ['search', 'hero', 'menu', 'venue', 'ad03', 'course', 'ad04', 'ad11', 'video'],
+  h5: ['search', 'hero', 'menu', 'venue', 'ad03', 'course', 'ad04', 'ad11', 'video'],
+  site: ['hero', 'menu', 'venue', 'ad03', 'course', 'construction', 'ad04', 'event', 'ad11', 'card'],
+}
 
 interface Template {
   theme: string
   layout: string
   sections: Record<string, number>
+  surfaces: Record<string, string[]>
   site: { title: string; tagline: string }
 }
 
 const DEFAULT: Template = {
   theme: 'brand',
   layout: 'classic',
-  sections: Object.fromEntries(SECTIONS.map((s) => [s.key, 1])),
+  sections: Object.fromEntries(CATALOG.map((s) => [s.key, 1])),
+  surfaces: { ...SURFACE_DEFAULTS },
   site: { title: 'zzty 体育', tagline: '全民健身 · 智慧场馆' },
 }
 
 function merge(raw: any): Template {
+  const surfaces: Record<string, string[]> = {}
+  for (const t of SURFACE_TABS) {
+    const given = Array.isArray(raw?.surfaces?.[t.id]) ? raw.surfaces[t.id] : []
+    const valid = given.filter((k: unknown) =>
+      typeof k === 'string' && CATALOG.some((c) => c.key === k),
+    )
+    surfaces[t.id] = valid.length ? Array.from(new Set(valid)) : [...SURFACE_DEFAULTS[t.id]]
+  }
   return {
     theme: typeof raw?.theme === 'string' ? raw.theme : DEFAULT.theme,
     layout: typeof raw?.layout === 'string' ? raw.layout : DEFAULT.layout,
     sections: { ...DEFAULT.sections, ...(raw?.sections || {}) },
+    surfaces,
     site: { ...DEFAULT.site, ...(raw?.site || {}) },
   }
 }
@@ -66,6 +93,7 @@ const label = 'block text-sm font-medium mb-2'
 
 export function WebHomeTemplateSection() {
   const [tpl, setTpl] = useState<Template>(DEFAULT)
+  const [surface, setSurface] = useState<(typeof SURFACE_TABS)[number]['id']>('mini')
   const [deployed, setDeployed] = useState<boolean | null>(null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
@@ -94,6 +122,16 @@ export function WebHomeTemplateSection() {
     setTpl((p) => ({ ...p, sections: { ...p.sections, [k]: on ? 1 : 0 } }))
   const setSite = (k: 'title' | 'tagline', v: string) =>
     setTpl((p) => ({ ...p, site: { ...p.site, [k]: v } }))
+  /** 该端内上移/下移一个区块（顺序即渲染顺序） */
+  const move = (key: string, delta: number) =>
+    setTpl((p) => {
+      const list = [...(p.surfaces[surface] || [])]
+      const i = list.indexOf(key)
+      const j = i + delta
+      if (i < 0 || j < 0 || j >= list.length) return p
+      ;[list[i], list[j]] = [list[j], list[i]]
+      return { ...p, surfaces: { ...p.surfaces, [surface]: list } }
+    })
 
   const save = async () => {
     const token = getToken()
@@ -169,16 +207,61 @@ export function WebHomeTemplateSection() {
       </div>
 
       <div className={box}>
-        <label className={label}>功能模块（可换功能）</label>
-        <div className="grid grid-cols-3 gap-2">
-          {SECTIONS.map((s) => (
-            <label key={s.key} className="flex items-center gap-2 text-sm py-1 cursor-pointer">
-              <input type="checkbox" checked={!!tpl.sections[s.key]}
-                onChange={(e) => setSection(s.key, e.target.checked)} />
-              {s.label}
-            </label>
+        <label className={label}>功能模块（按端配置）</label>
+        <div className="flex gap-2 mb-3">
+          {SURFACE_TABS.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setSurface(t.id)}
+              className={`text-sm px-3 py-1.5 rounded-full border transition-colors ${
+                surface === t.id
+                  ? 'border-primary text-primary'
+                  : 'border-zinc-200 dark:border-zinc-700'
+              }`}
+            >
+              {t.name}
+            </button>
           ))}
         </div>
+        <div className="space-y-1">
+          {(tpl.surfaces[surface] || []).map((key, i, arr) => {
+            const meta = CATALOG.find((c) => c.key === key)
+            return (
+              <div
+                key={key}
+                className="flex items-center gap-2 text-sm py-1 px-2 rounded hover:bg-zinc-50 dark:hover:bg-zinc-800"
+              >
+                <input
+                  type="checkbox"
+                  checked={!!tpl.sections[key]}
+                  onChange={(e) => setSection(key, e.target.checked)}
+                />
+                <span className="flex-1">{meta?.label || key}</span>
+                <span className="text-[11px] text-zinc-400">{key}</span>
+                <button
+                  onClick={() => move(key, -1)}
+                  disabled={i === 0}
+                  className="px-1.5 text-xs border border-zinc-200 dark:border-zinc-700 rounded disabled:opacity-30"
+                  title="上移"
+                >
+                  ↑
+                </button>
+                <button
+                  onClick={() => move(key, 1)}
+                  disabled={i === arr.length - 1}
+                  className="px-1.5 text-xs border border-zinc-200 dark:border-zinc-700 rounded disabled:opacity-30"
+                  title="下移"
+                >
+                  ↓
+                </button>
+              </div>
+            )
+          })}
+        </div>
+        <p className="text-[11px] text-zinc-500 mt-2">
+          列表即该端支持的区块与顺序；未出现在列表里的区块这一端没有实现，勾选也不会生效。
+          取消勾选是「隐藏」，上移/下移改变渲染顺序。
+        </p>
       </div>
 
       <div className={box}>

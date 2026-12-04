@@ -230,3 +230,81 @@ export const fetchDictCatalogs = () => api<DictCatalog[]>(`${BASE}/dict`)
 
 export const fetchDictItems = (code: string, all = true) =>
   api<DictItem[]>(`${BASE}/dict/${code}${all ? '?all=1' : ''}`)
+
+// ── 描述注册中心（JSON 描述管理）────────────────────────────────────────
+// 一个业务域可以有多个不可变版本；current 指针决定新建内容用哪一版。
+
+export interface SchemaListItem {
+  kind: string
+  label: string
+  currentVersion: number
+  currentVersionId: string
+  draftVersionId: string
+  hasDraft: boolean
+  contentCount: number
+  pendingUpgrade: number
+}
+
+export interface SchemaVersionItem {
+  id: string
+  version: number
+  status: 'draft' | 'published' | 'archived'
+  isBreaking: boolean
+  minClientVersion: string
+  changelog: string
+  createdBy: string
+  publishedBy: string
+  publishedAt: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SchemaVersionDetail extends SchemaVersionItem {
+  kind: string
+  formSchema: Record<string, unknown>
+  viewSchema: Record<string, unknown>
+  uiSchema: Record<string, unknown>
+  listColumns: unknown[]
+  defaultExt: Record<string, unknown>
+}
+
+export const listSchemas = () =>
+  api<{ items: SchemaListItem[]; total: number }>(`${BASE}/schemas`)
+
+export const listSchemaVersions = (kind: string) =>
+  api<{ kind: string; items: SchemaVersionItem[] }>(`${BASE}/schemas/${kind}/versions`)
+
+export const getSchemaVersion = (id: string) =>
+  api<SchemaVersionDetail>(`${BASE}/schemas/version/${id}`)
+
+export const createSchemaDraft = (kind: string) =>
+  api<{ id: string; version: number; created: boolean }>(`${BASE}/schemas/${kind}/draft`, {
+    method: 'POST',
+    body: '{}',
+  })
+
+export const saveSchemaDraft = (
+  kind: string,
+  body: {
+    formSchema?: unknown
+    viewSchema?: unknown
+    uiSchema?: unknown
+    listColumns?: unknown
+    defaultExt?: unknown
+    changelog?: string
+    isBreaking?: boolean
+  },
+) =>
+  api<{ saved: boolean; id: string }>(`${BASE}/schemas/${kind}/draft`, {
+    method: 'PUT',
+    body: JSON.stringify(body),
+  })
+
+export const publishSchema = (kind: string) =>
+  api<{ published: boolean; version: number; id: string; minClientVersion: string }>(
+    `${BASE}/schemas/${kind}/publish`,
+    { method: 'POST', body: '{}' },
+  )
+
+export const listUiComponents = () =>
+  api<{ items: Array<Record<string, unknown>>; total: number }>(`${BASE}/ui-components`)

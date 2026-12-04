@@ -77,6 +77,13 @@ export const PRODUCT_NAV: NavNode[] = [
     desc: 'ext_json 里每个键的定义与落库位置',
   },
   {
+    key: 'schemas',
+    label: '描述管理',
+    path: '/zzty/schemas',
+    icon: 'page',
+    desc: '字段契约的版本、草稿与发布',
+  },
+  {
     key: 'dict',
     label: '数据字典',
     path: '/zzty/dict',
