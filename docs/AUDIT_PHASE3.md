@@ -122,9 +122,11 @@ Phase 2 给 `articles` 加了 `schema_version` / `schema_version_id` 并写进 U
 
 建议：`ui_schema_json` 降级为纯缓存列（或直接删列，编译结果只进内存缓存）。只有「活动页/落地页」这种自由编排场景才允许手写组件树，且应单独建模，不混在内容域里。
 
-**② 首页布局是最后一个双真源**
+**② 首页布局是最后一个双真源 —— 已修复**
 
-首页布局还在 `site_settings.web_home_template`，而详情页布局在 `content_type_versions.view_schema_json`。同一个概念两处存，正是我们在 Phase 1 花力气消灭的东西。应该迁进版本表（`kind = home_layout`），让首页也获得版本、草稿、回滚。
+原实现里首页布局在 `site_settings.web_home_template`，详情页布局在 `content_type_versions.view_schema_json`。同一个概念两处存，正是 Phase 1 花力气消灭的东西。现已迁进版本表（`kind = home_layout`）：`content_type_versions` 里最新 published 版即生效版，`/site_template` 从这里读，后台保存从这里写，`/schemas` 插入一行虚拟域只展示版本/历史/回滚。
+
+没有把它注册进 `content_types`：那是「业务域」注册表，加进去会多出一个没有内容的空域。相应地，这个虚拟域**不走通用草稿/发布链**（那条链改的是 `content_types` 指针，对首页无效），后端返回明确错误，后台也不显示那三个按钮。`site_settings.web_home_template` 保留为迁移兜底，读不到版本时才回退。
 
 **③ 小程序渲染器应该由构建期生成**
 

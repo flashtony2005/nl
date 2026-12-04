@@ -12,6 +12,7 @@ import {
   listSchemas,
   listUiComponents,
   publishSchema,
+  rollbackSchema,
   saveSchemaDraft,
 } from '../../api/zzty'
 import { CmsPageHeader } from '../../components/cms/CmsPageHeader'
@@ -210,50 +211,68 @@ function SchemasPage() {
                 v{v.version} · {v.status === 'draft' ? '草稿' : v.status === 'archived' ? '归档' : '已发布'}
               </button>
             ))}
-            <div className="ml-auto flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                isDisabled={busy || !activeKind}
-                onPress={() =>
-                  void run(async () => {
-                    const r = await createSchemaDraft(activeKind)
-                    setVersionId(r.id)
-                  }, '草稿已就绪')
-                }
-              >
-                建草稿
-              </Button>
-              <Button
-                size="sm"
-                variant="primary"
-                isDisabled={busy || readonly || !activeKind}
-                onPress={() =>
+            {picked && picked.status === 'published' && picked.version !== active?.currentVersion && (
+              <button
+                onClick={() =>
                   void run(
-                    () =>
-                      saveSchemaDraft(activeKind, {
-                        formSchema: parse(formText, 'form'),
-                        viewSchema: parse(viewText, 'view'),
-                        uiSchema: parse(uiText, 'ui'),
-                        changelog,
-                      }),
-                    '草稿已保存',
+                    () => rollbackSchema(activeKind, picked.id),
+                    `已回滚到 v${picked.version}（作为新版本发布，历史不变）`,
                   )
                 }
+                className="text-[11px] px-2 py-0.5 rounded border border-os-warning/60 text-os-warning"
+                title="把该版本内容克隆成新版本并发布"
               >
-                保存草稿
-              </Button>
-              <Button
-                size="sm"
-                variant="primary"
-                isDisabled={busy || readonly || !activeKind}
-                onPress={() =>
-                  void run(() => publishSchema(activeKind), '已发布（老内容仍绑旧版本）')
-                }
-              >
-                发布
-              </Button>
-            </div>
+                ↩ 回滚到此版本
+              </button>
+            )}
+            {/* 首页布局的生效版由版本表直接推导，没有 content_types 指针。
+                这里若保留草稿/发布，会「发布成功」但首页纹丝不动 —— 直接不给这条路径。 */}
+            {activeKind !== 'home_layout' && (
+              <div className="ml-auto flex items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  isDisabled={busy || !activeKind}
+                  onPress={() =>
+                    void run(async () => {
+                      const r = await createSchemaDraft(activeKind)
+                      setVersionId(r.id)
+                    }, '草稿已就绪')
+                  }
+                >
+                  建草稿
+                </Button>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  isDisabled={busy || readonly || !activeKind}
+                  onPress={() =>
+                    void run(
+                      () =>
+                        saveSchemaDraft(activeKind, {
+                          formSchema: parse(formText, 'form'),
+                          viewSchema: parse(viewText, 'view'),
+                          uiSchema: parse(uiText, 'ui'),
+                          changelog,
+                        }),
+                      '草稿已保存',
+                    )
+                  }
+                >
+                  保存草稿
+                </Button>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  isDisabled={busy || readonly || !activeKind}
+                  onPress={() =>
+                    void run(() => publishSchema(activeKind), '已发布（老内容仍绑旧版本）')
+                  }
+                >
+                  发布
+                </Button>
+              </div>
+            )}
           </div>
 
           {msg && (
@@ -300,7 +319,18 @@ function SchemasPage() {
               )}
             </div>
 
-            {tab === 'view' && viewMode === 'visual' && (
+            {tab === 'view' && viewMode === 'visual' && activeKind === 'home_layout' && (
+              <div className="rounded-lg border border-os-border bg-os-surface-muted/40 p-4 text-[12px] leading-relaxed text-os-text-secondary">
+                首页布局不是「区块序列」，而是各端的分面与开关，请在
+                <b> 设置 → 官网模板 </b>
+                里可视化编辑（那里保存的就是这个版本的 view_schema）。
+                <br />
+                本页负责它的<b>版本、历史与回滚</b>：每次保存官网模板都会生成一个新版本，
+                改坏了在下方版本条上点「回滚」即可。
+              </div>
+            )}
+
+            {tab === 'view' && viewMode === 'visual' && activeKind !== 'home_layout' && (
               <ViewSchemaEditor
                 kind={activeKind}
                 fields={fields}

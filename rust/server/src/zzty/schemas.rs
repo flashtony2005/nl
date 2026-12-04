@@ -84,6 +84,9 @@ pub async fn list(State(db): State<CmsDb>) -> Response {
             "pendingUpgrade": r.try_get::<i64>("", "pending").unwrap_or(0),
         }));
     }
+    // 首页布局存在版本表里但不在 content_types（它不是业务域），单独补一行
+    let home = super::home_layout::summary(&db).await;
+    out.insert(0, home);
     ok(json!({ "items": out, "total": out.len() }))
 }
 
@@ -165,6 +168,15 @@ pub async fn create_draft(
 ) -> Response {
     if !admin_ok(&headers) {
         return err(StatusCode::FORBIDDEN, "描述管理需要管理员凭据");
+    }
+    // home_layout 是当前指针由版本表推导的虚拟域，没有 content_types 行。
+    // 通用草稿/发布链改的是 content_types 指针，对首页不生效 ——
+    // 让用户看到「发布成功」但首页没变，比直接拒绝糟糕得多。
+    if kind == super::home_layout::KIND {
+        return err(
+            StatusCode::BAD_REQUEST,
+            "首页布局请在「设置 → 官网模板」编辑；本页只提供版本历史与回滚",
+        );
     }
     let who = s(&body, "by");
     let who = if who.is_empty() { "admin".to_string() } else { who };
@@ -601,4 +613,113 @@ pub async fn compile_view(Json(body): Json<Value>) -> Response {
         "warnings": warnings,
         "maxDepth": super::compile::max_depth(&ui),
     }))
+}
+
+/// POST /schemas/{kind}/rollback —— 回滚到指定版本。
+///
+/// 做法不是「把指针指回去」，而是**把旧内容克隆成新版本再发布**：
+/// 历史版本永远只读，回滚本身也是一次可追溯的变更。
+pub async fn rollback(
+    State(db): State<CmsDb>,
+    headers: HeaderMap,
+    Path(kind): Path<String>,
+    Json(body): Json<Value>,
+) -> Response {
+    if !admin_ok(&headers) {
+        return err(StatusCode::FORBIDDEN, "回滚需要管理员凭据");
+    }
+    let to_id = s(&body, "toVersionId");
+    if to_id.is_empty() {
+        return err(StatusCode::BAD_REQUEST, "toVersionId 必填");
+    }
+    let who = s(&body, "by");
+    let who = if who.is_empty() { "admin".to_string() } else { who };
+
+    let target = match db
+        .query_one(
+            "SELECT * FROM content_type_versions WHERE id = ? AND tenant_id = ? AND kind = ? \
+             AND status = 'published' LIMIT 1",
+            vec![arg(&to_id), arg(TENANT), arg(&kind)],
+        )
+        .await
+    {
+        Ok(Some(r)) => r,
+        Ok(None) => return err(StatusCode::NOT_FOUND, "目标版本不存在或不属于该业务域"),
+        Err(e) => return err(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+    };
+    let from_version = target.try_get::<i64>("", "version").unwrap_or(0);
+
+    let next = db
+        .query_one(
+            "SELECT COALESCE(MAX(version), 0) + 1 AS v FROM content_type_versions \
+             WHERE tenant_id = ? AND kind = ?",
+            vec![arg(TENANT), arg(&kind)],
+        )
+        .await
+        .ok()
+        .flatten()
+        .and_then(|r| r.try_get::<i64>("", "v").ok())
+        .unwrap_or(1);
+
+    let id = format!("ctv_{TENANT}_{kind}_v{next}");
+    let now = now_iso();
+    let g = |k: &str, d: &str| {
+        target
+            .try_get::<String>("", k)
+            .ok()
+            .filter(|x| !x.is_empty())
+            .unwrap_or_else(|| d.to_string())
+    };
+    let sql = "INSERT INTO content_type_versions \
+        (id,tenant_id,kind,version,status,is_breaking,form_schema_json,view_schema_json, \
+         ui_schema_json,list_columns_json,default_ext_json,min_client_version,changelog, \
+         created_by,published_by,published_at,created_at,updated_at) \
+        VALUES (?,?,?,?,'published',0,?,?,?,?,?,?,?,?,?,?,?,?)";
+    let sqls = vec![
+        (
+            sql.to_string(),
+            vec![
+                arg(&id), arg(TENANT), arg(&kind), SqlValue::BigInt(Some(next)),
+                arg(&g("form_schema_json", "{}")),
+                arg(&g("view_schema_json", "{}")),
+                arg(&g("ui_schema_json", "{}")),
+                arg(&g("list_columns_json", "[]")),
+                arg(&g("default_ext_json", "{}")),
+                // 不能重置成 1.0.0：历史版本若声明了更高的客户端门槛，
+                // 回滚后必须保留，否则老客户端会拿到自己渲染不了的组件树。
+                arg(&g("min_client_version", "1.0.0")),
+                arg(&format!("回滚到 v{from_version}")),
+                arg(&who), arg(&who), arg(&now), arg(&now), arg(&now),
+            ],
+        ),
+        (
+            "UPDATE content_types SET current_version=?, current_version_id=?, \
+             draft_version_id='', updated_at=? WHERE tenant_id=? AND kind=?"
+                .to_string(),
+            vec![
+                SqlValue::BigInt(Some(next)), arg(&id), arg(&now), arg(TENANT), arg(&kind),
+            ],
+        ),
+    ];
+    let ctx = super::write_ctx(
+        &headers,
+        "SCHEMA_ROLLBACK",
+        format!("/zb/api/v2/schemas/{kind}/rollback"),
+    );
+    match crate::content_write::execute(&db, &ctx, sqls).await {
+        Ok(receipt) => {
+            super::schema::invalidate_schema_cache();
+            super::with_operation_id(
+                ok(json!({
+                    "rolledBack": true, "kind": kind,
+                    "fromVersion": from_version, "version": next, "id": id,
+                })),
+                &receipt.operation_id,
+            )
+        }
+        Err(e) => super::with_operation_id(
+            err(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+            &e.operation_id,
+        ),
+    }
 }

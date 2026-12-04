@@ -12,6 +12,7 @@
 pub mod admin;
 pub mod compile;
 pub mod dict;
+pub mod home_layout;
 pub mod registry;
 pub mod render;
 pub mod schema;
@@ -252,6 +253,7 @@ pub fn router(db: CmsDb) -> Router {
         )
         .route("/schemas/{kind}/publish", post(schemas::publish))
         .route("/schemas/compile-view", post(schemas::compile_view))
+        .route("/schemas/{kind}/rollback", post(schemas::rollback))
         .route("/ui-components", get(schemas::components))
         // 端侧统一渲染：按内容绑定的描述版本下发 ui + 归一化数据。
         .route("/render/{kind}/{id}", get(render::render))
@@ -289,6 +291,11 @@ async fn health(State(db): State<CmsDb>) -> Response {
 /// GET /zb/api/v2/site_template —— 公开读官网主页模板配置。
 /// 未配置时返回 `{}`，前端据此静默回退到 webdist/template.json。
 async fn site_template_get(State(db): State<CmsDb>) -> Response {
+    // 真源已迁到 content_type_versions(kind=home_layout)，首页布局因此获得版本与回滚。
+    // site_settings 只在迁移未完成时兜底，保证任何时刻都能读到配置。
+    if let Some(v) = home_layout::current(&db).await {
+        return ok(normalize_template(v));
+    }
     let args: Vec<SqlValue> = vec![
         SqlValue::String(Some(SITE_TPL_TENANT.to_string())),
         SqlValue::String(Some(SITE_TPL_KEY.to_string())),
@@ -338,26 +345,23 @@ async fn site_template_put(
         }
     }
     // 存之前归一化：过滤未知区块键、补齐 surfaces，保证读出来的永远自洽
-    let normalized = normalize_template(data);
-    let text = serde_json::to_string(&normalized).unwrap_or_else(|_| "{}".to_string());
-    let now = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
-    let args: Vec<SqlValue> = vec![
-        SqlValue::String(Some(SITE_TPL_KEY.to_string())),
-        SqlValue::String(Some(text)),
-        SqlValue::String(Some(SITE_TPL_TENANT.to_string())),
-        SqlValue::String(Some(now.clone())),
-        SqlValue::String(Some(now)),
-    ];
-    match db
-        .execute(
-            "INSERT INTO site_settings (key, value, tenant_id, created_at, updated_at) \
-             VALUES (?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
-            args,
-        )
-        .await
-    {
-        Ok(_) => ok(json!({ "saved": true, "key": SITE_TPL_KEY })),
-        Err(e) => err(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+    let mut normalized = normalize_template(data);
+    // `catalog` 是读接口派生的展示数据，不属于用户配置 —— 存进去会让
+    // 「原样保存」永远判定为有变化，白白堆版本。
+    if let Some(m) = normalized.as_object_mut() {
+        m.remove("catalog");
+    }
+    let who = write_ctx(&headers, "SITE_TEMPLATE_PUT", "/zb/api/v2/site_template".into())
+        .actor;
+    match home_layout::publish(&db, normalized, &who).await {
+        // 内容与当前版本一致时不堆版本，但仍回 success（前端语义是「已生效」）
+        Ok(v) => ok(json!({
+            "saved": true,
+            "key": SITE_TPL_KEY,
+            "version": v,
+            "unchanged": v.is_none(),
+        })),
+        Err(e) => err(StatusCode::INTERNAL_SERVER_ERROR, &e),
     }
 }
 

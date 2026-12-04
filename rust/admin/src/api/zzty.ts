@@ -308,3 +308,10 @@ export const publishSchema = (kind: string) =>
 
 export const listUiComponents = () =>
   api<{ items: Array<Record<string, unknown>>; total: number }>(`${BASE}/ui-components`)
+
+/** 回滚：把历史版本克隆成新版本发布（历史保持只读）。 */
+export const rollbackSchema = (kind: string, toVersionId: string) =>
+  api<{ rolledBack: boolean; fromVersion: number; version: number; id: string }>(
+    `${BASE}/schemas/${kind}/rollback`,
+    { method: 'POST', body: JSON.stringify({ toVersionId }) },
+  )
