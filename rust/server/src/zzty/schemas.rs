@@ -358,6 +358,15 @@ fn gate(ui: &Value, view: &Value, comps: &[(String, String)]) -> (Vec<String>, S
         comps.iter().map(|(t, v)| (t.as_str(), v.as_str())).collect();
     let mut min_client = "1.0.0".to_string();
 
+    // 门禁 0：嵌套深度。小程序 template 递归到 7~8 层就不稳，编译产物本该只有两层。
+    let depth = super::compile::max_depth(ui);
+    if depth > super::compile::MAX_DEPTH {
+        errs.push(format!(
+            "组件嵌套 {depth} 层，超过上限 {}（小程序递归渲染会失败）",
+            super::compile::MAX_DEPTH
+        ));
+    }
+
     // 门禁 1+2：组件白名单 + 节点完整性
     if let Some(list) = ui.get("components").and_then(Value::as_array) {
         let mut ids = std::collections::HashSet::new();
@@ -551,4 +560,17 @@ pub async fn compiled(State(db): State<CmsDb>, Path(kind): Path<String>) -> Resp
         fields.push(Value::Object(f));
     }
     ok(json!({ "kind": kind, "fieldCount": fields.len(), "fields": fields }))
+}
+
+/// POST /schemas/compile-view —— 把 view_schema 编译成 ui_schema（纯计算，不落库）。
+///
+/// 后台编辑器用它做「改块 → 立刻看到组件树」，也方便联调时不写草稿就验证。
+pub async fn compile_view(Json(body): Json<Value>) -> Response {
+    let view = body.get("viewSchema").cloned().unwrap_or(body);
+    let (ui, warnings) = super::compile::view_to_ui(&view);
+    ok(json!({
+        "uiSchema": ui,
+        "warnings": warnings,
+        "maxDepth": super::compile::max_depth(&ui),
+    }))
 }

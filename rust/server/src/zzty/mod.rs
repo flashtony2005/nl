@@ -10,8 +10,10 @@
 //! `Router<()>`，用 `nest_service` 挂进主路由，与 `zuobu` 同一模式。
 
 pub mod admin;
+pub mod compile;
 pub mod dict;
 pub mod registry;
+pub mod render;
 pub mod schema;
 pub mod schemas;
 pub mod store;
@@ -249,7 +251,10 @@ pub fn router(db: CmsDb) -> Router {
             post(schemas::create_draft).put(schemas::save_draft),
         )
         .route("/schemas/{kind}/publish", post(schemas::publish))
+        .route("/schemas/compile-view", post(schemas::compile_view))
         .route("/ui-components", get(schemas::components))
+        // 端侧统一渲染：按内容绑定的描述版本下发 ui + 归一化数据。
+        .route("/render/{kind}/{id}", get(render::render))
         .route("/{kind}", get(list))
         .route(
             "/{kind}/{id}",

@@ -683,7 +683,7 @@ fn price_to_cents(v: Option<&Value>) -> Option<i64> {
 ///
 /// 此前写路径直接 `format!("{kind}_{id}")`，传完整 id 时会拼成 `course_course_1`，
 /// 静默写出一条重复记录（附件/关联都挂到新 id 上，原记录看起来"丢了图集"）。
-fn article_key(kind: &str, id: &str) -> String {
+pub(crate) fn article_key(kind: &str, id: &str) -> String {
     let prefix = format!("{kind}_");
     let bare = id.strip_prefix(&prefix).unwrap_or(id);
     format!("{kind}_{bare}")
