@@ -1,5 +1,10 @@
 <import src="../../wxParse/wxParse.wxml" />
+<import src="../../render/render.wxml" />
 <view class="page">
+  <block wx:if="{{tree}}">
+    <template is="rnode" data="{{node: tree}}" />
+  </block>
+  <block wx:else>
   <!-- 顶部轮播图 -->
   <view class="banner" wx:if="{{(videoList && videoList.length>0) || (imageList && imageList.length>0) }}">
     <banner-swiper  video-list="{{videoList}}"  image-list="{{imageList}}"/>
@@ -100,8 +105,9 @@
   <view class="footer-bar">
     <view class="footer-bar-btn" bindtap="contact">立即咨询</view>
   </view>
+  </block>
 </view>
   <!-- 置顶按钮：滚动超过tab-card顶部距离才显示 -->
-  <view wx:if="{{scrollTop > tabCardHeight}}" class="back-top" bindtap="scrollToTop">
+  <view wx:if="{{!tree && scrollTop > tabCardHeight}}" class="back-top" bindtap="scrollToTop">
     <image src="/images/top.png" mode="aspectFit"></image>
   </view>

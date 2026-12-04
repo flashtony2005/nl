@@ -1,0 +1,147 @@
+<!-- ============================================================
+     render.wxml —— 声明式渲染模板
+     输入：pkg/render/index.js 的 buildTree() 产出的嵌套树
+     用法：页面里 <import src="/pkg/render/render.wxml"/>
+           <template is="rnode" data="{{node: tree}}"/>
+     模板只按 type 分支，不做任何数据求值（求值在 JS 里做完了）。
+     ============================================================ -->
+
+<template name="rnode">
+  <!-- 容器：递归渲染子节点 -->
+  <view wx:if="{{node.type === 'Container'}}" class="r-container" style="{{node.style}}">
+    <template wx:for="{{node.children}}" wx:key="id" is="rnode" data="{{node: item}}" />
+  </view>
+
+  <!-- 文本 -->
+  <view wx:elif="{{node.type === 'Text'}}" class="r-text" style="{{node.style}}">{{node.props.text}}</view>
+
+  <!-- 标签组 -->
+  <view wx:elif="{{node.type === 'TagGroup'}}" class="r-tags" style="{{node.style}}">
+    <text wx:for="{{node.props.tags}}" wx:key="*this" class="r-tag">{{item}}</text>
+  </view>
+
+  <!-- 信息行 -->
+  <view wx:elif="{{node.type === 'InfoRow'}}" class="r-row" style="{{node.style}}">
+    <text class="r-row-icon">{{node.props.icon}}</text>
+    <text class="r-row-label">{{node.props.label}}</text>
+    <text class="r-row-value">{{node.props.value}}</text>
+  </view>
+
+  <!-- 价格 -->
+  <view wx:elif="{{node.type === 'PriceHeader'}}" class="r-price" style="{{node.style}}">
+    <text class="r-price-num">{{node.props.text}}</text>
+    <text wx:if="{{node.props.hot}}" class="r-price-hot">热销</text>
+  </view>
+
+  <!-- 富文本 -->
+  <view wx:elif="{{node.type === 'RichText'}}" class="r-rich" style="{{node.style}}">
+    <rich-text nodes="{{node.props.html}}" />
+  </view>
+
+  <!-- 富文本页签：node.active 记录当前选中项（由 onTab 写回树节点） -->
+  <view wx:elif="{{node.type === 'RichTextTabs'}}" class="r-tabs" style="{{node.style}}">
+    <view class="r-tabs-bar">
+      <view
+        wx:for="{{node.tabs}}"
+        wx:key="label"
+        class="r-tab {{(node.active || 0) === index ? 'is-active' : ''}}"
+        bindtap="onTab"
+        data-id="{{node.id}}"
+        data-idx="{{index}}"
+      >{{item.label}}</view>
+    </view>
+    <view
+      wx:for="{{node.tabs}}"
+      wx:key="label"
+      class="r-tab-pane {{(node.active || 0) === index ? 'is-active' : ''}}"
+    >
+      <rich-text nodes="{{item.html}}" />
+    </view>
+  </view>
+
+  <!-- 头图：有视频优先视频，否则首图 + 缩略图 -->
+  <view wx:elif="{{node.type === 'HeroMedia'}}" class="r-hero" style="{{node.style}}">
+    <video
+      wx:if="{{node.props.hasVideo}}"
+      class="r-hero-video"
+      src="{{node.props.videos[0]}}"
+      poster="{{node.props.cover}}"
+      object-fit="cover"
+    />
+    <image
+      wx:elif="{{node.props.cover}}"
+      class="r-hero-img"
+      src="{{node.props.cover}}"
+      mode="aspectFill"
+      lazy-load
+    />
+    <scroll-view wx:if="{{node.props.images.length > 1}}" class="r-hero-thumbs" scroll-x>
+      <image
+        wx:for="{{node.props.images}}"
+        wx:key="*this"
+        class="r-hero-thumb"
+        src="{{item}}"
+        mode="aspectFill"
+      />
+    </scroll-view>
+  </view>
+
+  <!-- 视频 -->
+  <video
+    wx:elif="{{node.type === 'VideoPlayer'}}"
+    class="r-video"
+    style="{{node.style}}"
+    src="{{node.props.src}}"
+    poster="{{node.props.poster}}"
+  />
+
+  <!-- 视频号占位 -->
+  <view wx:elif="{{node.type === 'WechatFeedCard'}}" class="r-feedcard" style="{{node.style}}">
+    {{node.props.text}}
+  </view>
+
+  <!-- 规格表 -->
+  <view wx:elif="{{node.type === 'SpecList'}}" class="r-specs" style="{{node.style}}">
+    <view wx:if="{{node.props.title}}" class="r-block-title">{{node.props.title}}</view>
+    <view wx:for="{{node.items}}" wx:key="name" class="r-spec-row">
+      <text class="r-spec-name">{{item.name}}</text>
+      <text class="r-spec-price">{{item.priceText ? '¥' + item.priceText : ''}}</text>
+    </view>
+  </view>
+
+  <!-- 关联场馆 -->
+  <view wx:elif="{{node.type === 'VenueLinkCard'}}" class="r-venues" style="{{node.style}}">
+    <view wx:if="{{node.props.title}}" class="r-block-title">{{node.props.title}}</view>
+    <view
+      wx:for="{{node.items}}"
+      wx:key="title"
+      class="r-venue"
+      bindtap="onNav"
+      data-route="{{item.route}}"
+    >
+      <image wx:if="{{item.cover}}" class="r-venue-img" src="{{item.cover}}" mode="aspectFill" />
+      <view class="r-venue-info">
+        <view class="r-venue-title">{{item.title}}</view>
+        <view class="r-venue-addr">{{item.address}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 位置卡片 -->
+  <view wx:elif="{{node.type === 'LocationCard'}}" class="r-location" style="{{node.style}}">
+    <text class="r-location-addr">{{node.props.address}}</text>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view wx:elif="{{node.type === 'FixedActionBar'}}" class="r-actionbar" style="{{node.style}}">
+    <view
+      wx:if="{{node.props.phone}}"
+      class="r-btn r-btn-ghost"
+      bindtap="onCall"
+      data-phone="{{node.props.phone}}"
+    >电话咨询</view>
+    <view class="r-btn r-btn-primary" bindtap="onCall" data-phone="{{node.props.phone}}">
+      {{node.props.primaryText}}
+    </view>
+  </view>
+</template>

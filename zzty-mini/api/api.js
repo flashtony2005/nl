@@ -34,6 +34,10 @@ export const dictList = catalog => request.get(`${v2}/dict/${catalog}`);
 export const categoriesOf = scope => request.get(`${v2}/categories/${scope}`);
 export const health = () => request.get(`${v2}/health`);
 
+/** 声明式渲染：按内容绑定的描述版本下发 ui + 归一化数据 */
+export const renderDetail = (kind, id) =>
+  request.get(`${v2}/render/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`);
+
 /** 首页模板配置：主题 / 区块开关 / 各端分面（surfaces.mini 决定显示哪些区块） */
 export const siteTemplate = () => request.get(`${v2}/site_template`);
 
