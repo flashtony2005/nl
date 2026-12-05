@@ -13,6 +13,7 @@ pub mod admin;
 pub mod compile;
 pub mod dict;
 pub mod home_layout;
+pub mod pipeline;
 pub mod registry;
 pub mod render;
 pub mod schema;
@@ -255,6 +256,8 @@ pub fn router(db: CmsDb) -> Router {
         .route("/schemas/compile-view", post(schemas::compile_view))
         .route("/schemas/{kind}/rollback", post(schemas::rollback))
         .route("/ui-components", get(schemas::components))
+        // 内容发布流水线：素材 → 字段候选。静态段，必须排在 /{kind} 之前。
+        .route("/pipeline/extract", post(pipeline::extract))
         // 端侧统一渲染：按内容绑定的描述版本下发 ui + 归一化数据。
         .route("/render/{kind}/{id}", get(render::render))
         .route("/{kind}", get(list))

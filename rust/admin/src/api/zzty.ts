@@ -12,7 +12,7 @@ import { api } from './client'
 
 const BASE = '/zb/api/v2'
 
-export type FieldStore = 'column' | 'ext' | 'category' | 'derived'
+export type FieldStore = 'column' | 'ext' | 'category' | 'attachment' | 'relation' | 'derived'
 
 export interface FieldOption {
   value: string
@@ -315,3 +315,32 @@ export const rollbackSchema = (kind: string, toVersionId: string) =>
     `${BASE}/schemas/${kind}/rollback`,
     { method: 'POST', body: JSON.stringify({ toVersionId }) },
   )
+
+/** 发布流水线：素材抽取出来的字段候选。 */
+export interface PipelineCandidate {
+  key: string
+  label: string
+  value: unknown
+  confidence: number
+  evidence: string
+  store: string
+  widget: string
+  group: string
+  required: boolean
+}
+
+export interface PipelineExtract {
+  kind: string
+  label: string
+  source: string
+  candidates: PipelineCandidate[]
+  leftover: string[]
+  stats: { lines: number; chars: number; matched: number; total: number }
+}
+
+/** 非结构化素材 → 字段候选。只做搬运，人确认后才写库。 */
+export const extractPipeline = (kind: string, text: string, source: 'text' | 'html') =>
+  api<PipelineExtract>(`${BASE}/pipeline/extract`, {
+    method: 'POST',
+    body: JSON.stringify({ kind, text, source }),
+  })
