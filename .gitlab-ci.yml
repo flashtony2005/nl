@@ -116,3 +116,10 @@ build-production-npm-job:
     - mkdir -p $PROD_WEB_DIR/
     - rm -rf $PROD_WEB_DIR/*
     - cp -r dist/* $PROD_WEB_DIR/
+
+# 过去写在 markdown 里的工程约定，现在由这条_job_强制执行。
+agent-contracts:
+  stage: build
+  image: python:3.11-slim
+  script:
+    - python scripts/verify_agent_contracts.py

@@ -112,7 +112,8 @@ else:
     skipped.append("数据库不存在，跳过 schema 契约检查")
 
 # ── 5. 工具链约定 ────────────────────────────────────────────────────
-tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+tracked = [p for p in subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+           if (ROOT / p).exists()]
 for p in tracked:
     active = (p.startswith("scripts/") or p in {".gitlab-ci.yml", ".lintstagedrc.js"}
               or p.startswith("rust/admin/") and p.endswith("package.json"))
