@@ -6,7 +6,7 @@
 //! - 写入 cwd 下的 `uploads/`（可用环境变量 UPLOAD_DIR 覆盖）
 //! - 需 `content.media.upload` 权限
 //! - **按 MIME 分级限流**：阈值、媒体大类前缀、MIME→扩展名映射全部来自
-//!   `settings`（`data/zuobu.config.json` + `site_settings.zuobu.*`），
+//!   `settings`（`data/nl.config.json` + `site_settings.nl.*`），
 //!   调限额不用改代码重新发版。全局 `DefaultBodyLimit` 只兜住最大可能值 ——
 //!   放在 handler 里而不是中间件，是为了给出「你这段视频 61MB，超过 300MB」
 //!   这类精确提示（各档阈值不同，全局拦一次说不清是哪档）。
@@ -238,7 +238,7 @@ pub async fn upload(
         })?;
         if limit > global_max {
             return Err(ApiError::bad(format!(
-                "配置的 {kind} 类限额 {} 超过启动期请求体上限 {}；请修改 data/zuobu.config.json 的 upload.maxBody 并重启服务",
+                "配置的 {kind} 类限额 {} 超过启动期请求体上限 {}；请修改 data/nl.config.json 的 upload.maxBody 并重启服务",
                 label,
                 settings::human_mb(global_max)
             )));

@@ -228,14 +228,18 @@ function LoginPage() {
         <div className="relative z-10 flex flex-col justify-center items-center text-white p-16 w-full">
           <div className="award-cover-inner">
             <div className="mb-10">
-              <div className="award-cover-mark w-28 h-28 mx-auto flex items-center justify-center">
-                <svg viewBox="0 0 64 64" className="w-16 h-16" fill="none">
-                  <rect x="8" y="20" width="48" height="36" rx="4" fill="white" fillOpacity="0.9" />
-                  <circle cx="20" cy="38" r="6" fill="#3C6FE3" />
-                  <circle cx="44" cy="38" r="6" fill="#6E9BF5" />
-                  <path d="M32 14 L38 24 L32 20 L26 24 Z" fill="white" fillOpacity="0.9" />
-                  <line x1="32" y1="24" x2="32" y2="30" stroke="white" strokeWidth="2" strokeOpacity="0.6" />
-                </svg>
+              <div
+                className="award-cover-mark w-28 h-28 mx-auto flex items-center justify-center"
+                style={{ background: '#B31722', borderRadius: 10, boxShadow: 'inset 0 0 0 1.5px rgba(226,198,146,.75)' }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    fontFamily: '"Songti SC","Noto Serif SC",SimSun,serif',
+                    fontSize: 40, fontWeight: 600, lineHeight: 1, color: '#FFFFFF',
+                    letterSpacing: 0,
+                  }}
+                >南</span>
               </div>
             </div>
             <h1 className="award-cover-title">{t('common.appName')}</h1>

@@ -1,6 +1,6 @@
 ﻿R4 DEPLOY LOG
 BEFORE_PIDS=33128
-DB_BACKUP=F:\project\zzty\rust\server\backups\cms.db.before_r4_20261116_172931.db
+DB_BACKUP=F:\project\nl\rust\server\backups\cms.db.before_r4_20261116_172931.db
 DB_BACKUP_EXISTS=True
 AFTER_STOP_PIDS=
 OLD_SHA=59B6EA4458E4D0E9

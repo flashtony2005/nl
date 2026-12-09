@@ -1,0 +1,1044 @@
+{
+  "$comment": "南岭禅寺 · 内容模型 v1（教宗天台 / 行归净土）。替代旧 zuobu.types.json 的旧导览/南岭业务模型。字段格式与 content_types.rs 的 baseFields+fields 合并规则一致。 命名空间：所有 kind 以 nl_ 前缀，避免与旧业务（event/course 等）撞名。",
+  "statusOptions": [
+    {
+      "value": "published",
+      "label": "已发布（四端可见）"
+    },
+    {
+      "value": "draft",
+      "label": "草稿（仅后台）"
+    },
+    {
+      "value": "scheduled",
+      "label": "定时发布"
+    },
+    {
+      "value": "pending_review",
+      "label": "待寺方审核（教义类必过）"
+    },
+    {
+      "value": "offline",
+      "label": "已下线"
+    }
+  ],
+  "homeSlots": [
+    {
+      "value": "",
+      "label": "不上首页"
+    },
+    {
+      "value": "hero",
+      "label": "首屏大图"
+    },
+    {
+      "value": "entry",
+      "label": "五段入口"
+    },
+    {
+      "value": "daily",
+      "label": "今日功课"
+    },
+    {
+      "value": "dharma",
+      "label": "法会通启"
+    },
+    {
+      "value": "canon",
+      "label": "经论荐读"
+    }
+  ],
+  "baseFields": [
+    {
+      "key": "title",
+      "label": "名称",
+      "widget": "text",
+      "target": "root"
+    },
+    {
+      "key": "summary",
+      "label": "摘要（卡片用，留空取正文首段）",
+      "widget": "textarea",
+      "target": "root",
+      "rows": 3
+    },
+    {
+      "key": "content",
+      "label": "正文",
+      "widget": "richText",
+      "target": "root"
+    },
+    {
+      "key": "status",
+      "label": "状态",
+      "widget": "select",
+      "target": "root"
+    },
+    {
+      "key": "sortOrder",
+      "label": "排序（越小越前）",
+      "widget": "number",
+      "target": "root"
+    },
+    {
+      "key": "featuredImage",
+      "label": "封面图",
+      "widget": "image",
+      "target": "root"
+    },
+    {
+      "key": "tags",
+      "label": "标签（逗号分隔）",
+      "widget": "text",
+      "target": "root"
+    },
+    {
+      "key": "homeSlot",
+      "label": "首页露出",
+      "widget": "homeSlot",
+      "target": "root"
+    }
+  ],
+  "baseColumns": [
+    {
+      "key": "title",
+      "label": "名称",
+      "widget": "primary",
+      "source": "title",
+      "subSource": "summary"
+    },
+    {
+      "key": "cover",
+      "label": "封面",
+      "widget": "image",
+      "source": "featuredImage"
+    },
+    {
+      "key": "status",
+      "label": "状态",
+      "widget": "status",
+      "source": "status"
+    },
+    {
+      "key": "sort",
+      "label": "排序",
+      "widget": "text",
+      "source": "sortOrder"
+    },
+    {
+      "key": "updatedAt",
+      "label": "更新",
+      "widget": "date",
+      "source": "updatedAt"
+    }
+  ],
+  "extraColumns": {},
+  "types": [
+    {
+      "kind": "nl_temple",
+      "label": "寺院概况",
+      "tabLabel": "山门",
+      "icon": "⛩️",
+      "hint": "单例：寺名、始建年代（多口径并列）、宗风、住持、客堂、交通",
+      "idPrefix": "nl_temple_",
+      "sortOrder": 1,
+      "isDefault": true,
+      "fields": [
+        {
+          "key": "tradition",
+          "label": "宗风定位",
+          "widget": "select",
+          "group": "main",
+          "target": "root",
+          "defaultValue": "台净",
+          "options": [
+            {
+              "value": "台净",
+              "label": "教宗天台 · 行归净土（本寺定位）"
+            },
+            {
+              "value": "tian tai",
+              "label": "天台宗"
+            },
+            {
+              "value": "jing tu",
+              "label": "净土宗"
+            },
+            {
+              "value": "chan",
+              "label": "禅宗（仅作史实标注）"
+            }
+          ]
+        },
+        {
+          "key": "foundedNote",
+          "label": "始建年代（并列口径，勿合并）",
+          "widget": "textarea",
+          "group": "main",
+          "target": "root",
+          "rows": 3
+        },
+        {
+          "key": "abbot",
+          "label": "住持",
+          "widget": "text",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "phone",
+          "label": "客堂电话",
+          "widget": "text",
+          "group": "side",
+          "target": "root"
+        },
+        {
+          "key": "address",
+          "label": "地址",
+          "widget": "text",
+          "group": "side",
+          "target": "root"
+        },
+        {
+          "key": "lat",
+          "label": "纬度",
+          "widget": "text",
+          "group": "side",
+          "target": "root",
+          "cast": "number"
+        },
+        {
+          "key": "lng",
+          "label": "经度",
+          "widget": "text",
+          "group": "side",
+          "target": "root",
+          "cast": "number"
+        },
+        {
+          "key": "evidenceLevel",
+          "label": "证据等级",
+          "widget": "select",
+          "group": "side",
+          "target": "root",
+          "defaultValue": "B",
+          "options": [
+            {
+              "value": "A",
+              "label": "A 官方/寺方直述"
+            },
+            {
+              "value": "B",
+              "label": "B 权威媒体"
+            },
+            {
+              "value": "C",
+              "label": "C 自媒体（标注来源）"
+            },
+            {
+              "value": "D",
+              "label": "D 传说（标注据传）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "nl_hall",
+      "label": "殿堂",
+      "tabLabel": "殿堂",
+      "icon": "🏯",
+      "hint": "大雄宝殿、观音殿、塔楼、山泉等实体点位；含供奉本尊与礼佛要点",
+      "idPrefix": "nl_hall_",
+      "sortOrder": 2,
+      "fields": [
+        {
+          "key": "deity",
+          "label": "供奉本尊",
+          "widget": "text",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "location",
+          "label": "位置（山门/中轴/东侧…）",
+          "widget": "text",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "openTime",
+          "label": "开放时间",
+          "widget": "text",
+          "group": "side",
+          "target": "root"
+        },
+        {
+          "key": "etiquette",
+          "label": "礼佛要点（进殿仪轨）",
+          "widget": "richText",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "lat",
+          "label": "纬度",
+          "widget": "text",
+          "group": "side",
+          "target": "root",
+          "cast": "number"
+        },
+        {
+          "key": "lng",
+          "label": "经度",
+          "widget": "text",
+          "group": "side",
+          "target": "root",
+          "cast": "number"
+        }
+      ]
+    },
+    {
+      "kind": "nl_patriarch",
+      "label": "祖师法脉",
+      "tabLabel": "法脉",
+      "icon": "🧘",
+      "hint": "天台/净土历代祖师与本寺相关人物：智者大师、蕅益、幽溪传灯、释明修、陆修静等",
+      "idPrefix": "nl_master_",
+      "sortOrder": 3,
+      "fields": [
+        {
+          "key": "lineage",
+          "label": "法脉",
+          "widget": "select",
+          "group": "main",
+          "target": "root",
+          "defaultValue": "tiantai",
+          "options": [
+            {
+              "value": "tiantai",
+              "label": "天台宗"
+            },
+            {
+              "value": "jingtu",
+              "label": "净土宗"
+            },
+            {
+              "value": "both",
+              "label": "台净兼修"
+            },
+            {
+              "value": "local",
+              "label": "本寺/地方人物"
+            }
+          ]
+        },
+        {
+          "key": "era",
+          "label": "生卒/时代",
+          "widget": "text",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "works",
+          "label": "代表著作",
+          "widget": "text",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "evidenceLevel",
+          "label": "证据等级",
+          "widget": "select",
+          "group": "side",
+          "target": "root",
+          "defaultValue": "B",
+          "options": [
+            {
+              "value": "A",
+              "label": "A 教内公认/寺方直述"
+            },
+            {
+              "value": "B",
+              "label": "B 权威史料"
+            },
+            {
+              "value": "C",
+              "label": "C 转述"
+            },
+            {
+              "value": "D",
+              "label": "D 传说"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "nl_canon",
+      "label": "经论典籍",
+      "tabLabel": "经论",
+      "icon": "📜",
+      "hint": "天台三大部、法华经、净土五经一论等；含藏经归属与读诵入口",
+      "idPrefix": "nl_canon_",
+      "sortOrder": 4,
+      "fields": [
+        {
+          "key": "school",
+          "label": "所属",
+          "widget": "select",
+          "group": "main",
+          "target": "root",
+          "defaultValue": "tiantai",
+          "options": [
+            {
+              "value": "tiantai",
+              "label": "天台（教观）"
+            },
+            {
+              "value": "jingtu",
+              "label": "净土（行持）"
+            },
+            {
+              "value": "common",
+              "label": "共通（经/律/论）"
+            }
+          ]
+        },
+        {
+          "key": "volumes",
+          "label": "卷数",
+          "widget": "text",
+          "group": "side",
+          "target": "root"
+        },
+        {
+          "key": "translator",
+          "label": "译/撰者",
+          "widget": "text",
+          "group": "side",
+          "target": "root"
+        },
+        {
+          "key": "readUrl",
+          "label": "在线阅读地址",
+          "widget": "text",
+          "group": "side",
+          "target": "root"
+        },
+        {
+          "key": "excerpt",
+          "label": "关键句（用于首页卡片）",
+          "widget": "textarea",
+          "group": "main",
+          "target": "root",
+          "rows": 2
+        }
+      ]
+    },
+    {
+      "kind": "nl_teaching",
+      "label": "教观（天台）",
+      "tabLabel": "教观",
+      "icon": "☸️",
+      "hint": "一心三观、一念三千、三谛圆融、五时八教、十乘观法；每条挂所依经论",
+      "idPrefix": "nl_teaching_",
+      "sortOrder": 5,
+      "fields": [
+        {
+          "key": "topicType",
+          "label": "教观分类",
+          "widget": "select",
+          "group": "main",
+          "target": "root",
+          "defaultValue": "guan",
+          "options": [
+            {
+              "value": "jiao",
+              "label": "判教（五时八教）"
+            },
+            {
+              "value": "guan",
+              "label": "观法（三观/十乘）"
+            },
+            {
+              "value": "li",
+              "label": "理趣（一念三千/三谛）"
+            },
+            {
+              "value": "base",
+              "label": "入门（正信/因果/皈依）"
+            }
+          ]
+        },
+        {
+          "key": "canonRef",
+          "label": "所依经论（kind=canon 的 id）",
+          "widget": "text",
+          "group": "main",
+          "target": "ext"
+        },
+        {
+          "key": "level",
+          "label": "难度",
+          "widget": "select",
+          "group": "side",
+          "target": "root",
+          "defaultValue": "1",
+          "options": [
+            {
+              "value": "1",
+              "label": "入门"
+            },
+            {
+              "value": "2",
+              "label": "进阶"
+            },
+            {
+              "value": "3",
+              "label": "深研"
+            }
+          ]
+        },
+        {
+          "key": "keyPoints",
+          "label": "要点（3–5 条，逗号分隔）",
+          "widget": "text",
+          "group": "main",
+          "target": "root"
+        }
+      ]
+    },
+    {
+      "kind": "nl_practice",
+      "label": "行门（止观·念佛）",
+      "tabLabel": "行门",
+      "icon": "🔔",
+      "hint": "可照做的实修条目：止观、持名念佛、观想、礼拜、诵经、回向；含仪轨步骤与计时参数",
+      "idPrefix": "nl_practice_",
+      "sortOrder": 6,
+      "fields": [
+        {
+          "key": "method",
+          "label": "行门类型",
+          "widget": "select",
+          "group": "main",
+          "target": "root",
+          "defaultValue": "nianfo",
+          "options": [
+            {
+              "value": "nianfo",
+              "label": "持名念佛"
+            },
+            {
+              "value": "zhiguan",
+              "label": "止观（止/观）"
+            },
+            {
+              "value": "guanxiang",
+              "label": "观想（十六观）"
+            },
+            {
+              "value": "libai",
+              "label": "礼拜（拜佛/拜忏）"
+            },
+            {
+              "value": "songjing",
+              "label": "诵经（法华/净土三经）"
+            },
+            {
+              "value": "huixiang",
+              "label": "回向（功课收束）"
+            }
+          ]
+        },
+        {
+          "key": "durationMin",
+          "label": "建议时长（分钟，供计时器）",
+          "widget": "number",
+          "group": "side",
+          "target": "root",
+          "defaultValue": 15
+        },
+        {
+          "key": "steps",
+          "label": "仪轨步骤（一步一行）",
+          "widget": "richText",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "precepts",
+          "label": "注意事项",
+          "widget": "textarea",
+          "group": "side",
+          "target": "root",
+          "rows": 3
+        },
+        {
+          "key": "audioUrl",
+          "label": "音声（念佛/引磬）",
+          "widget": "audio",
+          "group": "side",
+          "target": "root"
+        }
+      ]
+    },
+    {
+      "kind": "nl_event",
+      "label": "法会通启",
+      "tabLabel": "法会",
+      "icon": "🪷",
+      "hint": "浴佛/观音/盂兰盆/佛七/祈福；含起止时间、报名与牌位登记口径",
+      "idPrefix": "nl_event_",
+      "sortOrder": 7,
+      "fields": [
+        {
+          "key": "eventType",
+          "label": "法会类型",
+          "widget": "select",
+          "group": "main",
+          "target": "root",
+          "defaultValue": "other",
+          "options": [
+            {
+              "value": "fosi",
+              "label": "佛七（念佛共修）"
+            },
+            {
+              "value": "yufo",
+              "label": "浴佛"
+            },
+            {
+              "value": "guanyin",
+              "label": "观音法会"
+            },
+            {
+              "value": "yulan",
+              "label": "盂兰盆"
+            },
+            {
+              "value": "qifu",
+              "label": "祈福/消灾"
+            },
+            {
+              "value": "other",
+              "label": "其他"
+            }
+          ]
+        },
+        {
+          "key": "startAt",
+          "label": "开始时间",
+          "widget": "text",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "endAt",
+          "label": "结束时间",
+          "widget": "text",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "host",
+          "label": "主法",
+          "widget": "text",
+          "group": "side",
+          "target": "root"
+        },
+        {
+          "key": "signup",
+          "label": "报名方式（不写账号，只写客堂/现场）",
+          "widget": "textarea",
+          "group": "main",
+          "target": "root",
+          "rows": 2
+        },
+        {
+          "key": "notice",
+          "label": "通启原文出处",
+          "widget": "text",
+          "group": "side",
+          "target": "root"
+        }
+      ]
+    },
+    {
+      "kind": "nl_route",
+      "label": "朝山路线",
+      "tabLabel": "朝山",
+      "icon": "🥾",
+      "hint": "礼佛动线：山门→殿堂→塔楼→观景；含时长、难度、途经点",
+      "idPrefix": "nl_route_",
+      "sortOrder": 8,
+      "fields": [
+        {
+          "key": "stops",
+          "label": "途经点（hall 的 id，逗号分隔）",
+          "widget": "text",
+          "group": "main",
+          "target": "ext"
+        },
+        {
+          "key": "durationMin",
+          "label": "全程时长（分钟）",
+          "widget": "number",
+          "group": "side",
+          "target": "root"
+        },
+        {
+          "key": "difficulty",
+          "label": "强度",
+          "widget": "select",
+          "group": "side",
+          "target": "root",
+          "defaultValue": "1",
+          "options": [
+            {
+              "value": "1",
+              "label": "轻松（平缓）"
+            },
+            {
+              "value": "2",
+              "label": "适中（有台阶）"
+            },
+            {
+              "value": "3",
+              "label": "费力（登山）"
+            }
+          ]
+        },
+        {
+          "key": "season",
+          "label": "适合季节",
+          "widget": "text",
+          "group": "side",
+          "target": "root"
+        }
+      ]
+    },
+    {
+      "kind": "nl_merit",
+      "label": "福田功德",
+      "tabLabel": "福田",
+      "icon": "🌾",
+      "hint": "供灯/供斋/牌位/建寺等福田项目；只写项目与登记渠道，不公示收款账号",
+      "idPrefix": "nl_merit_",
+      "sortOrder": 9,
+      "fields": [
+        {
+          "key": "meritType",
+          "label": "福田类型",
+          "widget": "select",
+          "group": "main",
+          "target": "root",
+          "defaultValue": "deng",
+          "options": [
+            {
+              "value": "deng",
+              "label": "长年灯"
+            },
+            {
+              "value": "xiang",
+              "label": "供香"
+            },
+            {
+              "value": "paiwei",
+              "label": "牌位"
+            },
+            {
+              "value": "zhai",
+              "label": "供斋"
+            },
+            {
+              "value": "jiansi",
+              "label": "建寺/修缮"
+            }
+          ]
+        },
+        {
+          "key": "amountNote",
+          "label": "金额档位（说明性文字）",
+          "widget": "text",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "registerVia",
+          "label": "登记渠道（客堂/现场/公众号）",
+          "widget": "text",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "legalNote",
+          "label": "合规提示",
+          "widget": "textarea",
+          "group": "side",
+          "target": "root",
+          "rows": 2,
+          "defaultValue": "本页仅作福田项目说明，不提供在线收款；登记与随喜请经客堂办理。"
+        }
+      ]
+    },
+    {
+      "kind": "nl_vow",
+      "label": "祈福登记",
+      "tabLabel": "祈福",
+      "icon": "🙏",
+      "hint": "信众提交的祈福/超荐登记（含个人信息，前台只回显状态，不公开内容）",
+      "idPrefix": "nl_vow_",
+      "sortOrder": 10,
+      "fields": [
+        {
+          "key": "vowType",
+          "label": "心愿类别",
+          "widget": "select",
+          "group": "main",
+          "target": "root",
+          "defaultValue": "qifu",
+          "options": [
+            {
+              "value": "qifu",
+              "label": "祈福（消灾延寿）"
+            },
+            {
+              "value": "chaodu",
+              "label": "超荐（往生回向）"
+            },
+            {
+              "value": "xueye",
+              "label": "学业/事业"
+            },
+            {
+              "value": "jiankang",
+              "label": "健康"
+            }
+          ]
+        },
+        {
+          "key": "devotee",
+          "label": "祈福人（脱敏展示）",
+          "widget": "text",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "wish",
+          "label": "心愿（不公开）",
+          "widget": "textarea",
+          "group": "main",
+          "target": "root",
+          "rows": 3
+        },
+        {
+          "key": "contact",
+          "label": "联系方式（不公开）",
+          "widget": "text",
+          "group": "side",
+          "target": "root"
+        },
+        {
+          "key": "vowStatus",
+          "label": "处理状态",
+          "widget": "select",
+          "group": "side",
+          "target": "root",
+          "defaultValue": "pending",
+          "options": [
+            {
+              "value": "pending",
+              "label": "待回向"
+            },
+            {
+              "value": "done",
+              "label": "已回向"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "nl_rebuild",
+      "label": "重建进行时",
+      "tabLabel": "重建",
+      "icon": "🏗️",
+      "hint": "重建阶段、进度、效果图与施工图（素材体量大，独立建模）",
+      "idPrefix": "nl_rebuild_",
+      "sortOrder": 11,
+      "fields": [
+        {
+          "key": "phase",
+          "label": "阶段",
+          "widget": "text",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "progress",
+          "label": "进度（0–100）",
+          "widget": "number",
+          "group": "main",
+          "target": "root",
+          "defaultValue": 0
+        },
+        {
+          "key": "gallery",
+          "label": "图集（效果图/施工图）",
+          "widget": "images",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "evidenceLevel",
+          "label": "证据等级",
+          "widget": "select",
+          "group": "side",
+          "target": "root",
+          "defaultValue": "B",
+          "options": [
+            {
+              "value": "A",
+              "label": "A 寺方直述"
+            },
+            {
+              "value": "B",
+              "label": "B 媒体/政府文件"
+            },
+            {
+              "value": "C",
+              "label": "C 转述"
+            },
+            {
+              "value": "D",
+              "label": "D 未经证实"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "nl_article",
+      "label": "寺务动态",
+      "tabLabel": "动态",
+      "icon": "📰",
+      "hint": "寺务公告、法讯转载、走访记录；来源必须可追溯",
+      "idPrefix": "nl_news_",
+      "sortOrder": 12,
+      "fields": [
+        {
+          "key": "source",
+          "label": "来源（公众号/媒体/寺方）",
+          "widget": "text",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "sourceUrl",
+          "label": "原文链接",
+          "widget": "text",
+          "group": "side",
+          "target": "root"
+        },
+        {
+          "key": "publishedAt",
+          "label": "发布日",
+          "widget": "text",
+          "group": "side",
+          "target": "root"
+        }
+      ]
+    },
+    {
+      "kind": "nl_faq",
+      "label": "客堂问答",
+      "tabLabel": "问答",
+      "icon": "❓",
+      "hint": "交通、开放时间、法会参加、着装礼仪、义工等高频问题",
+      "idPrefix": "nl_faq_",
+      "sortOrder": 13,
+      "fields": [
+        {
+          "key": "faqGroup",
+          "label": "分类",
+          "widget": "select",
+          "group": "main",
+          "target": "root",
+          "defaultValue": "visit",
+          "options": [
+            {
+              "value": "visit",
+              "label": "来寺参访"
+            },
+            {
+              "value": "event",
+              "label": "法会参加"
+            },
+            {
+              "value": "practice",
+              "label": "修行入门"
+            },
+            {
+              "value": "merit",
+              "label": "福田登记"
+            },
+            {
+              "value": "volunteer",
+              "label": "义工"
+            }
+          ]
+        },
+        {
+          "key": "answer",
+          "label": "答复",
+          "widget": "richText",
+          "group": "main",
+          "target": "root"
+        }
+      ]
+    },
+    {
+      "kind": "nl_product",
+      "label": "文创法物",
+      "tabLabel": "文创",
+      "icon": "🪔",
+      "hint": "法物、香品、书籍、文创；不含线上支付时仅作展示与客堂请购指引",
+      "idPrefix": "nl_product_",
+      "sortOrder": 14,
+      "fields": [
+        {
+          "key": "price",
+          "label": "价格（分）",
+          "widget": "number",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "spec",
+          "label": "规格",
+          "widget": "text",
+          "group": "main",
+          "target": "root"
+        },
+        {
+          "key": "stock",
+          "label": "库存",
+          "widget": "number",
+          "group": "side",
+          "target": "root",
+          "defaultValue": 0
+        },
+        {
+          "key": "buyNote",
+          "label": "请购方式",
+          "widget": "text",
+          "group": "side",
+          "target": "root"
+        }
+      ]
+    }
+  ]
+}

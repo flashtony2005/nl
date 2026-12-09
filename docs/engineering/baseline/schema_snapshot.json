@@ -2035,7 +2035,7 @@
     ],
     [
       "0030_create_dictionary",
-      "add flat dictionary table (mirrors MySQL zzty.dictionary)",
+      "add flat dictionary table (mirrors MySQL nl.dictionary)",
       "2026-11-09T16:30:01"
     ],
     [

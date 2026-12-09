@@ -1,0 +1,160 @@
+﻿route,group,stage,title,has_define_module,api_calls,confidence
+pages/first/index,pages/first,游前,first,yes,/account/loginByCode; /applets/sights/getListSights,high
+pages/humanity/index,pages/humanity,游中,humanity,yes,/appletsApp/humanities/getInfo/; /appletsApp/humanities/yunyou/punch/card,high
+pages/humanity/common/detail,pages/humanity,游中,detail,yes,/appletsApp/humanities/getInfo/; /appletsApp/humanities/yunyou/punch/card; /applets/sights/getOne,high
+pages/travelGuide/index,pages/travelGuide,游中,travel Guide,yes,/applets/sights/list; /applets/sights/getOne; /applets/sights/get/ticket,high
+pages/artToy/index,pages/artToy,游后,art Toy,yes,/kite/enableData; /applets/sights/getOne,high
+pages/my/index,pages/my,游后,my,yes,/account/userinfo; /account/share/integral,high
+pages/my/info/index,pages/my,游后,info,yes,/account/userinfo; /account/share/integral,high
+pagesA/arVideo/index,pagesA,游中,ar Video,no,/applets/sights/getOne; /applets/sights/getOneCollect,high
+pagesA/arVideo/scan,pagesA,游中,scan,no,/applets/sights/getOne; /applets/sights/getOneCollect,high
+pagesA/arVideo/detail,pagesA,游中,detail,no,/applets/sights/getOne; /applets/sights/getOneCollect; /appletsApp/humanities/getInfo/,high
+pagesA/games/index,pagesA,游中,games,no,/applets/sights/getOne; /applets/sights/getOneCollect,high
+pagesTravel/list/index,pagesTravel,游前,list,no,/applets/sights/getListSights; /applets/sights/list; /applets/sights/getOne,high
+pagesTravel/routeDetail/index,pagesTravel,游前,route Detail,no,/applets/sights/getListSights; /applets/sights/list; /applets/sights/getOne; /appletsApp/humanities/getInfo/,high
+pagesTravel/detail/index,pagesTravel,游前,detail,no,/applets/sights/getListSights; /applets/sights/list; /applets/sights/getOne; /appletsApp/humanities/getInfo/,high
+pagesTravel/search/index,pagesTravel,游前,search,no,/applets/sights/getListSights; /applets/sights/list; /applets/sights/getOne; /applets/sights/hot/words; /applets/sights/smart/completion,high
+pagesMy/collection/index,pagesMy,游后,collection,no,/account/userinfo; /account/personalCollection; /account/personalLike; /account/share/integral; /account/points/ranking/list; /account/points/rules; /account/sign/in,high
+pagesMy/praise/index,pagesMy,游后,praise,no,/account/userinfo; /account/personalCollection; /account/personalLike; /account/share/integral; /account/points/ranking/list; /account/points/rules; /account/sign/in,high
+pagesMy/integral/index,pagesMy,游后,integral,no,/account/userinfo; /account/personalCollection; /account/personalLike; /account/share/integral; /account/points/ranking/list; /account/points/rules; /account/sign/in; /account/points/ranking/personal,high
+pagesMy/integral/rank,pagesMy,游后,rank,no,/account/userinfo; /account/personalCollection; /account/personalLike; /account/share/integral; /account/points/ranking/list; /account/points/rules; /account/sign/in; /account/points/ranking/personal,high
+pagesMy/integral/rules,pagesMy,游后,rules,no,/account/userinfo; /account/personalCollection; /account/personalLike; /account/share/integral; /account/points/ranking/list; /account/points/rules; /account/sign/in; /account/points/ranking/personal,high
+pagesMy/integral/task,pagesMy,游后,task,no,/account/userinfo; /account/personalCollection; /account/personalLike; /account/share/integral; /account/points/ranking/list; /account/points/rules; /account/sign/in; /account/points/ranking/personal,high
+pagesMy/integral/pointGood,pagesMy,游后,point Good,no,/account/userinfo; /account/personalCollection; /account/personalLike; /account/share/integral; /account/points/ranking/list; /account/points/rules; /account/sign/in; /account/points/ranking/personal,high
+pagesMy/integral/goodDetail,pagesMy,游后,good Detail,no,/account/userinfo; /account/personalCollection; /account/personalLike; /account/share/integral; /account/points/ranking/list; /account/points/rules; /account/sign/in; /account/points/ranking/personal; /applets/sights/getOne; /appletsApp/humanities/getInfo/,high
+pagesMy/integral/orderDetail,pagesMy,游后,order Detail,no,/account/userinfo; /account/personalCollection; /account/personalLike; /account/share/integral; /account/points/ranking/list; /account/points/rules; /account/sign/in; /account/points/ranking/personal; /applets/sights/getOne; /appletsApp/humanities/getInfo/; /script/v2/payment/order; /kite/createOrder,high
+pagesMy/integral/webView,pagesMy,游后,web View,no,/account/userinfo; /account/personalCollection; /account/personalLike; /account/share/integral; /account/points/ranking/list; /account/points/rules; /account/sign/in; /account/points/ranking/personal,high
+pagesMy/feedback/index,pagesMy,游后,feedback,no,/account/userinfo; /account/personalCollection; /account/personalLike; /account/share/integral; /account/points/ranking/list; /account/points/rules; /account/sign/in,high
+pagesMy/integral/ticketUpload,pagesMy,游后,ticket Upload,no,/account/userinfo; /account/personalCollection; /account/personalLike; /account/share/integral; /account/points/ranking/list; /account/points/rules; /account/sign/in; /account/points/ranking/personal; /applets/sights/get/ticket,high
+meta/index/index,meta,游后,index,yes,/meta/index/index; /applets/movie/digital/collection,high
+meta/collectResults/index,meta,游后,collect Results,yes,/meta/index/index; /applets/movie/digital/collection,high
+meta/mallTransfer/index,meta,游后,mall Transfer,yes,/meta/index/index; /applets/movie/digital/collection,high
+meta/picture/index,meta,游后,picture,yes,/meta/index/index; /applets/movie/digital/collection,high
+meta/packsackPicture/index,meta,游后,packsack Picture,yes,/meta/index/index; /applets/movie/digital/collection,high
+meta/takePhotoPicture/index,meta,游后,take Photo Picture,yes,/meta/index/index; /applets/movie/digital/collection,high
+pagesB/user-scan-code/index,pagesB,游前,user scan code,no,/account/loginByCode; /account/getUserCode; /account/verify/token; /applets/sights/getOne,high
+pagesB/index/index,pagesB,游前,index,no,/account/loginByCode; /account/getUserCode; /account/verify/token,high
+pagesB/home/index,pagesB,游前,home,no,/account/loginByCode; /account/getUserCode; /account/verify/token,high
+pagesB/login-guest/index,pagesB,游前,login guest,no,/account/loginByCode; /account/getUserCode; /account/verify/token,high
+pagesB/login-operate/index,pagesB,游前,login operate,no,/account/loginByCode; /account/getUserCode; /account/verify/token,high
+pagesB/pay-guest/index,pagesB,游前,pay guest,no,/account/loginByCode; /account/getUserCode; /account/verify/token,high
+pagesB/pay-complete/index,pagesB,游前,pay complete,no,/account/loginByCode; /account/getUserCode; /account/verify/token,high
+pagesB/refund/index,pagesB,游前,refund,no,/account/loginByCode; /account/getUserCode; /account/verify/token,high
+pagesB/equiplist/index,pagesB,游前,equiplist,no,/account/loginByCode; /account/getUserCode; /account/verify/token; /applets/sights/list; /applets/sights/getListSights,high
+pagesB/equipinout/index,pagesB,游前,equipinout,no,/account/loginByCode; /account/getUserCode; /account/verify/token,high
+pagesB/dialog/index,pagesB,游前,dialog,no,/account/loginByCode; /account/getUserCode; /account/verify/token; /script/common/scene/dialogueList,high
+pagesB/listen/index,pagesB,游前,listen,no,/account/loginByCode; /account/getUserCode; /account/verify/token; /applets/sights/list; /applets/sights/getListSights,high
+pagesB/mine-videolist/index,pagesB,游前,mine videolist,no,/account/loginByCode; /account/getUserCode; /account/verify/token; /applets/sights/list; /applets/sights/getListSights,high
+pagesB/mine-video-detail/index,pagesB,游前,mine video detail,no,/account/loginByCode; /account/getUserCode; /account/verify/token; /applets/sights/getOne; /appletsApp/humanities/getInfo/,high
+pagesB/question/index,pagesB,游前,question,no,/account/loginByCode; /account/getUserCode; /account/verify/token,high
+pagesB/question-result/index,pagesB,游前,question result,no,/account/loginByCode; /account/getUserCode; /account/verify/token,high
+pagesHumanity/tower/index,pagesHumanity,游中,tower,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/tower/happy/index,pagesHumanity,游中,happy,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/zen/index,pagesHumanity,游中,zen,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/palace/index,pagesHumanity,游中,palace,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/palace/thousand,pagesHumanity,游中,thousand,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/palace/relic,pagesHumanity,游中,relic,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/palace/bigView,pagesHumanity,游中,big View,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/palace/corridor,pagesHumanity,游中,corridor,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/ruins/index,pagesHumanity,游中,ruins,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/season/index,pagesHumanity,游中,season,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/season/punchc-clock/index,pagesHumanity,游中,punchc clock,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/season/punchc-clock/sex,pagesHumanity,游中,sex,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/season/punchc-clock/figure,pagesHumanity,游中,figure,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/season/punchc-clock/upload,pagesHumanity,游中,upload,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/season/punchc-clock/scene,pagesHumanity,游中,scene,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/season/punchc-clock/poster,pagesHumanity,游中,poster,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesHumanity/forum/index,pagesHumanity,游中,forum,no,/appletsApp/humanities/getInfo/; /appletsApp/humanities/styleOneStatistics/styleOneId; /appletsApp/humanities/yunyou/punch/card,high
+pagesGraph/index,pagesGraph,游中,pages Graph,yes,/show/graph/searchVid; /show/graph/searchDetail/; /show/graph/searchHighlight,high
+pagesGraph/relation,pagesGraph,游中,relation,yes,/show/graph/searchVid; /show/graph/searchDetail/; /show/graph/searchHighlight,high
+pagesGraph/theme,pagesGraph,游中,theme,yes,/show/graph/searchVid; /show/graph/searchDetail/; /show/graph/searchHighlight,high
+pagesGraph/theme/index,pagesGraph,游中,theme,yes,/show/graph/searchVid; /show/graph/searchDetail/; /show/graph/searchHighlight,high
+pagesGraph/theme/detail,pagesGraph,游中,detail,yes,/show/graph/searchVid; /show/graph/searchDetail/; /show/graph/searchHighlight; /applets/sights/getOne; /appletsApp/humanities/getInfo/,high
+pagesGraph/yingXing,pagesGraph,游中,ying Xing,yes,/show/graph/searchVid; /show/graph/searchDetail/; /show/graph/searchHighlight,high
+pagesGraph/yxDetail,pagesGraph,游中,yx Detail,yes,/show/graph/searchVid; /show/graph/searchDetail/; /show/graph/searchHighlight; /applets/sights/getOne; /appletsApp/humanities/getInfo/,high
+pagesMall/goodsDetails,pagesMall,游后,goods Details,no,/kite/enableData; /kite/createOrder; /kite/record/fly; /applets/sights/getOne; /appletsApp/humanities/getInfo/,high
+pagesMall/orderList,pagesMall,游后,order List,no,/kite/enableData; /kite/createOrder; /kite/record/fly; /applets/sights/list; /applets/sights/getListSights; /script/v2/payment/order,high
+pagesMall/luckyBag,pagesMall,游后,lucky Bag,no,/kite/enableData; /kite/createOrder; /kite/record/fly; /kite/record/random/fix/surpisebox,high
+pagesMall/orderDetail,pagesMall,游后,order Detail,no,/kite/enableData; /kite/createOrder; /kite/record/fly; /applets/sights/getOne; /appletsApp/humanities/getInfo/; /script/v2/payment/order,high
+pagesMall/home,pagesMall,游后,home,no,/kite/enableData; /kite/createOrder; /kite/record/fly,high
+pagesMall/reservation,pagesMall,游后,reservation,no,/kite/enableData; /kite/createOrder; /kite/record/fly,high
+pagesMall/orderSuccess,pagesMall,游后,order Success,no,/kite/enableData; /kite/createOrder; /kite/record/fly; /script/v2/payment/order,high
+pagesMall/lantern,pagesMall,游后,lantern,no,/kite/enableData; /kite/createOrder; /kite/record/fly,high
+pagesMall/webView,pagesMall,游后,web View,no,/kite/enableData; /kite/createOrder; /kite/record/fly,high
+pagesMall/introduceSpring,pagesMall,游后,introduce Spring,no,/kite/enableData; /kite/createOrder; /kite/record/fly,high
+pagesMall/card/cardGet,pagesMall,游后,card Get,no,/kite/enableData; /kite/createOrder; /kite/record/fly; /applets/sights/getOne,high
+pagesMall/card/cardSend,pagesMall,游后,card Send,no,/kite/enableData; /kite/createOrder; /kite/record/fly; /applets/sights/getOne,high
+pagesMall/strategy,pagesMall,游后,strategy,no,/kite/enableData; /kite/createOrder; /kite/record/fly,high
+pagesMall/card/cardEdit,pagesMall,游后,card Edit,no,/kite/enableData; /kite/createOrder; /kite/record/fly; /applets/sights/getOne,high
+pagesMall/kite/index,pagesMall,游后,kite,no,/kite/enableData; /kite/createOrder; /kite/record/fly; /kite/fly,high
+pagesMall/kite/edit,pagesMall,游后,edit,no,/kite/enableData; /kite/createOrder; /kite/record/fly; /kite/fly,high
+pagesMall/kite/myRecord,pagesMall,游后,my Record,no,/kite/enableData; /kite/createOrder; /kite/record/fly; /kite/fly,high
+pagesMall/blindBox/pre,pagesMall,游后,pre,no,/kite/enableData; /kite/createOrder; /kite/record/fly,high
+pagesMall/blindBox/index,pagesMall,游后,blind Box,no,/kite/enableData; /kite/createOrder; /kite/record/fly,high
+pagesMall/blindBox/result,pagesMall,游后,result,no,/kite/enableData; /kite/createOrder; /kite/record/fly,high
+pagesMall/jubensha/travelGuide/index,pagesMall,游后,travel Guide,no,/kite/enableData; /kite/createOrder; /kite/record/fly,high
+pagesMall/jubensha/index,pagesMall,游后,jubensha,no,/kite/enableData; /kite/createOrder; /kite/record/fly,high
+pagesMall/jubensha/script,pagesMall,游后,script,no,/kite/enableData; /kite/createOrder; /kite/record/fly,high
+pagesSummer/pre,pagesSummer,游后,pre,no,/script/award/config; /account/share/integral,high
+pagesSummer/debris,pagesSummer,游后,debris,no,/script/award/config; /account/share/integral,high
+pagesSummer/share,pagesSummer,游后,share,no,/script/award/config; /account/share/integral; /businessPage/share/index; /applets/sights/getOne,high
+pagesSummer/sharePrize,pagesSummer,游后,share Prize,no,/script/award/config; /account/share/integral; /businessPage/share/index; /applets/sights/getOne,high
+pagesSummer/shareIndex,pagesSummer,游后,share Index,no,/script/award/config; /account/share/integral; /businessPage/share/index; /applets/sights/getOne,high
+pagesSummer/order,pagesSummer,游后,order,no,/script/award/config; /account/share/integral; /script/v2/payment/order; /kite/createOrder,high
+pagesAutumn/index,pagesAutumn,游后,pages Autumn,no,/script/award/config,high
+pagesAutumn/order,pagesAutumn,游后,order,no,/script/award/config; /script/v2/payment/order; /kite/createOrder,high
+pagesAR/refrigeratorSticker/index,pagesAR,游中,refrigerator Sticker,no,/applets/sights/getOne; /account/upload,high
+pagesAR/videoUpload/index,pagesAR,游中,video Upload,no,/applets/sights/getOne; /account/upload,high
+pagesAR/scan/index,pagesAR,游中,scan,no,/applets/sights/getOne; /account/upload,high
+pagesAR/ar/one/index,pagesAR,游中,one,no,/applets/sights/getOne; /account/upload,high
+pagesAR/ar/two/index,pagesAR,游中,two,no,/applets/sights/getOne; /account/upload,high
+pagesAR/ar/three/index,pagesAR,游中,three,no,/applets/sights/getOne; /account/upload,high
+pagesAR/ar/four/index,pagesAR,游中,four,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/FuZiJuanZhou,pagesAR,游中,Fu Zi Juan Zhou,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/TaiLi,pagesAR,游中,Tai Li,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/ShouHuJinKa,pagesAR,游中,Shou Hu Jin Ka,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/ShouHuJinKa1,pagesAR,游中,Shou Hu Jin Ka1,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/ShouHuJinKa2,pagesAR,游中,Shou Hu Jin Ka2,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/ShouHuJinKa3,pagesAR,游中,Shou Hu Jin Ka3,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/ShouHuJinKa4,pagesAR,游中,Shou Hu Jin Ka4,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/ShouHuJinKa5,pagesAR,游中,Shou Hu Jin Ka5,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/ShouHuJinKa6,pagesAR,游中,Shou Hu Jin Ka6,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/ShouHuJinKa7,pagesAR,游中,Shou Hu Jin Ka7,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/ShouHuJinKa8,pagesAR,游中,Shou Hu Jin Ka8,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/ShouHuJinKa9,pagesAR,游中,Shou Hu Jin Ka9,no,/applets/sights/getOne; /account/upload,high
+pagesAR/test/index,pagesAR,游中,test,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/BinXiangTie1,pagesAR,游中,Bin Xiang Tie1,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/LiuSha,pagesAR,游中,Liu Sha,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/BinXiangTie4,pagesAR,游中,Bin Xiang Tie4,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/BinXiangTie3,pagesAR,游中,Bin Xiang Tie3,no,/applets/sights/getOne; /account/upload,high
+pagesAR/arV2/BinXiangTie2,pagesAR,游中,Bin Xiang Tie2,no,/applets/sights/getOne; /account/upload,high
+pagesScriptV2/index,pagesScriptV2,游后,pages Script V2,no,/script/v2/chapters; /script/v2/create/prepay/order; /script/v2/check/payment,high
+pagesScriptV2/dia,pagesScriptV2,游后,dia,no,/script/v2/chapters; /script/v2/create/prepay/order; /script/v2/check/payment; /script/common/scene/dialogueList,high
+pagesScriptV2/share,pagesScriptV2,游后,share,no,/script/v2/chapters; /script/v2/create/prepay/order; /script/v2/check/payment; /account/share/integral; /businessPage/share/index; /applets/sights/getOne,high
+businessPage/nxchelper/index,businessPage,游中,nxchelper,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index,high
+businessPage/share/index,businessPage,游中,share,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index; /account/share/integral; /applets/sights/getOne,high
+businessPage/knowledgeGraph/index,businessPage,游中,knowledge Graph,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index; /show/graph/searchVid; /show/graph/searchDetail/,high
+businessPage/knowledgeGraph/animals/index,businessPage,游中,animals,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index; /show/graph/searchVid; /show/graph/searchDetail/,high
+businessPage/films/index,businessPage,游中,films,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index; /applets/movie/listMovie,high
+businessPage/films/details,businessPage,游中,details,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index; /applets/sights/getOne; /appletsApp/humanities/getInfo/; /applets/movie/listMovie,high
+businessPage/collect/index,businessPage,游中,collect,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index,high
+businessPage/webView,businessPage,游中,web View,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index,high
+businessPage/common/city,businessPage,游中,city,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index,high
+businessPage/danmu/danmu,businessPage,游中,danmu,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index,high
+businessPage/jump2out/index,businessPage,游中,jump2out,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index,high
+businessPage/jump2out/index2,businessPage,游中,index2,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index,high
+businessPage/qifu/index,businessPage,游中,qifu,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index,high
+businessPage/ar/v3/index,businessPage,游中,v3,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index; /applets/sights/getOne,high
+businessPage/ar/v3/Scene1,businessPage,游中,Scene1,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index; /applets/sights/getOne,high
+businessPage/ar/v3/role,businessPage,游中,role,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index; /applets/sights/getOne,high
+businessPage/springMountain/index,businessPage,游中,spring Mountain,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index,high
+businessPage/springMountain/answer,businessPage,游中,answer,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index,high
+businessPage/springMountain/aihelper,businessPage,游中,aihelper,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index,high
+businessPage/springMountain/activitylist,businessPage,游中,activitylist,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index; /applets/sights/list; /applets/sights/getListSights,high
+businessPage/springMountain/activitydetail,businessPage,游中,activitydetail,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index; /applets/sights/getOne; /appletsApp/humanities/getInfo/,high
+businessPage/springMountain/rule,businessPage,游中,rule,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index,high
+businessPage/poster/tpla,businessPage,游中,tpla,no,/businessPage/knowledgeGraph/animals/index; /businessPage/films/index; /businessPage/nxchelper/index; /businessPage/share/index,high
+pagesIllustrated/index,pagesIllustrated,游后,pages Illustrated,no,/kite/enableData; /account/share/integral,high
+pagesIllustrated/Illustrated,pagesIllustrated,游后,Illustrated,no,/kite/enableData; /account/share/integral,high
+pagesIllustrated/myIllustrated,pagesIllustrated,游后,my Illustrated,no,/kite/enableData; /account/share/integral,high
+pagesIllustrated/share,pagesIllustrated,游后,share,no,/kite/enableData; /account/share/integral; /businessPage/share/index; /applets/sights/getOne,high

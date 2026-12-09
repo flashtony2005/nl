@@ -3,7 +3,7 @@
 import { chromium } from '@playwright/test'
 import crypto from 'node:crypto'
 
-const SECRET = 'zzty-dev-jwt-secret-0123456789abcdef0123'
+const SECRET = 'nl-dev-jwt-secret-0123456789abcdef0123'
 const BASE = 'http://127.0.0.1:8099'
 const EXE = process.env.LOCALAPPDATA + '\\ms-playwright\\chromium-1200\\chrome-win64\\chrome.exe'
 
@@ -73,7 +73,7 @@ page.on('response', async (r) => {
   }
 })
 
-await page.goto(BASE + '/zzty/content', { waitUntil: 'networkidle' })
+await page.goto(BASE + '/nl/content', { waitUntil: 'networkidle' })
 await page.waitForTimeout(800)
 
 // 切到「课程预约」——有分类、价格、地址、规格，字段覆盖最全

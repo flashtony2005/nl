@@ -14,7 +14,7 @@
 
 用法：
   python docs/engineering/baseline/tx_http_test.py \
-      --exe F:/project/zzty/rust/server/target/debug/cms-server.exe
+      --exe F:/project/nl/rust/server/target/debug/cms-server.exe
   python docs/engineering/baseline/tx_http_test.py --port 18089 --report out.json
 """
 from __future__ import annotations
@@ -100,7 +100,7 @@ class ShadowServer:
         env.update({
             "PORT": str(self.port),
             "DOTENV_PATH": str(self.work / "no-such-env-file"),
-            "ZZTY_ADMIN_TOKEN": ADMIN_TOKEN,
+            "NL_ADMIN_TOKEN": ADMIN_TOKEN,
             "CONTENT_SERVICE": self.content_service,
             "STATIC_DIR": (ROOT / "rust" / "admin" / "dist").as_posix(),
             "WEB_DIR": (SERVER / "webdist").as_posix(),
@@ -181,7 +181,7 @@ def main() -> int:
         return 2
 
     pre_sha = sha256(src)
-    work = Path(tempfile.mkdtemp(prefix="zzty_r2_http_"))
+    work = Path(tempfile.mkdtemp(prefix="nl_r2_http_"))
     shadow = work / "cms.db"
     srv = None
     try:

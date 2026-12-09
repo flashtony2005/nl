@@ -89,7 +89,7 @@ pub async fn hydrate_columns(db: &crate::cmsdb::CmsDb) {
         // R3（ADR-0002）：物理列清单统一由 SchemaRegistry 读 PRAGMA 并缓存，
         // 不再在网关里另起一套表结构查询，避免两处对账逻辑分叉。
         let actual: Vec<(String, String)> =
-            crate::zzty::registry::pragma_columns(db, d.table).await;
+            crate::nl::registry::pragma_columns(db, d.table).await;
         if actual.is_empty() {
             continue;
         }
@@ -240,26 +240,26 @@ pub static TABLES: &[TableDef] = &[
     // 放在这里而不是新开 perm_prefix，是因为能用它的人本来就是同一批
     // （做 SEO / 增长的人），多开一个权限码只会让矩阵变长而不增加控制力。
 
-    // ── P3：左步旅游领域表 ─────────────────────────────────────────────
+    // ── P3：旧导览领域表（已下线，仅保留分类与映射写口） ─────────────────────────────────────────────
     // 注意：景点与线路**不再**有独立白名单 —— 它们统一存 articles，
     // 由 `kind=marker / kind=route` 过滤（见 articles 的 TableDef）。
-    // 曾经的 zb-markers / zb-routes 入口已删除：留着会出现两条写入路径，
+    // 曾经的 nl-markers / nl-routes 入口已删除：留着会出现两条写入路径，
     // 而 H5 只读 articles，等于让后台改动能「保存成功但不生效」。
     // 频道与栏目是真正的分类维度（tree / 排序 / 图标），保留独立表。
     TableDef {
-        key: "zb-categories", table: "category", perm_prefix: "zuobu.categories",
+        key: "nl-categories", table: "category", perm_prefix: "nl.categories",
         create_perm: None, update_perm: None, delete_perm: None,
         columns: cols![
             ("title","title",Col::Text), ("pid","pid",Col::Int),
             ("order_number","orderNumber",Col::Int), ("icon","icon",Col::Text),
         ],
     },
-    // ── P3.3：文章 ↔ 左步栏目映射 ────────────────────────────────────
+    // ── P3.3：文章 ↔ 栏目映射 ────────────────────────────────────
     // H5 的资讯分组读的就是这张表（/zb/api/web/articleCategoryMapping/{cid}）。
     // 以前没有网关条目，后台「文章选栏目」只能直连数据库 —— 现在把写口补齐。
     TableDef {
-        key: "zb-article-category", table: "article_category",
-        perm_prefix: "zuobu.categories",
+        key: "nl-article-category", table: "article_category",
+        perm_prefix: "nl.categories",
         create_perm: None, update_perm: None, delete_perm: None,
         columns: cols![
             // 列在 DDL 里是 INTEGER（历史文章 id 是数字），但统一内容模型下

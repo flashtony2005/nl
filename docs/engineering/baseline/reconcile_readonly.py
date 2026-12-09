@@ -38,8 +38,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 DB = ROOT / "rust" / "server" / "cms.db"
 CONTRACT = ROOT / "contracts" / "v2.yaml"
-STORE_RS = ROOT / "rust" / "server" / "src" / "zzty" / "store.rs"
-REGISTRY_RS = ROOT / "rust" / "server" / "src" / "zzty" / "registry.rs"
+STORE_RS = ROOT / "rust" / "server" / "src" / "nl" / "store.rs"
+REGISTRY_RS = ROOT / "rust" / "server" / "src" / "nl" / "registry.rs"
 OUT = HERE / "reconcile_report.json"
 
 _FINDINGS = []
@@ -225,7 +225,7 @@ def run(base):
         txt = p.read_text(encoding="utf-8") if p.exists() else ""
         check("F-%s" % label, "三端基址", '"/zb/api/v2"' in txt,
               "%s 使用 /zb/api/v2" % label, "found=%s" % ('"/zb/api/v2"' in txt))
-    mini = ROOT / "zzty-mini" / "config" / "config.js"
+    mini = ROOT / "nl-mini" / "config" / "config.js"
     txt = mini.read_text(encoding="utf-8") if mini.exists() else ""
     check("F-mini", "三端基址", "'zb/api/v2'" in txt or '"zb/api/v2"' in txt,
           "小程序 config.v2 前缀为 zb/api/v2", "found=%s" % ("zb/api/v2" in txt))

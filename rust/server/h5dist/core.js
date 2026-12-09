@@ -1,72 +1,90 @@
 /* ============================================================
-   core.js —— H5 基础层：配置 / 真实接口 / dto / 站点模板
+   core.js —— H5 基础层：配置 / 真实接口 / 标签表 / 站点模板 / 工具函数
    零 DOM 渲染、零事件绑定，只暴露 window.H5C。
-   数据契约与 zzty-mini（utils/dto.js、api/api.js）完全同构。
+   数据全部来自 /zb/api/v2（与官网 /site、后台管理台同源）：
+     - 内容：/zb/api/v2/{kind}?limit=&category=&kw=
+     - 详情：/zb/api/v2/{kind}/{id}
+     - 分类：/zb/api/v2/categories/{scope}
+     - 标签：/zb/api/v2/schema（栏目名 + 字典枚举中文）
+     - 模板：/zb/api/v2/site_template（区块开关 / 顺序 / 站点信息 / 资质）
    ============================================================ */
 (function () {
   "use strict";
   var params = new URLSearchParams(location.search);
-  var BASE = window.__BASE__ || "/";           // 运行时算出的绝对基址（含尾斜杠）
-  var host = (params.get("api") || "").replace(/\/+$/, "");
-  var origin = host || location.origin;
+  var BASE = window.__BASE__ || "/";              // 运行时算出的绝对基址（含尾斜杠）
+  var origin = (params.get("api") || "").replace(/\/+$/, "") || location.origin;
   var V2 = origin + "/zb/api/v2";
-  var DL = origin + "/file/api/download/";
-  var THUMB512 = origin + "/file/api/download/thumb/512/";
-  var THUMB1024 = origin + "/file/api/download/thumb/1024/";
 
-  // 小程序同款静态素材已复制进 h5dist/images，静态预览/子路径部署都能显示
-  function asset(name) { return BASE + "images/" + name; }
+  /* 首页区块：键与官网 webdist/index.html 的 section id、后端 SECTION_CATALOG 一一对应。
+   * 这样后台「官网模板」里的区块开关与顺序，H5 天然跟着变，不必再维护第二份清单。 */
+  var SECTIONS = [
+    "hero", "ticker", "yaowen", "shanmen", "fahui", "chashan",
+    "jiaoguan", "canon", "futian", "ketang", "footer"
+  ];
 
-  var SLOT_NAMES = {
-    "01": "轮播图", "02": "功能菜单", "03": "赛事招商 / 广告招募", "04": "体育用品",
-    "05": "真珠体育视频", "06": "服务入口 · 左", "07": "服务入口 · 右上",
-    "08": "服务入口 · 右下", "09": "停车券", "10": "联系电话", "11": "视频号教学",
+  var SITE_DEFAULTS = {
+    title: "南岭禅寺",
+    tagline: "教宗天台 · 行归净土",
+    sub: "耒阳 · 鹿岐峰",
+    license: "",
+    icp: "",
+    legalNote: "本站仅作寺院信息展示，不开展线上宗教活动，不设线上功德箱与网络募捐；法会、祈福、福田登记一律经客堂办理。"
   };
-  // 后台模板（官网 / H5 共用一份 site_settings.web_home_template）
-  var THEMES = {
-    brand:  { brand: "#3C6FE3", dark: "#2E5BC4", soft: "#EEF3FD" },
-    energy: { brand: "#FF6A2C", dark: "#E2571B", soft: "#FFF1E9" },
-    green:  { brand: "#0F9D63", dark: "#0A7D4E", soft: "#E8F7F0" },
-  };
-  // 与官网 SECTIONS 同名，额外补上小程序独有的 05 真珠体育视频区
-  // 与 zzty-mini/pages/index/index.wxml 的区块一一对应（不再包含小程序首页没有的 construction/event/card）
-  var SECTIONS = ["search", "hero", "menu", "venue", "ad03", "course", "ad04", "ad11", "video"];
-  // 本端标识：后台的 surfaces.h5 决定这一端显示哪些区块、什么顺序。
-  var SURFACE = "h5";
+
   function defaults() {
     var s = {};
     SECTIONS.forEach(function (k) { s[k] = 1; });
-    var sf = {};
-    sf[SURFACE] = SECTIONS.slice();
-    return { theme: "brand", layout: "classic", sections: s, surfaces: sf,
-             site: { title: "zzty 体育", tagline: "全民健身 · 智慧场馆" } };
+    return { layout: "classic", sections: s, order: SECTIONS.slice(), site: Object.assign({}, SITE_DEFAULTS) };
   }
+
+  /* 归一化后台模板：只认目录里的键，脏键一律丢弃；缺什么补什么，绝不返回半份配置。 */
   function sanitize(raw) {
     var d = defaults();
     if (!raw || typeof raw !== "object") return d;
-    var o = {
-      theme: THEMES[raw.theme] ? raw.theme : d.theme,
-      layout: String(raw.layout || d.layout),
-      sections: {},
-      surfaces: {},
-      site: {
-        title: String((raw.site && raw.site.title) || d.site.title).slice(0, 60),
-        tagline: String((raw.site && raw.site.tagline) || d.site.tagline).slice(0, 120),
-      },
-    };
+    var sections = {};
     SECTIONS.forEach(function (k) {
-      var v = raw.sections && raw.sections[k];
-      // 后台老配置没有 video 键时保持默认开启，不误关小程序真珠体育区
-      o.sections[k] = (v === undefined || v === null) ? d.sections[k] : (v ? 1 : 0);
+      var v = raw.sections ? raw.sections[k] : undefined;
+      sections[k] = (v === undefined || v === null) ? 1 : (v === 0 || v === false || v === "0" ? 0 : 1);
     });
-    // surfaces 只认本端支持过的 key，避免历史脏配置把页面搞乱
-    var order = (raw.surfaces && raw.surfaces[SURFACE]) || [];
-    var list = [];
-    (Array.isArray(order) ? order : []).forEach(function (k) {
-      if (SECTIONS.indexOf(k) >= 0 && list.indexOf(k) < 0) list.push(k);
+    var given = (raw.surfaces && raw.surfaces.site) || [];
+    var order = [];
+    (Array.isArray(given) ? given : []).forEach(function (k) {
+      if (SECTIONS.indexOf(k) >= 0 && order.indexOf(k) < 0) order.push(k);
     });
-    o.surfaces[SURFACE] = list.length ? list : d.surfaces[SURFACE];
-    return o;
+    SECTIONS.forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
+    var site = {};
+    Object.keys(SITE_DEFAULTS).forEach(function (k) {
+      var v = raw.site ? raw.site[k] : undefined;
+      site[k] = (v == null || String(v).trim() === "") ? SITE_DEFAULTS[k] : String(v).trim();
+    });
+    var layout = ["classic", "zen", "palace"].indexOf(raw.layout) >= 0 ? raw.layout : "classic";
+    return { layout: layout, sections: sections, order: order, site: site };
+  }
+
+  /* 模板真源是后端；接口不可用时回退静态 template.json，再不行用内置默认。
+   * 三级兜底，任何一级都不能让页面白屏。 */
+  function loadTemplate() {
+    var override = params.get("tpl");
+    var urls = override ? [override] : [V2 + "/site_template", BASE + "template.json"];
+    return urls.reduce(function (chain, url) {
+      return chain.then(function (found) {
+        if (found) return found;
+        return fetchJson(url, { cache: "no-store" }).then(function (j) {
+          var raw = j && j.data ? j.data : j;
+          if (!raw || typeof raw !== "object" || !Object.keys(raw).length) return null;
+          return sanitize(raw);
+        }).catch(function () { return null; });
+      });
+    }, Promise.resolve(null)).then(function (s) { return s || defaults(); });
+  }
+
+  /* 版式 → 皮肤：官网三套版式共用骨架只切 CSS，H5 同理只切变量。
+   * classic 宣纸；zen / palace 走墨色（玄色禅意 / 朱墙重彩在窄屏上统一收敛成墨底）。 */
+  function applySkin(tpl) {
+    var layout = (tpl && tpl.layout) || "classic";
+    var qsLayout = params.get("layout");
+    if (qsLayout) layout = qsLayout;
+    document.body.setAttribute("data-skin", layout === "classic" ? "paper" : "ink");
   }
 
   // ---------------- 接口层 ----------------
@@ -85,246 +103,167 @@
   function qs(p) {
     var a = [];
     Object.keys(p || {}).forEach(function (k) {
-      var v = p[k]; if (v == null || v === "") return;
+      var v = p[k];
+      if (v == null || v === "") return;
       a.push(encodeURIComponent(k) + "=" + encodeURIComponent(v));
     });
     return a.join("&");
   }
-  // 兼容历史前缀：新 Rust file/api/download/、旧 Java api/file/download/。
-  // 富文本里残留的旧路径必须先剥掉，否则会拼成双重前缀而 404（对齐小程序 dto.normalize）。
-  var STORE_PREFIXES = ["api/file/download/", "file/api/download/"];
-  function normalize(p) {
-    if (!p) return "";
-    var s = String(p).replace(/\\/g, "/").trim();
-    if (/^(https?:)?\/\//i.test(s) || s.indexOf("wxfile://") === 0 || s.indexOf("data:") === 0) return s;
-    for (var i = 0; i < STORE_PREFIXES.length; i++) {
-      var at = s.indexOf(STORE_PREFIXES[i]);
-      if (at >= 0) { s = s.slice(at + STORE_PREFIXES[i].length); break; }
-    }
-    return s.replace(/^\/+/, "");
-  }
-  function isAbs(s) { return /^(https?:)?\/\//i.test(s); }
-  function withPrefix(prefix, rel) {
-    var s = normalize(rel); if (!s) return ""; if (isAbs(s)) return s; return prefix + s;
-  }
-  function filepath(rel) { return withPrefix(DL, rel); }
-  function thumb(rel) { return withPrefix(THUMB512, rel); }
-  function thumbLarge(rel) { return withPrefix(THUMB1024, rel); }
-  // 小程序 pictureUrl：PNG 是带 alpha 的 3D 图标，取原图保留透明底
-  function picture(rel) { return rel && /\.png$/i.test(rel) ? filepath(rel) : thumbLarge(rel); }
-  function coverOf(item) { return thumb(item && (item.cover || (item.gallery && item.gallery[0])) || ""); }
-  function refId(item) {
-    if (!item) return "";
-    if (item.legacyId) return String(item.legacyId);
-    var id = item._articleId || "", i = id.lastIndexOf("_");
-    return i >= 0 ? id.slice(i + 1) : String(id);
-  }
-  function groupBy(arr, key) {
-    var out = [], index = {};
-    (arr || []).forEach(function (it) {
-      var k = (typeof key === "function" ? key(it) : it[key]) || "";
-      if (index[k] === undefined) { index[k] = out.length; out.push({ key: k, list: [] }); }
-      out[index[k]].list.push(it);
-    });
-    return out;
-  }
-  function take(arr, n) { return (arr || []).slice(0, n == null ? (arr || []).length : n); }
-  function dateText(v) { return v ? String(v).slice(0, 10).replace(/-/g, ".") : ""; }
+  function list(kind, p) { return get("/" + encodeURIComponent(kind) + "?" + qs(p || {})); }
+  function one(kind, id) { return get("/" + encodeURIComponent(kind) + "/" + encodeURIComponent(id)); }
+  function categories(scope) { return get("/categories/" + encodeURIComponent(scope)); }
+  function homeSlots() { return list("home_slot", { limit: 50 }); }
+  function schema() { return get("/schema"); }
+  function siteTemplate() { return get("/site_template"); }
 
   var API = {
     get: get, raw: fetchJson, v2: V2, qs: qs,
-    filepath: filepath, thumb: thumb, thumbLarge: thumbLarge, picture: picture,
-    coverOf: coverOf, refId: refId, groupBy: groupBy, take: take, dateText: dateText,
-    homeSlots: function () { return get("/home_slot?limit=200"); },
-    homeSlotsByType: function (t) { return get("/home_slot?slotType=" + encodeURIComponent(t) + "&limit=100"); },
-    dict: function (c) { return get("/dict/" + encodeURIComponent(c)); },
-    categories: function (s) { return get("/categories/" + encodeURIComponent(s)); },
-    courses: function (p) { return get("/course?" + qs(p)); },
-    courseDetail: function (id) { return get("/course/" + encodeURIComponent(id)); },
-    venues: function (p) { return get("/venue?" + qs(p)); },
-    venueAll: function (p) { return get("/venue?kinds=venue,teambuilding,study&" + qs(p)); },
-    venueDetail: function (id) { return get("/venue/" + encodeURIComponent(id)); },
-    events: function (p) { return get("/event?" + qs(p)); },
-    // 场地建设：首页「工程展示」区块的数据源（与后台 construction 域同源）
-    constructions: function (p) { return get("/construction?" + qs(p)); },
-    eventDetail: function (id) { return get("/event/" + encodeURIComponent(id)); },
-    company: function (id) { return get(id ? "/company/" + encodeURIComponent(id) : "/company?limit=1"); },
-    // 声明式渲染：按内容绑定的描述版本下发 ui + 归一化数据。
-    // ?preview=<versionId> 由后台可视化编排注入，用于预览未发布的草稿。
-    renderDetail: function (kind, id) {
-      var pv = params.get("preview") || "";
-      return get("/render/" + encodeURIComponent(kind) + "/" + encodeURIComponent(id) +
-        (pv ? "?preview=" + encodeURIComponent(pv) : ""));
-    },
-    me: function () {
-      var token = "";
-      try { token = localStorage.getItem("zzty_token") || ""; } catch (e) {}
-      return fetchJson(origin + "/api/user/me", {
-        headers: { Accept: "application/json", Authorization: token ? "Bearer " + token : "" },
-      }).then(function (j) {
-        if (j && j.ok === false) throw new Error(j.error || "未登录");
-        return j.data;
-      });
-    },
+    list: list, one: one, categories: categories,
+    homeSlots: homeSlots, schema: schema, siteTemplate: siteTemplate
   };
 
-  // ---------------- 站点模板：后台 DB > 静态兜底 > 内置默认 ----------------
-  var tplCapability = null;
-  function hasSiteTemplateApi() {
-    if (tplCapability !== null) return Promise.resolve(tplCapability);
-    return fetchJson(V2 + "/health", { headers: { Accept: "application/json" } })
-      .then(function (j) { tplCapability = !!(j && j.data && j.data.site_template); return tplCapability; })
-      .catch(function () { tplCapability = false; return false; });
-  }
-  function loadSiteTemplate() {
-    var override = params.get("tpl");
-    if (override) {
-      return fetchJson(override, { cache: "no-store" })
-        .then(function (j) { return sanitize(j && j.data ? j.data : j); })
-        .catch(function () { return defaults(); });
-    }
-    return hasSiteTemplateApi().then(function (cap) {
-      var urls = [];
-      if (cap) urls.push(V2 + "/site_template");
-      urls.push(BASE + "template.json");
-      return urls.reduce(function (chain, url) {
-        return chain.then(function (found) {
-          if (found) return found;
-          return fetchJson(url, { cache: "no-store" }).then(function (j) {
-            var raw = j && j.data ? j.data : j;
-            if (!raw || typeof raw !== "object" || !Object.keys(raw).length) return null;
-            return sanitize(raw);
-          }).catch(function () { return null; });
+  // ---------------- 标签表：栏目名 / 枚举中文的唯一运行时来源 ----------------
+  // 后台改栏目名或字典 → H5 立即跟着变，不再各存一份硬编码。失败时回退原始值。
+  var kindLabels = {}, options = {}, loaded = false;
+  var labelsReady = (location.protocol === "file:" ? Promise.resolve() : schema())
+    .then(function (s) {
+      ((s && s.kinds) || []).forEach(function (k) {
+        if (!k || !k.kind) return;
+        kindLabels[k.kind] = k.label || k.kind;
+        (k.fields || []).forEach(function (f) {
+          if (!f || !f.key || !f.options || !f.options.length) return;
+          var m = options[f.key] || (options[f.key] = {});
+          f.options.forEach(function (o) {
+            if (o && o.value != null) m[String(o.value)] = o.label;
+          });
         });
-      }, Promise.resolve(null));
-    }).then(function (s) { return s || defaults(); });
-  }
-  function applyTheme(state) {
-    var t = THEMES[state.theme] || THEMES.brand;
-    var r = document.documentElement;
-    r.style.setProperty("--brand", t.brand);
-    r.style.setProperty("--brand-d", t.dark);
-    r.style.setProperty("--brand-soft", t.soft);
-    document.body.setAttribute("data-theme", state.theme);
-  }
-
-  // ---------------- 小程序 link → H5 hash 路由 ----------------
-  // 支持 ?tab= 深链（8 宫格 / 服务入口点击后直接选中对应分类），
-  // 详情页带 id 时直接进详情；H5 没有对应页的一律回首页，不留死链。
-  function slotToRoute(link) {
-    if (!link) return "#/home";
-    var s = String(link).trim();
-    var tab = (s.match(/[?&]tab=([^&]+)/) || [])[1] || "";
-    var id = (s.match(/[?&]id=([^&]+)/) || [])[1] || "";
-    var q = tab ? "?tab=" + encodeURIComponent(tab) : "";
-    if (/\/detail/.test(s)) {
-      if (s.indexOf("course") >= 0 || s.indexOf("train") >= 0) return id ? "#/course/" + id : "#/course";
-      if (s.indexOf("site") >= 0 || s.indexOf("venue") >= 0) return id ? "#/venue/" + id : "#/venue";
-      if (s.indexOf("event") >= 0) return id ? "#/event/" + id : "#/event";
-      if (s.indexOf("company") >= 0) return id ? "#/company/" + id : "#/me";
-      return "#/home"; // goods / channels / partner / study 等在 H5 无对应页
-    }
-    if (s.indexOf("course") >= 0 || s.indexOf("train") >= 0) return "#/course" + q;
-    if (s.indexOf("site") >= 0 || s.indexOf("venue") >= 0 || s.indexOf("construction") >= 0) return "#/venue" + q;
-    if (s.indexOf("event") >= 0) return "#/event" + q;
-    if (s.indexOf("card") >= 0 || s.indexOf("lqtcq") >= 0) return "#/card";
-    if (s.indexOf("company") >= 0 || s.indexOf("my") >= 0) return "#/me";
-    return "#/home";
-  }
-  function slotHref(slot) {
-    var link = String((slot && slot.link) || "").trim();
-    if (/^[\d\-+\s()]{6,}$/.test(link)) return "tel:" + link.replace(/\s/g, "");
-    if (/小程序:\/\//.test(link)) return "";        // 跳别的小程序：H5 不支持
-    if (/^https?:\/\//i.test(link)) return link;
-    return slotToRoute(link);
-  }
-
-  // ---------------- 首页数据（一次并发，前端按字典分组） ----------------
-  function loadData() {
-    return Promise.all([
-      API.homeSlots().catch(function () { return []; }),
-      API.dict("sytpsplx").catch(function () { return []; }),
-      API.courses({ featured: 1, limit: 200 }).catch(function () { return []; }),
-      API.events({ limit: 5 }).catch(function () { return []; }),
-      API.constructions({ limit: 6 }).catch(function () { return []; }),
-    ]).then(function (res) {
-      var rows = res[0] || [], types = res[1] || [], courses = res[2] || [], events = res[3] || [];
-      var builds = res[4] || [];
-      var codes = types.map(function (t) { return String((t && (t.code != null ? t.code : t.value)) || ""); }).filter(Boolean);
-      if (!codes.length) {
-        codes = Array.from(new Set(rows.map(function (r) { return String(r.slotType || ""); }))).filter(Boolean);
-      }
-      var groups = {}, names = {};
-      types.forEach(function (t) { names[String(t.code)] = t.name; });
-      codes.forEach(function (c) { groups[c] = []; });
-      rows.forEach(function (r) {
-        var k = String(r.slotType || "");
-        if (!groups[k]) groups[k] = [];
-        groups[k].push(r);
       });
-      var courseTabs = API.groupBy(courses, "category").map(function (g) {
-        return {
-          code: String(g.key),
-          name: (g.list[0] && g.list[0].categoryName) || String(g.key) || "其他",
-          list: API.take(g.list, 5),
-        };
-      });
-      return {
-        slots: rows, groups: groups, slotNames: Object.assign({}, SLOT_NAMES, names),
-        courseTabs: courseTabs, events: API.take(events, 5), courses: courses,
-        constructions: API.take(builds, 6),
-      };
-    });
+      loaded = true;
+    })
+    .catch(function () { /* 保持空表，lbl 回退原始值 */ });
+
+  function kindLabel(k) { return kindLabels[k] || k || ""; }
+  function lbl(field, v) {
+    if (v == null || v === "null" || v === "") return "";
+    var m = options[field];
+    return (m && m[String(v)]) || String(v);
   }
 
   // ---------------- 纯函数工具 ----------------
+  /* 接口里空值可能被序列化成字符串 "null"，统一归零 */
+  function nn(v) { return v == null || v === "null" || v === "" ? null : v; }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
   function el(html) {
-    var t = document.createElement("template"); t.innerHTML = String(html).trim();
+    var t = document.createElement("template");
+    t.innerHTML = String(html).trim();
     return t.content.firstElementChild;
   }
-  // 不用 loading="lazy"：移动端快速滚动 / 整页截图会出现空白区块
-  // 第 4 参数 extra 用于编辑态的 data-edit 埋点，正常访问为空。
+  /* 不用 loading="lazy"：移动端快速滚动 / 整页截图会出现空白区块 */
   function img(src, cls, alt, extra) {
     if (!src) return "";
     return '<img class="' + esc(cls || "") + '" src="' + esc(src) + '" alt="' + esc(alt || "") +
-      '" onerror="this.style.display=\'none\'"' + (extra || "") + '>';
+      '" onerror="this.style.display=\'none\'"' + (extra || "") + ">";
   }
-  function meaningful(html) {
-    return String(html || "").replace(/<[^>]*>/g, "").replace(/&nbsp;/gi, " ").trim().length >= 8;
+  function stripHtml(html) {
+    return String(html == null ? "" : html).replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim();
   }
+  function meaningful(html) { return stripHtml(html).length >= 8; }
   function safeTags(t) {
     if (Array.isArray(t)) return t;
     try { var a = JSON.parse(t); return Array.isArray(a) ? a : (t ? [t] : []); }
     catch (e) { return t ? [t] : []; }
   }
-  // 富文本图片路径重写（对齐小程序 dto.rich）
-  function rich(html) {
-    var re = /(https?:\/\/[^\s"'`<>]*?)?\/?(?:api\/file\/download|file\/api\/download)\/[^\s"'`<>]*/gi;
-    var s = String(html == null ? "" : html).replace(re, function (m) { return filepath(m); });
-    // 后台正文里常混用 markdown 图片 ![1.jpg](/api/file/download/xxx.jpg)，
-    // 先重写成可访问 URL 再转成 <img>，否则详情页会显示一串原始标记。
-    return s.replace(/!\[([^\]]*)\]\(([^\s)]+)\)/g, function (m, alt, url) {
-      return '<img src="' + esc(url) + '" alt="' + esc(alt) + '">';
+  function take(arr, n) { return (arr || []).slice(0, n == null ? (arr || []).length : n); }
+
+  /* 媒体地址：后台上传的回 /uploads/…，站点静态图回 /site/assets/…，都是站内绝对路径。
+   * 旧存储前缀（file/api/download）也一并兼容，避免历史内容裂图。 */
+  var LEGACY = ["api/file/download/", "file/api/download/"];
+  /* H5 专用封面：原图在窄屏小卡片里看不清（宽幅全景 / 多图拼接），
+   * 换成从原图裁出的版本；官网仍用原图，两端互不影响。 */
+  var COVER_CROP = {
+    "hero.webp": "hero-h5.webp",
+    "meipian_05.webp": "meipian_05-h5.webp"
+  };
+  function cropCover(u) {
+    return String(u).replace(/([^\/?#]+)(\?[^#]*)?$/, function (m, name, q) {
+      var to = COVER_CROP[name];
+      return to ? to + (q || "") : m;
     });
   }
+  function media(p) {
+    if (!p) return "";
+    var s = String(p).replace(/\\/g, "/").trim();
+    if (/^(https?:)?\/\//i.test(s) || s.indexOf("data:") === 0 || s.indexOf("wxfile://") === 0) return s;
+    for (var i = 0; i < LEGACY.length; i++) {
+      var at = s.indexOf(LEGACY[i]);
+      if (at >= 0) return cropCover(origin + "/file/api/download/" + s.slice(at + LEGACY[i].length).replace(/^\/+/, ""));
+    }
+    return cropCover(s.charAt(0) === "/" ? origin + s : origin + "/" + s);
+  }
+
+  /* 正文富文本：剥脚本/样式/事件属性，图片地址统一走 media()。
+   * 后台正文里常混 markdown 图片 ![](url)，先转成 <img> 再交给浏览器。 */
+  function rich(html) {
+    var s = String(html == null ? "" : html)
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/<style[\s\S]*?<\/style>/gi, "")
+      .replace(/\son[a-z]+\s*=\s*"[^"]*"/gi, "")
+      .replace(/\son[a-z]+\s*=\s*'[^']*'/gi, "");
+    s = s.replace(/<img([^>]*?)src=(["'])([^"']+)\2/gi, function (m, pre, q, url) {
+      return "<img" + pre + "src=" + q + media(url) + q;
+    });
+    return s.replace(/!\[([^\]]*)\]\(([^\s)]+)\)/g, function (m, alt, url) {
+      return '<img src="' + esc(media(url)) + '" alt="' + esc(alt) + '">';
+    });
+  }
+
+  /* 发布日：优先业务日期（startAt / publishedAt），否则退回创建时间 */
+  function dateOf(it) {
+    var d = nn(it && it.startAt) || nn(it && it.publishedAt) || String((it && it.created_at) || "").slice(0, 10);
+    return d ? String(d).slice(0, 10) : "";
+  }
+  function tsOf(it) {
+    var t = Date.parse(dateOf(it) || "");
+    return isNaN(t) ? 0 : t;
+  }
+  /* 接口按后台维护序（sort_order, updated_at）返回，不是发布日 ——
+   * 「最新 N 条」必须自己按发布日倒序重排，否则只是「前 N 条」。 */
+  function latest(items, n) {
+    return (items || []).filter(function (it) { return it && nn(it.title); })
+      .slice()
+      .sort(function (a, b) { return tsOf(b) - tsOf(a); })
+      .slice(0, n == null ? (items || []).length : n);
+  }
+  function dateText(v) { return v ? String(v).slice(0, 10).replace(/-/g, ".") : ""; }
+
+  /* 详情页链接：#/detail/{kind}/{id} */
+  function detailHref(kind, it) {
+    var id = nn(it && it._articleId) || "";
+    return id ? "#/detail/" + encodeURIComponent(kind) + "/" + encodeURIComponent(id) : "#/me";
+  }
+  function listHref(kind, category) {
+    return "#/list/" + encodeURIComponent(kind) + (category ? "?category=" + encodeURIComponent(category) : "");
+  }
+
   // ---------------- 可视化编辑埋点 ----------------
   // 只有 ?edit=1 才输出 data-edit，正常访问零开销。
   // 格式：kind|id|field|label —— 后台模拟器据此拉详情、改字段、回写。
   var EDIT_MODE = params.get("edit") === "1";
   function editAttr(kind, item, field, label) {
     if (!EDIT_MODE || !item) return "";
-    var id = refId(item);
+    var id = nn(item._articleId) || "";
     if (!id) return "";
     return ' data-edit="' + esc([kind, id, field, label || field].join("|")) + '"';
   }
-  function skeleton(msg) { return el('<div class="skeleton">' + esc(msg || "加载中…") + "</div>"); }
+
+  function skeleton(msg) { return '<div class="skeleton">' + esc(msg || "加载中…") + "</div>"; }
+  function emptyBox(text) { return '<div class="empty">' + esc(text || "暂无内容") + "</div>"; }
   function errorBox(err, retry) {
-    var node = el('<div class="empty">加载失败：' + esc(err && err.message || err) +
+    var node = el('<div class="empty">加载失败：' + esc((err && err.message) || err) +
       '<br><button class="btn" data-retry="1">重试</button></div>');
     var b = node.querySelector("[data-retry]");
     if (b) b.addEventListener("click", function () { retry && retry(); });
@@ -332,16 +271,16 @@
   }
 
   window.H5C = {
-    params: params, BASE: BASE, asset: asset, origin: origin,
-    SLOT_NAMES: SLOT_NAMES, THEMES: THEMES, SECTIONS: SECTIONS,
-    defaults: defaults, sanitize: sanitize, loadSiteTemplate: loadSiteTemplate, applyTheme: applyTheme,
-    API: API, loadData: loadData, slotToRoute: slotToRoute, slotHref: slotHref,
-    esc: esc, el: el, img: img, meaningful: meaningful, safeTags: safeTags, rich: rich,
-    // 图片/时间工具：render.js（声明式渲染器）需要按同一套规则拼 URL，
-    // 否则 H5 详情与小程序会出现「一边能显示、一边裂图」。
-    thumb: thumb, thumbLarge: thumbLarge, filepath: filepath, picture: picture,
-    dateText: dateText, refId: refId,
-    skeleton: skeleton, errorBox: errorBox,
-    EDIT_MODE: EDIT_MODE, editAttr: editAttr,
+    params: params, BASE: BASE, origin: origin,
+    SECTIONS: SECTIONS, defaults: defaults, sanitize: sanitize,
+    loadTemplate: loadTemplate, applySkin: applySkin,
+    API: API,
+    labelsReady: labelsReady, kindLabel: kindLabel, lbl: lbl, labelsLoaded: function () { return loaded; },
+    nn: nn, esc: esc, el: el, img: img, stripHtml: stripHtml, meaningful: meaningful,
+    safeTags: safeTags, take: take, media: media, cropCover: cropCover, rich: rich,
+    dateOf: dateOf, tsOf: tsOf, latest: latest, dateText: dateText,
+    detailHref: detailHref, listHref: listHref,
+    skeleton: skeleton, emptyBox: emptyBox, errorBox: errorBox,
+    EDIT_MODE: EDIT_MODE, editAttr: editAttr
   };
 })();

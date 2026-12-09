@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""zzty CMS 全库中文注释数据字典（唯一真源）。
+"""nl CMS 全库中文注释数据字典（唯一真源）。
 
 格式：SCHEMA_COMMENTS[表名] = (表中文注释, {列名: 列中文注释})
 约定：
 - 表级注释在库里存为 column_name = '' 的一行；
 - 本文件覆盖实库全部表与列，外加 schema_comment 自身；
 - 注释依据：field_def 已有的 label/descr、db.rs 迁移说明、实际取值分布、
-  以及 zzty v2 接口代码。标注「旧 CMS 遗留」的列在当前 v2 链路中不再写入，
+  以及 nl v2 接口代码。标注「旧 CMS 遗留」的列在当前 v2 链路中不再写入，
   属于为兼容存量数据保留的列，不要误当成在用字段。
 改注释只改这个文件，然后跑：python apply_comments.py
 """
@@ -248,7 +248,7 @@ SCHEMA_COMMENTS = {
         },
     ),
     "dictionary": (
-        "通用字典表：从 MySQL zzty.dictionary 按 9 列扁平结构 1:1 迁移，含民族、所属镇区、运动类型、课程类别等 19 类共 139 项；纯参考数据，结构稳定，不和内容混在 articles 里。",
+        "通用字典表：从 MySQL nl.dictionary 按 9 列扁平结构 1:1 迁移，含民族、所属镇区、运动类型、课程类别等 19 类共 139 项；纯参考数据，结构稳定，不和内容混在 articles 里。",
         {
             "id": "字典项 ID，整数主键，沿用 MySQL 原值。",
             "catalog_code": "字典分类代码，如 ydlx 运动类型、mz 民族、sszq 所属镇区、sytpsplx 首页图片或视频类型。",

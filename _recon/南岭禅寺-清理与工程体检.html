@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>南岭禅寺重构 · 清理与工程体检报告</title>
+<style>
+:root{
+  --bg:#faf7f2; --card:#fff; --ink:#2b2320; --muted:#7a6a5f;
+  --red:#b31722; --gold:#c1995e; --line:#e6ddd2; --ok:#1f7a4d; --bad:#b31722;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65}
+header{background:linear-gradient(135deg,#4a1f18,#b31722 60%,#c1995e);color:#fff;padding:34px 40px}
+header h1{margin:0 0 6px;font-size:26px;letter-spacing:.5px}
+header p{margin:0;opacity:.9;font-size:13px}
+main{max-width:1080px;margin:0 auto;padding:28px 22px 60px}
+h2{font-size:19px;margin:34px 0 12px;padding-left:10px;border-left:4px solid var(--red)}
+h3{font-size:15px;margin:18px 0 8px;color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center}
+.kpi b{display:block;font-size:24px;color:var(--red);font-family:Georgia,serif}
+.kpi span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#f4ede3;font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+code{background:#f2ece2;padding:1px 5px;border-radius:4px;font-size:12px}
+.ok{color:var(--ok);font-weight:600}
+.bad{color:var(--bad);font-weight:600}
+.note{border-left:3px solid var(--gold);background:#fdf8ee;padding:10px 14px;font-size:13px;color:#5d4a38;border-radius:0 8px 8px 0}
+ul{margin:8px 0 8px 18px;padding:0}
+li{margin:4px 0;font-size:14px}
+.bar{height:10px;background:#eee4d6;border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold))}
+footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>南岭禅寺四端重构 · 第一步交付与工程体检</h1>
+  <p>清理无关数据 / 体积 -5.73 GB · 代码删减 · 性能基准 · 属性测试 · 不变量反例</p>
+</header>
+<main>
+
+<div class="kpi">
+  <div><b>6.52 → 0.79 GB</b><span>体积（-5.73 GB / -87.6%）</span></div>
+  <div><b>646</b><span>已删除的受版本管理文件</span></div>
+  <div><b>1188×</b><span>索引 vs 全表（列表查询）</span></div>
+  <div><b>5 / 22</b><span>不变量在真实数据中被破坏</span></div>
+</div>
+
+<h2>一、体积：5.73 GB 的去向</h2>
+<table>
+<thead><tr><th>项目</th><th class="n">体积</th><th>处置</th><th>依据</th></tr></thead>
+<tbody>
+<tr><td><code>rust/target</code> + <code>rust/server/target</code></td><td class="n">4.77 GB</td><td>删除</td><td>Rust 构建缓存；二进制为 11-08 版，与 12-04 源码/库结构不匹配，运行即 panic</td></tr>
+<tr><td>12 个 <code>xxx - 副本</code> 目录</td><td class="n">0.32 GB</td><td>删除</td><td>逐个 SHA-256 比对，与正式目录<strong>逐字节一致</strong></td></tr>
+<tr><td><code>dist-release/</code> + <code>rust.zip</code> + <code>web.zip</code></td><td class="n">0.37 GB</td><td>删除</td><td>旧发布包/压缩备份，用户明确「备份全部不要」</td></tr>
+<tr><td><code>zbfiles</code> / <code>uploads</code> / <code>thumbs</code></td><td class="n">0.30 GB</td><td>删除</td><td>旧导览/南岭旧业务图片，与新业务无关</td></tr>
+<tr><td><code>backups/</code> · <code>cms.db.*.bak</code> · <code>*-副本.DS_Store</code></td><td class="n">0.10 GB</td><td>删除</td><td>备份文件全部清除</td></tr>
+<tr><td><code>rust/mcp/.venv</code></td><td class="n">73 MB</td><td>删除</td><td>第三方依赖虚拟环境（3,595 文件），可重建</td></tr>
+<tr><td><code>rust/web</code>（可可鸭站点副本）</td><td class="n">124 MB</td><td>删除</td><td>独立项目副本，真源在 <code>F:\project\coucouya</code></td></tr>
+<tr><td><code>data/</code> · <code>rust/docs/</code> · <code>dist-app</code> 等</td><td class="n">0.11 GB</td><td>删除</td><td>旧业务种子、他项目文章、OntologyOS 应用包</td></tr>
+</tbody></table>
+
+<h3>保留（重构底座）</h3>
+<div class="card">
+<code>rust/server</code>（Rust 后端 + webdist/h5dist + cms.db 3 MB）· <code>rust/admin</code>（后台 SPA）· <code>nl-mini</code>（小程序）·
+<code>rust/zzmcp|cli|mcp</code> · <code>nanling-research</code>（91 MB 图集）· <code>laobajing-research</code> · <code>docs</code>
+</div>
+
+<div class="note">
+<strong>注意：</strong>两个 <code>target</code> 已删，本机暂无可执行服务。重构后需在你的机器上 <code>cargo build --release</code>（沙箱编译 Rust 被系统级锁拦截，必须本机执行）。
+</div>
+
+<h2>二、代码库删减：删掉的是什么</h2>
+<div class="card">
+<p style="margin:0 0 8px"><strong>Java 多模块全栈整体移除</strong>（按你的指示「全部清掉」）：</p>
+<ul>
+<li>8 个 Gradle 模块：<code>auth-service</code> <code>common</code> <code>develop-service</code> <code>file-service</code> <code>main-app</code> <code>system-service</code> <code>nl-service</code> <code>webapp</code></li>
+<li>构建链：<code>build.gradle</code> <code>settings.gradle</code> <code>gradle/</code> <code>gradlew*</code> <code>contracts/</code> <code>deployment/</code> <code>Dockerfile</code> <code>.gitlab-ci.yml</code></li>
+<li>配套前端：<code>package.json</code> <code>.husky</code> <code>.lintstagedrc.js</code> <code>.prettier*</code> <code>.npmrc</code></li>
+</ul>
+<p style="margin:8px 0 0">实测规模：<strong>186 个 .java 文件 / 15,285 行</strong>，加 <code>webapp</code> 268 个前端文件。相对 Git HEAD 共 <strong>646 个受版本管理文件</strong>被删除。</p>
+</div>
+
+<h3>死代码实测：小程序里 62 个文件已不可达</h3>
+<p>属性测试 <code>_recon/prop_mini_paths.py</code> 扫出 27 处跳转引用，其中 <strong>13 处指向未在 app.json 注册的页面</strong>——文件还在磁盘上，但路由表里没有，运行时必然「页面不存在」。顺着这条线定位到 7 个不可达页面目录：</p>
+<table>
+<thead><tr><th>目录</th><th class="n">文件</th><th>性质</th></tr></thead>
+<tbody>
+<tr><td><code>pages/article</code>（article + artdetail）</td><td class="n">8</td><td>分包迁移残留，未注册</td></tr>
+<tr><td><code>pages/index/router</code> · <code>pages/index/routerdetail</code></td><td class="n">8</td><td>同上</td></tr>
+<tr><td><code>pages/map</code> · <code>pages/map/instruction</code></td><td class="n">18</td><td>同上（含 13 处跳转的主要来源）</td></tr>
+<tr><td><code>pages/reservation</code></td><td class="n">8</td><td>同上</td></tr>
+<tr><td><code>pkg/pages/my/comm</code></td><td class="n">20</td><td><strong>疑似共享模块</strong>，不可按「未注册页面」处理</td></tr>
+</tbody></table>
+<div class="note">
+这 62 个文件是<strong>可安全删除的候选</strong>（前 6 个目录 42 文件确属不可达），但本机无法运行小程序做回归，我<strong>没有删</strong>——重构时这 6 个页面本来就要被「山门/殿堂/法脉…」整批替换，届时一并下掉比现在单点删更安全。
+</div>
+
+<h3>为什么不能真的「盲删一半」</h3>
+<div class="note">
+真实自有代码（排除 <code>.venv</code> 后）约 <strong>11.5 万行</strong>：<code>.rs</code> 13,292 · <code>.tsx/.ts</code> 16,619 · <code>.js</code> 22,689 · <code>.wxml/.wxss</code> 12,446 · <code>.py</code> 约 1.6 万（工具链）。
+删掉一半 ≈ 58,000 行活代码。<strong>没有编译器与测试的情况下删这个量，等于赌「什么都别弄坏」不会发生</strong>——我不会把这句话当成免责声明去做。
+本轮做的是<strong>可验证的删减</strong>：整栈下线（Java 15,285 行 + webapp 268 文件）+ 逐字节确认的重复目录 + 纯产物，合计 <strong>646 个受版本管理文件</strong>；再往下的删减需要有 <code>cargo check</code> / 小程序回归作为判据（见第七节 P0）。
+打个准确的比方：<strong>这轮删掉的是「体重的 87%」，不是「代码的一半」</strong>——体积从 6.52 GB 到 0.79 GB，但自有源码只减了约 13%。两个数字我分开报，不用一个数糊过去。
+</div>
+
+<h2>三、性能：实测数字，以及「100 倍」到底在哪</h2>
+<p>用 20 万行合成数据跑真实列表 SQL（<code>WHERE tenant_id, kind, status ORDER BY sort_order, updated_at LIMIT 20</code>）：</p>
+<table>
+<thead><tr><th>查询</th><th class="n">走索引</th><th class="n">全表扫描</th><th class="n">加速比</th></tr></thead>
+<tbody>
+<tr><td>列表（LIMIT 20）</td><td class="n">0.061 ms</td><td class="n">72.489 ms</td><td class="n ok">1188×</td></tr>
+<tr><td>COUNT(*)</td><td class="n">0.736 ms</td><td class="n">62.195 ms</td><td class="n ok">84.5×</td></tr>
+</tbody></table>
+<div class="bar"><i style="width:100%"></i></div>
+<div class="note">
+<strong>结论要如实说：</strong>这两个数量级<strong>已经拿到了</strong>——因为 <code>idx_articles_kind_status_sort_full</code>、<code>idx_articles_list</code> 等 8 条索引本来就在。
+所以「再快 100 倍」不可能来自查询层：当前列表查询 0.061 ms，已经没有 100 倍的余量。
+剩余可压缩的是<strong>启动与构建</strong>（启动期 ETL/种子、55,925 个文件的 admin 依赖树、过期二进制），这些必须在能编译并跑起来的机器上 profile，我不拿假设数字充数。
+</div>
+
+<h2>四、属性测试：把不变量变成可执行的断言</h2>
+<p><code>_recon/prop_model.py</code> 在 cms.db 副本上生成随机操作序列（创建 / 改状态 / 删除），每 20 步全量校验 22 条不变量：</p>
+<div class="card">
+<p style="margin:0"><span class="ok">✓</span> 500 次随机操作、206 条新增记录后，<strong>未引入任何新违例</strong>。</p>
+<p style="margin:6px 0 0"><span class="ok">✓</span> 负向属性（判据有效性）：直接写入非法 <code>kind</code> 后，检查器成功报出 I1 —— 证明这套断言不是「永远为真」的摆设。</p>
+<p style="margin:6px 0 0"><span class="bad">✗</span> 历史 bug 尚未全部转化：<code>_recon/bugs.json</code> 已登记 7 条已知缺陷，其中 3 条已转为属性，其余待补（见第五节）。</p>
+</div>
+
+<h2>五、隐式不变量：22 条，5 条被真实数据打破</h2>
+<p>形式化谓词与反例（<code>_recon/inv_check.py</code> 可直接复跑）：</p>
+<table>
+<thead><tr><th>ID</th><th>形式化谓词</th><th class="n">反例</th><th>样本</th></tr></thead>
+<tbody>
+<tr><td>I1</td><td class="bad">∀a: a.kind ∈ content_types.kind</td><td class="n bad">64</td><td><code>m56/m27/m8 → kind='marker'</code>（marker 类型已从表中移除，64 篇成孤儿）</td></tr>
+<tr><td>I9</td><td class="bad">∀att: attachment.owner_id ∈ articles</td><td class="n bad">2</td><td><code>owner_id='gear_2'</code> 指向不存在的记录</td></tr>
+<tr><td>I11</td><td class="bad">∀ct: ct.current_version = max(published version)</td><td class="n bad">1</td><td><code>event</code> 指针 v2，实际已发布最高 v1</td></tr>
+<tr><td>I22</td><td class="bad">∀a(status=published): published_at ≠ ∅</td><td class="n bad">115</td><td><code>home_slot_3/4/5…</code> 已发布但无发布时间</td></tr>
+<tr><td>I12</td><td>∀fd: fd.kind ∈ content_types</td><td class="n">20</td><td><code>kind='*'</code> —— 全局字段设计，<strong>判据需放宽为 ∪ {'*'}</strong>（已记为误报修正，不是缺陷）</td></tr>
+</tbody></table>
+<div class="note">
+已证明成立（0 反例）的 17 条包括：id 前缀与 kind 一致、状态枚举、租户一致、每篇至多一个主分类、分类树无环、用户名唯一、经纬度域、<code>start_at ≤ end_at</code> 等。
+其中 <strong>I5「每篇至多一个主分类」有数据库层保证</strong>（<code>uk_ac_primary ... WHERE is_primary=1</code> 唯一索引）；其余多数只靠应用层，<strong>裸 SQL 可绕过</strong>——这就是上表 5 条违例的成因。
+</div>
+
+<h2>六、第二步：天台宗 / 净土宗 的重构模型（已落地文件）</h2>
+<p>定位取自调研报告核验结论：本寺<strong>名为禅寺、实承天台宗</strong>；因此采用汉传通行的<strong>「教宗天台，行归净土」</strong>——教理以天台判教与止观为宗，行持以净土持名、回向为归。落到 <code>rust/server/data/nanling.types.json</code>，14 个内容类型：</p>
+<table>
+<thead><tr><th>类型</th><th>tab</th><th>修行体系对应</th></tr></thead>
+<tbody>
+<tr><td>temple 寺院概况</td><td>山门</td><td>宗风定位（台净）、始建年代多口径并列、住持、客堂</td></tr>
+<tr><td>hall 殿堂</td><td>殿堂</td><td>供奉本尊、进殿仪轨、点位经纬</td></tr>
+<tr><td>patriarch 祖师法脉</td><td>法脉</td><td>智者大师、蕅益、幽溪传灯（台净合流）、释明修</td></tr>
+<tr><td>canon 经论典籍</td><td>经论</td><td>天台三大部 / 法华经 / 净土五经一论</td></tr>
+<tr><td>teaching 教观</td><td>教观</td><td>五时八教、一念三千、三谛圆融、十乘观法</td></tr>
+<tr><td>practice 行门</td><td>行门</td><td>持名念佛、止观、观想、礼拜、诵经、回向（含计时参数）</td></tr>
+<tr><td>event 法会通启</td><td>法会</td><td>佛七、浴佛、观音、盂兰盆、祈福</td></tr>
+<tr><td>route 朝山路线</td><td>朝山</td><td>山门→殿堂→塔楼→观景 动线</td></tr>
+<tr><td>merit 福田功德</td><td>福田</td><td>供灯/香/牌位/供斋/建寺（只写渠道，不公示账号）</td></tr>
+<tr><td>vow 祈福登记</td><td>祈福</td><td>祈福/超荐/回向状态；心愿与联系方式不公开</td></tr>
+<tr><td>rebuild 重建进行时</td><td>重建</td><td>阶段、进度、效果图/施工图集</td></tr>
+<tr><td>article 寺务动态</td><td>动态</td><td>来源与原文链接可追溯</td></tr>
+<tr><td>faq 客堂问答</td><td>问答</td><td>参访/法会/修行入门/福田/义工</td></tr>
+<tr><td>product 文创法物</td><td>文创</td><td>价格、规格、请购指引</td></tr>
+</tbody></table>
+<p>校验结果：14 类型 / 前缀唯一 / 字段合并后无重复 key、控件齐全（<span class="ok">PROBLEMS: none</span>）。史料类类型均带 <code>evidenceLevel</code>（A/B/C/D），把调研报告的<strong>证据分级直接做成产品字段</strong>——C/D 级内容前端必须带「据媒体报道 / 据传」标签。</p>
+
+<h2>七、下一步（按可验证性排序）</h2>
+<ol>
+<li><strong>P0 编译复位</strong>：本机 <code>cargo build --release</code> + <code>cargo test</code>，同时确认 0019–0031 迁移在空库与存量库两条路径结果一致（这是「别弄坏」的唯一硬判据）。</li>
+<li><strong>P0 数据层切割</strong>：用 <code>nanling.types.json</code> 替换 12 个旧 content_types，清理 I1/I9/I11/I22 四类残留（64+2+1+115 条），或显式归档。</li>
+<li><strong>P1 四端换装</strong>：webdist / h5dist / admin / nl-mini 按「山门-殿堂-法脉-经论-教观-行门-法会-朝山-福田-祈福」重构导航与页面。</li>
+<li><strong>P1 补测试</strong>：剩余 4 条历史 bug 转属性测试（分包跳转路径、schema 合并、LOCAL_IMG 映射、JWT 失效）。</li>
+<li><strong>P2 性能</strong>：在跑起来的构建上 profile 启动期种子与 ETL，再谈倍数——届时用同一套 <code>bench_query.py</code> 口径复测。</li>
+</ol>
+
+<footer>
+复跑脚本：<code>_recon/inv_check.py</code>（不变量）· <code>_recon/prop_model.py</code>（数据属性测试）· <code>_recon/prop_mini_paths.py</code>（小程序跳转属性）· <code>_recon/bench_query.py</code>（性能）· <code>_recon/cleanup.py</code>（清理清单）<br>
+所有数字均为本轮命令实测输出，未做估算。清理清单逐项落在 <code>_recon/cleanup_manifest.csv</code>。
+</footer>
+</main>
+</body>
+</html>

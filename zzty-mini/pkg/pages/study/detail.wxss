@@ -1,8 +1,0 @@
-@import "/pkg/render/render.wxss";
-
-.is-hidden { display: none !important; }
-
-page {
-  background: #f5f5f5;
-  font-size: 28rpx; 
-} 

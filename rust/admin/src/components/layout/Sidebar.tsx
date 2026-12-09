@@ -31,7 +31,7 @@ const ICON_D: Record<string, string> = {
   target: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
   workflow: 'M3 3h6v6H3z M15 15h6v6h-6z M9 6h6a3 3 0 0 1 3 3v6 M12 15v3',
   plug: 'M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-6 6 6 6 0 0 1-6-6zM12 17v5',
-  // 左步旅游：导览地图 / 景点图钉
+  // 旧导览：导览地图 / 景点图钉
   map: 'M9 3 3 5.5v16L9 19l6 2.5 6-2.5v-16L15 5.5 9 3z M9 3v16 M15 5.5v16',
   pin: 'M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   chart: 'M3 3v18h18 M7 14l4-4 3 3 5-6',
@@ -85,11 +85,11 @@ export function Sidebar({ collapsed, className = '', onToggle }: SidebarProps) {
       <div className="award-sidebar-inner flex flex-col h-full overflow-y-auto bg-background border-r border-divider md:w-full">
         {/* Brand */}
         <div className="award-brand">
-          <div className="award-brand-mark">✦</div>
+          <div className="award-brand-mark">南</div>
           {!collapsed && (
             <div className="award-brand-txt">
-              <span className="award-brand-name">zzty 体育</span>
-              <span className="award-brand-sub">运营后台</span>
+              <span className="award-brand-name">南岭禅寺</span>
+              <span className="award-brand-sub">内容后台</span>
             </div>
           )}
         </div>

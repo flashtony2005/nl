@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>zzty 项目重构 · P0–P3 事实基线与架构设计总览</title>
+<title>nl 项目重构 · P0–P3 事实基线与架构设计总览</title>
 <style>
 :root{--ink:#1f2933;--muted:#6b7684;--line:#e3e0d8;--paper:#faf8f3;--card:#fff;--red:#8a3324;--blue:#1d5b79;--green:#1a7f52;--amber:#b4741a}
 *{box-sizing:border-box}
@@ -63,7 +63,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--blue
 </head>
 <body>
 <header>
-  <h1>zzty 项目重构 · P0–P3 事实基线与架构设计总览</h1>
+  <h1>nl 项目重构 · P0–P3 事实基线与架构设计总览</h1>
   <div class="sub">依据《项目重构工程标准 V1.0》｜ 生成时间 2026-11-12 20:19 (+08:00) ｜ 证据目录 <code>docs/engineering/</code></div>
   <div class="badges">
     <span class="badge ok">P0 现状调查 完成</span>
@@ -103,9 +103,9 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--blue
 
 <h2>2. 当前架构与写入口问题 <small>源码证据：main.rs:183-240、store.rs:686-877、resources.rs:675-730</small></h2>
 <div class="card">
-<svg viewBox="0 0 680 300" width="100%" height="300" role="img" aria-label="zzty 当前架构与四个写入口">
+<svg viewBox="0 0 680 300" width="100%" height="300" role="img" aria-label="nl 当前架构与四个写入口">
   <rect x="8" y="10" width="664" height="38" rx="5" fill="#eef3f6" stroke="#cfdde5"/>
-  <text x="20" y="34" font-size="13" fill="#1d5b79">客户端层　小程序 · 官网 /site · H5 /H5 · 后台 SPA /zzty · AI Agent(MCP/CLI)</text>
+  <text x="20" y="34" font-size="13" fill="#1d5b79">客户端层　小程序 · 官网 /site · H5 /H5 · 后台 SPA /nl · AI Agent(MCP/CLI)</text>
   <rect x="8" y="58" width="664" height="34" rx="5" fill="#f7f5ef" stroke="#e3e0d8"/>
   <text x="20" y="80" font-size="13" fill="#1f2933">接入层　单进程 axum（8088 + 5188）· 中间件：security / audit / static_cache / CORS</text>
   <rect x="8" y="102" width="320" height="52" rx="5" fill="#eaf5ee" stroke="#bfe0cc"/>
@@ -115,7 +115,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--blue
   <text x="352" y="123" font-size="13" fill="#b4741a">/api/{table} 网关 · ai.rs 直写 · 后台双路径</text>
   <text x="352" y="142" font-size="11" fill="#6b7684">另 3 个写入口，校验强度不一致</text>
   <rect x="8" y="164" width="664" height="42" rx="5" fill="#f8e9e5" stroke="#e8c6bd"/>
-  <text x="20" y="190" font-size="13" fill="#8a3324">领域层　zzty/store.rs：articles UPSERT → 删+插 article_category → 删+插 attachment（逐条提交，无回滚）</text>
+  <text x="20" y="190" font-size="13" fill="#8a3324">领域层　nl/store.rs：articles UPSERT → 删+插 article_category → 删+插 attachment（逐条提交，无回滚）</text>
   <rect x="8" y="216" width="420" height="42" rx="5" fill="#f7f5ef" stroke="#e3e0d8"/>
   <text x="20" y="242" font-size="13" fill="#1f2933">基础设施　SQLite cms.db（18 表 / 25 索引 / 0 外键）</text>
   <rect x="440" y="216" width="232" height="42" rx="5" fill="#f8e9e5" stroke="#e8c6bd"/>
@@ -167,7 +167,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--blue
 <tr><td>D2</td><td>全库 0 外键，关联完整性靠应用层</td><td><code>PRAGMA foreign_key_list</code></td><td><span class="tag t-amb">风险</span></td><td>R1 对账</td></tr>
 <tr><td>D3</td><td>不传 status 时 AI 侧默认 draft、v2 侧默认 published</td><td><code>zzcli.py</code> / <code>store.rs:702-705</code></td><td><span class="tag t-amb">语义冲突</span></td><td>ADR-0004 待批准</td></tr>
 <tr><td>C5</td><td>权限矩阵 Rust/TS 双写</td><td><code>perm.rs</code> / <code>permissions.ts</code></td><td><span class="tag t-amb">易漂移</span></td><td>R3 契约测试</td></tr>
-<tr><td>C6/C7</td><td>「左步景区」概念残留、小程序 DEV_HOST=8099 与后端 8088 漂移</td><td><code>settings.rs</code> / <code>config.js:6</code></td><td><span class="tag t-amb">配置漂移</span></td><td>R6 逐项 ADR</td></tr>
+<tr><td>C6/C7</td><td>「旧导览景区」概念残留、小程序 DEV_HOST=8099 与后端 8088 漂移</td><td><code>settings.rs</code> / <code>config.js:6</code></td><td><span class="tag t-amb">配置漂移</span></td><td>R6 逐项 ADR</td></tr>
 <tr><td>D6</td><td>v2 写操作是否进入 audit_log 未证实</td><td><code>audit.rs</code> 路径判定</td><td><span class="tag t-blu">待验证</span></td><td>P4 前实测闭环</td></tr>
 </tbody>
 </table>
@@ -206,7 +206,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--blue
 </div>
 
 <div class="foot">
-  zzty 重构 P0–P3 · 依据《项目重构工程标准 V1.0》· 本页为静态总览，权威细节以 <code>docs/engineering/</code> 下 Markdown 与 <code>baseline/*.json</code> 为准。
+  nl 重构 P0–P3 · 依据《项目重构工程标准 V1.0》· 本页为静态总览，权威细节以 <code>docs/engineering/</code> 下 Markdown 与 <code>baseline/*.json</code> 为准。
 </div>
 </main>
 </body>

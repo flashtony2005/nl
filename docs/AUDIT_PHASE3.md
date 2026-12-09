@@ -1,6 +1,6 @@
 # Phase 3 代码审计报告
 
-> 时间：2026-12-04 · 范围：`zzty/render.rs`、`zzty/compile.rs`、`zzty/schemas.rs`、`h5dist/render.js`、`pkg/render/`
+> 时间：2026-12-04 · 范围：`nl/render.rs`、`nl/compile.rs`、`nl/schemas.rs`、`h5dist/render.js`、`pkg/render/`
 > 方法：读代码 + 跑测试 + 打点测量。所有结论都有可复现的命令或数字。
 
 ## 0. 先回答两个「不」

@@ -15,17 +15,17 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as ChangePasswordRouteImport } from './routes/change-password'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ZztySimulatorRouteImport } from './routes/zzty/simulator'
-import { Route as ZztySchemasRouteImport } from './routes/zzty/schemas'
-import { Route as ZztyPipelineRouteImport } from './routes/zzty/pipeline'
-import { Route as ZztyOverviewRouteImport } from './routes/zzty/overview'
-import { Route as ZztyFieldsRouteImport } from './routes/zzty/fields'
-import { Route as ZztyDictRouteImport } from './routes/zzty/dict'
-import { Route as ZztyContentRouteImport } from './routes/zzty/content'
-import { Route as ZztyCategoriesRouteImport } from './routes/zzty/categories'
 import { Route as TeamUsersRouteImport } from './routes/team/users'
 import { Route as TeamRolesRouteImport } from './routes/team/roles'
 import { Route as TeamAuditRouteImport } from './routes/team/audit'
+import { Route as NlSimulatorRouteImport } from './routes/nl/simulator'
+import { Route as NlSchemasRouteImport } from './routes/nl/schemas'
+import { Route as NlPipelineRouteImport } from './routes/nl/pipeline'
+import { Route as NlOverviewRouteImport } from './routes/nl/overview'
+import { Route as NlFieldsRouteImport } from './routes/nl/fields'
+import { Route as NlDictRouteImport } from './routes/nl/dict'
+import { Route as NlContentRouteImport } from './routes/nl/content'
+import { Route as NlCategoriesRouteImport } from './routes/nl/categories'
 
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
@@ -57,46 +57,6 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ZztySimulatorRoute = ZztySimulatorRouteImport.update({
-  id: '/zzty/simulator',
-  path: '/zzty/simulator',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ZztySchemasRoute = ZztySchemasRouteImport.update({
-  id: '/zzty/schemas',
-  path: '/zzty/schemas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ZztyPipelineRoute = ZztyPipelineRouteImport.update({
-  id: '/zzty/pipeline',
-  path: '/zzty/pipeline',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ZztyOverviewRoute = ZztyOverviewRouteImport.update({
-  id: '/zzty/overview',
-  path: '/zzty/overview',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ZztyFieldsRoute = ZztyFieldsRouteImport.update({
-  id: '/zzty/fields',
-  path: '/zzty/fields',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ZztyDictRoute = ZztyDictRouteImport.update({
-  id: '/zzty/dict',
-  path: '/zzty/dict',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ZztyContentRoute = ZztyContentRouteImport.update({
-  id: '/zzty/content',
-  path: '/zzty/content',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ZztyCategoriesRoute = ZztyCategoriesRouteImport.update({
-  id: '/zzty/categories',
-  path: '/zzty/categories',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TeamUsersRoute = TeamUsersRouteImport.update({
   id: '/team/users',
   path: '/team/users',
@@ -112,6 +72,46 @@ const TeamAuditRoute = TeamAuditRouteImport.update({
   path: '/team/audit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NlSimulatorRoute = NlSimulatorRouteImport.update({
+  id: '/nl/simulator',
+  path: '/nl/simulator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NlSchemasRoute = NlSchemasRouteImport.update({
+  id: '/nl/schemas',
+  path: '/nl/schemas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NlPipelineRoute = NlPipelineRouteImport.update({
+  id: '/nl/pipeline',
+  path: '/nl/pipeline',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NlOverviewRoute = NlOverviewRouteImport.update({
+  id: '/nl/overview',
+  path: '/nl/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NlFieldsRoute = NlFieldsRouteImport.update({
+  id: '/nl/fields',
+  path: '/nl/fields',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NlDictRoute = NlDictRouteImport.update({
+  id: '/nl/dict',
+  path: '/nl/dict',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NlContentRoute = NlContentRouteImport.update({
+  id: '/nl/content',
+  path: '/nl/content',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NlCategoriesRoute = NlCategoriesRouteImport.update({
+  id: '/nl/categories',
+  path: '/nl/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -120,17 +120,17 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
+  '/nl/categories': typeof NlCategoriesRoute
+  '/nl/content': typeof NlContentRoute
+  '/nl/dict': typeof NlDictRoute
+  '/nl/fields': typeof NlFieldsRoute
+  '/nl/overview': typeof NlOverviewRoute
+  '/nl/pipeline': typeof NlPipelineRoute
+  '/nl/schemas': typeof NlSchemasRoute
+  '/nl/simulator': typeof NlSimulatorRoute
   '/team/audit': typeof TeamAuditRoute
   '/team/roles': typeof TeamRolesRoute
   '/team/users': typeof TeamUsersRoute
-  '/zzty/categories': typeof ZztyCategoriesRoute
-  '/zzty/content': typeof ZztyContentRoute
-  '/zzty/dict': typeof ZztyDictRoute
-  '/zzty/fields': typeof ZztyFieldsRoute
-  '/zzty/overview': typeof ZztyOverviewRoute
-  '/zzty/pipeline': typeof ZztyPipelineRoute
-  '/zzty/schemas': typeof ZztySchemasRoute
-  '/zzty/simulator': typeof ZztySimulatorRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -139,17 +139,17 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
+  '/nl/categories': typeof NlCategoriesRoute
+  '/nl/content': typeof NlContentRoute
+  '/nl/dict': typeof NlDictRoute
+  '/nl/fields': typeof NlFieldsRoute
+  '/nl/overview': typeof NlOverviewRoute
+  '/nl/pipeline': typeof NlPipelineRoute
+  '/nl/schemas': typeof NlSchemasRoute
+  '/nl/simulator': typeof NlSimulatorRoute
   '/team/audit': typeof TeamAuditRoute
   '/team/roles': typeof TeamRolesRoute
   '/team/users': typeof TeamUsersRoute
-  '/zzty/categories': typeof ZztyCategoriesRoute
-  '/zzty/content': typeof ZztyContentRoute
-  '/zzty/dict': typeof ZztyDictRoute
-  '/zzty/fields': typeof ZztyFieldsRoute
-  '/zzty/overview': typeof ZztyOverviewRoute
-  '/zzty/pipeline': typeof ZztyPipelineRoute
-  '/zzty/schemas': typeof ZztySchemasRoute
-  '/zzty/simulator': typeof ZztySimulatorRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -159,17 +159,17 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
+  '/nl/categories': typeof NlCategoriesRoute
+  '/nl/content': typeof NlContentRoute
+  '/nl/dict': typeof NlDictRoute
+  '/nl/fields': typeof NlFieldsRoute
+  '/nl/overview': typeof NlOverviewRoute
+  '/nl/pipeline': typeof NlPipelineRoute
+  '/nl/schemas': typeof NlSchemasRoute
+  '/nl/simulator': typeof NlSimulatorRoute
   '/team/audit': typeof TeamAuditRoute
   '/team/roles': typeof TeamRolesRoute
   '/team/users': typeof TeamUsersRoute
-  '/zzty/categories': typeof ZztyCategoriesRoute
-  '/zzty/content': typeof ZztyContentRoute
-  '/zzty/dict': typeof ZztyDictRoute
-  '/zzty/fields': typeof ZztyFieldsRoute
-  '/zzty/overview': typeof ZztyOverviewRoute
-  '/zzty/pipeline': typeof ZztyPipelineRoute
-  '/zzty/schemas': typeof ZztySchemasRoute
-  '/zzty/simulator': typeof ZztySimulatorRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -180,17 +180,17 @@ export interface FileRouteTypes {
     | '/login'
     | '/profile'
     | '/settings'
+    | '/nl/categories'
+    | '/nl/content'
+    | '/nl/dict'
+    | '/nl/fields'
+    | '/nl/overview'
+    | '/nl/pipeline'
+    | '/nl/schemas'
+    | '/nl/simulator'
     | '/team/audit'
     | '/team/roles'
     | '/team/users'
-    | '/zzty/categories'
-    | '/zzty/content'
-    | '/zzty/dict'
-    | '/zzty/fields'
-    | '/zzty/overview'
-    | '/zzty/pipeline'
-    | '/zzty/schemas'
-    | '/zzty/simulator'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -199,17 +199,17 @@ export interface FileRouteTypes {
     | '/login'
     | '/profile'
     | '/settings'
+    | '/nl/categories'
+    | '/nl/content'
+    | '/nl/dict'
+    | '/nl/fields'
+    | '/nl/overview'
+    | '/nl/pipeline'
+    | '/nl/schemas'
+    | '/nl/simulator'
     | '/team/audit'
     | '/team/roles'
     | '/team/users'
-    | '/zzty/categories'
-    | '/zzty/content'
-    | '/zzty/dict'
-    | '/zzty/fields'
-    | '/zzty/overview'
-    | '/zzty/pipeline'
-    | '/zzty/schemas'
-    | '/zzty/simulator'
   id:
     | '__root__'
     | '/'
@@ -218,17 +218,17 @@ export interface FileRouteTypes {
     | '/login'
     | '/profile'
     | '/settings'
+    | '/nl/categories'
+    | '/nl/content'
+    | '/nl/dict'
+    | '/nl/fields'
+    | '/nl/overview'
+    | '/nl/pipeline'
+    | '/nl/schemas'
+    | '/nl/simulator'
     | '/team/audit'
     | '/team/roles'
     | '/team/users'
-    | '/zzty/categories'
-    | '/zzty/content'
-    | '/zzty/dict'
-    | '/zzty/fields'
-    | '/zzty/overview'
-    | '/zzty/pipeline'
-    | '/zzty/schemas'
-    | '/zzty/simulator'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -238,17 +238,17 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ProfileRoute: typeof ProfileRoute
   SettingsRoute: typeof SettingsRoute
+  NlCategoriesRoute: typeof NlCategoriesRoute
+  NlContentRoute: typeof NlContentRoute
+  NlDictRoute: typeof NlDictRoute
+  NlFieldsRoute: typeof NlFieldsRoute
+  NlOverviewRoute: typeof NlOverviewRoute
+  NlPipelineRoute: typeof NlPipelineRoute
+  NlSchemasRoute: typeof NlSchemasRoute
+  NlSimulatorRoute: typeof NlSimulatorRoute
   TeamAuditRoute: typeof TeamAuditRoute
   TeamRolesRoute: typeof TeamRolesRoute
   TeamUsersRoute: typeof TeamUsersRoute
-  ZztyCategoriesRoute: typeof ZztyCategoriesRoute
-  ZztyContentRoute: typeof ZztyContentRoute
-  ZztyDictRoute: typeof ZztyDictRoute
-  ZztyFieldsRoute: typeof ZztyFieldsRoute
-  ZztyOverviewRoute: typeof ZztyOverviewRoute
-  ZztyPipelineRoute: typeof ZztyPipelineRoute
-  ZztySchemasRoute: typeof ZztySchemasRoute
-  ZztySimulatorRoute: typeof ZztySimulatorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -295,62 +295,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/zzty/simulator': {
-      id: '/zzty/simulator'
-      path: '/zzty/simulator'
-      fullPath: '/zzty/simulator'
-      preLoaderRoute: typeof ZztySimulatorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/zzty/schemas': {
-      id: '/zzty/schemas'
-      path: '/zzty/schemas'
-      fullPath: '/zzty/schemas'
-      preLoaderRoute: typeof ZztySchemasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/zzty/pipeline': {
-      id: '/zzty/pipeline'
-      path: '/zzty/pipeline'
-      fullPath: '/zzty/pipeline'
-      preLoaderRoute: typeof ZztyPipelineRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/zzty/overview': {
-      id: '/zzty/overview'
-      path: '/zzty/overview'
-      fullPath: '/zzty/overview'
-      preLoaderRoute: typeof ZztyOverviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/zzty/fields': {
-      id: '/zzty/fields'
-      path: '/zzty/fields'
-      fullPath: '/zzty/fields'
-      preLoaderRoute: typeof ZztyFieldsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/zzty/dict': {
-      id: '/zzty/dict'
-      path: '/zzty/dict'
-      fullPath: '/zzty/dict'
-      preLoaderRoute: typeof ZztyDictRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/zzty/content': {
-      id: '/zzty/content'
-      path: '/zzty/content'
-      fullPath: '/zzty/content'
-      preLoaderRoute: typeof ZztyContentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/zzty/categories': {
-      id: '/zzty/categories'
-      path: '/zzty/categories'
-      fullPath: '/zzty/categories'
-      preLoaderRoute: typeof ZztyCategoriesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/team/users': {
       id: '/team/users'
       path: '/team/users'
@@ -372,6 +316,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamAuditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nl/simulator': {
+      id: '/nl/simulator'
+      path: '/nl/simulator'
+      fullPath: '/nl/simulator'
+      preLoaderRoute: typeof NlSimulatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nl/schemas': {
+      id: '/nl/schemas'
+      path: '/nl/schemas'
+      fullPath: '/nl/schemas'
+      preLoaderRoute: typeof NlSchemasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nl/pipeline': {
+      id: '/nl/pipeline'
+      path: '/nl/pipeline'
+      fullPath: '/nl/pipeline'
+      preLoaderRoute: typeof NlPipelineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nl/overview': {
+      id: '/nl/overview'
+      path: '/nl/overview'
+      fullPath: '/nl/overview'
+      preLoaderRoute: typeof NlOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nl/fields': {
+      id: '/nl/fields'
+      path: '/nl/fields'
+      fullPath: '/nl/fields'
+      preLoaderRoute: typeof NlFieldsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nl/dict': {
+      id: '/nl/dict'
+      path: '/nl/dict'
+      fullPath: '/nl/dict'
+      preLoaderRoute: typeof NlDictRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nl/content': {
+      id: '/nl/content'
+      path: '/nl/content'
+      fullPath: '/nl/content'
+      preLoaderRoute: typeof NlContentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nl/categories': {
+      id: '/nl/categories'
+      path: '/nl/categories'
+      fullPath: '/nl/categories'
+      preLoaderRoute: typeof NlCategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -382,17 +382,17 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ProfileRoute: ProfileRoute,
   SettingsRoute: SettingsRoute,
+  NlCategoriesRoute: NlCategoriesRoute,
+  NlContentRoute: NlContentRoute,
+  NlDictRoute: NlDictRoute,
+  NlFieldsRoute: NlFieldsRoute,
+  NlOverviewRoute: NlOverviewRoute,
+  NlPipelineRoute: NlPipelineRoute,
+  NlSchemasRoute: NlSchemasRoute,
+  NlSimulatorRoute: NlSimulatorRoute,
   TeamAuditRoute: TeamAuditRoute,
   TeamRolesRoute: TeamRolesRoute,
   TeamUsersRoute: TeamUsersRoute,
-  ZztyCategoriesRoute: ZztyCategoriesRoute,
-  ZztyContentRoute: ZztyContentRoute,
-  ZztyDictRoute: ZztyDictRoute,
-  ZztyFieldsRoute: ZztyFieldsRoute,
-  ZztyOverviewRoute: ZztyOverviewRoute,
-  ZztyPipelineRoute: ZztyPipelineRoute,
-  ZztySchemasRoute: ZztySchemasRoute,
-  ZztySimulatorRoute: ZztySimulatorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -512,7 +512,7 @@ body:has(.award-login) {
   border: 0 !important; border-radius: var(--r-sm) !important;
   background: var(--mark-bg) !important; backdrop-filter: none !important; box-shadow: none !important;
 }
-.award-cover-mark::before { content: "✦"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 16px; }
+/* 品牌标识改由组件内 SVG「南」字印章呈现，此处不再叠加符号 */
 .award-cover-mark svg { display: none; }
 .award-cover-title {
   font-family: var(--sans) !important; font-size: 30px !important; font-weight: 680 !important;
@@ -661,37 +661,37 @@ html.dark .award-panel li { background: transparent !important; }
    ========================================================================== */
 
 :root {
-  /* 暖调底与点睛 —— 取自 rpx 的暖纸 / 铜琥珀，提亮一档 */
-  --warm:       #FBF8F2;
-  --warm-line:  #EEE5D4;
-  --amber:      #B4730F;
-  --amber-2:    #D38A1C;
-  --amber-soft: #FDF4E2;
-  --amber-line: #F0DFBD;
-  /* 主交互色：Metric 靛蓝，保持唯一 */
-  --h1: #4C7DF0; --h1-soft: #EDF3FF; --h1-line: #CFDFFC;
+  /* 暖调底与点睛 —— 宣纸 / 鎏金（南岭禅寺官网同一套） */
+  --warm:       #FBF8F3;
+  --warm-line:  #EADFCF;
+  --amber:      #A8792F;
+  --amber-2:    #C1995E;
+  --amber-soft: #FBF3E4;
+  --amber-line: #EBDCC0;
+  /* 主交互色：朱红（寺门楹联之色），全站唯一强调色 */
+  --h1: #B31722; --h1-soft: #FBEEEF; --h1-line: #F0CFD2;
   /* 邻近辅助与状态：低饱和，只在需要时出场 */
-  --teal: #2A8F84; --teal-soft: #E9F5F2;
-  --rose: #C2575E; --rose-soft: #FBEEEE;
+  --teal: #2F6B4F; --teal-soft: #E9F1EC;
+  --rose: #B31722; --rose-soft: #FBEEEF;
 }
 html.dark {
   --warm:       #171A1D;
   --warm-line:  #2E2A20;
-  --amber:      #E3B45F;
-  --amber-2:    #EFC986;
+  --amber:      #D9B173;
+  --amber-2:    #E6C791;
   --amber-soft: #2A2318;
   --amber-line: #4A3C22;
-  --h1: #82A9F8; --h1-soft: #17243C; --h1-line: #2A3D5E;
-  --teal: #63C0B5; --teal-soft: #142A27;
-  --rose: #E59096; --rose-soft: #2E1D20;
+  --h1: #E0606A; --h1-soft: #3A1D20; --h1-line: #5A2B30;
+  --teal: #6FB08C; --teal-soft: #142A20;
+  --rose: #E0606A; --rose-soft: #2E1D20;
 }
 
 /* ── 装裱背景：两处晕染 + rpx 式纸感噪点 ──────────────────── */
 .award-shell {
   background-image:
     radial-gradient(circle at 1px 1px, rgba(22,24,29,.09) .7px, transparent .8px),
-    radial-gradient(ellipse at 12% 6%,  rgba(76,125,240,.13), transparent 55%),
-    radial-gradient(ellipse at 86% 92%, rgba(211,138,28,.13), transparent 55%);
+    radial-gradient(ellipse at 12% 6%,  rgba(179,23,34,.10), transparent 55%),
+    radial-gradient(ellipse at 86% 92%, rgba(193,153,94,.16), transparent 55%);
   background-size: 4px 4px, 100% 100%, 100% 100%;
 }
 .award-shell::before {
@@ -702,15 +702,15 @@ html.dark {
 html.dark .award-shell {
   background-image:
     radial-gradient(circle at 1px 1px, rgba(233,236,239,.09) .7px, transparent .8px),
-    radial-gradient(ellipse at 12% 6%, rgba(76,125,240,.11), transparent 55%);
+    radial-gradient(ellipse at 12% 6%, rgba(179,23,34,.09), transparent 55%);
 }
 html.dark .award-shell::before { opacity: .12; mix-blend-mode: screen; }
 .award-frame { position: relative; z-index: 1; }
 body:has(.award-login) {
   background-image:
     radial-gradient(circle at 1px 1px, rgba(22,24,29,.09) .7px, transparent .8px),
-    radial-gradient(ellipse at 12% 8%,  rgba(76,125,240,.13), transparent 55%),
-    radial-gradient(ellipse at 86% 90%, rgba(211,138,28,.12), transparent 55%);
+    radial-gradient(ellipse at 12% 8%,  rgba(179,23,34,.10), transparent 55%),
+    radial-gradient(ellipse at 86% 90%, rgba(193,153,94,.14), transparent 55%);
   background-size: 4px 4px, 100% 100%, 100% 100%;
 }
 
@@ -807,7 +807,7 @@ html.dark {
   border-right: 1px solid rgba(255, 255, 255, .08) !important;
 }
 
-/* 品牌：浅色方块做亮锚点，深蓝 ✦ */
+/* 品牌：朱红印章做亮锚点，「南」字为记 */
 .award-brand-name { color: #F2F6F9 !important; }
 .award-brand-sub  { color: rgba(230, 238, 242, .45) !important; }
 .award-brand-mark {

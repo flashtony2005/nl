@@ -9,7 +9,7 @@
 
 用法：
   python docs/engineering/baseline/run_r4.py \
-      --exe F:/project/zzty/rust/server/target/debug/cms-server-r4.exe
+      --exe F:/project/nl/rust/server/target/debug/cms-server-r4.exe
   python docs/engineering/baseline/run_r4.py --skip-http --skip-cargo
 """
 from __future__ import annotations

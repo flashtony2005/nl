@@ -14,7 +14,7 @@ use tower_http::compression::CompressionLayer;
 use tower_http::cors::{Any, CorsLayer};
 use tower_http::services::ServeDir;
 
-// 2026-11-10：旧 CMS 能力（会员 / 订阅 / 积分 / 媒体库 / 左步导览 / stats /
+// 2026-11-10：旧 CMS 能力（会员 / 订阅 / 积分 / 媒体库 / 旧导览 / stats /
 // 模板站 / SEO / 自动化 / GraphQL / OAuth / i18n / 公开表单）整体退役，
 // 对应 26 个模块与 tests_api.rs 已删除。这里只保留 v2 业务域、管理端、
 // 登录鉴权、附件服务及它们共享的基础设施。
@@ -26,7 +26,7 @@ mod content_types;
 mod content_write;
 mod db;
 mod error;
-// 附件服务 /file/api/download/**（从原 zuobu.rs 剥离，v2 唯一图片来源）。
+// 附件服务 /file/api/download/**（从原 nl.rs 剥离，v2 唯一图片来源）。
 mod files;
 mod perm;
 mod resources;
@@ -36,8 +36,8 @@ mod state;
 mod static_cache;
 mod team;
 mod upload;
-// zzty 业务域 v2：纯 Rust + Turso 单主，替代 Java 后台的 C 端读写。
-mod zzty;
+// 内容业务域 v2：纯 Rust + Turso 单主，替代 Java 后台的 C 端读写。
+mod nl;
 
 use error::{ok, ApiResult};
 use state::AppState;
@@ -58,6 +58,9 @@ fn content_type_for(path: &str) -> &'static str {
         "css" => "text/css; charset=utf-8",
         "html" => "text/html; charset=utf-8",
         "json" => "application/json; charset=utf-8",
+        // PWA 清单：浏览器要求 application/manifest+json，
+        // 给 octet-stream 会让「添加到主屏幕」拿不到 manifest。
+        "webmanifest" => "application/manifest+json; charset=utf-8",
         "svg" => "image/svg+xml",
         "png" => "image/png",
         "jpg" | "jpeg" => "image/jpeg",
@@ -86,14 +89,26 @@ fn looks_like_asset(path: &str) -> bool {
     )
 }
 
-async fn spa_fallback(uri: Uri) -> Response {
-    spa_fallback_for(uri, static_dir()).await
+/// 根路径兜底：`/admin/*` → 后台 SPA（STATIC_DIR），其余 → 官网（WEB_DIR）。
+///
+/// 2026-12-08 对调：官网从 `/site` 上移到根路径，后台管理台移到 `/admin`。
+/// 两者静态资源都叫 `/assets/*`，靠 URL 前缀隔离，不能共用同一个根目录。
+/// 后台用绝对路径 `/admin/assets/...` 引用资源（vite base=`/admin/`），
+/// 所以这里剥离 `/admin` 前缀后在 STATIC_DIR 里定位，与官网天然不冲突。
+async fn root_fallback(uri: Uri) -> Response {
+    let path = uri.path();
+    if path == "/admin" {
+        // 无尾斜杠：直接回后台 index.html（其资源均为 /admin/ 绝对路径，不依赖相对解析）
+        return spa_serve("/", static_dir()).await;
+    }
+    if let Some(rest) = path.strip_prefix("/admin/") {
+        return spa_serve(&format!("/{rest}"), static_dir()).await;
+    }
+    spa_serve(path, web_dir()).await
 }
 
-/// 与 `spa_fallback` 相同逻辑，但静态根目录可指定：官网主页（5188）用 `WEB_DIR`，
-/// 后台 SPA（8088）用 `STATIC_DIR`。同一进程、两个端口、两套根目录。
-async fn spa_fallback_for(uri: Uri, dir: PathBuf) -> Response {
-    let path = uri.path();
+/// 按「先真实文件、再判扩展名、最后回退 index.html」伺服一个 SPA 根目录。
+async fn spa_serve(path: &str, dir: PathBuf) -> Response {
     // 防目录穿越
     if path.contains("..") {
         return StatusCode::BAD_REQUEST.into_response();
@@ -216,23 +231,26 @@ pub fn build_router(st: AppState) -> Router {
         // 大小写都挂上（/H5 由本行伺服；/h5 此前在 spa_fallback 被硬编码 404，现改由本行前置拦截）。
         .nest_service("/H5", ServeDir::new(h5_dir()).append_index_html_on_directories(true))
         .nest_service("/h5", ServeDir::new(h5_dir()).append_index_html_on_directories(true))
-        // 官网主页（桌面 Web 公开站点）：与后台 STATIC_DIR、H5 的 H5_DIR 三者相互独立。
-        // 这里只挂 /site 一个路径，根路径 / 仍保留为后台管理 SPA（/zzty/overview 为仪表盘），
-        // 避免把管理后台冲掉。官网主页与 H5、小程序共用同一套真实 /zb/api/v2 接口。
+        // 官网主页（桌面 Web 公开站点）：2026-12-08 起挂在**根路径 /**
+        // （由 root_fallback 伺服 WEB_DIR），后台管理台改挂 /admin。
+        // 两者静态资源都叫 /assets/*，靠 URL 前缀隔离，不共用同一个根目录。
+        // 官网主页与 H5、小程序共用同一套真实 /zb/api/v2 接口。
+        // `/site` 保留为入口别名：ServeDir 直接指向同一份 WEB_DIR，
+        // 避免历史链接与外链（含后台预览 iframe 曾用 /site/article.html）失效。
         .nest_service("/site", ServeDir::new(web_dir()).append_index_html_on_directories(true))
         // 旧模板站素材（R0 退役站，仅保留静态可达）：site_settings.home /
         // rust/web/content/home.json 里的 /web/img/*.jpg 与模板站 /web/assets/*
         // 此前 404。挂 ServeDir 让历史内容不裂图；不作为官网入口（官网是 /site）。
         .nest_service("/web", ServeDir::new(web_template_dir()).append_index_html_on_directories(true))
-        // ── zzty 业务域 v2 ──（Router<()>，用 nest_service 挂进 Router<AppState>）
-        .nest_service("/zb/api/v2", zzty::router(st.db.clone()))
+        // ── 内容业务域 v2 ──（Router<()>，用 nest_service 挂进 Router<AppState>）
+        .nest_service("/zb/api/v2", nl::router(st.db.clone()))
         // 附件卷（v2 图片 / 音视频）：从原导览兼容层剥离，独立保留。
         .nest_service("/file/api/download", files::file_router())
         // 提升 JSON 请求体上限：默认 2MB，文章正文内联 base64 图片易超限，
         // 放宽到 20MB（仍可被 Nginx/反代层再做最终限制）。
-        // 生产态内置静态服务：未匹配到 /api、/uploads、SEO 等路由时，
-        // 由 spa_fallback 提供 web/dist 静态文件，缺失的导航路径回退到 index.html。
-        .fallback(get(spa_fallback))
+        // 生产态内置静态服务：/admin/* 供后台 SPA（STATIC_DIR），其余回退官网（WEB_DIR）；
+        // 缺失的导航路径各自回退到本端 index.html。见 root_fallback。
+        .fallback(get(root_fallback))
     // 请求体上限来自配置（upload.maxBody，缺省时由 upload.limits 最大值派生）：
     // 真正的分类闸门在 upload::max_bytes_for，这里只兜住全局最大可能值。
     // 注意 DefaultBodyLimit 必须在同步构造路由时给定，读不到运行期 DB 覆盖；
@@ -373,7 +391,7 @@ async fn main() {
     // 确保上传目录存在（幂等）
     upload::ensure_uploads_dir();
 
-    // 后台管理 SPA（STATIC_DIR）伺服于根路径 /（/zzty/overview 为仪表盘）；
+    // 后台管理 SPA（STATIC_DIR）伺服于根路径 /（/admin/nl/overview 为仪表盘）；
     // 公开站点：桌面官网主页挂 /site、移动 H5 挂 /H5，三者共用同一套 /zb/api/v2。
     // 所有端口（默认 8088 + EXTRA_PORTS 如 5188）跑同一份路由。
     let admin_app = build_router(st.clone());

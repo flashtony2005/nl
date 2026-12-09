@@ -45,7 +45,7 @@ export const defaultConfig: AppConfig = {
   contentCompact: false,
   contentPadding: '1rem',
   fixedHeader: true,
-  // 多标签页条默认关闭：左步后台是单线任务流，一条「首页 ×」的标签栏
+  // 多标签页条默认关闭：本后台是单线任务流，一条「首页 ×」的标签栏
   // 只占高度不提供价值（2026-11-06 视觉改版）
   tabbarEnabled: false,
   tabbarHeight: '40px',

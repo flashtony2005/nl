@@ -1,6 +1,6 @@
 //! 附件服务 `/file/api/download/**`：v2 小程序与管理台共用的图片 / 音视频读取层。
 //!
-//! 2026-11-10：从原 `zuobu.rs`（「左步旅游」P1 导览兼容层）剥离。
+//! 2026-11-10：从原导览兼容层剥离。
 //! 导览契约、模板站、会员、媒体库、stats 等旧 CMS 能力已整体退役，
 //! 但这条附件路径仍是 v2 契约里唯一的图片来源（小程序 `config.js` 的
 //! download / thumb 前缀、后台列表封面、富文本内嵌图），必须保留。
@@ -22,10 +22,10 @@ use std::{
 // ────────────────────── 附件服务（真实资源优先，占位兜底） ──────────────────────
 
 /// 生产 `/files` 附件卷（本工作区为 `F:/project/zb/zbfiles`，约 2 GB / 1013 文件）。
-/// 原目录直读、不复制；可用 ZUOBU_FILES 覆盖。cwd 约定为 server/，
+/// 原目录直读、不复制；可用 NL_FILES 覆盖。cwd 约定为 server/，
 /// 故默认候选 ../../zbfiles 正好指向工作区根。
 fn files_root() -> PathBuf {
-    if let Ok(p) = std::env::var("ZUOBU_FILES") { return PathBuf::from(p); }
+    if let Ok(p) = std::env::var("NL_FILES") { return PathBuf::from(p); }
     for p in ["../../zbfiles", "../zbfiles", "./zbfiles"] {
         let q = PathBuf::from(p);
         if q.is_dir() { return q; }

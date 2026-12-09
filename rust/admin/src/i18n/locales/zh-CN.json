@@ -1,9 +1,9 @@
 {
   "common": {
-    "appName": "zzty 体育运营后台",
-    "slogan": "课程 · 场地 · 活动 · 搭子 —— 小程序内容与配置的一处维护",
-    "logo": "✦",
-    "copyright": "© 2026 zzty 体育",
+    "appName": "南岭禅寺内容后台",
+    "slogan": "教观 · 行门 · 法会 · 朝山 · 福田 —— 寺院内容与官网配置的一处维护",
+    "logo": "南",
+    "copyright": "© 2026 南岭禅寺",
     "welcomeBack": "欢迎回来",
     "save": "保存",
     "cancel": "取消",
@@ -199,8 +199,8 @@
     "placeholder": "个人中心功能开发中，敬请期待。"
   },
   "settings": {
-    "title": "系统设置",
-    "subtitle": "管理您的账户、偏好与安全",
+    "title": "网站设置",
+    "subtitle": "管理网站内容、您的账户与安全",
     "tabProfile": "个人信息",
     "tabPreferences": "偏好设置",
     "tabSecurity": "安全",
@@ -370,9 +370,9 @@
     "permissions": "权限管理"
   },
   "features": {
-    "userRoleManagement": "11 个业务域，一张内容表撑起来",
-    "dataSecurity": "字段有元数据，JSON 不再是黑盒",
-    "elegantExperience": "内容、分类、附件，一处改完小程序即生效"
+    "userRoleManagement": "14 个寺院栏目，一套内容表撑起来",
+    "dataSecurity": "字段有元数据，栏目结构不再是黑盒",
+    "elegantExperience": "内容、栏目、附件，一处改完四端即生效"
   },
   "menus": {
     "title": "菜单管理",

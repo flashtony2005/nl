@@ -1,14 +1,14 @@
-//! 左步景区运行配置：一处定义，多端共读。
+//! 站点运行配置：一处定义，多端共读。
 //!
 //! 存在的理由：景区范围、底图配准、上传限额这些都是**会变**的东西。
 //! 一旦写成代码常量，改一次要同时动前端常量、后端常量、H5 脚本三处，
 //! 再重新编译发布。所以它们全部外置为数据：
 //!
 //! 优先级（后者覆盖前者）：
-//!   1. `data/zuobu.config.json`（随包发布的默认值，改文件重启即生效）
-//!   2. `site_settings` 里的 `zuobu.*` 键（后台可改，立即生效，不需要重启）
+//!   1. `data/nl.config.json`（随包发布的默认值，改文件重启即生效）
+//!   2. `site_settings` 里的 `nl.*` 键（后台可改，立即生效，不需要重启）
 //!
-//! 读取路径支持 `ZUOBU_CONFIG` 环境变量覆盖，便于多景区部署时指向不同文件。
+//! 读取路径支持 `NL_CONFIG` 环境变量覆盖，便于多景区部署时指向不同文件。
 
 use std::path::PathBuf;
 use std::sync::OnceLock;
@@ -25,7 +25,7 @@ use crate::{
 };
 
 /// 配置在 site_settings 里的键前缀。
-const PREFIX: &str = "zuobu.";
+const PREFIX: &str = "nl.";
 
 /// 允许从后台写入的段（白名单）。
 ///
@@ -41,12 +41,11 @@ const WRITABLE_SEGMENTS: &[&str] = &["map", "upload", "media", "content"];
 /// 发布包只要把 `data/` 拷到 exe 旁边即可，不需要重新编译路径。
 pub fn data_candidates(name: &str) -> Vec<PathBuf> {
     let mut out = Vec::new();
-    // 环境变量按文件名派生：zuobu.config.json → ZUOBU_CONFIG，
-    // zuobu.types.json → ZUOBU_TYPES，zuobu.json → ZUOBU_SEED。
+    // 环境变量按文件名派生：nl.config.json → NL_CONFIG，
+    // nl.types.json → NL_TYPES。
     if let Some(var) = match name {
-        "zuobu.config.json" => Some("ZUOBU_CONFIG"),
-        "zuobu.types.json" => Some("ZUOBU_TYPES"),
-        "zuobu.json" => Some("ZUOBU_SEED"),
+        "nl.config.json" => Some("NL_CONFIG"),
+        "nl.types.json" => Some("NL_TYPES"),
         _ => None,
     } {
         if let Ok(p) = std::env::var(var) {
@@ -79,19 +78,19 @@ pub fn read_data_file(name: &str) -> Option<(PathBuf, String)> {
 /// 读不到时返回 `{}` 而不是 panic：配置缺失不应该让服务起不来，
 /// 后续 `get()` 会逐键回退到调用方给的兜底值。
 fn load_file() -> Value {
-    for p in data_candidates("zuobu.config.json") {
+    for p in data_candidates("nl.config.json") {
         match std::fs::read_to_string(&p) {
             Ok(text) => match serde_json::from_str::<Value>(&text) {
                 Ok(v) => {
-                    eprintln!("[zuobu] config loaded: {}", p.display());
+                    eprintln!("[config] loaded: {}", p.display());
                     return v;
                 }
-                Err(e) => eprintln!("[zuobu] config parse failed ({}): {e}", p.display()),
+                Err(e) => eprintln!("[config] parse failed ({}): {e}", p.display()),
             },
             Err(_) => continue,
         }
     }
-    eprintln!("[zuobu] WARN 未找到 data/zuobu.config.json，全部走代码兜底值");
+    eprintln!("[config] WARN 未找到 data/nl.config.json，全部走代码兜底值");
     Value::Object(Default::default())
 }
 
@@ -120,7 +119,7 @@ fn merge(dst: &mut Value, src: &Value) {
     }
 }
 
-/// 把 `zuobu.a.b.c` 这样的键写成嵌套路径赋值。
+/// 把 `nl.a.b.c` 这样的键写成嵌套路径赋值。
 fn set_path(root: &mut Value, path: &[&str], val: Value) {
     if path.is_empty() {
         return;
@@ -144,14 +143,14 @@ fn set_path(root: &mut Value, path: &[&str], val: Value) {
         .insert(path[path.len() - 1].to_string(), val);
 }
 
-/// 读运行时覆盖：`site_settings` 里所有 `zuobu.*` 键。
+/// 读运行时覆盖：`site_settings` 里所有 `nl.*` 键。
 ///
-/// 键按段数从少到多排序后应用，保证 `zuobu.map` 整段替换先发生、
-/// `zuobu.map.bounds` 这类细粒度覆盖后发生 —— 顺序反了会被整段冲掉。
+/// 键按段数从少到多排序后应用，保证 `nl.map` 整段替换先发生、
+/// `nl.map.bounds` 这类细粒度覆盖后发生 —— 顺序反了会被整段冲掉。
 async fn db_overrides(db: &crate::cmsdb::CmsDb, tenant: &str) -> Vec<(String, Value)> {
     let rows = db
         .query_all(
-            "SELECT key, value FROM site_settings WHERE tenant_id = ? AND key LIKE 'zuobu.%'",
+            "SELECT key, value FROM site_settings WHERE tenant_id = ? AND key LIKE 'nl.%'",
             vec![SqlValue::String(Some(tenant.to_string()))],
         )
         .await
@@ -214,7 +213,7 @@ pub async fn get_or(st: &AppState, path: &str, fallback: Value) -> Value {
 
 // ── 首次初始化：从已有景区数据派生 ──────────────────────────
 
-/// 把 `scenic_config.scenic_area` 里的范围写进 `zuobu.map.bounds`。
+/// 把 `scenic_config.scenic_area` 里的范围写进 `nl.map.bounds`。
 ///
 /// 为什么需要这一步：景区范围本来就存在数据库的 ETL 结果里，
 /// 前端却在代码里另抄了一份常量。这里把「库里的真值」提升为配置的真源，
@@ -225,7 +224,7 @@ pub async fn ensure_from_scenic(st: &AppState) -> Result<(), String> {
     let exists = st
         .db
         .query_one(
-            "SELECT value FROM site_settings WHERE tenant_id = ? AND key = 'zuobu.map.bounds' LIMIT 1",
+            "SELECT value FROM site_settings WHERE tenant_id = ? AND key = 'nl.map.bounds' LIMIT 1",
             vec![SqlValue::String(Some(st.tenant.clone()))],
         )
         .await
@@ -253,16 +252,16 @@ pub async fn ensure_from_scenic(st: &AppState) -> Result<(), String> {
     }
 
     // 中心点与底图也一并落库 —— 它们和 bounds 同源，不该只搬一半
-    let mut pairs: Vec<(&str, Value)> = vec![("zuobu.map.bounds", bounds)];
+    let mut pairs: Vec<(&str, Value)> = vec![("nl.map.bounds", bounds)];
     if let Some(c) = scenic.get("center") {
         if !c.is_null() {
-            pairs.push(("zuobu.map.center", c.clone()));
+            pairs.push(("nl.map.center", c.clone()));
         }
     }
     if let Some(f) = scenic.get("ground_overlay_url") {
         if let Some(s) = f.as_str() {
             if !s.is_empty() {
-                pairs.push(("zuobu.map.sourceImage", Value::String(s.to_string())));
+                pairs.push(("nl.map.sourceImage", Value::String(s.to_string())));
             }
         }
     }
@@ -289,7 +288,7 @@ pub async fn ensure_from_scenic(st: &AppState) -> Result<(), String> {
 
 // ── HTTP ──────────────────────────────────────────────────
 
-/// GET /api/zuobu/config
+/// GET /api/nl/config
 ///
 /// 公开读：H5 与后台都要用它做坐标投影，不含敏感信息
 /// （范围、配准参数、限额、后缀都是客户端本来就能反推出来的东西）。
@@ -311,7 +310,7 @@ fn reject_unknown(cfg: &Value) -> Result<(), ApiError> {
     Ok(())
 }
 
-/// PUT /api/zuobu/config
+/// PUT /api/nl/config
 ///
 /// 按段整段写入（`{"map": {...}}` 覆盖 map 段）。要改单个字段就传整段，
 /// 因为前端本来就从 `GET` 拿到了完整对象，回传时天然是整段。
@@ -320,7 +319,7 @@ pub async fn put_config(
     auth: Auth,
     Json(body): Json<Value>,
 ) -> ApiResult {
-    ensure(&auth, "zuobu.settings.update")?;
+    ensure(&auth, "nl.settings.update")?;
     reject_unknown(&body)?;
 
     let now = now_iso();
@@ -349,18 +348,7 @@ pub async fn put_config(
     ok(json!({ "written": written, "config": effective(&st).await }))
 }
 
-/// POST /api/admin/seed/zuobu —— 手动触发左步种子导入（幂等）。
-///
-/// 种子 JSON 是运行时文件，换景区不必重新编译；这个出口让运维在替换文件后
-/// 不用重启就能重试导入。已有内容时不覆盖（返回 `imported:false` + existing）。
-pub async fn reseed_zuobu(State(st): State<AppState>, auth: Auth) -> ApiResult {
-    // 重新播种会覆盖/回填内容数据，比改一个配置段危险，仅账号登录可用。
-    crate::auth::require_jwt(&auth)?;
-    ensure(&auth, "zuobu.settings.update")?;
-    ok(crate::db::seed_zuobu(&st.db).await)
-}
-
-/// DELETE /api/zuobu/config/{segment} —— 恢复该段默认值。
+/// DELETE /api/nl/config/{segment} —— 恢复该段默认值。
 ///
 /// 没有这个出口的话，「后台改坏了」只能进数据库删行，等于把运维门槛
 /// 抬到了 DBA 级别。
@@ -369,7 +357,7 @@ pub async fn reset_segment(
     auth: Auth,
     axum::extract::Path(seg): axum::extract::Path<String>,
 ) -> ApiResult {
-    ensure(&auth, "zuobu.settings.update")?;
+    ensure(&auth, "nl.settings.update")?;
     if !WRITABLE_SEGMENTS.contains(&seg.as_str()) {
         return Err(ApiError::bad(format!("不支持的配置段：{seg}")));
     }

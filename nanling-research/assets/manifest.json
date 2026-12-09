@@ -1,0 +1,733 @@
+{
+  "collected_at": "2026-12-07",
+  "manifest": [
+    {
+      "file": "assets/photos/meipian_01.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 2662906
+    },
+    {
+      "file": "assets/photos/meipian_02.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 2102902
+    },
+    {
+      "file": "assets/photos/meipian_03.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 2323196
+    },
+    {
+      "file": "assets/photos/meipian_04.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 541891
+    },
+    {
+      "file": "assets/photos/meipian_05.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 800590
+    },
+    {
+      "file": "assets/photos/meipian_06.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 3654861
+    },
+    {
+      "file": "assets/photos/meipian_07.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 1350973
+    },
+    {
+      "file": "assets/photos/meipian_08.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 1266506
+    },
+    {
+      "file": "assets/photos/meipian_09.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 1661919
+    },
+    {
+      "file": "assets/photos/meipian_10.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 1449902
+    },
+    {
+      "file": "assets/photos/meipian_11.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 1542948
+    },
+    {
+      "file": "assets/photos/meipian_12.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 1956046
+    },
+    {
+      "file": "assets/photos/meipian_13.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 2354584
+    },
+    {
+      "file": "assets/photos/meipian_14.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 2306231
+    },
+    {
+      "file": "assets/photos/meipian_15.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 2233642
+    },
+    {
+      "file": "assets/photos/meipian_16.jpg",
+      "group": "寺院实景·走访组图",
+      "source": "美篇《走遍中国寺院之第2998家》",
+      "source_url": "https://www.meipian.cn/5bm2bamj",
+      "note": "HEIC 原件同名 .img 一并保留",
+      "bytes": 1069135
+    },
+    {
+      "file": "assets/photos/deluan_01.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 239882
+    },
+    {
+      "file": "assets/photos/deluan_02.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 201803
+    },
+    {
+      "file": "assets/photos/deluan_03.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 57883
+    },
+    {
+      "file": "assets/photos/deluan_04.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 199183
+    },
+    {
+      "file": "assets/photos/deluan_05.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 217497
+    },
+    {
+      "file": "assets/photos/deluan_06.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 819691
+    },
+    {
+      "file": "assets/photos/deluan_07.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 1101902
+    },
+    {
+      "file": "assets/photos/deluan_08.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 240868
+    },
+    {
+      "file": "assets/photos/deluan_09.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 201803
+    },
+    {
+      "file": "assets/photos/deluan_10.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 1217238
+    },
+    {
+      "file": "assets/photos/deluan_11.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 272272
+    },
+    {
+      "file": "assets/photos/deluan_12.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 338655
+    },
+    {
+      "file": "assets/photos/deluan_13.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 233115
+    },
+    {
+      "file": "assets/photos/deluan_14.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 206558
+    },
+    {
+      "file": "assets/photos/deluan_15.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 233115
+    },
+    {
+      "file": "assets/photos/deluan_16.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 198653
+    },
+    {
+      "file": "assets/photos/deluan_17.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 721856
+    },
+    {
+      "file": "assets/photos/deluan_18.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 704725
+    },
+    {
+      "file": "assets/photos/deluan_19.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 686989
+    },
+    {
+      "file": "assets/photos/deluan_20.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 733298
+    },
+    {
+      "file": "assets/photos/deluan_21.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 670149
+    },
+    {
+      "file": "assets/photos/deluan_22.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 719998
+    },
+    {
+      "file": "assets/photos/deluan_23.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 717546
+    },
+    {
+      "file": "assets/photos/deluan_24.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 707989
+    },
+    {
+      "file": "assets/photos/deluan_25.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 713262
+    },
+    {
+      "file": "assets/photos/deluan_26.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 711265
+    },
+    {
+      "file": "assets/photos/deluan_27.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 280561
+    },
+    {
+      "file": "assets/photos/deluan_28.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 49856
+    },
+    {
+      "file": "assets/photos/deluan_29.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 43190
+    },
+    {
+      "file": "assets/photos/deluan_30.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 236483
+    },
+    {
+      "file": "assets/photos/deluan_31.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 262084
+    },
+    {
+      "file": "assets/photos/deluan_32.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 25698
+    },
+    {
+      "file": "assets/photos/deluan_contact.jpg",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 317189
+    },
+    {
+      "file": "assets/photos/deluan_contact.png",
+      "group": "重建规划·效果图/分析图",
+      "source": "北京德鲁安建筑规划设计院",
+      "source_url": "http://deluangroup.org/article_read_279.html",
+      "note": "",
+      "bytes": 4742634
+    },
+    {
+      "file": "assets/photos/baike360_01.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 5155
+    },
+    {
+      "file": "assets/photos/baike360_02.png",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 1238
+    },
+    {
+      "file": "assets/photos/baike360_03.png",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 21618
+    },
+    {
+      "file": "assets/photos/baike360_04.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 5210
+    },
+    {
+      "file": "assets/photos/baike360_05.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 3202
+    },
+    {
+      "file": "assets/photos/baike360_06.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 3720
+    },
+    {
+      "file": "assets/photos/baike360_07.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 3295
+    },
+    {
+      "file": "assets/photos/baike360_08.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 2273
+    },
+    {
+      "file": "assets/photos/baike360_09.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 2271
+    },
+    {
+      "file": "assets/photos/baike360_10.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 1606
+    },
+    {
+      "file": "assets/photos/baike360_11.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 2293
+    },
+    {
+      "file": "assets/photos/baike360_12.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 2169
+    },
+    {
+      "file": "assets/photos/baike360_13.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 2040
+    },
+    {
+      "file": "assets/photos/baike360_14.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 14549
+    },
+    {
+      "file": "assets/photos/baike360_15.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 17802
+    },
+    {
+      "file": "assets/photos/baike360_17.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 657037
+    },
+    {
+      "file": "assets/photos/baike360_18.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 703881
+    },
+    {
+      "file": "assets/photos/baike360_19.jpg",
+      "group": "百科配图·含施工现场",
+      "source": "360百科 南岭仙",
+      "source_url": "https://baike.so.com/doc/8185725-8502713.html",
+      "note": "部分为站点模板或缩略图，报告中仅采用已核验画面",
+      "bytes": 1151
+    },
+    {
+      "file": "assets/photos/hyqss_5433166b.jpg",
+      "group": "区域地理·衡阳日报专题",
+      "source": "衡阳日报 2018-04-01 A02",
+      "source_url": "https://epaper.hyqss.cn/html/2018-04/01/content_2_1.htm",
+      "note": "",
+      "bytes": 171688
+    },
+    {
+      "file": "assets/photos/hyqss_5433166b001.jpg",
+      "group": "区域地理·衡阳日报专题",
+      "source": "衡阳日报 2018-04-01 A02",
+      "source_url": "https://epaper.hyqss.cn/html/2018-04/01/content_2_1.htm",
+      "note": "",
+      "bytes": 62996
+    },
+    {
+      "file": "assets/photos/hyqss_5433166b002.jpg",
+      "group": "区域地理·衡阳日报专题",
+      "source": "衡阳日报 2018-04-01 A02",
+      "source_url": "https://epaper.hyqss.cn/html/2018-04/01/content_2_1.htm",
+      "note": "",
+      "bytes": 69433
+    },
+    {
+      "file": "assets/photos/hyqss_5433166b003.jpg",
+      "group": "区域地理·衡阳日报专题",
+      "source": "衡阳日报 2018-04-01 A02",
+      "source_url": "https://epaper.hyqss.cn/html/2018-04/01/content_2_1.htm",
+      "note": "",
+      "bytes": 67376
+    },
+    {
+      "file": "assets/photos/hyqss_5433166b004.jpg",
+      "group": "区域地理·衡阳日报专题",
+      "source": "衡阳日报 2018-04-01 A02",
+      "source_url": "https://epaper.hyqss.cn/html/2018-04/01/content_2_1.htm",
+      "note": "",
+      "bytes": 102330
+    },
+    {
+      "file": "assets/photos/hyqss_5433166b005.jpg",
+      "group": "区域地理·衡阳日报专题",
+      "source": "衡阳日报 2018-04-01 A02",
+      "source_url": "https://epaper.hyqss.cn/html/2018-04/01/content_2_1.htm",
+      "note": "",
+      "bytes": 69477
+    },
+    {
+      "file": "assets/photos/hyqss_5433166b006.jpg",
+      "group": "区域地理·衡阳日报专题",
+      "source": "衡阳日报 2018-04-01 A02",
+      "source_url": "https://epaper.hyqss.cn/html/2018-04/01/content_2_1.htm",
+      "note": "",
+      "bytes": 49108
+    },
+    {
+      "file": "assets/photos/hyqss_5433166b007.jpg",
+      "group": "区域地理·衡阳日报专题",
+      "source": "衡阳日报 2018-04-01 A02",
+      "source_url": "https://epaper.hyqss.cn/html/2018-04/01/content_2_1.htm",
+      "note": "",
+      "bytes": 50874
+    },
+    {
+      "file": "assets/photos/hyqss_contact.jpg",
+      "group": "区域地理·衡阳日报专题",
+      "source": "衡阳日报 2018-04-01 A02",
+      "source_url": "https://epaper.hyqss.cn/html/2018-04/01/content_2_1.htm",
+      "note": "",
+      "bytes": 137356
+    },
+    {
+      "file": "assets/photos/luqi_01.jpg",
+      "group": "鹿岐峰对照·衡阳日报专题",
+      "source": "衡阳日报 2018-11-04 A02",
+      "source_url": "https://epaper.hyqss.cn/html/2018-11/04/content_2_1.htm",
+      "note": "",
+      "bytes": 77567
+    },
+    {
+      "file": "assets/photos/luqi_02.jpg",
+      "group": "鹿岐峰对照·衡阳日报专题",
+      "source": "衡阳日报 2018-11-04 A02",
+      "source_url": "https://epaper.hyqss.cn/html/2018-11/04/content_2_1.htm",
+      "note": "",
+      "bytes": 83346
+    },
+    {
+      "file": "assets/photos/luqi_03.jpg",
+      "group": "鹿岐峰对照·衡阳日报专题",
+      "source": "衡阳日报 2018-11-04 A02",
+      "source_url": "https://epaper.hyqss.cn/html/2018-11/04/content_2_1.htm",
+      "note": "",
+      "bytes": 81560
+    },
+    {
+      "file": "assets/photos/luqi_04.jpg",
+      "group": "鹿岐峰对照·衡阳日报专题",
+      "source": "衡阳日报 2018-11-04 A02",
+      "source_url": "https://epaper.hyqss.cn/html/2018-11/04/content_2_1.htm",
+      "note": "",
+      "bytes": 91637
+    },
+    {
+      "file": "assets/photos/luqi_05.jpg",
+      "group": "鹿岐峰对照·衡阳日报专题",
+      "source": "衡阳日报 2018-11-04 A02",
+      "source_url": "https://epaper.hyqss.cn/html/2018-11/04/content_2_1.htm",
+      "note": "",
+      "bytes": 98631
+    },
+    {
+      "file": "assets/photos/luqi_06.jpg",
+      "group": "鹿岐峰对照·衡阳日报专题",
+      "source": "衡阳日报 2018-11-04 A02",
+      "source_url": "https://epaper.hyqss.cn/html/2018-11/04/content_2_1.htm",
+      "note": "",
+      "bytes": 53844
+    },
+    {
+      "file": "assets/photos/video_frames/frame_10.jpg",
+      "group": "视频关键帧",
+      "source": "《神奇的耒阳》MV 抽帧",
+      "source_url": "https://www.bilibili.com/video/av1751642173",
+      "note": " ffmpeg 抽取",
+      "bytes": 18214
+    },
+    {
+      "file": "assets/photos/video_frames/frame_130.jpg",
+      "group": "视频关键帧",
+      "source": "《神奇的耒阳》MV 抽帧",
+      "source_url": "https://www.bilibili.com/video/av1751642173",
+      "note": " ffmpeg 抽取",
+      "bytes": 15583
+    },
+    {
+      "file": "assets/photos/video_frames/frame_170.jpg",
+      "group": "视频关键帧",
+      "source": "《神奇的耒阳》MV 抽帧",
+      "source_url": "https://www.bilibili.com/video/av1751642173",
+      "note": " ffmpeg 抽取",
+      "bytes": 27437
+    },
+    {
+      "file": "assets/photos/video_frames/frame_210.jpg",
+      "group": "视频关键帧",
+      "source": "《神奇的耒阳》MV 抽帧",
+      "source_url": "https://www.bilibili.com/video/av1751642173",
+      "note": " ffmpeg 抽取",
+      "bytes": 14354
+    },
+    {
+      "file": "assets/photos/video_frames/frame_250.jpg",
+      "group": "视频关键帧",
+      "source": "《神奇的耒阳》MV 抽帧",
+      "source_url": "https://www.bilibili.com/video/av1751642173",
+      "note": " ffmpeg 抽取",
+      "bytes": 20501
+    },
+    {
+      "file": "assets/photos/video_frames/frame_50.jpg",
+      "group": "视频关键帧",
+      "source": "《神奇的耒阳》MV 抽帧",
+      "source_url": "https://www.bilibili.com/video/av1751642173",
+      "note": " ffmpeg 抽取",
+      "bytes": 13512
+    },
+    {
+      "file": "assets/photos/video_frames/frame_90.jpg",
+      "group": "视频关键帧",
+      "source": "《神奇的耒阳》MV 抽帧",
+      "source_url": "https://www.bilibili.com/video/av1751642173",
+      "note": " ffmpeg 抽取",
+      "bytes": 21116
+    },
+    {
+      "file": "assets/videos/bili_BV18x42117X9.mp4",
+      "group": "视频",
+      "source": "【音乐欣赏】云飞《神奇的耒阳》",
+      "source_url": "https://www.bilibili.com/video/av1751642173",
+      "note": "BV18x42117X9；2024-03-09 上传；273.8 秒；原始 MV 拍摄于 2015 年",
+      "bytes": 30351055
+    }
+  ]
+}

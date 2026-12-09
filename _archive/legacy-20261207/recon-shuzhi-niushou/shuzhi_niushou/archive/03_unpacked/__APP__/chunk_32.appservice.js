@@ -1,0 +1,53 @@
+$gwx_XC_26=function(_,_v,_n,_p,_s,_wp,_wl,$gwn,$gwl,$gwh,wh,$gstack,$gwrt,gra,grb,TestTest,wfor,_ca,_da,_r,_rz,_o,_oz,_1,_1z,_2,_2z,_m,_mz,nv_getDate,nv_getRegExp,nv_console,nv_parseInt,nv_parseFloat,nv_isNaN,nv_isFinite,nv_decodeURI,nv_decodeURIComponent,nv_encodeURI,nv_encodeURIComponent,$gdc,nv_JSON,_af,_gv,_ai,_grp,_gd,_gapi,$ixc,_ic,_w,_ev,_tsd){return function(path,global){
+if(typeof global==='undefined'){if (typeof __GWX_GLOBAL__==='undefined')global={};else global=__GWX_GLOBAL__;}if(typeof __WXML_GLOBAL__ === 'undefined') {__WXML_GLOBAL__={};
+}__WXML_GLOBAL__.modules = __WXML_GLOBAL__.modules || {};
+var e_={}
+if(typeof(global.entrys)==='undefined')global.entrys={};e_=global.entrys;
+var d_={}
+if(typeof(global.defines)==='undefined')global.defines={};d_=global.defines;
+var f_={}
+if(typeof(global.modules)==='undefined')global.modules={};f_=global.modules || {};
+var p_={}
+__WXML_GLOBAL__.ops_cached = __WXML_GLOBAL__.ops_cached || {}
+__WXML_GLOBAL__.ops_set = __WXML_GLOBAL__.ops_set || {};
+__WXML_GLOBAL__.ops_init = __WXML_GLOBAL__.ops_init || {};
+var z=__WXML_GLOBAL__.ops_set.$gwx_XC_26 || [];
+function gz$gwx_XC_26_1(){
+if( __WXML_GLOBAL__.ops_cached.$gwx_XC_26_1)return __WXML_GLOBAL__.ops_cached.$gwx_XC_26_1
+__WXML_GLOBAL__.ops_cached.$gwx_XC_26_1=[];
+(function(z){var a=11;function Z(ops){z.push(ops)}
+Z([[2,'!'],[[7],[3,'isShowBless']]])
+})(__WXML_GLOBAL__.ops_cached.$gwx_XC_26_1);return __WXML_GLOBAL__.ops_cached.$gwx_XC_26_1
+}
+__WXML_GLOBAL__.ops_set.$gwx_XC_26=z;
+__WXML_GLOBAL__.ops_init.$gwx_XC_26=true;
+var x=['./pages/artToy/index.wxml'];d_[x[0]]={}
+var m0=function(e,s,r,gg){
+var z=gz$gwx_XC_26_1()
+var aPK=_v()
+_(r,aPK)
+if(_oz(z,0,e,s,gg)){aPK.wxVkey=1
+}
+aPK.wxXCkey=1
+return r
+}
+e_[x[0]]={f:m0,j:[],i:[],ti:[],ic:[]}
+if(path&&e_[path]){
+return function(env,dd,global){$gwxc=0;var root={"tag":"wx-page"};root.children=[]
+;g="$gwx_XC_26";var main=e_[path].f
+if (typeof global==="undefined")global={};global.f=$gdc(f_[path],"",1);
+try{
+main(env,{},root,global);
+_tsd(root)
+}catch(err){
+console.log(err)
+}
+;g="";
+return root;
+}
+}
+}
+}(__g.a,__g.b,__g.c,__g.d,__g.e,__g.f,__g.g,__g.h,__g.i,__g.j,__g.k,__g.l,__g.m,__g.n,__g.o,__g.p,__g.q,__g.r,__g.s,__g.t,__g.u,__g.v,__g.w,__g.x,__g.y,__g.z,__g.A,__g.B,__g.C,__g.D,__g.E,__g.F,__g.G,__g.H,__g.I,__g.J,__g.K,__g.L,__g.M,__g.N,__g.O,__g.P,__g.Q,__g.R,__g.S,__g.T,__g.U,__g.V,__g.W,__g.X,__g.Y,__g.Z,__g.aa);if(__vd_version_info__.delayedGwx||false)$gwx_XC_26();	if (__vd_version_info__.delayedGwx) __wxAppCode__['pages/artToy/index.wxml'] = [$gwx_XC_26, './pages/artToy/index.wxml'];else __wxAppCode__['pages/artToy/index.wxml'] = $gwx_XC_26( './pages/artToy/index.wxml' );
+	;__wxRoute = "pages/artToy/index";__wxRouteBegin = true;__wxAppCurrentFile__="pages/artToy/index.js";define("pages/artToy/index.js",function(require,module,exports,window,document,frames,self,location,navigator,localStorage,history,Caches,screen,alert,confirm,prompt,XMLHttpRequest,WebSocket,Reporter,webkit,WeixinJSCore){
+"use strict";Object.defineProperty(exports,"__esModule",{value:!0});var t=require("../../@swc/runtime/_instanceof"),e=require("../../@swc/runtime/_type_of");(global.webpackJsonp=global.webpackJsonp||[]).push([["pages/artToy/index"],{"0f7a":function(t,e,n){"use strict";var r=n("cbb1");n.n(r).a},"4d98":function(t,e,n){"use strict";n.r(e);var r,o=n("f4c6"),i=n("8d35");for(var u in i)0>["default"].indexOf(u)&&function(t){n.d(e,t,function(){return i[t]})}(u);n("0f7a"),e.default=Object(n("f0c5").a)(i.default,o.b,o.c,!1,null,"035224f4",null,!1,o.a,r).exports},"8d35":function(t,e,n){"use strict";n.r(e);var r=n("ccb3"),o=n.n(r);for(var i in r)0>["default"].indexOf(i)&&function(t){n.d(e,t,function(){return r[t]})}(i);e.default=o.a},c75e:function(t,e,n){"use strict";(function(t){n("6cdc"),r(n("66fd"));var e=r(n("4d98"));function r(t){return t&&t.__esModule?t:{default:t}}wx.__webpack_require_UNI_MP_PLUGIN__=n,t(e.default)}).call(this,n("543d").createPage)},cbb1:function(t,e,n){},ccb3:function(n,r,o){"use strict";(function(n){Object.defineProperty(r,"__esModule",{value:!0}),r.default=void 0;var i,u=o("2708"),a=o("cf45"),c=o("231d"),s=(o("7bf7"),o("44ed"),o("b83f")),f=o("da71"),l=o("26cb");function p(t){return(p="function"==typeof Symbol&&"symbol"==e._(Symbol.iterator)?function(t){return void 0===t?"undefined":e._(t)}:function(t){return t&&"function"==typeof Symbol&&t.constructor===Symbol&&t!==Symbol.prototype?"symbol":void 0===t?"undefined":e._(t)})(t)}function d(){var e,n,r="function"==typeof Symbol?Symbol:{},o=r.iterator||"@@iterator",i=r.toStringTag||"@@toStringTag";function u(r,o,i,u){var s=Object.create((o&&t._(o.prototype,c)?o:c).prototype);return y(s,"_invoke",function(t,r,o){var i,u,c,s=0,f=o||[],l=!1,p={p:0,n:0,v:e,a:d,f:d.bind(e,4),d:function(t,n){return i=t,u=0,c=e,p.n=n,a}};function d(t,r){for(u=t,c=r,n=0;!l&&s&&!o&&n<f.length;n++){var o,i=f[n],d=p.p,y=i[2];t>3?(o=y===r)&&(c=i[(u=i[4])?5:(u=3,3)],i[4]=i[5]=e):i[0]<=d&&((o=t<2&&d<i[1])?(u=0,p.v=r,p.n=i[1]):d<y&&(o=t<3||i[0]>r||r>y)&&(i[4]=t,i[5]=r,p.n=y,u=0))}if(o||t>1)return a;throw l=!0,r}return function(o,f,y){if(s>1)throw TypeError("Generator is already running");for(l&&1===f&&d(f,y),u=f,c=y;(n=u<2?e:c)||!l;){i||(u?u<3?(u>1&&(p.n=-1),d(u,c)):p.n=c:p.v=c);try{if(s=2,i){if(u||(o="next"),n=i[o]){if(!(n=n.call(i,c)))throw TypeError("iterator result is not an object");if(!n.done)return n;c=n.value,u<2&&(u=0)}else 1===u&&(n=i.return)&&n.call(i),u<2&&(c=TypeError("The iterator does not provide a '"+o+"' method"),u=1);i=e}else if((n=(l=p.n<0)?c:t.call(r,p))!==a)break}catch(t){i=e,u=1,c=t}finally{s=1}}return{value:n,done:l}}}(r,i,u),!0),s}var a={};function c(){}function s(){}function f(){}n=Object.getPrototypeOf;var l=f.prototype=c.prototype=Object.create([][o]?n(n([][o]())):(y(n={},o,function(){return this}),n));function p(t){return Object.setPrototypeOf?Object.setPrototypeOf(t,f):(t.__proto__=f,y(t,i,"GeneratorFunction")),t.prototype=Object.create(l),t}return s.prototype=f,y(l,"constructor",f),y(f,"constructor",s),s.displayName="GeneratorFunction",y(f,i,"GeneratorFunction"),y(l),y(l,i,"Generator"),y(l,o,function(){return this}),y(l,"toString",function(){return"[object Generator]"}),(d=function(){return{w:u,m:p}})()}function y(t,e,n,r){var o=Object.defineProperty;try{o({},"",{})}catch(t){o=0}(y=function(t,e,n,r){function i(e,n){y(t,e,function(t){return this._invoke(e,n,t)})}e?o?o(t,e,{value:n,enumerable:!r,configurable:!r,writable:!r}):t[e]=n:(i("next",0),i("throw",1),i("return",2))})(t,e,n,r)}function b(t,e,n,r,o,i,u){try{var a=t[i](u),c=a.value}catch(t){return void n(t)}a.done?e(c):Promise.resolve(c).then(r,o)}function h(t){return function(){var e=this,n=arguments;return new Promise(function(r,o){var i=t.apply(e,n);function u(t){b(i,r,o,u,a,"next",t)}function a(t){b(i,r,o,u,a,"throw",t)}u(void 0)})}}function m(t,e){var n=Object.keys(t);if(Object.getOwnPropertySymbols){var r=Object.getOwnPropertySymbols(t);e&&(r=r.filter(function(e){return Object.getOwnPropertyDescriptor(t,e).enumerable})),n.push.apply(n,r)}return n}function g(t){for(var e=1;e<arguments.length;e++){var n=null!=arguments[e]?arguments[e]:{};e%2?m(Object(n),!0).forEach(function(e){var r,o,i;r=t,o=e,i=n[e],(o=function(t){var e=function(t,e){if("object"!=p(t)||!t)return t;var n=t[Symbol.toPrimitive];if(void 0!==n){var r=n.call(t,e||"default");if("object"!=p(r))return r;throw TypeError("@@toPrimitive must return a primitive value.")}return("string"===e?String:Number)(t)}(t,"string");return"symbol"==p(e)?e:e+""}(o))in r?Object.defineProperty(r,o,{value:i,enumerable:!0,configurable:!0,writable:!0}):r[o]=i}):Object.getOwnPropertyDescriptors?Object.defineProperties(t,Object.getOwnPropertyDescriptors(n)):m(Object(n)).forEach(function(e){Object.defineProperty(t,e,Object.getOwnPropertyDescriptor(n,e))})}return t}(i=o("4360"))&&i.__esModule,r.default={mixins:[u.getTitleHeight],computed:g(g({},(0,l.mapGetters)(["userInfo"])),{},{logined:function(){return!!this.userInfo&&!!this.userInfo.userId},filter:function(){var t=this.$store.getters.filter;return this.setTabBarFilter(t),t}}),data:function(){return{headTop:0,listData:[{url:"",image:"artToy/artToy-yyz.png",name:"元宇宙",text:"创造虚拟数字生活空间",type:"meta",id:1},{url:"/pagesGraph/index",image:"artToy/artToy-zstp.png",name:"知识图谱",text:"感受牛首山景点的神秘",type:"",id:5},{url:"pagesA/arVideo/index",image:"artToy/artToy-ar.png",name:"AR视频",text:"感受现实与虚拟的交叠",type:"",id:3},{url:"pagesA/games/index",image:"artToy/artToy-games.png",name:"互动游戏",text:"更加沉浸式的互动体验",type:"",id:4},{url:"/businessPage/films/index",image:"artToy/artToy-kh.png",name:"蓝星球科幻电影",text:"电影的魅力-致理想",type:"",id:8}],openList:[],isShowBless:!0}},onShow:function(){this.setTabBarIndex(3)},onLoad:function(){var t=this;return h(d().m(function e(){return d().w(function(e){for(;;)switch(e.n){case 0:if((0,s.isActivityShow)().then(function(e){1===e.data.is_show?t.isShowBless=!0:t.isShowBless=!1}),(0,f.getConfig)("film_show").then(function(e){e.data.is_show||(t.listData=t.listData.filter(function(t){return 8!==t.id})),t.openList=JSON.parse(JSON.stringify(t.listData))}),t.logined){e.n=1;break}return e.n=1,(0,c.wxLogin)();case 1:return e.a(2)}},e)}))()},methods:{toBless:function(){this.$u.route("pagesMall/home")},handleThrottle:function(t){var e=this;n.$u.throttle(function(){return e.handlePopup(t)},1500)},handlePopup:function(t){if("meta"===t.type)return this.logined?void this.getUserinfoFn():(0,c.wxLogin)();t.url?this.$u.route(t.url):n.showToast({title:"敬请期待",duration:2e3,icon:"none"})},getUserinfoFn:function(){var t=this;return h(d().m(function e(){var r;return d().w(function(e){for(;;)switch(e.n){case 0:n.setStorageSync("userId","nss_".concat(t.userInfo.userId)),r={applicationId:535,userId:"nss_".concat(t.userInfo.userId),nickName:t.userInfo.nickName,logoUrl:t.userInfo.avatarUrl,firstFlag:null},(0,a.https)("api/vbim-scene-server/metaTask/saveUserData","post",r).then(function(){n.navigateTo({url:"/meta/index/index"})}).catch(function(){n.showToast({title:"账号绑定失败",duration:2e3,icon:"none"})});case 1:return e.a(2)}},e)}))()}}}}).call(this,o("543d").default)},f4c6:function(t,e,n){"use strict";n.d(e,"b",function(){return o}),n.d(e,"c",function(){return i}),n.d(e,"a",function(){return r});var r,o=function(){var t=this,e=(t.$createElement,t._self._c,t.isShowBless?null:t.$backImg("/niushoushan/4ns/26/2/4.png")),n=t.__map(t.openList,function(e,n){return{$orig:t.__get_orig(e),m1:t.$img(e.image)}});t.$mp.data=Object.assign({},{$root:{m0:e,l0:n}})},i=[]}},[["c75e","common/runtime","common/vendor"]]]);
+},{isPage:true,isComponent:true,currentFile:'pages/artToy/index.js'});require("pages/artToy/index.js");

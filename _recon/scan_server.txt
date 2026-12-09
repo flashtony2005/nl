@@ -1,0 +1,72 @@
+﻿
+Type Name                                         MB Files
+---- ----                                         -- -----
+DIR  target                                  2207.23  4690
+DIR  zbfiles - 副本                             268.01   231
+DIR  zbfiles                                  268.01   231
+DIR  backups                                    33.5    15
+DIR  thumbs                                    15.94   444
+DIR  thumbs - 副本                               15.94   444
+DIR  uploads - 副本                              13.89   107
+DIR  uploads                                   13.89   107
+FILE cms.db-wal                                 3.99     1
+FILE cms.demo.db.bak-premini-20261201-162113    3.01     1
+FILE cms.db.bak-pre0036-20261204-093125         3.01     1
+FILE cms.demo.db.bak-pre0036-20261204-093140    3.01     1
+FILE cms.db                                     3.01     1
+FILE cms.db.diag_1704                           3.01     1
+FILE cms.demo.db                                3.01     1
+FILE cms.db.bak-premini-20261201-162113         3.01     1
+DIR  templates - 副本                             2.33    25
+DIR  templates                                  2.33    25
+DIR  h5dist                                     0.79    20
+DIR  h5dist - 副本                                0.79    20
+DIR  src - 副本                                   0.59    29
+DIR  src                                        0.59    29
+DIR  content                                    0.19     7
+DIR  schema_dict                                0.16     5
+DIR  schema_dict - 副本                           0.16     5
+DIR  data                                       0.15     4
+DIR  data - 副本                                  0.15     4
+FILE Cargo.lock                                  0.1     1
+DIR  webdist - 副本                                0.1     7
+DIR  webdist                                     0.1     7
+DIR  logs                                       0.07    33
+DIR  logs - 副本                                  0.07    33
+DIR  docs                                       0.06     1
+DIR  docs - 副本                                  0.06     1
+FILE cms.db-shm                                 0.03     1
+FILE _verify_security.py                        0.01     1
+FILE turso_local.py                             0.01     1
+FILE _p4_scan.py                                0.01     1
+FILE _verify_p30.py                             0.01     1
+FILE _verify_p33.py                             0.01     1
+FILE _verify_p36.py                             0.01     1
+FILE _verify_ports.py                           0.01     1
+FILE _verify_agent_v1.py                        0.01     1
+FILE _verify_apikey.py                          0.01     1
+FILE - 副本.DS_Store                              0.01     1
+FILE .DS_Store                                  0.01     1
+FILE _verify_p3.py                                 0     1
+FILE _verify_config.py                             0     1
+FILE Cargo.toml                                    0     1
+FILE _probe_api.py                                 0     1
+FILE _verify_ratelimit.py                          0     1
+FILE start_sqlite.cmd                              0     1
+FILE .env                                          0     1
+FILE build_sections.cmd                            0     1
+FILE .env.example                                  0     1
+FILE start_turso.cmd                               0     1
+DIR  migrations                                    0     3
+FILE make_thumbs.py                                0     1
+FILE run_cms_turso.cmd                             0     1
+FILE run_turso_local.cmd                           0     1
+FILE turso_mode.flag                               0     1
+FILE verify_sections.sh                            0     1
+DIR  migrations - 副本                               0     3
+FILE verify_nav_homepins.sh                        0     1
+FILE unlock_login.cmd                              0     1
+FILE unlock_login.py                               0     1
+
+
+

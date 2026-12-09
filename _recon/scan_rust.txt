@@ -1,0 +1,22 @@
+﻿
+Type Name              MB Files
+---- ----              -- -----
+DIR  server       2870.38  6569
+DIR  target       2669.97  5127
+DIR  admin         403.96 55656
+DIR  web           124.61  6103
+DIR  mcp            67.34  3617
+FILE rust.zip       40.26     1
+FILE web.zip        34.89     1
+DIR  docs           26.91   260
+DIR  dist-app       23.32    91
+DIR  mobile         12.14   138
+DIR  zzmcp           0.43    21
+DIR  cli             0.04     4
+FILE stop.cmd           0     1
+FILE dev.cmd            0     1
+FILE .env.example       0     1
+FILE start.cmd          0     1
+
+
+

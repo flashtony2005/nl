@@ -1,0 +1,38 @@
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF' }}>
+  <Box style={{ flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
+    <Box>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#26282E' }}>下一步三项建议：先校验、再审计、后复刻</Text>
+      <Box style={{ height: 1, background: '#DDD5CC', marginTop: 20 }} />
+      <Box style={{ flexDirection: 'column', gap: 20, marginTop: 32 }}>
+        {[
+          ['01', '运行态抓包校验', 'P2 · 优先级最高', '用真机 / 模拟器抓包，验证 page_api_map 的接口归属，把 confidence 从推断升级为实测。'],
+          ['02', '安全审计', 'P2 · 风险排查', '检查前端是否硬编码 AppSecret、云开发环境权限、接口越权（userId 明文传参）等。'],
+          ['03', '最小可用版本复刻', 'P2 · 按需推进', '以 app-config.json 为路由骨架，按优先级 pagesTravel + pagesHumanity + pagesMy 搭建。'],
+        ].map((it, i) => (
+          <Box key={i} style={{ flexDirection: 'row', gap: 22, background: '#F4EFE8', borderRadius: 10, padding: 20, alignItems: 'center' }}>
+            <Box style={{ width: 56, height: 56, background: '#634C3C', borderRadius: 8, justifyContent: 'center', alignItems: 'center' }}>
+              <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#FFFFFF', fontFamily: 'Arial' }}>{it[0]}</Text>
+            </Box>
+            <Box style={{ flex: 1 }}>
+              <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#26282E' }}>{it[1]}</Text>
+                <Box style={{ background: '#E8DCCB', borderRadius: 12, padding: '3px 12px' }}>
+                  <Text style={{ fontSize: 14, color: '#634C3C' }}>{it[2]}</Text>
+                </Box>
+              </Box>
+              <Text style={{ fontSize: 17, color: '#6B6458', marginTop: 8, lineHeight: 1.5 }}>{it[3]}</Text>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+    <Box style={{ background: '#FAF7F1', borderLeft: '5px solid #634C3C', borderRadius: 6, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#4A382B' }}>节奏建议：</Text>
+      <Text style={{ fontSize: 19, color: '#26282E' }}>P0/P1 已收口，P2 为按需项；建议先完成抓包校验，再决定是否进入审计与复刻。</Text>
+    </Box>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 15, color: '#876D5A' }}>数智牛首 · P0→P1</Text>
+      <Text style={{ fontSize: 15, color: '#876D5A', fontFamily: 'Arial' }}>09</Text>
+    </Box>
+  </Box>
+</Slide>

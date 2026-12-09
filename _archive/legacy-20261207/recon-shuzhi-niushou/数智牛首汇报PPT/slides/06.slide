@@ -1,0 +1,63 @@
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF' }}>
+  <Box style={{ flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
+    <Box>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#26282E' }}>19 个分组、150 个模块，构成功能版图</Text>
+      <Box style={{ height: 1, background: '#DDD5CC', marginTop: 20 }} />
+      <Box style={{ flexDirection: 'row', gap: 36, marginTop: 26 }}>
+        <Box style={{ flex: 1.35 }}>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#634C3C', marginBottom: 8 }}>页面数最多的 8 个分组</Text>
+          <Chart
+            style={{ width: '100%', height: 430 }}
+            chartType='barChart'
+            barDirection='bar'
+            showLegend={false}
+            showDataLabels={true}
+            axisColor='#6B6458'
+            dataLabelColor='#4A382B'
+            colors={['#634C3C']}
+            background='#FAF7F1'
+            data={[
+              ['分组', '页面数'],
+              ['pagesAR', 25],
+              ['pagesMall', 23],
+              ['businessPage', 23],
+              ['pagesHumanity', 17],
+              ['pagesB', 16],
+              ['pagesMy', 12],
+              ['pagesGraph', 7],
+              ['meta', 6],
+            ]}
+          />
+        </Box>
+        <Box style={{ flex: 1, flexDirection: 'column', gap: 14 }}>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#634C3C' }}>模块类型构成（150）</Text>
+          <Chart
+            style={{ width: '100%', height: 300 }}
+            chartType='doughnutChart'
+            titleColor='#4A382B'
+            showLegend={true}
+            showDataLabels={true}
+            legendColor='#6B6458'
+            dataLabelColor='#FFFFFF'
+            colors={['#A98F7C', '#876D5A', '#634C3C', '#4A382B']}
+            background='#FAF7F1'
+            data={[
+              ['类型', '数量'],
+              ['其他', 83],
+              ['node_module', 30],
+              ['component', 17],
+              ['page', 20],
+            ]}
+          />
+          <Box style={{ background: '#F4EFE8', borderRadius: 8, padding: 14 }}>
+            <Text style={{ fontSize: 16, color: '#26282E', lineHeight: 1.55 }}>14 个分包 + 5 个主包路径分组 = 19 组。page 类仅 20 个，说明大量页面逻辑藏在 chunk 中。</Text>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 15, color: '#876D5A' }}>数智牛首 · P0→P1</Text>
+      <Text style={{ fontSize: 15, color: '#876D5A', fontFamily: 'Arial' }}>06</Text>
+    </Box>
+  </Box>
+</Slide>

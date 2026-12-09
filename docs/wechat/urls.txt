@@ -1,0 +1,14 @@
+# 南岭禅寺 · 公众号待抓文章清单
+# 一行一条，# 开头为注释；抓过的（raw/ 有记录）会自动跳过。
+# 前 5 条是库里已有但正文不全的（当时只存了 290~390 字概要），本次补全正文与图片。
+
+https://mp.weixin.qq.com/s?__biz=MzA4NTYwOTk5Ng==&mid=2650268723&idx=1&sn=3a7f004bb7e9872d09033615005a1d84
+https://mp.weixin.qq.com/s?__biz=MzA4NTYwOTk5Ng==&mid=2650267707&idx=2&sn=54b40a9d29a7d51ac4e230638d55e3aa
+https://mp.weixin.qq.com/s?__biz=MzA4NTYwOTk5Ng==&mid=2650267707&idx=1&sn=e3d348a51c573e14d125bd2ef7025d5b
+https://mp.weixin.qq.com/s?__biz=MzA4NTYwOTk5Ng==&mid=2650263234&idx=1&sn=22b97d73c04092f97783e6540c18b6f8
+https://mp.weixin.qq.com/s?__biz=MzA4NTYwOTk5Ng==&mid=2650267289&idx=1&sn=9ea9765840ad229ebff96760924c06a4
+
+# 新增文章：从公众号后台 / 微信客户端拿到链接后追加在这里，再跑 python fetch.py
+
+# 2025-12-02 全国性宗教团体《关于崇俭戒奢、正信正行的倡议》（短文链接可直接抓；已入库 nl_article）
+https://mp.weixin.qq.com/s/sZXVkPkmVH6eNCUJAK579g

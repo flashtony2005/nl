@@ -1,0 +1,45 @@
+<Slide style={{ width: 1280, height: 720, padding: 0, background: '#FFFFFF' }}>
+  <Box style={{ position: 'relative', width: '100%', height: '100%' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 470, height: 720, background: '#634C3C' }} />
+    <Box style={{ position: 'absolute', top: 96, left: 60, width: 350, height: 4, background: '#B89B72' }} />
+    <Box style={{ position: 'absolute', top: 132, left: 60, width: 350 }}>
+      <Text style={{ fontSize: 22, color: '#DDD5CC', letterSpacing: 2 }}>微信小程序 · 资源落地与功能梳理</Text>
+    </Box>
+    <Box style={{ position: 'absolute', top: 196, left: 60, width: 360 }}>
+      <Text style={{ fontSize: 60, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.15 }}>数智牛首</Text>
+      <Text style={{ fontSize: 46, fontWeight: 'bold', color: '#F3E9DA', lineHeight: 1.2, marginTop: 12 }}>P0 → P1</Text>
+      <Text style={{ fontSize: 26, color: '#DDD5CC', marginTop: 18 }}>阶段工作汇报</Text>
+    </Box>
+    <Box style={{ position: 'absolute', bottom: 92, left: 60, width: 350 }}>
+      <Text style={{ fontSize: 17, color: '#E8DCCB', lineHeight: 1.7 }}>AppID  wx99b79066e76d74f6</Text>
+      <Text style={{ fontSize: 17, color: '#E8DCCB', lineHeight: 1.7 }}>汇报日期  2026-12-07</Text>
+    </Box>
+    <Box style={{ position: 'absolute', top: 160, left: 530, width: 690 }}>
+      <Text style={{ fontSize: 20, color: '#876D5A', letterSpacing: 1 }}>本阶段成果一览</Text>
+      <Box style={{ width: 120, height: 3, background: '#B89B72', marginTop: 14 }} />
+    </Box>
+    <Box style={{ position: 'absolute', top: 232, left: 530, width: 690, flexDirection: 'column', gap: 26 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 24, paddingBottom: 18, borderBottom: '1px solid #DDD5CC' }}>
+        <Text style={{ fontSize: 56, fontWeight: 'bold', color: '#634C3C', fontFamily: 'Arial', width: 180 }}>333</Text>
+        <Box>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#26282E' }}>解包文件</Text>
+          <Text style={{ fontSize: 17, color: '#6B6458', marginTop: 4 }}>3 个加密包完整落地，逐字节可复现</Text>
+        </Box>
+      </Box>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 24, paddingBottom: 18, borderBottom: '1px solid #DDD5CC' }}>
+        <Text style={{ fontSize: 56, fontWeight: 'bold', color: '#634C3C', fontFamily: 'Arial', width: 180 }}>159</Text>
+        <Box>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#26282E' }}>页面路由</Text>
+          <Text style={{ fontSize: 17, color: '#6B6458', marginTop: 4 }}>14 个分包，还原为可检索功能清单</Text>
+        </Box>
+      </Box>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 24, paddingBottom: 18, borderBottom: '1px solid #DDD5CC' }}>
+        <Text style={{ fontSize: 56, fontWeight: 'bold', color: '#634C3C', fontFamily: 'Arial', width: 180 }}>8 / 8</Text>
+        <Box>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#26282E' }}>验收通过</Text>
+          <Text style={{ fontSize: 17, color: '#6B6458', marginTop: 4 }}>P0 与 P1 全部验收项达标</Text>
+        </Box>
+      </Box>
+    </Box>
+  </Box>
+</Slide>

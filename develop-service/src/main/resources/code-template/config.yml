@@ -1,9 +1,0 @@
-globalConfig:
-  enableCache: false
-dataSourceConfig:
-  dbType: mysql
-  driverName: com.mysql.cj.jdbc.Driver
-  url: jdbc:mysql://192.168.1.77:3306/zzty
-  username: root
-  password: infosys668
-strategyConfig:

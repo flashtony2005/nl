@@ -2,6 +2,7 @@
 @import "./styles/award.css";
 @import "./styles/atelier.css";
 @import "./styles/content-editor.css";
+@import "./styles/dict.css";
 
 /* ── 设计令牌 ───────────────────────────────
  * 纸本档案风格：暖纸底、墨绿主色、赭红强调、衬线标题。
@@ -9,37 +10,37 @@
  * 避免新增不存在的令牌导致 Tailwind v4 静默不生成样式。
  * -------------------------------------------------------- */
 @theme {
-  /* 中性色：暖纸（与 H5 手绘导览同一套材质语言） */
-  --color-os-bg-base: #F7F3EA;
-  --color-os-bg-sidebar: #FBF8F1;
-  --color-os-bg-card: #FBF8F1;
-  --color-os-bg-hover: #F1EBDD;
-  --color-os-bg-selected: #E7EFE6;
-  --color-os-border: #DCD3C1;
-  --color-os-border-light: #E9E2D2;
-  --color-os-text-primary: #14201A;
-  --color-os-text-secondary: #3C4A41;
-  --color-os-text-muted: #6E7A72;
+  /* 中性色：宣纸底（南岭禅寺官网同一套材质） */
+  --color-os-bg-base: #F7F4EF;
+  --color-os-bg-sidebar: #FBF8F3;
+  --color-os-bg-card: #FFFDF9;
+  --color-os-bg-hover: #F2EBDD;
+  --color-os-bg-selected: #FBEBEC;
+  --color-os-border: #E4DACD;
+  --color-os-border-light: #EDE5D9;
+  --color-os-text-primary: #2B2320;
+  --color-os-text-secondary: #4A4038;
+  --color-os-text-muted: #7B6C60;
 
-  /* 交互主色：墨绿（采自手绘底图的林地）；赭红只作强调与活动态 */
-  --color-os-primary-50: #E7EFE6;
-  --color-os-primary-100: #D3E1D2;
-  --color-os-primary-500: #1C3A2C;
-  --color-os-primary-600: #14291F;
+  /* 交互主色：朱红（寺门/楹联之色）；鎏金只作点缀与序号 */
+  --color-os-primary-50: #FBEEEF;
+  --color-os-primary-100: #F2D3D6;
+  --color-os-primary-500: #B31722;
+  --color-os-primary-600: #8E1119;
 
   /* 状态色：低饱和，像档案里的印章色 */
-  --color-os-success-bg: #E4EDE3;
+  --color-os-success-bg: #E7F0E8;
   --color-os-success-text: #2F6B4F;
-  --color-os-warning-bg: #F5EBD8;
-  --color-os-warning-text: #9C6B1F;
-  --color-os-info-bg: #E7EFE6;
-  --color-os-info-text: #1C3A2C;
-  --color-os-danger-bg: #F6E6E0;
-  --color-os-danger-text: #B4472F;
-  --color-os-purple-bg: #EEE8DA;
+  --color-os-warning-bg: #F7EEDC;
+  --color-os-warning-text: #9A6B1E;
+  --color-os-info-bg: #FBF0F0;
+  --color-os-info-text: #8E1119;
+  --color-os-danger-bg: #F7E4E2;
+  --color-os-danger-text: #A61B1B;
+  --color-os-purple-bg: #F0E9DC;
   --color-os-purple-text: #6B5A38;
-  --color-os-neutral-bg: #F1EBDD;
-  --color-os-neutral-text: #3C4A41;
+  --color-os-neutral-bg: #F2EBDD;
+  --color-os-neutral-text: #4A4038;
 
   /* 圆角：柔和档案（2025 主流区间：控件 10 / 卡片 16 / 大面板 20） */
   --radius-os-sm: 8px;
@@ -51,7 +52,7 @@
   --shadow-os-card: none;
   --shadow-os-button: none;
   --shadow-os-button-hover: none;
-  --shadow-os-dropdown: 0 20px 50px -28px rgba(20, 32, 26, .45);
+  --shadow-os-dropdown: 0 20px 50px -28px rgba(43, 35, 32, .38);
 }
 
 /* 侧边栏滚动条美化 */
@@ -81,24 +82,24 @@
 /* 渐变按钮效果（档案柜体系：改为墨底填充，不用渐变） */
 @layer utilities {
   .btn-gradient {
-      background: #16181D !important;
+      background: #B31722 !important;
       box-shadow: none !important;
       transition: background .28s cubic-bezier(.22,.61,.36,1), color .28s !important;
   }
 
-  .btn-gradient:hover { background: #3C6FE3 !important; color: #fff !important; }
-  .btn-gradient:focus { outline: 2px solid #3C6FE3; outline-offset: 2px; }
+  .btn-gradient:hover { background: #8E1119 !important; color: #fff !important; }
+  .btn-gradient:focus { outline: 2px solid #B31722; outline-offset: 2px; }
 
   /* Tab 激活态：朱砂下边线，不用亮黄渐变 */
   .tab-active-gradient {
       background: #FFFFFF !important;
       background-image: none !important;
-      box-shadow: inset 0 -2px 0 #3C6FE3 !important;
+      box-shadow: inset 0 -2px 0 #B31722 !important;
       color: #17150F !important;
       transition: background .24s !important;
   }
 
-  .tab-active-gradient:hover { background: #F4F6F8 !important; }
+  .tab-active-gradient:hover { background: #F7F1E8 !important; }
 }
 
 /* ── 页面级 Header 样式（参考 light 风格） ─────────────── */

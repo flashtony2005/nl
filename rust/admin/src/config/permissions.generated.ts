@@ -1,7 +1,7 @@
 /**
  * 自动生成文件 —— 请勿手工编辑。
  * 真源：rust/server/src/perm.rs（ADR-0002 决策 4）
- * 来源 sha256（行尾统一为 LF 后）：90b24277c9da67db918a96b8b58ef79910f0a67a22d9f572f40cbb1c60a3afba
+ * 来源 sha256（行尾统一为 LF 后）：ce38053f8dd75bf89592e6bdbfb52182206af5be822a4a5a8dcc52df95890424
  * 生成命令：python docs/engineering/baseline/gen_permissions.py
  * 校验命令：python docs/engineering/baseline/check_permissions.py
  */
@@ -32,24 +32,24 @@ export const P = {
   contentSeoDelete: 'content.seo.delete',
   analyticsAttributionView: 'analytics.attribution.view',
   subscriptionsListView: 'subscriptions.list.view',
-  zuobuMarkersView: 'zuobu.markers.view',
-  zuobuMarkersCreate: 'zuobu.markers.create',
-  zuobuMarkersUpdate: 'zuobu.markers.update',
-  zuobuMarkersDelete: 'zuobu.markers.delete',
-  zuobuChannelsView: 'zuobu.channels.view',
-  zuobuChannelsCreate: 'zuobu.channels.create',
-  zuobuChannelsUpdate: 'zuobu.channels.update',
-  zuobuChannelsDelete: 'zuobu.channels.delete',
-  zuobuRoutesView: 'zuobu.routes.view',
-  zuobuRoutesCreate: 'zuobu.routes.create',
-  zuobuRoutesUpdate: 'zuobu.routes.update',
-  zuobuRoutesDelete: 'zuobu.routes.delete',
-  zuobuCategoriesView: 'zuobu.categories.view',
-  zuobuCategoriesCreate: 'zuobu.categories.create',
-  zuobuCategoriesUpdate: 'zuobu.categories.update',
-  zuobuCategoriesDelete: 'zuobu.categories.delete',
-  zuobuSettingsView: 'zuobu.settings.view',
-  zuobuSettingsUpdate: 'zuobu.settings.update',
+  nlMarkersView: 'nl.markers.view',
+  nlMarkersCreate: 'nl.markers.create',
+  nlMarkersUpdate: 'nl.markers.update',
+  nlMarkersDelete: 'nl.markers.delete',
+  nlChannelsView: 'nl.channels.view',
+  nlChannelsCreate: 'nl.channels.create',
+  nlChannelsUpdate: 'nl.channels.update',
+  nlChannelsDelete: 'nl.channels.delete',
+  nlRoutesView: 'nl.routes.view',
+  nlRoutesCreate: 'nl.routes.create',
+  nlRoutesUpdate: 'nl.routes.update',
+  nlRoutesDelete: 'nl.routes.delete',
+  nlCategoriesView: 'nl.categories.view',
+  nlCategoriesCreate: 'nl.categories.create',
+  nlCategoriesUpdate: 'nl.categories.update',
+  nlCategoriesDelete: 'nl.categories.delete',
+  nlSettingsView: 'nl.settings.view',
+  nlSettingsUpdate: 'nl.settings.update',
   apiKeysManage: 'api.keys.manage',
   contentPagesCreate: 'content.pages.create',
   contentPagesUpdate: 'content.pages.update',

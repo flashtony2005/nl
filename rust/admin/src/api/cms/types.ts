@@ -234,7 +234,7 @@ export interface SmartLink extends BaseRecord {
   lastClickAt: string | null
 }
 
-// ── 左步旅游：统一内容模型（2026-11 决策） ──
+// ── 旧导览：统一内容模型（2026-11 决策） ──
 //
 // 景点（marker）与线路（route）不再各建一套表/页面，而是复用 articles：
 //   kind       post=资讯 / marker=景点 / route=线路
@@ -335,7 +335,7 @@ export interface ZuobuCategory extends BaseRecord {
   icon: string
 }
 
-/** 文章 ↔ 左步栏目映射（H5 资讯分组的来源） */
+/** 文章 ↔ 栏目映射（H5 资讯分组的来源） */
 export interface ZuobuArticleCategory extends BaseRecord {
   /** 统一内容模型下是 articles.id（uuid 或旧数字 id 的字符串形式） */
   articleId: string
@@ -377,13 +377,13 @@ export function parseGallery(raw: unknown): string[] {
 }
 
 /**
- * 旧附件相对路径 → 同源下载 URL。与后端 zuobu.rs::file_url 规则一致：
+ * 旧附件相对路径 → 同源下载 URL。与后端 nl.rs::file_url 规则一致：
  * 已是 http(s) 或 / 开头的原样返回，否则套 /file/api/download/。
  *
  * 库里的封面/图集存的是 `Upload/Picture/marker/xxx.png` 这种历史相对路径，
  * 直接塞进 <img src> 会被浏览器当成 SPA 路由请求，结果是满屏 404 破图。
  */
-export function zuobuFileUrl(rel: string | null | undefined): string {
+export function nlFileUrl(rel: string | null | undefined): string {
   if (!rel) return ''
   const p = String(rel).replace(/\\/g, '/').trim()
   if (!p) return ''

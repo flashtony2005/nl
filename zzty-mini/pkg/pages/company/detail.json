@@ -1,6 +1,0 @@
-{
-  "navigationBarTitleText": "公司介绍",
-  "usingComponents": {
-    "banner-swiper": "/cmpts/public/banner-swiper/banner-swiper"
-  }
-}

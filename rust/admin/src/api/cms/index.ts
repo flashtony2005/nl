@@ -66,20 +66,20 @@ export const mediaApi = CMS_MODE === 'real'
   ? httpCollection<MediaItem>('media')
   : collection<MediaItem>('media', seedMedia)
 
-// ── 左步旅游：统一内容模型 ─────────────────────────────────────────────
+// ── 旧导览：统一内容模型 ─────────────────────────────────────────────
 // 景点 / 线路 / 资讯共用 articles 集合，靠 kind 区分；页面按 kind 过滤，
 // 不额外开后端端点。频道、栏目、预约仍是独立小表。
-export const zuobuContentApi = CMS_MODE === 'real'
+export const nlContentApi = CMS_MODE === 'real'
   ? httpCollection<ZuobuContent>('articles')
   : collection<ZuobuContent>('articles', [])
-export const zuobuChannelsApi = CMS_MODE === 'real'
+export const nlChannelsApi = CMS_MODE === 'real'
   ? httpCollection<ZuobuChannel>('zb-channels')
   : collection<ZuobuChannel>('zb-channels', [])
-export const zuobuCategoriesApi = CMS_MODE === 'real'
+export const nlCategoriesApi = CMS_MODE === 'real'
   ? httpCollection<ZuobuCategory>('zb-categories')
   : collection<ZuobuCategory>('zb-categories', [])
-/** 文章 ↔ 左步栏目映射：文章编辑器保存时同步，H5 资讯分组按此读取 */
-export const zuobuArticleCategoryApi = CMS_MODE === 'real'
+/** 文章 ↔ 栏目映射：文章编辑器保存时同步，H5 资讯分组按此读取 */
+export const nlArticleCategoryApi = CMS_MODE === 'real'
   ? httpCollection<ZuobuArticleCategory>('zb-article-category')
   : collection<ZuobuArticleCategory>('zb-article-category', [])
 export const customersApi = CMS_MODE === 'real'

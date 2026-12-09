@@ -105,7 +105,7 @@ def scan_db() -> list[dict]:
         except Exception:
             pass
 
-    # site_settings 全部键（home / zuobu.* 等）
+    # site_settings 全部键（home / nl.* 等）
     for r in con.execute("SELECT key,value FROM site_settings"):
         for m in PAT.findall(str(r[1] or "")):
             add(m, f"site_settings:{r[0]}")

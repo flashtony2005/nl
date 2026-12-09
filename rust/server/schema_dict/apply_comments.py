@@ -101,7 +101,7 @@ def q(s: str) -> str:
 def write_sql(ts: str) -> None:
     lines = [
         "-- =====================================================================",
-        "-- zzty CMS 全库中文注释（由 schema_dict/apply_comments.py 自动生成，勿手改）",
+        "-- nl CMS 全库中文注释（由 schema_dict/apply_comments.py 自动生成，勿手改）",
         "-- 数据源：schema_dict/comments_data.py   生成时间：%s" % ts,
         "-- 目标：SQLite 不支持 COMMENT ON，故用 schema_comment 表存表级/列级注释。",
         "-- 幂等：可重复执行；只更新注释文本，不动任何业务数据。",
@@ -260,8 +260,8 @@ def write_html(conn: sqlite3.Connection, ts: str, live: dict[str, list[str]]) ->
     doc = [
         "<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">",
         '<meta name="viewport" content="width=device-width,initial-scale=1">',
-        "<title>zzty CMS 数据库中文数据字典</title><style>%s</style></head><body>" % CSS,
-        "<header><h1>zzty CMS 数据库中文数据字典</h1>",
+        "<title>nl CMS 数据库中文数据字典</title><style>%s</style></head><body>" % CSS,
+        "<header><h1>nl CMS 数据库中文数据字典</h1>",
         '<div class="sub">库文件 cms.db · 生成时间 %s · 注释落库于 schema_comment 表 · 数据源 comments_data.py</div>' % ts,
         '<div class="metrics">',
         '<div class="metric"><b>%d</b><span>表（含注释表自身）</span></div>' % n_tables,
@@ -284,7 +284,7 @@ def write_html(conn: sqlite3.Connection, ts: str, live: dict[str, list[str]]) ->
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="zzty CMS 全库中文注释落库 + 数据字典生成")
+    ap = argparse.ArgumentParser(description="nl CMS 全库中文注释落库 + 数据字典生成")
     ap.add_argument("--db", default=str(DEFAULT_DB), help="SQLite 库路径（默认 server/cms.db）")
     ap.add_argument("--verify", action="store_true", help="只校验覆盖率，不写库")
     ap.add_argument("--no-sql", action="store_true")

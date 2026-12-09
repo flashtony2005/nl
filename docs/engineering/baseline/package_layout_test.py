@@ -7,7 +7,7 @@
 
 用法：
     python docs/engineering/baseline/package_layout_test.py
-    python docs/engineering/baseline/package_layout_test.py --zip dist-release/zzty-cms-20261116.zip
+    python docs/engineering/baseline/package_layout_test.py --zip dist-release/nl-cms-20261116.zip
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_ZIP = ROOT / "dist-release/zzty-cms-20261116.zip"
+DEFAULT_ZIP = ROOT / "dist-release/nl-cms-20261116.zip"
 
 
 class PackagedServer:
@@ -45,7 +45,7 @@ class PackagedServer:
 
         env = dict(os.environ)
         for k in ("TURSO_URL", "TURSO_AUTH_TOKEN", "DOTENV_PATH", "EXTRA_PORTS",
-                  "CONTENT_DIR", "ZUOBU_FILES", "UPLOAD_DIR", "WEB_TEMPLATE_DIR",
+                  "CONTENT_DIR", "NL_FILES", "UPLOAD_DIR", "WEB_TEMPLATE_DIR",
                   "WEB_DIR", "H5_DIR", "STATIC_DIR"):
             env.pop(k, None)  # 确保全部来自包内 .env，不由宿主注入
         env["PORT"] = str(self.port)
@@ -107,7 +107,7 @@ def main() -> int:
         return 2
 
     port = args.port or (19000 + int(time.time()) % 20000)
-    work = Path(tempfile.mkdtemp(prefix="zzty_pkg_"))
+    work = Path(tempfile.mkdtemp(prefix="nl_pkg_"))
     srv = None
     checks = []
     try:

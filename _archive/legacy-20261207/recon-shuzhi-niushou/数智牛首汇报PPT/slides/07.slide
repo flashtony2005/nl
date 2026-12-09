@@ -1,0 +1,39 @@
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF' }}>
+  <Box style={{ flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
+    <Box>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#26282E' }}>12 项交付物落盘，生成脚本一并保留可重跑</Text>
+      <Box style={{ height: 1, background: '#DDD5CC', marginTop: 20 }} />
+      <Box style={{ marginTop: 22 }}>
+        <Table
+          style={{ width: '100%', height: 448 }}
+          defaultTextStyle={{ fontSize: 14, textAlign: 'left', color: '#26282E' }}
+          defaultCellStyle={{ border: { bottom: { width: 1, color: '#DDD5CC' } }, padding: 6 }}
+          cells={[
+            [
+              { text: '交付物', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#634C3C' } } },
+              { text: '路径', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#634C3C' } } },
+              { text: '规模', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#634C3C' } } },
+              { text: '说明', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#634C3C' } } },
+            ],
+            ['分析报告', '数智牛首-分析报告.html', '14 KB', '功能模块地图 / 技术架构 / 计划'],
+            ['执行手册', '数智牛首-P0P1执行手册.html', '19 KB', '每步命令、输入输出、验收标准'],
+            ['用户旅程报告', 'journey.html', '36 KB', '三阶段 tab + 分组折叠 + 接口清单'],
+            ['路由清单', 'routes.csv', '159 行', '路由及分组'],
+            ['模块清单', 'modules.csv', '150 行', 'define 模块及类型'],
+            ['页面—接口映射', 'page_api_map.csv', '159 行', '7 列含阶段 / 置信度'],
+            ['验收基线', 'archive/BASELINE.csv', '333 行', '路径 / 字节 / SHA256'],
+            ['一键复现脚本', 'reproduce.py', '2.4 KB', '从原始包重建 333 文件'],
+            ['映射生成脚本', 'map_pages.py', '6.2 KB', '路由→接口规则映射'],
+            ['旅程生成脚本', 'gen_journey.py', '8.6 KB', 'CSV→journey.html'],
+            ['解密/解包脚本', 'decrypt.py / unpack.py', '2.2 KB', 'V1MMWX 解密与 wxapkg 解包'],
+            ['交叉验证工具', 'tools/wxapkg.exe', '15 MB', 'wux1an/wxapkg v1.5.0 编译产物'],
+          ]}
+        />
+      </Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 15, color: '#876D5A' }}>数智牛首 · P0→P1</Text>
+      <Text style={{ fontSize: 15, color: '#876D5A', fontFamily: 'Arial' }}>07</Text>
+    </Box>
+  </Box>
+</Slide>

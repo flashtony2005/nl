@@ -37,27 +37,27 @@ export interface RoleDef {
 export const DEFAULT_ROLES: RoleDef[] = [
   {
     key: 'owner',
-    name: 'Owner（老板）',
-    desc: '拥有系统全部管理权限：团队成员、审批发布、系统配置与财务账单。',
-    aiBoundary: 'AI 可以发起审批请求，高风险敏感操作由本人最终裁决。',
+    name: '住持（方丈）',
+    desc: '寺院最高管理责任：掌寺务与对外法务口径，统理团队成员、内容审发与系统配置。',
+    aiBoundary: 'AI 可代为起草与汇总，涉及发布、对外口径与人员授权的决定，须住持本人裁决。',
     isSystem: true,
-    cls: 'border-indigo-200 bg-gradient-to-br from-indigo-50/60 to-white',
+    cls: 'border-red-200 bg-gradient-to-br from-red-50/70 to-white',
   },
   {
     key: 'editor',
-    name: 'Editor（店员/编辑）',
-    desc: '创建与编辑内容、管理客户和销售线索，但不可直接越级发布高危内容。',
-    aiBoundary: 'AI 可以协助润色草稿；内容发布必须经由 Owner 审批通过。',
+    name: '书记（文稿）',
+    desc: '掌寺务文书与内容编校：起草法讯通启、经论导读与殿堂说明，整理归档。',
+    aiBoundary: 'AI 可协助润色与校订草稿；法讯、经论类内容须经住持核准后方可发布。',
     isSystem: true,
-    cls: 'border-blue-200 bg-gradient-to-br from-blue-50/40 to-white',
+    cls: 'border-amber-200 bg-gradient-to-br from-amber-50/60 to-white',
   },
   {
     key: 'viewer',
-    name: 'Viewer（观察者/只读）',
-    desc: '只读访问系统：查看统计报表与内容列表，不可修改或提交数据。',
+    name: '知客（阅览）',
+    desc: '接待与查询岗：查看统计、内容与法会登记，答复来寺咨询，不可修改或提交数据。',
     aiBoundary: 'AI 仅可执行查询与摘要类只读操作，不可写入数据。',
     isSystem: true,
-    cls: 'border-gray-200 bg-gradient-to-br from-gray-50/60 to-white',
+    cls: 'border-stone-200 bg-gradient-to-br from-stone-50/70 to-white',
   },
 ]
 
@@ -162,7 +162,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { code: P.teamUsersUpdate, name: '成员角色与停用', desc: '调整成员角色或启用/停用账号' },
       { code: P.teamRolesView, name: '查看角色与权限', desc: '查看角色权限矩阵与说明' },
       { code: P.teamRolesManage, name: '角色管理与授权', desc: '创建角色、分配权限与授权成员' },
-      { code: P.settingsManage, name: '系统设置管理', desc: '管理企业资料与外观模板' },
+      { code: P.settingsManage, name: '系统设置管理', desc: '管理寺院资料与官网外观模板' },
       { code: P.apiKeysManage, name: '管理 API Key', desc: '生成、轮换、撤销 CLI / MCP 机器凭据' },
       { code: P.i18nView, name: '查看多语言', desc: '查看多语言翻译表' },
       { code: P.i18nUpdate, name: '更新多语言', desc: '保存中英文对照翻译' },
@@ -180,8 +180,8 @@ const VIEW_ALL: PermString[] = [
   'analytics.attribution.view',
   'team.users.view',
   'team.roles.view',
-  // 左步旅游：只读角色也能看频道 / 栏目（内容本身走 content.articles.view）
-  'zuobu.channels.view', 'zuobu.categories.view',
+  // 旧导览：只读角色也能看频道 / 栏目（内容本身走 content.articles.view）
+  'nl.channels.view', 'nl.categories.view',
 ]
 
 /** 角色 → 默认权限集矩阵 */
@@ -211,11 +211,11 @@ export const ROLE_PERMS: Record<string, PermString[]> = {
     'content.seo.view', 'content.seo.create', 'content.seo.update', 'content.seo.delete',
     'automation.workflows.toggle',
     'automation.integrations.toggle',
-    // P2 左步旅游导览数据
-    'zuobu.markers.view', 'zuobu.markers.create', 'zuobu.markers.update', 'zuobu.markers.delete',
-    'zuobu.channels.view', 'zuobu.channels.create', 'zuobu.channels.update', 'zuobu.channels.delete',
-    'zuobu.routes.view', 'zuobu.routes.create', 'zuobu.routes.update', 'zuobu.routes.delete',
-    'zuobu.categories.view', 'zuobu.categories.create', 'zuobu.categories.update', 'zuobu.categories.delete',
+    // P2 旧导览导览数据
+    'nl.markers.view', 'nl.markers.create', 'nl.markers.update', 'nl.markers.delete',
+    'nl.channels.view', 'nl.channels.create', 'nl.channels.update', 'nl.channels.delete',
+    'nl.routes.view', 'nl.routes.create', 'nl.routes.update', 'nl.routes.delete',
+    'nl.categories.view', 'nl.categories.create', 'nl.categories.update', 'nl.categories.delete',
   ],
   viewer: [...VIEW_ALL, 'content.sections.view'],
 }

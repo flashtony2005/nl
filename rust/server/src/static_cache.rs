@@ -20,7 +20,7 @@ use axum::{
 
 /// 按路径给出 Cache-Control。`None` 表示不设置（交给默认的不缓存行为）。
 pub fn cache_control_for(path: &str, content_type: Option<&str>) -> Option<&'static str> {
-    // HTML 一律回源：SPA 路由（/zuobu/content 等）也会 fallback 到 index.html，
+    // HTML 一律回源：SPA 路由（/admin/nl/content 等）也会 fallback 到 index.html，
     // 只靠后缀判断会漏，所以优先看响应类型。
     let is_html = content_type
         .map(|ct| ct.starts_with("text/html"))
@@ -106,7 +106,7 @@ mod tests {
     fn html_always_revalidates() {
         assert_eq!(cache_control_for("/", Some("text/html")), Some("no-cache"));
         assert_eq!(
-            cache_control_for("/zzty/overview", Some("text/html; charset=utf-8")),
+            cache_control_for("/admin/nl/overview", Some("text/html; charset=utf-8")),
             Some("no-cache")
         );
         assert_eq!(cache_control_for("/index.html", None), Some("no-cache"));
@@ -134,7 +134,7 @@ mod tests {
 
     #[test]
     fn api_responses_are_not_cached() {
-        assert_eq!(cache_control_for("/api/zuobu/config", Some("application/json")), None);
+        assert_eq!(cache_control_for("/api/nl/config", Some("application/json")), None);
         // /zb/api/ 与 /file/api/ 必须显式 no-store（F8：单测曾与实现相反）。
         assert_eq!(
             cache_control_for("/zb/api/v2/course", Some("application/json")),

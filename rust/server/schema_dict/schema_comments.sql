@@ -1,5 +1,5 @@
 -- =====================================================================
--- zzty CMS 全库中文注释（由 schema_dict/apply_comments.py 自动生成，勿手改）
+-- nl CMS 全库中文注释（由 schema_dict/apply_comments.py 自动生成，勿手改）
 -- 数据源：schema_dict/comments_data.py   生成时间：2026-11-12T16:46:18+08:00
 -- 目标：SQLite 不支持 COMMENT ON，故用 schema_comment 表存表级/列级注释。
 -- 幂等：可重复执行；只更新注释文本，不动任何业务数据。
@@ -193,7 +193,7 @@ INSERT INTO schema_comment (table_name, column_name, comment_zh, updated_at) VAL
 INSERT INTO schema_comment (table_name, column_name, comment_zh, updated_at) VALUES ('content_types', 'enabled', '是否启用 1/0；停用后该业务域不在后台与前台出现。', '2026-11-12T16:46:18+08:00') ON CONFLICT(table_name, column_name) DO UPDATE SET comment_zh = excluded.comment_zh, updated_at = excluded.updated_at;
 INSERT INTO schema_comment (table_name, column_name, comment_zh, updated_at) VALUES ('content_types', 'created_at', '创建时间 ISO 文本。', '2026-11-12T16:46:18+08:00') ON CONFLICT(table_name, column_name) DO UPDATE SET comment_zh = excluded.comment_zh, updated_at = excluded.updated_at;
 INSERT INTO schema_comment (table_name, column_name, comment_zh, updated_at) VALUES ('content_types', 'updated_at', '更新时间 ISO 文本。', '2026-11-12T16:46:18+08:00') ON CONFLICT(table_name, column_name) DO UPDATE SET comment_zh = excluded.comment_zh, updated_at = excluded.updated_at;
-INSERT INTO schema_comment (table_name, column_name, comment_zh, updated_at) VALUES ('dictionary', '', '通用字典表：从 MySQL zzty.dictionary 按 9 列扁平结构 1:1 迁移，含民族、所属镇区、运动类型、课程类别等 19 类共 139 项；纯参考数据，结构稳定，不和内容混在 articles 里。', '2026-11-12T16:46:18+08:00') ON CONFLICT(table_name, column_name) DO UPDATE SET comment_zh = excluded.comment_zh, updated_at = excluded.updated_at;
+INSERT INTO schema_comment (table_name, column_name, comment_zh, updated_at) VALUES ('dictionary', '', '通用字典表：从 MySQL nl.dictionary 按 9 列扁平结构 1:1 迁移，含民族、所属镇区、运动类型、课程类别等 19 类共 139 项；纯参考数据，结构稳定，不和内容混在 articles 里。', '2026-11-12T16:46:18+08:00') ON CONFLICT(table_name, column_name) DO UPDATE SET comment_zh = excluded.comment_zh, updated_at = excluded.updated_at;
 INSERT INTO schema_comment (table_name, column_name, comment_zh, updated_at) VALUES ('dictionary', 'id', '字典项 ID，整数主键，沿用 MySQL 原值。', '2026-11-12T16:46:18+08:00') ON CONFLICT(table_name, column_name) DO UPDATE SET comment_zh = excluded.comment_zh, updated_at = excluded.updated_at;
 INSERT INTO schema_comment (table_name, column_name, comment_zh, updated_at) VALUES ('dictionary', 'catalog_code', '字典分类代码，如 ydlx 运动类型、mz 民族、sszq 所属镇区、sytpsplx 首页图片或视频类型。', '2026-11-12T16:46:18+08:00') ON CONFLICT(table_name, column_name) DO UPDATE SET comment_zh = excluded.comment_zh, updated_at = excluded.updated_at;
 INSERT INTO schema_comment (table_name, column_name, comment_zh, updated_at) VALUES ('dictionary', 'catalog_name', '字典分类中文名称，如 运动类型、民族。', '2026-11-12T16:46:18+08:00') ON CONFLICT(table_name, column_name) DO UPDATE SET comment_zh = excluded.comment_zh, updated_at = excluded.updated_at;

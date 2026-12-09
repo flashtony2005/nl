@@ -77,7 +77,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
 
           {/* 面包屑根节点用品牌名，首页本身不再重复成「首页 / 首页」 */}
           <div className="dash-crumb">
-            <span className="dash-crumb-sep">zzty 体育</span>
+            <span className="dash-crumb-sep">南岭禅寺</span>
             {currentPath !== '/' && currentPath !== '/home' && (
               <>
                 <span className="dash-crumb-divider">/</span>

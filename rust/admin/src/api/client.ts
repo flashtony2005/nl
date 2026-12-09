@@ -37,8 +37,9 @@ export function redirectToLogin() {
   try { localStorage.setItem('auth-store', cleanState) } catch {}
   try { sessionStorage.removeItem('auth-store') } catch {}
   // 使用 window.location 确保全页面跳转，清除所有前端状态
-  if (window.location.pathname !== '/login') {
-    window.location.href = '/login'
+  // 后台挂在 /admin 下（官网占根路径），登录页是 /admin/login。
+  if (window.location.pathname !== '/admin/login') {
+    window.location.href = '/admin/login'
   }
 }
 

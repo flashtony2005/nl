@@ -86,7 +86,7 @@ def main() -> int:
     results.append(run("重采行为基线", "capture_baseline.py"))
 
     # 4) 12 端点摘要与 R0 对比（从 tag 取回，避免用被覆盖的工作区文件当"旧值"）
-    with tempfile.TemporaryDirectory(prefix="zzty_r2_base_") as td:
+    with tempfile.TemporaryDirectory(prefix="nl_r2_base_") as td:
         tmp = Path(td)
         r0_api = git_show("docs/engineering/baseline/api_snapshot.json", args.tag)
         r0_schema = git_show("docs/engineering/baseline/schema_snapshot.json", args.tag)

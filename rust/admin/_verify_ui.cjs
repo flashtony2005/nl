@@ -1,5 +1,5 @@
 /**
- * P3 UI 验证：起完整栈 → 登录 → 逐个打开左步后台页面 → 截图 + 收集报错。
+ * P3 UI 验证：起完整栈 → 登录 → 逐个打开旧导览后台页面 → 截图 + 收集报错。
  * 用法：node _verify_ui.cjs
  */
 const { chromium } = require('playwright')

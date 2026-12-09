@@ -1,6 +1,0 @@
-{
-  "navigationBarTitleText": "教学频道",
-  "usingComponents": {
-    "banner-swiper": "/cmpts/public/banner-swiper/banner-swiper"
-  }
-}

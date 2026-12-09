@@ -58,7 +58,7 @@ def main() -> int:
     args = ap.parse_args()
 
     failures: list[str] = []
-    print(f"=== zzty 部署冒烟测试 === {args.base_url}")
+    print(f"=== 南岭禅寺 部署冒烟测试 === {args.base_url}")
 
     for p in ["/healthz", "/zb/api/v2/health"]:
         try:

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三端改数智牛首风格 · 调研与计划</title>
+<style>
+  :root{
+    --bg:#faf7f2; --paper:#ffffff; --ink:#3b2f26; --sub:#7a6a5b;
+    --gold:#c1995e; --gold-l:#e0ad61; --gold-p:#ffe79d; --red:#b31722;
+    --line:#e9e0d2; --blue:#3C6FE3; --soft:#f5efe5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.65;font-size:15px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 26px 80px}
+  header{padding:44px 0 30px;border-bottom:3px solid var(--red);
+    background:linear-gradient(135deg,#fff 0%,#fbf4e8 100%);margin-bottom:30px}
+  header .kicker{color:var(--red);font-weight:700;letter-spacing:2px;font-size:13px}
+  header h1{margin:8px 0 6px;font-family:Georgia,"Songti SC",serif;font-size:34px;color:#5a3a1e}
+  header .sub{color:var(--sub);font-size:15px}
+  header .meta{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+  .chip{background:var(--soft);border:1px solid var(--line);border-radius:20px;
+    padding:5px 14px;font-size:12.5px;color:#6b533a}
+  .chip b{color:var(--red)}
+  section{margin:34px 0}
+  h2{font-family:Georgia,"Songti SC",serif;font-size:23px;color:#5a3a1e;
+    border-left:5px solid var(--gold-l);padding-left:12px;margin:0 0 16px}
+  h3{font-size:16px;color:#7a4a1e;margin:22px 0 10px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:20px 22px;box-shadow:0 2px 10px rgba(90,58,30,.04);margin:14px 0}
+  .lead{background:linear-gradient(135deg,#fff8ee,#fff);border:1px solid var(--gold-p)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:var(--soft);color:#6b4a24;font-weight:700;white-space:nowrap}
+  td code{background:#f4efe7;padding:1px 5px;border-radius:4px;font-size:12px;color:#8a4a1e}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .swatch{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .sw{border:1px solid var(--line);border-radius:8px;overflow:hidden;width:118px;font-size:11px;background:#fff}
+  .sw .c{height:46px}
+  .sw .t{padding:5px 7px;color:var(--sub)}
+  .sw .t b{color:var(--ink);display:block;font-size:12px}
+  .tag{display:inline-block;padding:2px 9px;border-radius:5px;font-size:11.5px;font-weight:700}
+  .t-l1{background:#e8f7f0;color:#0a7d4e}
+  .t-l2{background:#fff1e9;color:#c2410c}
+  .t-l3{background:#f3e8ff;color:#7e22ce}
+  .t-p0{background:#eef2ff;color:#4338ca}
+  .phase{border-left:3px solid var(--gold-l);padding:2px 0 2px 16px;margin:16px 0}
+  .phase h4{margin:0 0 4px;font-size:15px;color:#7a4a1e}
+  .phase .when{color:var(--sub);font-size:12.5px}
+  .phase ul{margin:6px 0 0;padding-left:18px}
+  .phase li{margin:3px 0;font-size:13.5px}
+  .warn{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:14px 18px;font-size:13.5px}
+  .warn b{color:#9a3412}
+  .q{background:#fdf6ec;border:1px dashed var(--gold);border-radius:10px;padding:16px 20px}
+  .q ol{margin:8px 0 0;padding-left:20px}
+  .q li{margin:7px 0}
+  .flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0;font-size:12.5px}
+  .flow .n{background:#fff;border:1px solid var(--gold-l);border-radius:8px;padding:8px 11px;color:#6b4a24}
+  .flow .n b{display:block;color:var(--red);font-size:12px}
+  .flow .ar{color:var(--gold);font-weight:700}
+  .foot{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);color:var(--sub);font-size:12px}
+  @media(max-width:760px){.cols{grid-template-columns:1fr}header h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">调 研 与 计 划 · RESEARCH &amp; PLAN</div>
+  <h1>三端项目改造为「数智牛首」风格</h1>
+  <div class="sub">现状诊断 · 目标风格画像 · 差距矩阵 · 分层改造方案 · 分阶段执行计划</div>
+  <div class="meta">
+    <span class="chip">调研日期 <b>2026-12-07</b></span>
+    <span class="chip">目标仓库 <b>F:/project/nl</b></span>
+    <span class="chip">风格真源 <b>wx99b79066e76d74f6 解包资源（333 文件）</b></span>
+    <span class="chip">方法 <b>纯静态分析，未运行目标、未抓包</b></span>
+  </div>
+</header>
+
+<section>
+  <h2>一、结论摘要</h2>
+  <div class="card lead">
+    <p style="margin:0 0 10px"><b>现状：</b>本目录是「左步旅游 / 真珠体育」复合仓库，面向用户的三套前端均为<b>蓝白运动风</b>——官网 <code>webdist</code>、移动站 <code>h5dist</code>、后台 <code>admin</code>（另有独立 git 的小程序 <code>zzty-mini</code>）。三端主题系统已完成参数化，改造有现成抓手。</p>
+    <p style="margin:0 0 10px"><b>目标：</b>「数智牛首」是南京牛首山文旅小程序，风格为<b>金红禅意文旅风</b>。品牌色经图标像素采样确证：主金 <b style="color:#c1995e">#e0ad61</b>、选中红 <b style="color:#b31722">#b31722</b>、高亮浅金 <b style="color:#d4a03c">#ffe79d</b>；五段式导航「初遇 / 人文 / 畅游 / 潮玩 / 我的」，含 AR 导览、AI 语音、知识图谱等文旅功能。</p>
+    <p style="margin:0"><b>判断：</b>三端主题系统已参数化，<b>视觉换肤（L1）成本低、可快速见效</b>；信息架构改五段式（L2）需重排导航与首页区块；业务功能（L3，AR/图谱/票务）需后端与新资源，建议单独立项。计划按 L1→L2→L3 分层推进，先做可逆的视觉层。</p>
+  </div>
+  <div class="flow">
+    <span class="n"><b>现状</b>蓝白体育</span><span class="ar">→</span>
+    <span class="n"><b>L1</b>金红换肤</span><span class="ar">→</span>
+    <span class="n"><b>L2</b>五段式导航</span><span class="ar">→</span>
+    <span class="n"><b>L3</b>文旅业务</span>
+  </div>
+</section>
+
+<section>
+  <h2>二、调研范围与方法</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>调研对象</th><th>证据来源</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>三端前端</td><td><code>rust/server/webdist/</code>、<code>rust/server/h5dist/</code>、<code>rust/admin/src/</code> 源码</td><td>确认技术栈、主题系统、可改配置点</td></tr>
+        <tr><td>视觉现状</td><td><code>线上正式版-首页.png</code>、<code>线上正式版-课程区.png</code>、三端 CSS 色值频次</td><td>确认当前风格与配色</td></tr>
+        <tr><td>数智牛首风格</td><td>本机微信缓存解包 <code>_recon/shuzhi_niushou/raw/unpacked/</code>（333 文件）</td><td>提取品牌色、导航、图标、功能版图</td></tr>
+        <tr><td>配置真源</td><td><code>site_settings.web_home_template</code> / <code>/zb/api/v2/site_template</code></td><td>确认"改哪里能全端生效"</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12.5px;color:var(--sub);margin:10px 0 0">说明：数智牛首的包来自本机微信 4.0 缓存，已在本项目前期工作中解密解包（详见 <code>数智牛首-分析报告.html</code>）；本报告复用其资源作为风格真源，不重新联网。</p>
+  </div>
+</section>
+
+<section>
+  <h2>三、三端现状诊断</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>端</th><th>技术形态</th><th>主题系统</th><th>现状配色</th><th>改造抓手</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>官网 PC</b><br><code>webdist</code></td>
+          <td>原生 JS，零 DOM 框架；<code>core.js/layouts.js/app.js</code></td>
+          <td>THEMES 3 套 + LAYOUTS 3 套 + SECTIONS 10 区块；模板存后端</td>
+          <td><span class="dot" style="background:#3C6FE3"></span>品牌蓝<br><span class="dot" style="background:#FF6A2C"></span>活力橙<br><span class="dot" style="background:#0F9D63"></span>清新绿</td>
+          <td><code>THEMES</code> 数组 + <code>site_template</code> 主题/<br>区块开关</td>
+        </tr>
+        <tr>
+          <td><b>移动站 H5</b><br><code>h5dist</code></td>
+          <td>原生 JS；<code>core.js/home.js/render.js</code></td>
+          <td>THEMES 对象（brand/energy/green，各含 brand/dark/soft）+ SECTIONS 9</td>
+          <td><span class="dot" style="background:#3C6FE3"></span>#3C6FE3<br><span class="dot" style="background:#2E5BC4"></span>深 #2E5BC4</td>
+          <td>CSS 变量 <code>--brand / --brand-d / --brand-soft</code></td>
+        </tr>
+        <tr>
+          <td><b>后台管理</b><br><code>admin</code></td>
+          <td>React + Vite + HeroUI v3 + TanStack Router</td>
+          <td>主题色散在 <code>index.css</code>、<code>Header.tsx</code>、<code>login.tsx</code>，模板编辑器 <code>WebHomeTemplateSection.tsx</code> 自带 THEMES/LAYOUTS</td>
+          <td><span class="dot" style="background:#3C6FE3"></span>#3C6FE3<br><span class="dot" style="background:#6366f1"></span>紫渐变</td>
+          <td>模板编辑器 THEMES 常量 +<br>CSS 变量集中化</td>
+        </tr>
+        <tr>
+          <td><b>小程序</b><br><code>zzty-mini</code><br><span style="font-size:11px;color:var(--sub)">独立 git</span></td>
+          <td>原生小程序，已分包（主包 4 tab + pkg 分包）</td>
+          <td>tabBar 写死在 <code>app.json</code>；图片规约 webp</td>
+          <td><span class="dot" style="background:#3fc5ff"></span>选中 #3fc5ff</td>
+          <td><code>app.json</code> + <code>app.wxss</code> + tab 图标</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>关键发现：改造入口已经统一</h3>
+    <p style="margin:0;font-size:13.5px">官网与 H5 已支持 <code>theme</code> 参数与区块开关，且真源在后端 <code>site_settings.web_home_template</code>（经 <code>/zb/api/v2/site_template</code> 读写）。后台模板编辑器同款 THEMES/LAYOUTS/CATALOG。<b>这意味着新增一套「数智牛首」主题可一次配置、官网+H5 同步生效</b>，无需逐端改渲染逻辑。</p>
+  </div>
+</section>
+
+<section>
+  <h2>四、数智牛首风格画像</h2>
+  <div class="cols">
+    <div class="card">
+      <h3 style="margin-top:0">品牌色（图标像素采样，非猜测）</h3>
+      <div class="swatch">
+        <div class="sw"><div class="c" style="background:#e0ad61"></div><div class="t"><b>#e0ad61</b>主金·未选中 tab</div></div>
+        <div class="sw"><div class="c" style="background:#b31722"></div><div class="t"><b>#b31722</b>选中红</div></div>
+        <div class="sw"><div class="c" style="background:#ffe79d"></div><div class="t"><b>#ffe79d</b>高亮浅金</div></div>
+        <div class="sw"><div class="c" style="background:#6b451a"></div><div class="t"><b>#6b451a</b>深棕·文字</div></div>
+        <div class="sw"><div class="c" style="background:#c1995e"></div><div class="t"><b>#c1995e</b>文案金</div></div>
+      </div>
+      <p style="font-size:12.5px;color:var(--sub);margin:4px 0 0">未选中态统一用金 <code>#e0ad61</code>，选中态红底 + 浅金图标，形成"金—红"强识别。代码内另有 <code>#c1995e</code>、<code>#fdf6ec</code> 等辅助色。</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">信息架构与气质</h3>
+      <table>
+        <thead><tr><th>维度</th><th>数智牛首</th></tr></thead>
+        <tbody>
+          <tr><td>五段导航</td><td>初遇 · 人文 · 畅游 · 潮玩 · 我的</td></tr>
+          <tr><td>工程规模</td><td>uni-app/Vue 编译；14 分包 · 159 路由 · 2 插件</td></tr>
+          <tr><td>特色插件</td><td>QCloudAIVoice（语音）、kivicube（AR）</td></tr>
+          <tr><td>业务域</td><td>文旅票务、人文展陈、知识图谱、AI 拍照、文创</td></tr>
+          <tr><td>视觉气质</td><td>禅意、山水、人文厚重；篆字山形 Logo</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>五、差距矩阵</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>维度</th><th>现状（左步/真珠体育）</th><th>目标（数智牛首）</th><th>改造层</th></tr></thead>
+      <tbody>
+        <tr><td>主色</td><td><span class="dot" style="background:#3C6FE3"></span>品牌蓝 #3C6FE3</td><td><span class="dot" style="background:#e0ad61"></span>主金 #e0ad61 + 红 #b31722</td><td><span class="tag t-l1">L1 视觉</span></td></tr>
+        <tr><td>辅助色</td><td>活力橙 / 清新绿 / 紫渐变</td><td>浅金 #ffe79d / 深棕 #6b451a</td><td><span class="tag t-l1">L1 视觉</span></td></tr>
+        <tr><td>Logo / 图标</td><td>真珠体育 + 运动图标</td><td>牛首篆字山形 + 金色线描图标</td><td><span class="tag t-l1">L1 视觉</span></td></tr>
+        <tr><td>字体气质</td><td>系统无衬线</td><td>宋/篆意标题 + 细体正文</td><td><span class="tag t-l1">L1 视觉</span></td></tr>
+        <tr><td>导航结构</td><td>首页 / 场地预约 / 课程培训 / 停车券</td><td>初遇 / 人文 / 畅游 / 潮玩 / 我的</td><td><span class="tag t-l2">L2 架构</span></td></tr>
+        <tr><td>首页区块</td><td>赛事招商 / 热销课程 / 场地建设 / 体育用品</td><td>文旅景点 / 人文展陈 / 导览路线 / 文创</td><td><span class="tag t-l2">L2 架构</span></td></tr>
+        <tr><td>业务功能</td><td>场地预约、课程购买、停车券</td><td>AR 导览、AI 语音、知识图谱、票务</td><td><span class="tag t-l3">L3 业务</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>六、分层改造方案</h2>
+  <div class="card">
+    <h3 style="margin-top:0"><span class="tag t-l1">L1</span> 视觉换肤（推荐先做，可逆）</h3>
+    <p style="margin:0 0 6px;font-size:13.5px">在三端主题系统新增一套 <code>niushou</code>（数智牛首）主题：官网/H5 往 THEMES 加一项并设 gold/red/soft 三色；后台模板编辑器同步；CSS 变量集中在 <code>:root</code>。替换 Logo 与图标为金红文旅风格，标题改宋体系字体。<b>不动导航、不动业务数据，随时可切回品牌蓝。</b></p>
+    <h3><span class="tag t-l2">L2</span> 信息架构（中成本）</h3>
+    <p style="margin:0 0 6px;font-size:13.5px">导航由 4 项改为五段式「初遇/人文/畅游/潮玩/我的」；首页区块按文旅语义重排（景点/人文/路线/文创）。官网/H5 改 SECTIONS 与 THEME_SECTIONS，后台改 CATALOG/SURFACE_DEFAULTS，小程序改 <code>app.json</code> tabBar。验收=五段导航齐全、无孤儿区块。</p>
+    <h3><span class="tag t-l3">L3</span> 业务功能（大工程，建议单独立项）</h3>
+    <p style="margin:0;font-size:13.5px">AR 导览（kivicube）、AI 语音（QCloudAIVoice）、知识图谱、在线票务——需新增后端接口、第三方 SDK 授权与新资源，超出"换风格"范畴，本期仅记录不实施。</p>
+  </div>
+</section>
+
+<section>
+  <h2>七、分阶段执行计划</h2>
+  <div class="card">
+    <div class="phase">
+      <h4><span class="tag t-p0">P0</span> 调研固化与范围确认 <span class="when">· 本轮</span></h4>
+      <ul>
+        <li>交付本报告；确认"三端"边界与改造深度（见文末待确认）。</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <h4><span class="tag t-l1">P1</span> L1 视觉换肤 <span class="when">· 约 1 天</span></h4>
+      <ul>
+        <li>官网 <code>webdist/core.js</code> THEMES 增 <code>niushou</code>；H5 <code>core.js</code> THEMES 对象增三色；后台 <code>WebHomeTemplateSection.tsx</code> 增主题项。</li>
+        <li>三端 CSS 变量集中化，注入金/红/浅金/深棕。</li>
+        <li>替换 Logo 与 tab 图标为金红文旅风格；标题字体改宋体系。</li>
+        <li>验收：三端切 <code>niushou</code> 主题后呈金红禅意风，可一键切回；<code>vite build</code> 后重启 cms-server 验证。</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <h4><span class="tag t-l2">P2</span> L2 信息架构 <span class="when">· 约 2–3 天，P1 验收后启动</span></h4>
+      <ul>
+        <li>官网/H5 SECTIONS 与 THEME_SECTIONS 重排为文旅语义；后台 CATALOG/SURFACE_DEFAULTS 同步。</li>
+        <li>小程序 <code>app.json</code> tabBar 改五段式并换 webp 图标（遵循分包与图片规约）。</li>
+        <li>验收：五段导航齐全、区块无孤儿、三端一致、导航无死链。</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <h4><span class="tag t-l3">P3</span> L3 业务增强 <span class="when">· 可选，单独立项</span></h4>
+      <ul>
+        <li>AR 导览 / AI 语音 / 知识图谱 / 票务，需接口与 SDK 授权，本期不实施。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>八、风险与边界</h2>
+  <div class="warn">
+    <b>必须注意：</b>
+    <ul style="margin:8px 0 0;padding-left:20px">
+      <li><b>主题真源在后端：</b>官网/H5 模板真源是 <code>site_settings.web_home_template</code>，改主题需写库并经 <code>/zb/api/v2/site_template</code> 生效，仅改前端文件不落库会被覆盖。</li>
+      <li><b>构建后需重启：</b><code>vite build</code> 后 SPA 的 <code>index.html</code> 在内存缓存，必须重启 cms-server 才加载新 bundle。</li>
+      <li><b>小程序独立 git：</b><code>zzty-mini</code> 与本级仓库分离，若纳入三端需单独提交；图片一律 webp，新增详情类页面放 pkg 分包。</li>
+      <li><b>风格画像是静态提取：</b>配色来自解包图标采样，导航来自 <code>app-config.json</code>，真实视觉（动效、排版细节）以目标小程序实机为准；本报告未运行目标、未抓包、未访问其后端。</li>
+      <li><b>换肤不影响业务：</b>L1 仅改主题与静态资源，不改 <code>articles</code>/<code>resources</code> 等业务表，可逆。</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>九、待确认（进入 P1 前）</h2>
+  <div class="q">
+    <ol>
+      <li><b>"三端"边界：</b>是指 官网 + H5 + 后台？还是 官网 + H5 + 小程序？或四端全改？（后台是管理端，通常不算"用户端"）</li>
+      <li><b>改造深度：</b>只做 L1 视觉换肤？还是要一并做 L2 五段式导航？L3 业务功能本期是否排除？</li>
+      <li><b>内容是否也要换：</b>"左步旅游 / 真珠体育"的文案、图片、课程/场馆数据是否保留？若保留，则改造严格限定在视觉与导航层。</li>
+    </ol>
+  </div>
+</section>
+
+<div class="foot">本报告为静态调研产物 · 证据来自本目录源码与已解包的数智牛首资源 · 生成于 2026-12-07 · 配套资源见 <code>_recon/</code></div>
+
+</div>
+</body>
+</html>

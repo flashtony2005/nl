@@ -179,7 +179,7 @@ def source_stats() -> dict:
         "rust/server/webdist": (".js", ".css"),
         "rust/server/h5dist": (".js", ".css"),
         "rust/zzmcp": (".py",),
-        "zzty-mini": (".js", ".wxml", ".wxss", ".json"),
+        "nl-mini": (".js", ".wxml", ".wxss", ".json"),
     }.items():
         files, lines = 0, 0
         for p in (ROOT / rel).rglob("*"):

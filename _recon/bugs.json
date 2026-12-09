@@ -1,0 +1,59 @@
+{
+  "$comment": "历史 bug 登记表：每条必须转成一个属性测试。status=converted 表示已有可执行断言；todo 表示待补。",
+  "bugs": [
+    {
+      "id": "BUG-001",
+      "title": "场地明细页打不开：分包迁移后跳转仍是 /pages/... 绝对路径",
+      "root_cause": "页面从主包迁到 pkg/ 后，跳转字符串未同步改成 /pkg/pages/...；批量替换时 lookbehind 写法漏匹配",
+      "property": "∀ 跳转目标 t：若 t 指向分包内页面，则 t 必须以该分包根（/pkg/ 等）开头；且不得存在指向不存在页面的跳转",
+      "status": "converted",
+      "where": "_recon/prop_mini_paths.py"
+    },
+    {
+      "id": "BUG-002",
+      "title": "wxapkg 解密后中文文件名整体错位 1 字节",
+      "root_cause": "AES 段应取前 1023 字节而非 1024（最后 1 字节是填充边界）",
+      "property": "解密结果满足：头部魔数=0xBE 且 索引区 endpos == header.idxLen + 14",
+      "status": "converted",
+      "where": "_archive/recon-shuzhi-niushou/reproduce.py（校验段）"
+    },
+    {
+      "id": "BUG-003",
+      "title": "解包器按声明 namelen 推进索引，遇到中文名条目后字段错位",
+      "root_cause": "新版 wxapkg 索引里中文字符的 namelen 与实际 UTF-8 字节数不一致",
+      "property": "∀ entry：off+size ≤ 文件长度，且相邻条目 off 单调不减",
+      "status": "converted",
+      "where": "_archive/recon-shuzhi-niushou/unpack.py（严格校验）"
+    },
+    {
+      "id": "BUG-004",
+      "title": "未设 JWT_SECRET 时重启后旧 token 全部失效，后台需重登",
+      "property": "若 JWT_SECRET 为空 → 服务启动应拒绝启动或显式告警；若已设置且不变 → 旧 token 在有效期内仍可用",
+      "status": "todo",
+      "where": null
+    },
+    {
+      "id": "BUG-005",
+      "title": "/schema 返回缺 asset 类型，客户端需自行补齐",
+      "root_cause": "full_schema 故意 filter(k != 'asset')，asset 只能从 /schema/asset 取",
+      "property": "∀k ∈ content_types(enabled=1)：GET /schema 或 /schema/{k} 至少一处能取到定义；且合并结果不含重复 kind",
+      "status": "todo",
+      "where": null
+    },
+    {
+      "id": "BUG-006",
+      "title": "vite build 后未重启服务，SPA 仍加载旧 bundle",
+      "root_cause": "index.html 在内存中缓存",
+      "property": "构建产物哈希变更后，服务返回的 index.html 引用的资源哈希必须等于磁盘最新 bundle",
+      "status": "todo",
+      "where": null
+    },
+    {
+      "id": "BUG-007",
+      "title": "商品详情图集 5 张附件缺失，需 LOCAL_IMG 自映射兜底",
+      "property": "∀ article：gallery 中每个 url 要么可 HTTP 200 取到，要么存在同 id 的本地映射；不得静默返回空图集",
+      "status": "todo",
+      "where": null
+    }
+  ]
+}

@@ -294,7 +294,54 @@ select.ce-input { appearance: none; padding-right: 26px;
 .ce-toast button { border: 0; background: none; color: var(--ink-4); font-size: 11px; cursor: pointer; }
 .ce-toast button:hover { color: var(--ink); }
 
+/* ==========================================================================
+   内容管理 · 行内预览（Preview）
+   --------------------------------------------------------------------------
+   嵌官网详情页 iframe，尺寸按前台桌面比例给足（≥1240 才不触发官网窄屏版）。
+   ========================================================================== */
+.pv-dialog {
+  width: min(1280px, 100%); height: min(88vh, 940px);
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--paper-2); border: 1px solid var(--rule);
+  box-shadow: 0 30px 80px -34px rgba(20, 32, 26, .55);
+  font-family: var(--sans); color: var(--ink);
+}
+.pv-head {
+  flex: 0 0 auto; display: flex; align-items: flex-start; gap: 14px;
+  padding: 13px 18px 12px; border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+.pv-head-main { min-width: 0; flex: 1; }
+.pv-head-row { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+.pv-head h2 {
+  margin: 0; font-family: var(--serif); font-size: 16px; font-weight: 600;
+  letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 42ch;
+}
+.pv-state {
+  font-size: 10.5px; letter-spacing: .04em; padding: 2px 7px;
+  border: 1px solid rgba(176, 124, 42, .38); color: #8a6a2f; background: rgba(176, 124, 42, .07);
+}
+.pv-state.is-on { border-color: rgba(31, 122, 79, .35); color: #1f7a4f; background: rgba(31, 122, 79, .07); }
+.pv-sub { margin: 5px 0 0; font-size: 11px; color: var(--ink-4); }
+.pv-sub code { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
+.pv-acts { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+.pv-open {
+  font-size: 11.5px; padding: 5px 10px; border: 1px solid var(--rule-2);
+  color: var(--ink-2); background: var(--paper-2); text-decoration: none; white-space: nowrap;
+}
+.pv-open:hover { border-color: var(--ink-3); color: var(--ink); }
+.pv-body { flex: 1 1 auto; min-height: 0; background: #6b6257 padding-box; padding: 10px; }
+.pv-frame { width: 100%; height: 100%; border: 0; background: #fff; display: block; }
+
 /* ── 窄屏 ─────────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .pv-dialog { width: 100%; height: 100vh; }
+  .pv-head { padding: 10px 13px; }
+  .pv-head h2 { font-size: 14px; max-width: 18ch; }
+  .pv-body { padding: 0; }
+}
+/* ── 窄屏：编辑弹窗（沿用原断点） ─────────────────────── */
 @media (max-width: 860px) {
   .ce-mask { padding: 0; }
   .ce-dialog { width: 100%; height: 100vh; max-height: 100vh; }

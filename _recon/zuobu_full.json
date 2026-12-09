@@ -1,0 +1,72 @@
+{
+  "$comment": [
+    "旧导览景区运行配置 —— 代码只读这份文件，不再在源码里写常量。",
+    "优先级：site_settings 里的 nl.* 键（后台可改、即时生效） > 本文件 > 代码内最小兜底。",
+    "换景区/换底图/调限额，改这里并重启即可，不需要改代码。"
+  ],
+  "map": {
+    "bounds": {
+      "southwest": { "latitude": 22.492344422405377, "longitude": 113.54366957181185 },
+      "northeast": { "latitude": 22.507427468743032, "longitude": 113.5601966586371 }
+    },
+    "projection": { "n": 3201, "sx": 700, "sy": 380, "sw": 2050, "dx": 20, "dy": 20, "ds": 1160 },
+    "view": 1200,
+    "image": "/h5/assets/zuobu-map.jpg",
+    "validBox": { "minLat": 22.48, "maxLat": 22.52, "minLng": 113.53, "maxLng": 113.57 }
+  },
+  "upload": {
+    "$comment": "allowedExts 是上传落盘的白名单；html/htm/svg/js/php 等可执行或含脚本的类型一律不放行（防同源存储型 XSS）。",
+    "limits": {
+      "image": 20971520,
+      "audio": 52428800,
+      "video": 314572800,
+      "default": 20971520
+    },
+    "maxBody": 335544320,
+    "allowedExts": [
+      "jpg", "jpeg", "png", "gif", "webp", "avif", "bmp", "heic", "tif", "tiff",
+      "mp3", "m4a", "wav", "aac", "ogg", "amr", "flac", "wma",
+      "mp4", "webm", "mov", "mkv", "avi",
+      "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "zip"
+    ]
+  },
+  "media": {
+    "audioExts": [".mp3", ".m4a", ".wav", ".aac", ".ogg", ".amr", ".flac"],
+    "kindPrefixes": { "image": "image/", "audio": "audio/", "video": "video/" },
+    "extToMime": {
+      "jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png",
+      "webp": "image/webp", "gif": "image/gif", "svg": "image/svg+xml",
+      "mp3": "audio/mpeg", "m4a": "audio/mp4", "wav": "audio/wav",
+      "aac": "audio/aac", "ogg": "audio/ogg", "flac": "audio/flac",
+      "mp4": "video/mp4", "webm": "video/webm", "mov": "video/quicktime",
+      "pdf": "application/pdf"
+    },
+    "mimeToExt": {
+      "image/jpeg": "jpg",
+      "image/jpg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+      "image/gif": "gif",
+      "image/avif": "avif",
+      "image/svg+xml": "svg",
+      "audio/mpeg": "mp3",
+      "audio/mp4": "m4a",
+      "audio/x-m4a": "m4a",
+      "audio/wav": "wav",
+      "audio/x-wav": "wav",
+      "audio/aac": "aac",
+      "audio/ogg": "ogg",
+      "audio/flac": "flac",
+      "video/mp4": "mp4",
+      "video/webm": "webm",
+      "video/quicktime": "mov",
+      "application/pdf": "pdf"
+    },
+    "defaultExt": "bin",
+    "audioAccept": ".mp3,.m4a,.wav,.aac,.ogg,.amr,.flac"
+  },
+  "content": {
+    "$note": "类型清单 / 字段 schema / 首页槽位都在 content_types 表（nl.types.json 播种）；这里只保留旧 id 前缀兜底",
+    "idPrefixes": { "post": "a", "marker": "m", "route": "r" }
+  }
+}

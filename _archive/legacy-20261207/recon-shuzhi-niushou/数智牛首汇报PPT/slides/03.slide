@@ -1,0 +1,51 @@
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF' }}>
+  <Box style={{ flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
+    <Box>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#26282E' }}>8 项验收全通过，资源可复现、页面可检索</Text>
+      <Box style={{ height: 1, background: '#DDD5CC', marginTop: 20 }} />
+      <Box style={{ flexDirection: 'row', gap: 20, marginTop: 32 }}>
+        {[
+          ['333', '解包文件', '3 个加密包全部落地'],
+          ['159', '页面路由', '含 14 分包 / 5 tab'],
+          ['14', '分包', '新版 uni-app 结构'],
+          ['93', '接口', '从 140 个 JS 提取'],
+          ['8 / 8', '验收通过', '零差异、零缺失'],
+        ].map((it, i) => (
+          <Box key={i} style={{ flex: 1, background: '#F4EFE8', borderRadius: 10, padding: 20, borderTop: '4px solid #634C3C', minHeight: 190 }}>
+            <Text style={{ fontSize: 46, fontWeight: 'bold', color: '#634C3C', fontFamily: 'Arial' }}>{it[0]}</Text>
+            <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#26282E', marginTop: 14 }}>{it[1]}</Text>
+            <Text style={{ fontSize: 15, color: '#6B6458', marginTop: 8, lineHeight: 1.5 }}>{it[2]}</Text>
+          </Box>
+        ))}
+      </Box>
+      <Box style={{ flexDirection: 'row', gap: 20, marginTop: 24 }}>
+        <Box style={{ flex: 1, background: '#FAF7F1', borderRadius: 10, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          <Box style={{ width: 44, height: 44, borderRadius: 22, background: '#2A594C', justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ fontSize: 22, color: '#FFFFFF', fontFamily: 'Arial' }}>✓</Text>
+          </Box>
+          <Box>
+            <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#26282E' }}>P0 资源固化</Text>
+            <Text style={{ fontSize: 16, color: '#6B6458', marginTop: 2 }}>复现逐字节一致，SHA256 零差异</Text>
+          </Box>
+        </Box>
+        <Box style={{ flex: 1, background: '#FAF7F1', borderRadius: 10, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+          <Box style={{ width: 44, height: 44, borderRadius: 22, background: '#2A594C', justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ fontSize: 22, color: '#FFFFFF', fontFamily: 'Arial' }}>✓</Text>
+          </Box>
+          <Box>
+            <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#26282E' }}>P1 功能清单</Text>
+            <Text style={{ fontSize: 16, color: '#6B6458', marginTop: 2 }}>159 页面全覆盖，10 个代表接口全命中</Text>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+    <Box style={{ background: '#634C3C', borderRadius: 8, padding: 20, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#FFFFFF' }}>核心结论</Text>
+      <Text style={{ fontSize: 21, color: '#F3E9DA' }}>本阶段把不可控的微信缓存，变成了可复现、可核对、可检索的工程资产。</Text>
+    </Box>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 15, color: '#876D5A' }}>数智牛首 · P0→P1</Text>
+      <Text style={{ fontSize: 15, color: '#876D5A', fontFamily: 'Arial' }}>03</Text>
+    </Box>
+  </Box>
+</Slide>

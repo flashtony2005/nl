@@ -1,0 +1,77 @@
+﻿path,action,archive_location,bytes,files,result
+rust/server/backups,move,_archive\legacy-20261207\legacy-content\backups,35123600,15,ok
+rust/server/zbfiles,move,_archive\legacy-20261207\legacy-media\zbfiles,281032920,231,ok
+rust/server/uploads,move,_archive\legacy-20261207\legacy-media\uploads,14559904,107,ok
+rust/server/thumbs,move,_archive\legacy-20261207\legacy-media\thumbs,16709397,444,ok
+.imgbak,move,_archive\legacy-20261207\legacy-media\.imgbak,6149961,142,ok
+rust/server/cms.db.diag_1704,move,_archive\legacy-20261207\legacy-content\cms-db-baks\cms.db.diag_1704,3153920,1,ok
+rust/server/cms.db.bak-pre0036-20261204-093125,move,_archive\legacy-20261207\legacy-content\cms-db-baks\cms.db.bak-pre0036-20261204-093125,3153920,1,ok
+rust/server/cms.db.bak-premini-20261201-162113,move,_archive\legacy-20261207\legacy-content\cms-db-baks\cms.db.bak-premini-20261201-162113,3153920,1,ok
+rust/server/cms.demo.db,move,_archive\legacy-20261207\legacy-content\cms-db-baks\cms.demo.db,3153920,1,ok
+rust/server/cms.demo.db.bak-pre0036-20261204-093140,move,_archive\legacy-20261207\legacy-content\cms-db-baks\cms.demo.db.bak-pre0036-20261204-093140,3153920,1,ok
+rust/server/cms.demo.db.bak-premini-20261201-162113,move,_archive\legacy-20261207\legacy-content\cms-db-baks\cms.demo.db.bak-premini-20261201-162113,3153920,1,ok
+线上正式版-首页.png,move,_archive\legacy-20261207\legacy-media\线上正式版-首页.png,341206,1,ok
+线上正式版-课程区.png,move,_archive\legacy-20261207\legacy-media\线上正式版-课程区.png,234426,1,ok
+.cap_long.py,move,_archive\legacy-20261207\legacy-scripts\.cap_long.py,1247,1,ok
+.grab.py,move,_archive\legacy-20261207\legacy-scripts\.grab.py,2730,1,ok
+.stitch.py,move,_archive\legacy-20261207\legacy-scripts\.stitch.py,1228,1,ok
+grabmod.py,move,_archive\legacy-20261207\legacy-scripts\grabmod.py,2730,1,ok
+.imgs.json,move,_archive\legacy-20261207\legacy-scripts\.imgs.json,2052,1,ok
+_recon/shuzhi_niushou,move,_archive\legacy-20261207\recon-shuzhi-niushou\shuzhi_niushou,44782309,1016,ok
+_recon/数智牛首汇报PPT,move,_archive\legacy-20261207\recon-shuzhi-niushou\数智牛首汇报PPT,100119,14,ok
+_recon/tools,move,_archive\legacy-20261207\recon-shuzhi-niushou\tools,15852032,1,ok
+_recon/journey.html,move,_archive\legacy-20261207\recon-shuzhi-niushou\journey.html,36193,1,ok
+_recon/routes.csv,move,_archive\legacy-20261207\recon-shuzhi-niushou\routes.csv,5806,1,ok
+_recon/modules.csv,move,_archive\legacy-20261207\recon-shuzhi-niushou\modules.csv,6604,1,ok
+_recon/page_api_map.csv,move,_archive\legacy-20261207\recon-shuzhi-niushou\page_api_map.csv,24993,1,ok
+_recon/_apis.json,move,_archive\legacy-20261207\recon-shuzhi-niushou\_apis.json,2801,1,ok
+_recon/decrypt.py,move,_archive\legacy-20261207\recon-shuzhi-niushou\decrypt.py,868,1,ok
+_recon/unpack.py,move,_archive\legacy-20261207\recon-shuzhi-niushou\unpack.py,1294,1,ok
+_recon/reproduce.py,move,_archive\legacy-20261207\recon-shuzhi-niushou\reproduce.py,2418,1,ok
+_recon/map_pages.py,move,_archive\legacy-20261207\recon-shuzhi-niushou\map_pages.py,6185,1,ok
+_recon/gen_journey.py,move,_archive\legacy-20261207\recon-shuzhi-niushou\gen_journey.py,8582,1,ok
+_recon/gen_report.py,move,_archive\legacy-20261207\recon-shuzhi-niushou\gen_report.py,15327,1,ok
+_recon/数智牛首-分析报告.html,move,_archive\legacy-20261207\recon-shuzhi-niushou\数智牛首-分析报告.html,14271,1,ok
+_recon/数智牛首-P0P1执行手册.html,move,_archive\legacy-20261207\recon-shuzhi-niushou\数智牛首-P0P1执行手册.html,18943,1,ok
+_recon/数智牛首-P0P1汇报.html,move,_archive\legacy-20261207\recon-shuzhi-niushou\数智牛首-P0P1汇报.html,13340,1,ok
+_recon/三端改数智牛首风格-调研与计划.html,move,_archive\legacy-20261207\recon-shuzhi-niushou\三端改数智牛首风格-调研与计划.html,18969,1,ok
+rust/server/zbfiles - 副本,delete,,281032920,231,ok
+rust/server/thumbs - 副本,delete,,16709397,444,ok
+rust/server/uploads - 副本,delete,,14559904,107,ok
+rust/server/templates - 副本,delete,,2445164,25,ok
+rust/server/src - 副本,delete,,614301,29,ok
+rust/server/h5dist - 副本,delete,,829103,20,ok
+rust/server/schema_dict - 副本,delete,,166355,5,ok
+rust/server/data - 副本,delete,,160654,4,ok
+rust/server/webdist - 副本,delete,,105434,7,ok
+rust/server/logs - 副本,delete,,73092,33,ok
+rust/server/docs - 副本,delete,,57713,1,ok
+rust/server/migrations - 副本,delete,,2184,3,ok
+rust/server/- 副本.DS_Store,delete,,6148,1,ok
+rust/server/.DS_Store,delete,,6148,1,ok
+.tools,delete,,16962911,3390,ok
+rust/server/logs,delete,,73092,33,ok
+auth-service,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+common,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+develop-service,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+file-service,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+main-app,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+system-service,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+nl-service,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+webapp,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+build.gradle,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+settings.gradle,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+gradle.properties,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+gradlew,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+gradlew.bat,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+gradle,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+contracts,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+deployment,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+Dockerfile,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+.gitlab-ci.yml,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+package.json,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+.husky,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+.lintstagedrc.js,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+.prettierrc,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+.prettierignore,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok
+.npmrc,tar->java-stack-20261207.zip,_archive\legacy-20261207\java-stack\java-stack-20261207.zip,,,ok

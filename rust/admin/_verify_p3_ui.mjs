@@ -2,10 +2,10 @@
  * P3.1 / P3.2 / P3.3 端到端验收（后台 UI → H5 契约）。
  *
  * 覆盖分析计划里三条验收：
- *  · P3.1 侧边栏出现「左步旅游」入口，且页面能按权限渲染
+ *  · P3.1 侧边栏出现「旧导览旅游」入口，且页面能按权限渲染
  *  · P3.2 新建景点 → 地图点选 → 保存 → 3 秒内 /zb/api/web/markers 出现新图钉；
  *         改线路折点 → /zb/api/web/routers 折线点数同步 +1
- *  · P3.3 文章选「左步栏目」→ H5 articleCategoryMapping 命中；
+ *  · P3.3 文章选「旧导览栏目」→ H5 articleCategoryMapping 命中；
  *         景点上传 mp3 → H5 hasAudio/audioCnUrl；媒体库 mp3/mp4 可预览
  *
  * 自包含：自己拉起 turso_local + cms-server + vite dev，跑完清理进程与测试数据。
@@ -137,7 +137,7 @@ try {
   await page.goto(WEB + '/zuobu/content', { waitUntil: 'domcontentloaded' })
   await page.getByPlaceholder('搜索内容…').waitFor({ timeout: 30000 })
   info('后台内容页已渲染')
-  // 2026-11-06 21:10 起预约模块已清掉，左步旅游只剩 4 个入口
+  // 2026-11-06 21:10 起预约模块已清掉，旧导览旅游只剩 4 个入口
   for (const label of ['内容管理', '导览地图', '频道', '栏目']) {
     const n = await page.getByText(label, { exact: true }).count()
     ok(n > 0, `侧边栏入口：${label}`)
@@ -259,8 +259,8 @@ try {
   await byLabel('标题', 'input').fill(aTitle)
   // 状态默认是草稿，而 H5 只投影已发布 —— 表单里显式选「已发布」
   await byLabel('状态', 'select').selectOption('published')
-  const catSel = byLabel('左步栏目', 'select')
-  ok(await catSel.count() > 0, '资讯表单出现「左步栏目」选择器')
+  const catSel = byLabel('旧导览栏目', 'select')
+  ok(await catSel.count() > 0, '资讯表单出现「旧导览栏目」选择器')
   await catSel.selectOption({ label: catTitle })
   // 文章属性（原「文章」页的字段）都应在同一张表单里
   for (const label of ['Slug', '发布时间', 'SEO 标题', 'SEO 描述', '可见性']) {

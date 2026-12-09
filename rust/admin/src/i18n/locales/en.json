@@ -1,9 +1,9 @@
 {
   "common": {
-    "appName": "AI Workbench",
-    "slogan": "Manage your website, content & customers with natural language",
-    "logo": "✦",
-    "copyright": "© 2026 AI-Native Small Business CMS",
+    "appName": "Nanling Temple Console",
+    "slogan": "Doctrine · Practice · Events · Pilgrimage · Merit",
+    "logo": "南",
+    "copyright": "© 2026 Nanling Temple",
     "welcomeBack": "Welcome Back",
     "save": "Save",
     "cancel": "Cancel",
@@ -294,9 +294,9 @@
     "expiresCol": "Expires"
   },
   "features": {
-    "userRoleManagement": "Launch your business site in 5 minutes",
-    "dataSecurity": "AI acts within bounds — approvals for what matters",
-    "elegantExperience": "Content, customers & automation in one workbench"
+    "userRoleManagement": "14 temple sections on one content table",
+    "dataSecurity": "Fields carry metadata — no more black-box JSON",
+    "elegantExperience": "Edit once, publish to all four ends"
   },
   "menus": {
     "title": "Menu Management",

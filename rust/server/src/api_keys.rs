@@ -77,8 +77,8 @@ const READ_PERMS: &[&str] = &[
     "content.products.view", "content.media.view", "content.sections.view",
     "content.seo.view", "content.members.view", "content.comments.view",
     "site.nav.view", "site.homePins.view",
-    "zuobu.markers.view", "zuobu.channels.view", "zuobu.routes.view",
-    "zuobu.categories.view", "zuobu.settings.view",
+    "nl.markers.view", "nl.channels.view", "nl.routes.view",
+    "nl.categories.view", "nl.settings.view",
     "analytics.attribution.view", "team.users.view", "team.roles.view",
     "subscriptions.list.view", "i18n.view", "webhooks.view",
 ];
@@ -91,20 +91,20 @@ const WRITE_PERMS: &[&str] = &[
     "content.seo.create", "content.seo.update", "content.seo.delete",
     "site.nav.create", "site.nav.update", "site.nav.delete",
     "site.homePins.create", "site.homePins.update", "site.homePins.delete",
-    "zuobu.markers.create", "zuobu.markers.update", "zuobu.markers.delete",
-    "zuobu.routes.create", "zuobu.routes.update", "zuobu.routes.delete",
-    // 栏目映射真源（article_category 的 perm_prefix 是 zuobu.categories）
-    "zuobu.categories.create", "zuobu.categories.update", "zuobu.categories.delete",
+    "nl.markers.create", "nl.markers.update", "nl.markers.delete",
+    "nl.routes.create", "nl.routes.update", "nl.routes.delete",
+    // 栏目映射真源（article_category 的 perm_prefix 是 nl.categories）
+    "nl.categories.create", "nl.categories.update", "nl.categories.delete",
     "content.comments.update", "content.comments.delete",
 ];
 const MEDIA_PERMS: &[&str] = &["content.media.upload", "content.media.delete"];
 const TAXONOMY_PERMS: &[&str] = &[
-    "zuobu.channels.view", "zuobu.channels.create", "zuobu.channels.update", "zuobu.channels.delete",
-    "zuobu.categories.view", "zuobu.categories.create", "zuobu.categories.update", "zuobu.categories.delete",
-    "zuobu.routes.view", "zuobu.routes.create", "zuobu.routes.update", "zuobu.routes.delete",
+    "nl.channels.view", "nl.channels.create", "nl.channels.update", "nl.channels.delete",
+    "nl.categories.view", "nl.categories.create", "nl.categories.update", "nl.categories.delete",
+    "nl.routes.view", "nl.routes.create", "nl.routes.update", "nl.routes.delete",
 ];
-const SETTINGS_READ_PERMS: &[&str] = &["zuobu.settings.view", "site.nav.view"];
-const SETTINGS_WRITE_PERMS: &[&str] = &["zuobu.settings.update", "site.settings.update"];
+const SETTINGS_READ_PERMS: &[&str] = &["nl.settings.view", "site.nav.view"];
+const SETTINGS_WRITE_PERMS: &[&str] = &["nl.settings.update", "site.settings.update"];
 
 pub struct ScopeDef {
     pub name: &'static str,
@@ -606,14 +606,14 @@ mod tests {
         let read = expand_scopes(&["content.read".into()]);
         assert!(perm::perm_matches(&read, "content.articles.view"));
         assert!(!perm::perm_matches(&read, "content.articles.create"));
-        assert!(!perm::perm_matches(&read, "zuobu.settings.update"));
+        assert!(!perm::perm_matches(&read, "nl.settings.update"));
 
         let all = expand_scopes(&[
             "content.read".into(), "content.write".into(), "media.write".into(),
             "taxonomy.write".into(), "settings.read".into(),
         ]);
         assert!(perm::perm_matches(&all, "content.articles.create"));
-        assert!(perm::perm_matches(&all, "zuobu.categories.create"));
+        assert!(perm::perm_matches(&all, "nl.categories.create"));
         assert!(!perm::perm_matches(&all, "site.settings.update"));
         assert!(!perm::perm_matches(&all, "team.users.update"));
         assert!(!perm::perm_matches(&all, "*"));
@@ -624,7 +624,7 @@ mod tests {
         assert!(validate_scopes(&["unknown.scope".into()], &perm::Role::Owner).is_err());
         assert!(validate_scopes(&[], &perm::Role::Owner).is_err());
         assert!(validate_scopes(&["content.read".into(), "content.read".into()], &perm::Role::Owner).is_err());
-        // Editor 无权签 settings.write（zuobu.settings.update 只有 Owner 有）
+        // Editor 无权签 settings.write（nl.settings.update 只有 Owner 有）
         assert!(validate_scopes(&["settings.write".into()], &perm::Role::Editor).is_err());
         // Owner 通配全放行；Editor 可签内容写 scope
         assert!(validate_scopes(&["settings.write".into()], &perm::Role::Owner).is_ok());

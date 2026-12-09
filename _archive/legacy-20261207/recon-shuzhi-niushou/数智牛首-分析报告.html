@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数智牛首 · 小程序资源与功能模块分析报告</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{--bg:#f7f5f0;--card:#fffdf8;--ink:#2f2a22;--sub:#6b6458;line-height:1.6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:24px;margin:0 0 6px;font-weight:600;color:#5c3a1a}
+h2{font-size:18px;margin:32px 0 14px;font-weight:600;padding-left:10px;border-left:4px solid #b8863b}
+h3{font-size:15px;margin:18px 0 8px;font-weight:600}
+p{margin:6px 0;color:var(--sub)}
+.lead{font-size:15px;color:#5c3a1a;background:#f3e9d6;padding:14px 18px;border-radius:10px;border:1px solid #e6d3aa}
+.grid{display:grid;gap:12px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.metric{background:#fffdf8;border:1px solid #eae2d2;border-radius:10px;padding:14px 16px}
+.metric .n{font-size:26px;font-weight:600;color:#b8863b}.metric .l{font-size:12px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;background:#fffdf8;border-radius:10px;overflow:hidden;font-size:13px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid #efe7d8;vertical-align:top}
+th{background:#f3e9d6;color:#5c3a1a;font-weight:600}tr:last-child td{border-bottom:none}
+code{background:#f0eadd;padding:1px 5px;border-radius:4px;font-size:12px;color:#7a4a12;font-family:Consolas,monospace}
+.tag{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;margin:2px 4px 2px 0;background:#eef3f7;color:#35586e}
+.tag.a{background:#f6ecdc;color:#8a5a12}.tag.b{background:#e6f2ee;color:#226b54}.tag.c{background:#f3e8ee;color:#8a3a63}
+.card{background:#fffdf8;border:1px solid #eae2d2;border-radius:10px;padding:16px 18px;margin:10px 0}
+.note{font-size:12px;color:#9a8f7e}
+.path{font-family:Consolas,monospace;font-size:12px;color:#35586e;word-break:break-all}
+.chartbox{background:#fffdf8;border:1px solid #eae2d2;border-radius:10px;padding:16px;height:300px}
+.step{display:flex;gap:12px;align-items:flex-start;margin:10px 0}.step .idx{flex:none;width:26px;height:26px;border-radius:50%;background:#b8863b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.pill{display:inline-block;background:#eef3f7;color:#35586e;border-radius:6px;padding:2px 8px;font-size:12px;margin-right:6px}
+.warn{background:#fdf1e6;border:1px solid #f0d3ac;border-radius:10px;padding:12px 16px;color:#8a5a12;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>数智牛首 · 小程序资源与功能模块分析报告</h1>
+<p>scheme: <code>小程序://数智牛首/6AmOTTIqspC2uXb</code> ｜ AppID: <code>wx99b79066e76d74f6</code> ｜ 主体：南京牛首山文化旅游集团有限公司 ｜ 分析日期：2026-12-07</p>
+<div class="lead">已从本机微信 4.0 缓存中提取并解密全部小程序包，共解出 <b>333 个文件</b>；确认这是一个基于 <b>uni-app / Vue</b> 编译、由 <b>14 个分包 + 159 个页面路由</b> 构成的景区文旅综合服务平台。本报告给出资源清单、功能模块地图、技术架构与后续工作计划。</p>
+
+<h2>一、关键指标</h2>
+<div class="grid g4">
+<div class="metric"><div class="n">333</div><div class="l">解包文件总数</div></div>
+<div class="metric"><div class="n">14</div><div class="l">业务分包</div></div>
+<div class="metric"><div class="n">159</div><div class="l">页面路由</div></div>
+<div class="metric"><div class="n">5</div><div class="l">一级 Tab</div></div>
+</div>
+<div class="grid g4" style="margin-top:12px">
+<div class="metric"><div class="n">3</div><div class="l">wxapkg 包</div></div>
+<div class="metric"><div class="n">12 MB</div><div class="l">解包后体积</div></div>
+<div class="metric"><div class="n">2</div><div class="l">内置插件</div></div>
+<div class="metric"><div class="n">7+</div><div class="l">后端/资源域名</div></div>
+</div>
+
+<h2>二、目标确认</h2>
+<div class="card">
+<p><b>结论：</b>本机缓存中的 <code>wx99b79066e76d74f6</code> 即「数智牛首」小程序（置信度：observed）。</p>
+<p>证据链：① 公开资料显示数智牛首 AppID 为 <code>wx99b79****76d74f6</code>，与本机缓存目录完全匹配；② 解包代码 <code>app-service.js</code> 环境变量块写死 <code>VUE_APP_NAME:"数智牛首"</code>、<code>VUE_APP_PLATFORM:"mp-weixin"</code>；③ 缓存图标为「牛首」篆字与山形图案；④ app-config.json 的 5 个 tab（初遇/人文/畅游/潮玩/我的）与牛首山景区业务吻合。</p>
+<p class="note">scheme 中的短码 <code>6AmOTTIqspC2uXb</code> 为微信分享短链，在微信客户端外部访问会被导向 noaccess，无法直接解析出 AppID，故采用本机缓存路径。</p>
+</div>
+
+<h2>三、资源落地清单</h2>
+<table>
+<tr><th>项目</th><th>路径 / 内容</th></tr>
+<tr><td>微信缓存源（只读）</td><td class="path">C:\Users\Administrator\AppData\Roaming\Tencent\xwechat\radium\users\e0c17f926a80feeb86344f652f98e850\applet\packages\wx99b79066e76d74f6\134\</td></tr>
+<tr><td>本地交付目录</td><td class="path">F:\project\nl\_recon\shuzhi_niushou\raw\</td></tr>
+<tr><td>原始加密包</td><td><code>__APP__.wxapkg</code>（主包，2.4MB）、<code>_meta_.wxapkg</code>、<code>_pagesGraph_.wxapkg</code></td></tr>
+<tr><td>解密后包</td><td>同名 <code>*.wxapkg.dec</code>，文件头已还原为 <code>0xBE</code></td></tr>
+<tr><td>解包结果</td><td class="path">unpacked\__APP__\ (260) + unpacked\_meta_\ (35) + unpacked\_pagesGraph_\ (38)</td></tr>
+<tr><td>工具脚本</td><td class="path">F:\project\nl\_recon\decrypt.py（解密）、unpack.py（解包）</td></tr>
+</table>
+
+<h3>文件类型分布</h3>
+<div class="chartbox"><canvas id="fileChart" role="img" aria-label="解包文件类型分布柱状图">js 140, html 88, json 69, png 22, fpcssb 13, fpiib 1</canvas></div>
+
+<h2>四、解密方法（可复现）</h2>
+<div class="card">
+<p><b>加密格式：</b>Windows 微信 4.x 在原始 wxapkg 外层加 <code>V1MMWX</code> 魔数 + AES/XOR 混合外壳。关键参数：</p>
+<div class="step"><div class="idx">1</div><div><b>密钥派生</b>：PBKDF2-HMAC-SHA1(password=AppID, salt=<code>saltiest</code>, iterations=1000, dklen=32) → 32 字节密钥。</div></div>
+<div class="step"><div class="idx">2</div><div><b>AES 段</b>：AES-256-CBC（key 为完整 32 字节，IV=<code>the iv: 16 bytes</code>）解密 body 前 1024 字节，<b>只保留前 1023 字节</b>。</div></div>
+<div class="step"><div class="idx">3</div><div><b>XOR 段</b>：剩余字节按 AppID 倒数第二字符（本例 <code>0x66</code>）逐字节异或。</div></div>
+<div class="step"><div class="idx">4</div><div><b>解包</b>：拼接得到 <code>0xBE</code> 头；索引格式 <code>[nameLen:u32][name][off:u32][sz:u32]</code>，14 字节头后读文件数。</div></div>
+</div>
+<div class="warn"><b>两个易错点：</b>① AES 密钥必须用完整 32 字节（AES-256），用前 16 字节会导致头魔数错误；② 必须丢弃 AES 解密段的最后 1 字节（head[:1023]），否则从中文文件名处开始整体错位 1 字节，索引解析崩溃。</div>
+
+<h2>五、功能模块地图</h2>
+<h3>一级 Tab（自定义 tabBar，金色主题）</h3>
+<p>
+<span class="tag a">初遇 · pages/first</span><span class="tag b">人文 · pages/humanity</span><span class="tag">畅游 · pages/travelGuide</span><span class="tag c">潮玩 · pages/artToy</span><span class="tag">我的 · pages/my</span>
+</p>
+<h3>14 个分包与对应功能</h3>
+<table>
+<tr><th>分包</th><th>功能定位</th><th>代表页面</th></tr>
+<tr><td><code>pagesTravel</code></td><td>畅游：景点/线路/搜索</td><td>list, routeDetail, detail, search</td></tr>
+<tr><td><code>pagesHumanity</code></td><td>人文：文化展陈与打卡</td><td>tower, zen, palace(千佛/舍利/长廊), ruins, season(打卡/海报), forum</td></tr>
+<tr><td><code>pagesMall</code></td><td>潮玩商城：文创与活动</td><td>goodsDetails, luckyBag, kite, blindBox, jubensha(剧本杀), card, reservation</td></tr>
+<tr><td><code>pagesAR</code> / <code>pagesA</code></td><td>AR 导览与互动</td><td>arV2(护身金卡/太理/冰箱贴/流沙等 17 项), arVideo, scan, games</td></tr>
+<tr><td><code>pagesMy</code></td><td>会员积分与个人中心</td><td>integral(排名/规则/任务/兑换/订单/上传), collection, praise, feedback</td></tr>
+<tr><td><code>pagesGraph</code></td><td>知识图谱</td><td>index, relation, theme, yingXing, yxDetail</td></tr>
+<tr><td><code>businessPage</code></td><td>业务聚合页</td><td>knowledgeGraph, films, qifu(祈福), collect, danmu, nxchelper, webView</td></tr>
+<tr><td><code>meta</code></td><td>AI 拍照 / 数字藏品</td><td>takePhotoPicture, packsackPicture, collectResults, mallTransfer, picture</td></tr>
+<tr><td><code>pagesB</code></td><td>票务/登录/讲解/问卷</td><td>login, pay, refund, equiplist, listen, question, mine-video</td></tr>
+<tr><td><code>pagesSummer</code> / <code>pagesAutumn</code></td><td>季节性活动</td><td>share, sharePrize, order, debris, index</td></tr>
+<tr><td><code>pagesScriptV2</code></td><td>剧本杀 v2</td><td>index, dia, share</td></tr>
+<tr><td><code>pagesIllustrated</code></td><td>插画/图鉴</td><td>—（页面在分包内）</td></tr>
+</table>
+
+<h2>六、技术架构与后端</h2>
+<div class="grid g2">
+<div class="card">
+<h3>前端技术</h3>
+<p><span class="pill">uni-app</span><span class="pill">Vue</span><span class="pill">mp-weixin</span></p>
+<p>新版编译产物：app-service.js（1.5MB 逻辑层）、appservice.app.js、webview.app.js、chunk_0~47 分包、fpcssb 样式、fpiib 模板。</p>
+<h3>插件</h3>
+<p><span class="pill">QCloudAIVoice 2.3.12</span> 腾讯云语音<br><span class="pill">Kivicube 2.13.0</span> AR（pagesA 分包）</p>
+</div>
+<div class="card">
+<h3>后端与资源域名</h3>
+<p><b>主 API：</b><code>nssmini-app.ruiy-tech.com</code>（瑞意科技）<br>
+<b>知识图谱：</b><code>nsskgapi.ruiy-tech.com</code><br>
+<b>静态/字体：</b><code>nssmini-import.ruiy-tech.com</code><br>
+<b>图片：</b>腾讯云 COS 南京、<code>oss.njtiangong.com</code><br>
+<b>3D 模型：</b>华为云 OBS <code>3d-platform-pro.obs.cn-south-1.myhuaweicloud.com</code><br>
+<b>AR：</b><code>novaar.meta-cube.com</code></p>
+</div>
+</div>
+
+<h3>代表性 API 路径</h3>
+<p>
+<span class="tag">/account/loginByCode 登录</span><span class="tag">/account/userinfo 用户信息</span><span class="tag">/applets/sights/get/ticket 票务</span><span class="tag">/appletsApp/humanities/getInfo 人文</span><span class="tag">/appletsApp/humanities/yunyou/punch/card 云游打卡</span><span class="tag">/show/graph/searchVid 知识图谱</span><span class="tag">/script/v2/create/prepay/order 剧本杀支付</span><span class="tag">/kite/createOrder 文创下单</span><span class="tag">/account/share/integral 积分</span><span class="tag">/asr.cloud.tencent.com 语音</span>
+</p>
+
+<h2>七、后续工作计划</h2>
+<div class="card" style="border-left:3px solid var(--gold)">
+<p style="margin:0 0 10px"><b>P0 / P1 已展开为可直接执行的手册</b>（含每一步的真实命令、输入输出与验收标准，交叉验证已实测通过）：<a href="数智牛首-P0P1执行手册.html" style="color:var(--blue)">打开《数智牛首 · P0/P1 执行手册》→</a></p>
+</div>
+<div class="card">
+<h3>P0 — 资源固化与可复现（1 天）</h3>
+<div class="step"><div class="idx">1</div><div>将 <code>_recon\shuzhi_niushou\raw\</code> 纳入版本管理或归档，保留原始包 + 解密包 + 解包目录，避免微信缓存被清理后丢失。</div></div>
+<div class="step"><div class="idx">2</div><div>用 wux1an/wxapkg v2 GUI 对 333 文件做二次解包交叉验证（自动合并分包、JS 美化），比对手工产物一致性。</div></div>
+<h3>P1 — 页面级功能清单（2–3 天）</h3>
+<div class="step"><div class="idx">3</div><div>解析各分包 <code>chunk_*.appservice.js</code> 中的 <code>define("pages/...", ...)</code>，提取 159 个页面的标题、组件与接口调用，生成页面—接口映射表。</div></div>
+<div class="step"><div class="idx">4</div><div>按“游前 / 游中 / 游后”重构用户旅程：初遇(入口) → 畅游(路线/票务/导览) → 人文(展陈/打卡) → 潮玩(文创/活动) → 我的(积分/订单)。</div></div>
+<h3>P2 — 深度分析（按需）</h3>
+<div class="step"><div class="idx">5</div><div>安全审计：检查前端是否硬编码 AppSecret、云开发环境权限、接口越权（userId 明文传参）等。</div></div>
+<div class="step"><div class="idx">6</div><div>若要复刻：以 app-config.json 为路由骨架，按分包优先级（先 pagesTravel + pagesHumanity + pagesMy）搭建最小可用版本。</div></div>
+</div>
+
+<h2>八、说明与边界</h2>
+<p class="note">本分析基于本机微信客户端已缓存的小程序包，属静态分析，未运行目标程序、未访问其后端服务。所有结论均标注了对应的本地文件与字段出处。小程序内容版权归南京牛首山文化旅游集团有限公司所有，本报告仅供技术研究与学习使用。</p>
+
+<script>
+const read=n=>{const s=document.createElement('span');s.style.color='var('+n+')';s.style.display='none';document.body.appendChild(s);const v=getComputedStyle(s).color;s.remove();return v};
+const chart=new Chart(document.getElementById('fileChart'),{type:'bar',data:{labels:['.js','.html','.json','.png','.fpcssb','.fpiib'],datasets:[{label:'文件数',data:[140,88,69,22,13,1]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#6b6458',autoSkip:false},grid:{color:'#efe7d8'}},y:{ticks:{color:'#6b6458'},grid:{color:'#efe7d8'},beginAtZero:true}}}});
+chart.data.datasets[0].backgroundColor='#b8863b';
+</script>
+</div>
+</body>
+</html>

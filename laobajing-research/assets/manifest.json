@@ -1,0 +1,222 @@
+{
+  "collected_at": "2026-12-07",
+  "total": 27,
+  "manifest": [
+    {
+      "file": "assets/photos/xhn/xhn_01.jpeg",
+      "group": "古八景水墨图·耒阳夕照",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "报告中采用",
+      "bytes": 39589
+    },
+    {
+      "file": "assets/photos/xhn/xhn_02.jpg",
+      "group": "新八景配图·古街听雨",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "未采用，仅存档",
+      "bytes": 255001
+    },
+    {
+      "file": "assets/photos/xhn/xhn_03.jpeg",
+      "group": "新八景配图·古街听雨",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "未采用，仅存档",
+      "bytes": 43113
+    },
+    {
+      "file": "assets/photos/xhn/xhn_04.jpeg",
+      "group": "古八景水墨图·花洲春涨",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "报告中采用",
+      "bytes": 65096
+    },
+    {
+      "file": "assets/photos/xhn/xhn_05.jpg",
+      "group": "新八景配图·湿地飞鸿",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "未采用，仅存档",
+      "bytes": 57131
+    },
+    {
+      "file": "assets/photos/xhn/xhn_06.jpeg",
+      "group": "新八景配图·新市寻幽",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "未采用，仅存档",
+      "bytes": 55449
+    },
+    {
+      "file": "assets/photos/xhn/xhn_07.jpg",
+      "group": "新八景配图·寨下鸣金",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "未采用，仅存档",
+      "bytes": 180675
+    },
+    {
+      "file": "assets/photos/xhn/xhn_08.jpeg",
+      "group": "新八景配图·顺湖逸仙",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "未采用，仅存档",
+      "bytes": 84546
+    },
+    {
+      "file": "assets/photos/xhn/xhn_09.jpeg",
+      "group": "古八景水墨图·马阜晴岚",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "报告中采用",
+      "bytes": 47090
+    },
+    {
+      "file": "assets/photos/xhn/xhn_10.jpg",
+      "group": "新八景配图·关王醉月",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "未采用，仅存档",
+      "bytes": 164479
+    },
+    {
+      "file": "assets/photos/xhn/xhn_11.jpg",
+      "group": "栏目页横幅/标识",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "未采用",
+      "bytes": 16758
+    },
+    {
+      "file": "assets/photos/xhn/xhn_12.jpeg",
+      "group": "古八景水墨图·杜陵烟雨",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "报告中采用",
+      "bytes": 60543
+    },
+    {
+      "file": "assets/photos/xhn/xhn_13.jpeg",
+      "group": "古八景水墨图·易口渔家",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "报告中采用",
+      "bytes": 44936
+    },
+    {
+      "file": "assets/photos/xhn/xhn_14.png",
+      "group": "栏目页横幅/标识",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "未采用",
+      "bytes": 15518
+    },
+    {
+      "file": "assets/photos/xhn/xhn_15.jpeg",
+      "group": "古八景水墨图·西湖莲舶",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "报告中采用",
+      "bytes": 87179
+    },
+    {
+      "file": "assets/photos/xhn/xhn_16.jpg",
+      "group": "栏目页横幅/标识",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "未采用",
+      "bytes": 116810
+    },
+    {
+      "file": "assets/photos/xhn/xhn_17.jpg",
+      "group": "古八景水墨图·鹿岐晚障",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "报告中采用",
+      "bytes": 167718
+    },
+    {
+      "file": "assets/photos/xhn/xhn_18.jpg",
+      "group": "栏目页横幅/标识",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "未采用",
+      "bytes": 18043
+    },
+    {
+      "file": "assets/photos/xhn/xhn_19.jpeg",
+      "group": "古八景水墨图·蔡池双月",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "报告中采用",
+      "bytes": 65304
+    },
+    {
+      "file": "assets/photos/xhn/xhn_20.jpg",
+      "group": "新八景配图·竹海观涛",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "未采用，仅存档",
+      "bytes": 199174
+    },
+    {
+      "file": "assets/photos/xhn/xhn_21.jpg",
+      "group": "新八景配图·敖山走船",
+      "source": "耒阳新闻网 2022-10-01",
+      "source_url": "https://leiyang-xhncloud.voc.com.cn/content/4892040",
+      "note": "未采用，仅存档",
+      "bytes": 201961
+    },
+    {
+      "file": "assets/photos/news/luqi_01.jpg",
+      "group": "鹿岐峰专题·衡阳日报 2018-11-04 A02",
+      "source": "衡阳日报",
+      "source_url": "https://epaper.hyqss.cn/html/2018-11/04/content_2_1.htm",
+      "note": "报告中采用",
+      "bytes": 77567
+    },
+    {
+      "file": "assets/photos/news/luqi_02.jpg",
+      "group": "鹿岐峰专题·衡阳日报 2018-11-04 A02",
+      "source": "衡阳日报",
+      "source_url": "https://epaper.hyqss.cn/html/2018-11/04/content_2_1.htm",
+      "note": "报告中采用",
+      "bytes": 83346
+    },
+    {
+      "file": "assets/photos/news/luqi_03.jpg",
+      "group": "鹿岐峰专题·衡阳日报 2018-11-04 A02",
+      "source": "衡阳日报",
+      "source_url": "https://epaper.hyqss.cn/html/2018-11/04/content_2_1.htm",
+      "note": "报告中采用",
+      "bytes": 81560
+    },
+    {
+      "file": "assets/photos/news/luqi_04.jpg",
+      "group": "鹿岐峰专题·衡阳日报 2018-11-04 A02",
+      "source": "衡阳日报",
+      "source_url": "https://epaper.hyqss.cn/html/2018-11/04/content_2_1.htm",
+      "note": "报告中采用",
+      "bytes": 91637
+    },
+    {
+      "file": "assets/photos/news/luqi_05.jpg",
+      "group": "鹿岐峰专题·衡阳日报 2018-11-04 A02",
+      "source": "衡阳日报",
+      "source_url": "https://epaper.hyqss.cn/html/2018-11/04/content_2_1.htm",
+      "note": "报告中采用",
+      "bytes": 98631
+    },
+    {
+      "file": "assets/photos/news/luqi_06.jpg",
+      "group": "鹿岐峰专题·衡阳日报 2018-11-04 A02",
+      "source": "衡阳日报",
+      "source_url": "https://epaper.hyqss.cn/html/2018-11/04/content_2_1.htm",
+      "note": "报告中采用",
+      "bytes": 53844
+    }
+  ]
+}

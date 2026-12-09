@@ -1,0 +1,35 @@
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF' }}>
+  <Box style={{ flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
+    <Box>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#26282E' }}>8 项验收逐条达标，实测值与标准一致</Text>
+      <Box style={{ height: 1, background: '#DDD5CC', marginTop: 20 }} />
+      <Box style={{ marginTop: 24 }}>
+        <Table
+          style={{ width: '100%', height: 428 }}
+          defaultTextStyle={{ fontSize: 15, textAlign: 'left', color: '#26282E' }}
+          defaultCellStyle={{ border: { bottom: { width: 1, color: '#DDD5CC' } }, padding: 8 }}
+          cells={[
+            [
+              { text: '验收项', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#634C3C' } } },
+              { text: '验收标准', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#634C3C' } } },
+              { text: '结果', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#634C3C' } } },
+              { text: '实测', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#634C3C' } } },
+            ],
+            [{ text: 'P0-1 归档完整性', textStyle: { bold: true } }, '五层目录 3+3+333+1+3 齐全', { text: '通过', textStyle: { color: '#2A594C', bold: true } }, '343 文件'],
+            ['P0-2 交叉验证', '独立解包 333 文件，232 唯一名零差异', { text: '通过', textStyle: { color: '#2A594C', bold: true } }, '333 / 0 差异'],
+            ['P0-3 一键复现', '重建 333 文件与归档逐字节一致', { text: '通过', textStyle: { color: '#2A594C', bold: true } }, 'SHA256 零差异'],
+            ['P0-4 验收基线', 'BASELINE.csv 333 行，抽查哈希一致', { text: '通过', textStyle: { color: '#2A594C', bold: true } }, '333 行'],
+            ['P1-1 路由清单', '159 行，14 分包 + 5 tab + 2 插件', { text: '通过', textStyle: { color: '#2A594C', bold: true } }, '159 行'],
+            ['P1-2 模块提取', '150 模块，93 接口，14 标题', { text: '通过', textStyle: { color: '#2A594C', bold: true } }, '150 模块'],
+            ['P1-3 页面—接口映射', '159 行全覆盖，10 个代表接口覆盖', { text: '通过', textStyle: { color: '#2A594C', bold: true } }, '159 行 / 43 接口'],
+            ['P1-4 用户旅程', '三阶段无孤儿页面，5 tab / 14 分包归位', { text: '通过', textStyle: { color: '#2A594C', bold: true } }, '21+79+59=159'],
+          ]}
+        />
+      </Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
+      <Text style={{ fontSize: 15, color: '#876D5A' }}>数智牛首 · P0→P1</Text>
+      <Text style={{ fontSize: 15, color: '#876D5A', fontFamily: 'Arial' }}>04</Text>
+    </Box>
+  </Box>
+</Slide>

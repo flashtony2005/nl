@@ -17,7 +17,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MINI = ROOT / "zzty-mini"
 DB = ROOT / "rust" / "server" / "cms.db"
 
 fails: list[str] = []
@@ -39,63 +38,33 @@ def rel(p: Path) -> str:
         return str(p)
 
 
-# ── 1. 小程序分包边界 ────────────────────────────────────────────────
-app = json.loads((MINI / "app.json").read_text(encoding="utf-8"))
-main_pages = app.get("pages", [])
-sub = app.get("subPackages", app.get("subpackages", []))
-detail_like = re.compile(r"(detail|info|channels|partner|train|study|goods|company)")
+# ── 1. 后台模拟器路由 ↔ H5 路由（跨端契约）────────────────────
+# 模拟器把路由写死在 ROUTES 里，H5 改路由后这里必须一起改，否则点「页面」没反应。
+sim = (ROOT / "rust/admin/src/routes/nl/simulator.tsx").read_text(encoding="utf-8", errors="replace")
+sim_routes = re.findall(r"hash:\s*'(#/[^']+)'", sim)
+check(bool(sim_routes), "模拟器 ROUTES 为空，页面切换会失效")
+app_js = (ROOT / "rust/server/h5dist/app.js").read_text(encoding="utf-8", errors="replace")
+for r in sim_routes:
+    name = r.replace("#/", "").split("/")[0]
+    ok = f'case "{name}"' in app_js or name == "home"
+    check(ok, f"模拟器路由 {r} 在 h5dist/app.js 里没有对应分支")
 
-check(len(main_pages) <= 5, f"主包页面过多：{main_pages}")
-for p in main_pages:
-    check(not detail_like.search(p), f"详情页不得放主包：{p}")
-    for ext in (".js", ".json", ".wxml", ".wxss"):
-        check((MINI / (p + ext)).exists(), f"主包页面缺文件：{p}{ext}")
+# H5 必须是南岭口径：旧体育业务标识与已下线的声明式渲染器都不得残留。
+check(
+    not (ROOT / "rust/server/h5dist/render.js").exists(),
+    "h5dist/render.js 属于已下线的声明式渲染，应删除",
+)
+SPORTS = re.compile(r"场地预约|课程培训|停车券|赛事活动|slotType|\bvenue\b|\bcourse\b")
+for name in ("index.html", "core.js", "home.js", "pages.js", "app.js", "app.css"):
+    f = ROOT / "rust/server/h5dist" / name
+    check(f.exists(), f"H5 缺少文件 {name}")
+    if f.exists():
+        text = f.read_text(encoding="utf-8", errors="replace")
+        hit = SPORTS.search(text)
+        check(not hit, f"h5dist/{name} 仍含已下线的体育业务标识：{hit.group(0) if hit else ''}")
 
-for pkg in sub:
-    root = pkg.get("root", "")
-    for p in pkg.get("pages", []):
-        for ext in (".js", ".json", ".wxml", ".wxss"):
-            check((MINI / root / (p + ext)).exists(), f"分包页面缺文件：{root}/{p}{ext}")
 
-# pkg 内不得写死 /pages/... 跳转；tabBar 目标除外（switchTab 必须用主包路径）。
-tab_targets = {"/" + it["pagePath"].lstrip("/")
-               for it in app.get("tabBar", {}).get("list", [])}
-for path in (MINI / "pkg").rglob("*"):
-    if path.suffix not in {".js", ".wxml"}:
-        continue
-    text = path.read_text(encoding="utf-8", errors="replace")
-    for m in re.finditer(r"['\"](/(?:pages|pkg/pages)/[A-Za-z0-9_/-]+)['\"]", text):
-        target = m.group(1)
-        check(target in tab_targets or "/pkg/" in target,
-              f"{rel(path)} 用了分包内绝对路径 {target}")
-
-# ── 2. 图片规约 ──────────────────────────────────────────────────────
-main_data = MINI / "images" / "data"
-pkg_data = MINI / "pkg" / "images" / "data"
-allowed = re.compile(r"^(slot_|a_home_slot_|venue_)")
-if main_data.exists():
-    for f in main_data.iterdir():
-        if f.is_file():
-            check(f.suffix == ".webp", f"主包数据图必须 webp：{rel(f)}")
-            check(bool(allowed.match(f.name)), f"主包数据图前缀不合法：{rel(f)}")
-if pkg_data.exists():
-    for f in pkg_data.rglob("*"):
-        if f.is_file():
-            check(f.suffix == ".webp", f"分包数据图必须 webp：{rel(f)}")
-
-# ── 3. 组件树三端一致 ────────────────────────────────────────────────
-compiler = (ROOT / "rust/server/src/zzty/compile.rs").read_text(encoding="utf-8", errors="replace")
-emitted = set(re.findall(r'"type"\s*:\s*"([A-Z][A-Za-z]+)"', compiler))
-for label, source, pattern in (
-    ("H5", ROOT / "rust/server/h5dist/render.js", r"COMPONENTS\.([A-Z][A-Za-z]+)\s*="),
-    ("小程序", MINI / "pkg/render/index.js", r"case\s+'([A-Z][A-Za-z]+)'"),
-):
-    text = source.read_text(encoding="utf-8", errors="replace")
-    have = set(re.findall(pattern, text))
-    missing = emitted - have - {"Text"}
-    check(not missing, f"{label}渲染器缺组件：{sorted(missing)}；编译器输出 {sorted(emitted)}")
-
-# ── 4. 契约真源 ──────────────────────────────────────────────────────
+# ── 2. 契约真源 ──────────────────────────────────────────────────────
 STORE_ENUM = {"column", "ext", "category", "derived", "attachment", "relation"}
 if DB.exists():
     conn = sqlite3.connect(f"file:{DB.as_posix()}?mode=ro", uri=True)

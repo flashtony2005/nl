@@ -1,0 +1,25 @@
+<Slide style={{ width: 1280, height: 720, padding: 0, background: '#634C3C' }}>
+  <Box style={{ position: 'relative', width: '100%', height: '100%' }}>
+    <Box style={{ position: 'absolute', top: 130, left: 80, width: 720 }}>
+      <Text style={{ fontSize: 20, color: '#C9B49B', letterSpacing: 3 }}>数智牛首 · P0 → P1 阶段工作汇报</Text>
+      <Box style={{ width: 100, height: 4, background: '#B89B72', marginTop: 22 }} />
+      <Text style={{ fontSize: 54, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.25, marginTop: 30 }}>把不可控的微信缓存</Text>
+      <Text style={{ fontSize: 54, fontWeight: 'bold', color: '#F3E9DA', lineHeight: 1.25 }}>变成可复现的工程资产</Text>
+    </Box>
+    <Box style={{ position: 'absolute', bottom: 96, left: 80, width: 1100, flexDirection: 'row', gap: 50 }}>
+      {[
+        ['333', '文件逐字节可复现'],
+        ['159', '页面映射为可检索清单'],
+        ['8 / 8', '验收全部通过'],
+      ].map((it, i) => (
+        <Box key={i} style={{ flexDirection: 'column' }}>
+          <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#F3E9DA', fontFamily: 'Arial' }}>{it[0]}</Text>
+          <Text style={{ fontSize: 17, color: '#D9C9B4', marginTop: 6 }}>{it[1]}</Text>
+        </Box>
+      ))}
+    </Box>
+    <Box style={{ position: 'absolute', bottom: 40, right: 80 }}>
+      <Text style={{ fontSize: 15, color: '#BCA68D' }}>汇报日期 2026-12-07</Text>
+    </Box>
+  </Box>
+</Slide>

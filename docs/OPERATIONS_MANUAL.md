@@ -1,4 +1,4 @@
-# zzty CMS 操作手册（开箱版）
+# nl CMS 操作手册（开箱版）
 
 > **一句话**：解压 → 双击 `server/start.cmd` → 双击 `verify.cmd` → 看到 `VERIFY PASS` → 浏览器看效果。
 >
@@ -14,7 +14,7 @@
 
 | 步骤 | 动作 | 预期 |
 |---|---|---|
-| 1 | 把 `zzty-cms-YYYYMMDD.zip` 解压到任意目录 | 看到 `server/`、`admin/`、`zzmcp/`、`verify.cmd` |
+| 1 | 把 `nl-cms-YYYYMMDD.zip` 解压到任意目录 | 看到 `server/`、`admin/`、`zzmcp/`、`verify.cmd` |
 | 2 | 双击 `server/start.cmd`，**保持黑窗口开着** | 打印 `READY TO DEMO` 和四端地址；关窗口=停服务 |
 | 3 | 双击包根的 `verify.cmd`（需 Python 3） | 打印 `VERIFY PASS：xx/xx 项通过`，并自动打开三个浏览器页 |
 
@@ -25,9 +25,9 @@
 
 | 端 | 地址 | 应该看到 |
 |---|---|---|
-| 官网 | `http://127.0.0.1:5188/site` | 左步村主题首页：大图 Hero、轮播、六个系列卡片、实用信息 |
+| 官网 | `http://127.0.0.1:5188/site` | 南岭禅寺主题首页：大图 Hero、轮播、六个系列卡片、实用信息 |
 | 移动站 | `http://127.0.0.1:5188/H5` | H5 首页 + 本地地图 `zuobu-map.jpg` |
-| 后台 | `http://127.0.0.1:5188/zzty/overview` | 统计看板 + 12 个业务域 + 56 篇文章（52 已发布） |
+| 后台 | `http://127.0.0.1:5188/nl/overview` | 统计看板 + 12 个业务域 + 56 篇文章（52 已发布） |
 | 健康检查 | `http://127.0.0.1:8088/healthz` | `ok` |
 
 **种子账号**：`owner / demo1234`（另有 `editor` / `viewer` 同密码）。
@@ -65,7 +65,7 @@ verify.cmd --api-url http://127.0.0.1:18088 --site-url http://127.0.0.1:15188
 ## 1. 包里有什么
 
 ```text
-zzty-cms-YYYYMMDD/
+nl-cms-YYYYMMDD/
 ├─ server/
 │  ├─ cms-server.exe          # Rust 后端（单文件，8088 + 5188）
 │  ├─ .env.example            # 开箱配置：复制为 .env，端口/密钥/素材目录已配好
@@ -80,7 +80,7 @@ zzty-cms-YYYYMMDD/
 │  ├─ uploads/                # 用户上传（/uploads/*）
 │  ├─ zbfiles/                # 附件卷原图（文章 Upload/Picture/*）
 │  └─ thumbs/                 # 预生成缩略图 256/512/1024
-├─ admin/dist/                # 后台 SPA（根路径与 /zzty/*）+ 图标
+├─ admin/dist/                # 后台 SPA（根路径与 /nl/*）+ 图标
 ├─ mini-program/images/       # 小程序图片素材
 ├─ zzmcp/                     # Python 零依赖 CLI + stdio MCP server
 │  ├─ zzcli.py, zzmcp.py, zzclient.py, classify.py, zzquery.py
@@ -110,7 +110,7 @@ zzty-cms-YYYYMMDD/
 2. **数据层**：`server/cms.db` 的文章 / 分类 / 字典 / 内容域 / 站点配置非空——证明"不是空库"；
 3. **素材层**：从 DB 抽 16 个真实图片引用逐个发 HTTP，必须是真图（JPEG/PNG/GIF/WEBP magic bytes），**不是 SVG 占位图**；
 4. **登录层**：`owner / demo1234` 能换到 JWT；
-5. **页面层**：`/site`、`/H5`、`/zzty/overview` 三个 HTML 页面能打开。
+5. **页面层**：`/site`、`/H5`、`/nl/overview` 三个 HTML 页面能打开。
 
 跑完写 `VERIFY_REPORT.md`（时间、地址、逐项结果、内置数据量），成功时自动打开浏览器。
 
@@ -126,14 +126,14 @@ python verify.py --no-open
 
 | 端 | 地址 | 说明 |
 |---|---|---|
-| 后台 SPA | `http://127.0.0.1:5188/zzty/overview` | 根路径 `/` 也是后台，不是官网 |
+| 后台 SPA | `http://127.0.0.1:5188/nl/overview` | 根路径 `/` 也是后台，不是官网 |
 | 官网 | `http://127.0.0.1:5188/site` | 公开读，走 `/zb/api/v2` |
 | 移动 H5 | `http://127.0.0.1:5188/H5` | 公开读 |
-| 小程序 | 开发者工具导入 `zzty-mini`，`baseURL` 指向 `http://127.0.0.1:8088` | 真机需用局域网 IP |
+| 小程序 | 开发者工具导入 `nl-mini`，`baseURL` 指向 `http://127.0.0.1:8088` | 真机需用局域网 IP |
 
 默认种子账号 `owner / demo1234`（`editor` / `viewer` 同密码）。
 `.env.example` 已配固定 `JWT_SECRET`；若你改成随机值或未设置，重启后旧 JWT 会失效，重新登录即可。
-配 `ZZTY_ADMIN_TOKEN` 可启用服务间 `X-Admin-Token` 通路（MCP 推荐账号登录，不依赖它）。
+配 `NL_ADMIN_TOKEN` 可启用服务间 `X-Admin-Token` 通路（MCP 推荐账号登录，不依赖它）。
 
 ---
 
@@ -150,14 +150,14 @@ python verify.py --no-open
 | `thumb/{256,512,1024}/…` | `server/thumbs/` | `/file/api/download` |
 | 小程序图片素材 | `mini-program/images/` | 随源码分发 |
 
-**没有需要联网加载的展示图片**：`site_settings.zuobu.map.sourceImage` 里那个外链只是地图的
+**没有需要联网加载的展示图片**：`site_settings.nl.map.sourceImage` 里那个外链只是地图的
 "原始图源"元数据，实际展示用的是本地 `/h5/assets/zuobu-map.jpg`，不影响离线演示。
 
 `.env.example` 已锁定包内目录，避免误读解压目录之外的同名文件：
 
 ```dotenv
 CONTENT_DIR=./content
-ZUOBU_FILES=./zbfiles      # files_root() 默认会先试 ../../zbfiles，必须显式锁定
+NL_FILES=./zbfiles      # files_root() 默认会先试 ../../zbfiles，必须显式锁定
 UPLOAD_DIR=./uploads
 WEB_TEMPLATE_DIR=./templates/web
 ```
@@ -191,13 +191,13 @@ python -c "import sqlite3;s=sqlite3.connect('server/cms.db');d=sqlite3.connect('
 ```json
 {
   "mcpServers": {
-    "zzty-cms": {
+    "nl-cms": {
       "command": "python",
-      "args": ["D:/zzty-cms/zzmcp/zzmcp.py"],
+      "args": ["D:/nl-cms/zzmcp/zzmcp.py"],
       "env": {
-        "ZZTY_BASE_URL": "http://127.0.0.1:8088",
-        "ZZTY_USER": "owner",
-        "ZZTY_PASS": "demo1234"
+        "NL_BASE_URL": "http://127.0.0.1:8088",
+        "NL_USER": "owner",
+        "NL_PASS": "demo1234"
       }
     }
   }
@@ -210,8 +210,8 @@ python -c "import sqlite3;s=sqlite3.connect('server/cms.db');d=sqlite3.connect('
 
 | 变量 | 通路 | 适用 |
 |---|---|---|
-| `ZZTY_ADMIN_TOKEN` | `X-Admin-Token` | 无人值守；**后端 `.env` 必须配同名变量**，否则通路关闭 |
-| `ZZTY_USER` / `ZZTY_PASS` | 登录换 JWT，401 自动重登 | 默认方式；角色限 owner / editor |
+| `NL_ADMIN_TOKEN` | `X-Admin-Token` | 无人值守；**后端 `.env` 必须配同名变量**，否则通路关闭 |
+| `NL_USER` / `NL_PASS` | 登录换 JWT，401 自动重登 | 默认方式；角色限 owner / editor |
 
 首次调用建议先 `zz_whoami`，回报后端地址、鉴权模式和 schema 版本。
 

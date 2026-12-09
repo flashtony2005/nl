@@ -14,6 +14,9 @@ const router = createRouter({
   routeTree,
   context: { queryClient },
   defaultPreload: 'intent',
+  // 后台挂在 /admin 下（官网占根路径 /）。basepath 让所有 Link/redirect
+  // 自动加前缀，页面 URL 形如 /admin/nl/content。
+  basepath: '/admin',
 })
 
 declare module '@tanstack/react-router' {
@@ -45,9 +48,10 @@ createRoot(document.getElementById('root')!).render(
 )
 
 // PWA：注册 Service Worker（移动端「添加到主屏幕」后独立运行）
+// 后台在 /admin 下，SW 必须放在该前缀内，scope 才不会覆盖官网根路径。
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
+    navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin/' }).catch(() => {
       /* 注册失败不影响主流程 */
     })
   })

@@ -9,7 +9,7 @@
 //! - `list_columns` 描述列表页显示哪些列；
 //! - `id_prefix` 让 `stable_id` 认识新类型的旧 id，不用改函数。
 //!
-//! 数据优先级：`content_types` 表（后台可改、即时生效） > `data/zuobu.types.json`
+//! 数据优先级：`content_types` 表（后台可改、即时生效） > `data/nl.types.json`
 //! （随包种子，表为空时播种）。表存的是**合并后**的完整定义，前端不需要懂
 //! 文件里的 baseFields / overrides 复用规则。
 
@@ -61,7 +61,7 @@ fn merge_obj(base: &Value, patch: &Value) -> Value {
 /// 之所以在**后端**展开：前端拿到的就是最终形态，不必知道文件里怎么复用；
 /// 后台把某一行改坏时，重新播种仍能还原出同一份完整定义。
 fn build_defs(text: &str) -> Result<Vec<Value>, String> {
-    let raw: Value = serde_json::from_str(text).map_err(|e| format!("解析 zuobu.types.json 失败：{e}"))?;
+    let raw: Value = serde_json::from_str(text).map_err(|e| format!("解析 nl.types.json 失败：{e}"))?;
     let base_fields = arr(&raw, "baseFields");
     let base_columns = arr(&raw, "baseColumns");
     let home_slots = raw.get("homeSlots").cloned().unwrap_or_else(|| json!([]));
@@ -139,7 +139,7 @@ fn build_defs(text: &str) -> Result<Vec<Value>, String> {
         }));
     }
     if defs.is_empty() {
-        return Err("zuobu.types.json 里没有任何类型定义".into());
+        return Err("nl.types.json 里没有任何类型定义".into());
     }
     Ok(defs)
 }
@@ -150,8 +150,8 @@ fn js(v: &Value) -> String {
 
 /// 从随包文件播种。`force=false` 时只补缺失的 kind，不覆盖后台改过的行。
 pub async fn seed_from_file(db: &CmsDb, force: bool) -> Result<usize, String> {
-    let Some((path, text)) = settings::read_data_file("zuobu.types.json") else {
-        return Err("未找到 data/zuobu.types.json（可用 ZUOBU_TYPES 指定路径）".into());
+    let Some((path, text)) = settings::read_data_file("nl.types.json") else {
+        return Err("未找到 data/nl.types.json（可用 NL_TYPES 指定路径）".into());
     };
     let defs = build_defs(&text).map_err(|e| format!("{e}（{path:?}）"))?;
     let now = now_iso();
@@ -297,14 +297,14 @@ pub async fn all_defs(db: &CmsDb, include_disabled: bool) -> Vec<Value> {
         .collect()
 }
 
-/// GET /api/zuobu/content-types —— 公开读，后台与 H5 都靠它渲染。
+/// GET /api/nl/content-types —— 公开读，后台与 H5 都靠它渲染。
 pub async fn list_types(State(st): State<AppState>) -> ApiResult {
     ok(Value::Array(all_defs(&st.db, false).await))
 }
 
-/// PUT /api/zuobu/content-types/{kind} —— 后台改某个类型的定义（需配置写权限）。
+/// PUT /api/nl/content-types/{kind} —— 后台改某个类型的定义（需配置写权限）。
 ///
-/// 整段覆盖语义与 /api/zuobu/config 一致：前端先 GET 拿到完整对象再回传，
+/// 整段覆盖语义与 /api/nl/config 一致：前端先 GET 拿到完整对象再回传，
 /// 缺的键保留原值，避免「只传 label 就把 fieldSchema 清空」这种事故。
 pub async fn put_type(
     State(st): State<AppState>,
@@ -312,7 +312,7 @@ pub async fn put_type(
     Path(kind): Path<String>,
     Json(body): Json<Value>,
 ) -> ApiResult {
-    ensure(&auth, "zuobu.settings.update")?;
+    ensure(&auth, "nl.settings.update")?;
     let cur = st
         .db
         .query_one(
@@ -361,19 +361,19 @@ pub async fn put_type(
 /// 元数据写入后重载 SchemaRegistry（不轮询）；失败只告警，保留上一版快照。
 async fn bump_registry(db: &CmsDb) {
     // 类型定义改了 label/hint，/schema 的整包缓存也要一起失效。
-    crate::zzty::schema::invalidate_schema_cache();
-    if let Err(e) = crate::zzty::registry::reload(db).await {
+    crate::nl::schema::invalidate_schema_cache();
+    if let Err(e) = crate::nl::registry::reload(db).await {
         eprintln!("[registry] WARN 类型定义写后重载失败：{e}");
     }
 }
 
-/// POST /api/zuobu/content-types/seed?force=1 —— 从文件重新播种。
+/// POST /api/nl/content-types/seed?force=1 —— 从文件重新播种。
 pub async fn reseed(
     State(st): State<AppState>,
     auth: Auth,
     Query(q): Query<HashMap<String, String>>,
 ) -> ApiResult {
-    ensure(&auth, "zuobu.settings.update")?;
+    ensure(&auth, "nl.settings.update")?;
     let force = q.get("force").map(|v| v == "1" || v == "true").unwrap_or(false);
     let n = seed_from_file(&st.db, force)
         .await

@@ -1,6 +1,0 @@
-{
-  "navigationBarTitleText": "场地建设详情",
-  "usingComponents": {
-    "banner-swiper": "/cmpts/public/banner-swiper/banner-swiper"
-  }
-}

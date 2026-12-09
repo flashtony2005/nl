@@ -20,7 +20,7 @@
   - 生产库 sha256 全程不变；影子库与进程在 finally 中收尾。
 
 用法：
-  python ssot_http_test.py --exe F:/project/zzty/rust/server/target/debug/cms-server-r3.exe
+  python ssot_http_test.py --exe F:/project/nl/rust/server/target/debug/cms-server-r3.exe
 """
 from __future__ import annotations
 
@@ -111,7 +111,7 @@ class ShadowServer:
         env.update({
             "PORT": str(self.port),
             "DOTENV_PATH": str(self.work / "no-such-env-file"),
-            "ZZTY_ADMIN_TOKEN": ADMIN_TOKEN,
+            "NL_ADMIN_TOKEN": ADMIN_TOKEN,
             "CONTENT_SERVICE": "on",
             "SCHEMA_REGISTRY": self.registry,
             "STATIC_DIR": (ROOT / "rust" / "admin" / "dist").as_posix(),
@@ -211,7 +211,7 @@ def main() -> int:
         return 2
 
     pre_sha, post_sha = sha256(src), ""
-    work = Path(tempfile.mkdtemp(prefix="zzty_r3_ssot_"))
+    work = Path(tempfile.mkdtemp(prefix="nl_r3_ssot_"))
     shadow = work / "cms.db"
     srv = None
     try:

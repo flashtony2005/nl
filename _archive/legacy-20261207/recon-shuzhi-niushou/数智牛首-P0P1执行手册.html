@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数智牛首 · P0/P1 执行手册</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#faf7f0;--card:#fffdf8;--ink:#2b2620;--sub:#6b6458;--line:#e8dfcd;--gold:#b8863b;--gold2:#c9a227;--blue:#3c6e8f;--teal:#3f7d6e;--code:#f2ede1;--ok:#3f7d6e;--warn:#b8863b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.7;font-size:15px}
+.wrap{max-width:920px;margin:0 auto;padding:32px 24px 80px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:.5px}h1 .zh{color:var(--gold)}
+.lead{color:var(--sub);font-size:15px;margin:0 0 26px;border-left:3px solid var(--gold);padding-left:14px}
+h2{font-size:21px;margin:36px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+h2 .badge{font-size:12px;font-weight:600;color:#fff;background:var(--gold);border-radius:5px;padding:2px 9px;margin-right:10px;vertical-align:middle}
+h2.p1 .badge{background:var(--teal)}
+h3{font-size:16px;margin:22px 0 8px;color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.step{display:flex;gap:14px;margin:0 0 6px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.step:last-child{border-bottom:none}
+.idx{flex:0 0 30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center}
+.p1 .idx{background:var(--teal)}
+.stepbody{flex:1;min-width:0}
+.stepbody .t{font-weight:600;font-size:15px;margin-bottom:4px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.meta span{font-size:12px;background:var(--code);border:1px solid var(--line);border-radius:4px;padding:2px 8px;color:var(--sub)}
+.meta span b{color:var(--ink)}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:12.5px;line-height:1.6;margin:10px 0;color:#3a332a;font-family:"Cascadia Code",Consolas,monospace}
+code{font-family:"Cascadia Code",Consolas,monospace;background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px}
+.accept{background:#eef4f0;border-left:3px solid var(--ok);padding:8px 12px;border-radius:0 6px 6px 0;font-size:13.5px;margin-top:8px}
+.accept b{color:var(--ok)}
+.note{background:#fbf3e2;border-left:3px solid var(--warn);padding:10px 14px;border-radius:0 6px 6px 0;font-size:13px;color:#6b5b3a;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:var(--code);font-weight:600}
+td small{color:var(--sub)}
+.chartbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px;height:260px;margin:16px 0}
+.toc{columns:2;column-gap:24px;font-size:13.5px}
+.toc a{color:var(--blue);text-decoration:none;display:block;padding:2px 0}
+.toc a:hover{text-decoration:underline}
+.chk{list-style:none;padding:0}
+.chk li{padding:6px 0 6px 30px;position:relative;font-size:14px;border-bottom:1px dashed var(--line)}
+.chk li:before{content:"";position:absolute;left:0;top:9px;width:16px;height:16px;border:1.5px solid var(--gold);border-radius:3px}
+.kbd{font-family:monospace;background:var(--ink);color:#fff;padding:1px 6px;border-radius:4px;font-size:12px}
+@media(max-width:640px){.toc{columns:1}.wrap{padding:20px 14px 60px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>数智牛首 · <span class="zh">P0 / P1 执行手册</span></h1>
+<p class="lead">把分析报告第七章的 P0（资源固化与可复现）、P1（页面级功能清单）拆成可直接照做的步骤。每步给出：目标、输入、命令、产出、验收标准。所有路径基于本机已落地的 <code>F:\project\nl\_recon\shuzhi_niushou\</code>。AppID = <code>wx99b79066e76d74f6</code>。</p>
+
+<h3>目录</h3>
+<div class="card toc">
+<a href="#env">0 · 环境与前置</a>
+<a href="#p0">P0 · 资源固化与可复现</a>
+<a href="#p0s1">P0-1 归档原始资源</a>
+<a href="#p0s2">P0-2 交叉验证解包（已实测）</a>
+<a href="#p0s3">P0-3 固化复现脚本</a>
+<a href="#p0s4">P0-4 建立验收基线</a>
+<a href="#p1">P1 · 页面级功能清单</a>
+<a href="#p1s1">P1-1 核对路由清单</a>
+<a href="#p1s2">P1-2 提取页面模块</a>
+<a href="#p1s3">P1-3 生成页面—接口映射表</a>
+<a href="#p1s4">P1-4 重构用户旅程</a>
+<a href="#check">总验收清单</a>
+</div>
+
+<h2 id="env">0 · 环境与前置</h2>
+<div class="card">
+<table>
+<tr><th>项</th><th>值</th><th>用途</th></tr>
+<tr><td>Python</td><td><code>D:\Programs\Python\Python311\python.exe</code></td><td>带 pycryptodome，跑 decrypt / unpack / 分析脚本</td></tr>
+<tr><td>交叉验证工具</td><td><code>F:\project\nl\_recon\tools\wxapkg.exe</code></td><td>wux1an/wxapkg v1.5.0，已编译（15.8MB）</td></tr>
+<tr><td>原始包</td><td><code>raw\*.wxapkg</code>（3 个）</td><td>__APP__ / _meta_ / _pagesGraph_</td></tr>
+<tr><td>解密包</td><td><code>raw\*.wxapkg.dec</code>（3 个）</td><td>0xBE 头的标准 wxapkg</td></tr>
+<tr><td>解包目录</td><td><code>raw\unpacked\</code>（333 文件）</td><td>__APP__ 260 + _meta_ 35 + _pagesGraph_ 38</td></tr>
+<tr><td>辅助脚本</td><td><code>_recon\decrypt.py</code>、<code>unpack.py</code></td><td>自写解密/解包</td></tr>
+</table>
+<div class="note">关键参数（务必记牢）：PBKDF2-HMAC-SHA1(appid, <code>b'saltiest'</code>, 1000, 32) → AES-256-CBC（<b>完整 32 字节 key</b>）解密 <code>body[6:1030]</code> 且<b>只留前 1023 字节</b>；<code>body[1030:]</code> 按 appid 倒数第二字符（<code>0x66</code>）异或。wxapkg 索引 <code>[nameLen:u32][name][off:u32][sz:u32]</code>，header 14 字节，count 从偏移 14 读。</div>
+</div>
+
+<h2 id="p0"><span class="badge">P0</span>资源固化与可复现</h2>
+<p>目标：微信缓存被清理后，仍能从归档的原始包一键重建出完全一致的 333 文件。<b>预计 0.5 天</b>（交叉验证已实测通过）。</p>
+
+<div class="card">
+<div class="step" id="p0s1">
+<div class="idx">1</div>
+<div class="stepbody">
+<div class="t">归档原始资源到独立目录</div>
+<p>把三层产物（原始包 → 解密包 → 解包目录）连同工具、脚本一起归档，脱离微信缓存目录。</p>
+<div class="meta"><span>输入 <b>raw\ + _recon\*.py + tools\wxapkg.exe</b></span><span>产出 <b>shuzhi_niushou\archive\</b></span><span>耗时 <b>5 min</b></span></div>
+<pre># 在 Git Bash 执行
+cd "F:/project/nl/_recon"
+mkdir -p shuzhi_niushou/archive/{01_raw,02_dec,03_unpacked,04_tools,05_scripts}
+cp shuzhi_niushou/raw/*.wxapkg      shuzhi_niushou/archive/01_raw/
+cp shuzhi_niushou/raw/*.wxapkg.dec  shuzhi_niushou/archive/02_dec/
+cp -r shuzhi_niushou/raw/unpacked/* shuzhi_niushou/archive/03_unpacked/
+cp tools/wxapkg.exe                 shuzhi_niushou/archive/04_tools/
+cp decrypt.py unpack.py             shuzhi_niushou/archive/05_scripts/
+find shuzhi_niushou/archive -type f | wc -l   # 预期 339 = 333 + 3 + 3 + 1 + 2 -1(脚本重复)</pre>
+<div class="accept"><b>验收：</b><code>01_raw/</code> 有 3 个 .wxapkg，<code>02_dec/</code> 有 3 个 .dec，<code>03_unpacked/</code> 有 333 文件，工具与脚本齐全。</div>
+</div>
+</div>
+
+<div class="step" id="p0s2">
+<div class="idx">2</div>
+<div class="stepbody">
+<div class="t">交叉验证解包（独立工具对拍）</div>
+<p>用 wux1an/wxapkg 从<b>原始加密包</b>独立解包一遍，与我自写脚本的产物比对，排除解密/解包实现错误。</p>
+<div class="meta"><span>输入 <b>archive\01_raw\*.wxapkg</b></span><span>产出 <b>交叉验证报告</b></span><span>耗时 <b>10 s</b></span></div>
+<pre>APPID=wx99b79066e76d74f6
+TMP="F:/project/nl/_recon/_xcheck"
+mkdir -p "$TMP/$APPID/134"
+cp "F:/project/nl/_recon/shuzhi_niushou/archive/01_raw/"*.wxapkg "$TMP/$APPID/134/"
+cd "$TMP"
+"F:/project/nl/_recon/tools/wxapkg.exe" unpack -r "$TMP/$APPID" -o "$TMP/out" -n 8 2>&1 | tail -12
+# 预期日志：all 333 files saved ...；扩展统计 .js140/.html88/.json69/.png22/.fpcssb13/.fpiib1
+find "$TMP/out" -type f | wc -l    # 预期 333</pre>
+<div class="accept"><b>验收（已实测通过）：</b>工具解包同为 <b>333 文件</b>，扩展名分布一致；按文件名集合比对 <code>comm</code>，手工 232 个唯一名 vs 工具 232 个唯一名，<b>双向零差异</b>。</div>
+<div class="note">工具内部解密逻辑与自写脚本一致：AES 段 <code>originData[:1023] + afData</code>，XOR key 取 appid 倒数第二字符。目录名必须含 <code>wx[0-9a-f]{16}</code>，否则 <code>parseWxid</code> 报错。</div>
+</div>
+</div>
+
+<div class="step" id="p0s3">
+<div class="idx">3</div>
+<div class="stepbody">
+<div class="t">固化一键复现脚本</div>
+<p>把 decrypt + unpack 串成一个脚本，输入 appid 与原始包目录，输出解包目录，做到"一条命令重建"。</p>
+<div class="meta"><span>输入 <b>decrypt.py + unpack.py</b></span><span>产出 <b>reproduce.py</b></span><span>耗时 <b>20 min</b></span></div>
+<pre># reproduce.py 逻辑骨架（用 D:\Programs\Python\Python311\python.exe 跑）
+# 1. 读同目录 *.wxapkg，对每个文件：
+#    key = pbkdf2_hmac('sha1', appid.encode(), b'saltiest', 1000, 32)
+#    head = AES.new(key, AES.MODE_CBC, b'the iv: 16 bytes').decrypt(b[6:6+1024])[:1023]
+#    rest = bytes(x ^ ord(appid[-2]) for x in b[6+1024:])
+#    open(name+'.dec','wb').write(head+rest)
+# 2. 对每个 .dec：header14 读 idxLen/datalen，偏移14读count，
+#    逐项 [nameLen][name][off][sz] 解出到 unpacked/<包名>/
+# 3. 断言总数 == 333，否则退出码非0
+"/d/Programs/Python/Python311/python.exe" reproduce.py wx99b79066e76d74f6 01_raw 03_unpacked_rebuild</pre>
+<div class="accept"><b>验收：</b>删掉 <code>03_unpacked_rebuild/</code> 后重跑，稳定产出 333 文件，且与 <code>03_unpacked/</code> 逐文件字节一致。</div>
+</div>
+</div>
+
+<div class="step" id="p0s4">
+<div class="idx">4</div>
+<div class="stepbody">
+<div class="t">建立验收基线清单</div>
+<p>对 333 文件生成"路径 + 字节数 + SHA256"清单，作为后续任何改动（JS 美化、二次加工）的比对基线。</p>
+<div class="meta"><span>输入 <b>archive\03_unpacked\</b></span><span>产出 <b>BASELINE.csv</b></span><span>耗时 <b>3 min</b></span></div>
+<pre>"/d/Programs/Python/Python311/python.exe" -c "
+import os,hashlib,csv
+root=r'F:/project/nl/_recon/shuzhi_niushou/archive/03_unpacked'
+rows=[]
+for dp,_,fs in os.walk(root):
+  for f in fs:
+    p=os.path.join(dp,f); b=open(p,'rb').read()
+    rows.append((os.path.relpath(p,root).replace(chr(92),'/'),len(b),hashlib.sha256(b).hexdigest()))
+csv.writer(open(r'F:/project/nl/_recon/shuzhi_niushou/archive/BASELINE.csv','w',newline='',encoding='utf-8')).writerows(rows)
+print('rows',len(rows))"   # 预期 rows 333</pre>
+<div class="accept"><b>验收：</b>BASELINE.csv 有 333 行，每行含相对路径、字节数、SHA256；随机抽查 3 个文件哈希与源文件一致。</div>
+</div>
+</div>
+</div>
+
+<h2 id="p1" class="p1"><span class="badge">P1</span>页面级功能清单</h2>
+<p>目标：从 159 条路由反推出"每个页面做什么、调哪些接口、属于哪段旅程"，产出可检索的映射表。<b>预计 2–3 天</b>。</p>
+
+<div class="card">
+<div class="step" id="p1s1">
+<div class="idx">1</div>
+<div class="stepbody">
+<div class="t">核对路由清单（权威基线）</div>
+<p>从 <code>app-config.json</code> 提取全量路由。<b>重要事实</b>：新版 uni-app 把 159 条路由全部放在 <code>pages</code> 数组里，14 个分包的 <code>pages</code> 字段为空（分包只声明 root），不要按老经验去分包里找路由。</p>
+<div class="meta"><span>输入 <b>03_unpacked\__APP__\app-config.json</b></span><span>产出 <b>routes.csv</b></span><span>耗时 <b>30 min</b></span></div>
+<pre>"/d/Programs/Python/Python311/python.exe" -c "
+import json,csv
+d=json.load(open(r'F:/project/nl/_recon/shuzhi_niushou/archive/03_unpacked/__APP__/app-config.json',encoding='utf-8'))
+rows=[]
+for r in d['pages']:
+    root='/'.join(r.split('/')[:2]) if r.startswith('pages/') else r.split('/')[0]
+    rows.append((r,root))
+csv.writer(open(r'F:/project/nl/_recon/routes.csv','w',newline='',encoding='utf-8-sig')).writerow(['route','group'])
+csv.writer(open(r'F:/project/nl/_recon/routes.csv','a',newline='',encoding='utf-8-sig')).writerows(rows)
+print('pages',len(d['pages']),'subs',len(d['subPackages']),'tab',len(d['tabBar']['list']))"
+# 预期：pages 159  subs 14  tab 5</pre>
+<div class="accept"><b>验收：</b>routes.csv 有 <b>159 行</b>；分包 14 个（pagesA/pagesTravel/pagesMy/meta/pagesB/pagesHumanity/pagesGraph/pagesMall/pagesSummer/pagesAutumn/pagesAR/pagesScriptV2/businessPage/pagesIllustrated）；tab 5 个（初遇/人文/畅游/潮玩/我的）；插件 2 个（QCloudAIVoice / kivicube）。</div>
+</div>
+</div>
+
+<div class="step" id="p1s2">
+<div class="idx">2</div>
+<div class="stepbody">
+<div class="t">提取页面模块与标题、接口</div>
+<p>页面逻辑不是集中在一个文件：<code>define()</code> 分散在 <code>app-service.js</code>（含 9 个 pages 模块）和 96 个 <code>chunk_*.appservice.js</code>（组件/第三方为主）；两个独立分包在 <code>_meta_/meta/</code>、<code>_pagesGraph_/pagesGraph/</code>。页面标题在代码里用 <code>navigationBarTitleText</code>（8 处）或 tabBar 文案，页面 json 里多为空。</p>
+<div class="meta"><span>输入 <b>app-service.js + chunk_*.appservice.js + 分包目录</b></span><span>产出 <b>modules.csv</b></span><span>耗时 <b>2–4 h</b></span></div>
+<pre>"/d/Programs/Python/Python311/python.exe" -c "
+import re,glob,csv,os
+base=r'F:/project/nl/_recon/shuzhi_niushou/archive/03_unpacked'
+files=glob.glob(base+'/**/*.js',recursive=True)
+mods=set(); apis=set(); titles=set()
+for f in files:
+    t=open(f,encoding='utf-8',errors='ignore').read()
+    mods |= set(re.findall(r'define\(\"([^\"]+)\"',t))
+    apis |= set(re.findall(r'[\"\x27](/(?:account|applets|appletsApp|script|show|kite|businessPage|meta)/[a-zA-Z0-9_/-]{3,})[\"\x27]',t))
+    titles |= set(re.findall(r'navigationBarTitleText[\"\x27]?\s*[:=]\s*[\"\x27]([^\"\x27]+)',t))
+csv.writer(open(r'F:/project/nl/_recon/modules.csv','w',newline='',encoding='utf-8-sig')).writerows([[m] for m in sorted(mods)])
+print('modules',len(mods),'apis',len(apis),'titles',len(titles))"
+# 已实测：主 JS define 页面模块 9 个 + chunk 页面模块 9 个；组件/第三方 define 68 个</pre>
+<div class="accept"><b>验收：</b>modules.csv 覆盖所有 <code>define</code> 模块；页面类 define（<code>pages/*</code>）能与 routes.csv 的 159 条一一对应或明确标记"逻辑在 chunk/分包"；接口清单能与第 6 章代表性 API 对上。</div>
+</div>
+</div>
+
+<div class="step" id="p1s3">
+<div class="idx">3</div>
+<div class="stepbody">
+<div class="t">生成页面—接口映射表</div>
+<p>以 routes.csv 为主键，左连接 modules.csv 与接口提取结果，补齐四列：所属分组、页面标题、核心组件、调用接口。无法静态确定的填 <code>待运行验证</code>，不要臆造。</p>
+<div class="meta"><span>输入 <b>routes.csv + modules.csv</b></span><span>产出 <b>page_api_map.csv</b></span><span>耗时 <b>3–6 h</b></span></div>
+<pre>目标表头：route, group, title, core_components, api_calls, confidence
+示例行：pages/travelGuide/index, pagesTravel/畅游, 畅游, CoverSeason/BannerSwiper,
+        /applets/sights/get/ticket, high</pre>
+<div class="accept"><b>验收：</b>159 行全部有 group；<code>confidence=high</code> 的行占比可统计；接口列去重后覆盖第 6 章 10 个代表性路径中的至少 8 个。</div>
+</div>
+</div>
+
+<div class="step" id="p1s4">
+<div class="idx">4</div>
+<div class="stepbody">
+<div class="t">按"游前 / 游中 / 游后"重构用户旅程</div>
+<p>把 159 页面按使用场景分桶，输出主线旅程图与页面清单：</p>
+<pre>游前  初遇(入口) → 登录(/account/loginByCode) → 票务(/applets/sights/get/ticket) → 路线预告
+游中  畅游(路线/AR导览 kivicube) → 人文(展陈/云游打卡) → 语音讲解(QCloudAIVoice) → 知识图谱(/show/graph/*)
+游后  潮玩(文创/盲盒/风筝/剧本杀 /script/v2/*) → 我的(积分 /account/share/integral、订单) → AI拍照数字藏品(meta)</pre>
+<div class="meta"><span>输入 <b>page_api_map.csv</b></span><span>产出 <b>journey.html + 页面清单</b></span><span>耗时 <b>4–8 h</b></span></div>
+<div class="accept"><b>验收：</b>每个阶段有明确的入口页、关键接口、退出页；5 个 tab 与 14 分包全部落入某一阶段，无孤儿页面；产出可交互报告一页。</div>
+</div>
+</div>
+</div>
+
+<h2 id="check">总验收清单</h2>
+<div class="card">
+<ul class="chk">
+<li>P0-1 归档目录 3+3+333+1+2 文件齐全，脱离微信缓存可独立存在</li>
+<li>P0-2 交叉验证 333 文件、232 唯一名双向零差异（已实测通过）</li>
+<li>P0-3 一条命令重建 333 文件，且与基线逐文件字节一致</li>
+<li>P0-4 BASELINE.csv 333 行，含路径/字节/SHA256</li>
+<li>P1-1 routes.csv 159 行，14 分包 + 5 tab + 2 插件核对无误</li>
+<li>P1-2 modules.csv 覆盖全量 define，页面模块与路由对应</li>
+<li>P1-3 page_api_map.csv 159 行，接口列覆盖 ≥8 个代表性 API</li>
+<li>P1-4 journey.html 三阶段无孤儿页面，5 tab / 14 分包全部归位</li>
+</ul>
+</div>
+
+<div class="chartbox"><canvas id="effort"></canvas></div>
+
+<h3>边界说明</h3>
+<p class="note">P1 的页面—接口映射为<b>静态推断</b>，接口归属靠代码字符串关联，置信度中等；要 100% 准确需运行态抓包（本期不做）。分析对象版权归南京牛首山文化旅游集团有限公司，仅供技术研究与学习。</p>
+
+<script>
+const read=n=>{const s=document.createElement('span');s.style.color='var('+n+')';s.style.display='none';document.body.appendChild(s);const v=getComputedStyle(s).color;s.remove();return v};
+new Chart(document.getElementById('effort'),{type:'bar',data:{labels:['P0-1 归档','P0-2 交叉验证','P0-3 复现脚本','P0-4 基线','P1-1 路由','P1-2 模块','P1-3 映射','P1-4 旅程'],datasets:[{label:'预计工时(min)',data:[5,1,20,3,30,180,300,360]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'各步骤预计工时（分钟）',color:'#6b6458'}},scales:{x:{ticks:{color:'#6b6458',autoSkip:false,font:{size:10}},grid:{color:'#efe7d8'}},y:{ticks:{color:'#6b6458'},grid:{color:'#efe7d8'},beginAtZero:true}}}});
+</script>
+</div>
+</body>
+</html>

@@ -1,14 +1,14 @@
 /**
- * 产品导航配置 —— zzty 体育业务后台
+ * 产品导航配置 —— 南岭禅寺内容后台（寺院口径：丛林执事称谓）
  *
- * 2026-11-09 重构：原先的「左步旅游」导览业务整体退役（marker / route / post
+ * 2026-11-09 重构：原先的「旧导览」导览业务整体退役（marker / route / post
  * 已从库里删除），导航改为 11 个体育业务域 + 分类 / 字段 / 码表三项基础数据。
  *
  * 设计约定：
  * - 菜单由前端持有（本文件），不依赖后端动态下发；
  * - 只有「概览 / 内容 / 分类 / 字段 / 字典」是新增页面，团队与设置沿用既有实现；
  * - 不再声明 perm：权限码矩阵来自旧 CMS 的业务域（content.articles 等），
- *   与 zzty 的 kind 体系对不上，硬套会让菜单在 editor 角色下整组消失。
+ *   与内容业务域的 kind 体系对不上，硬套会让菜单在 editor 角色下整组消失。
  *   按钮级控制仍在页面内用 <Auth> 包关键操作。
  */
 
@@ -43,66 +43,66 @@ export function isSection(n: NavNode): n is NavSection {
 export const PRODUCT_NAV: NavNode[] = [
   {
     key: 'overview',
-    label: '概览',
-    path: '/zzty/overview',
+    label: '寺务概览',
+    path: '/nl/overview',
     icon: 'home',
     desc: '内容规模与数据健康度',
   },
   {
     key: 'content',
-    label: '内容',
-    path: '/zzty/content',
+    label: '内容管理',
+    path: '/nl/content',
     icon: 'article',
     desc: '11 个业务域共用一张内容表',
   },
   {
     key: 'pipeline',
     label: '发布流水线',
-    path: '/zzty/pipeline',
+    path: '/nl/pipeline',
     icon: 'article',
     desc: 'Word/网页素材抽取字段，批量传图，一键入库',
   },
   {
     key: 'simulator',
     label: '模拟器',
-    path: '/zzty/simulator',
+    path: '/nl/simulator',
     icon: 'page',
     desc: '可视化预览小程序，点选元素直接改图改字',
   },
   {
     key: 'categories',
-    label: '分类',
-    path: '/zzty/categories',
+    label: '栏目分类',
+    path: '/nl/categories',
     icon: 'tag',
     desc: '小程序列表页的筛选项',
   },
   {
     key: 'fields',
     label: '字段说明',
-    path: '/zzty/fields',
+    path: '/nl/fields',
     icon: 'book',
     desc: 'ext_json 里每个键的定义与落库位置',
   },
   {
     key: 'schemas',
     label: '描述管理',
-    path: '/zzty/schemas',
+    path: '/nl/schemas',
     icon: 'page',
     desc: '字段契约的版本、草稿与发布',
   },
   {
     key: 'dict',
     label: '数据字典',
-    path: '/zzty/dict',
+    path: '/nl/dict',
     icon: 'role',
     desc: '系统码表（只读）',
   },
   {
     key: 'team',
-    label: '团队',
+    label: '执事',
     icon: 'shield',
     children: [
-      { key: 'users', label: '成员', path: '/team/users', icon: 'users', desc: '成员管理' },
+      { key: 'users', label: '执事名录', path: '/team/users', icon: 'users', desc: '执事名录与账号' },
       { key: 'roles', label: '角色', path: '/team/roles', icon: 'shield', desc: '角色与权限' },
       { key: 'audit', label: '审计日志', path: '/team/audit', icon: 'role', desc: '全站写操作留痕' },
     ],
@@ -112,7 +112,7 @@ export const PRODUCT_NAV: NavNode[] = [
     label: '设置',
     icon: 'settings',
     children: [
-      { key: 'settingsGeneral', label: '企业设置', path: '/settings', icon: 'settings', desc: '企业资料与账号设置' },
+      { key: 'settingsGeneral', label: '网站设置', path: '/settings', icon: 'settings', desc: '网站内容与账号设置' },
     ],
   },
 ]

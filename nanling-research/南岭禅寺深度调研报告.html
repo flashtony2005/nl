@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>湖南耒阳南岭禅寺深度调研报告</title>
+<style>
+:root{
+  --bg:#f7f5f0;--paper:#fffdf8;--ink:#1f2430;--muted:#6b7280;--line:#ddd7c9;
+  --accent:#7a2e2e;--accent2:#b8863b;--green:#35685a;--blue:#2f5d8a;
+  --shadow:0 6px 24px rgba(40,30,20,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",Georgia,serif;line-height:1.85;font-size:16px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 80px}
+header.hero{background:linear-gradient(135deg,#2b2622 0%,#4a3730 55%,#6d4b3a 100%);color:#f7f1e4;padding:64px 24px 52px;position:relative;overflow:hidden}
+header.hero:after{content:"禅";position:absolute;right:4%;top:-60px;font-size:340px;opacity:.06;font-family:"Songti SC",serif}
+.hero-inner{max-width:1180px;margin:auto;position:relative;z-index:1}
+.kicker{letter-spacing:.32em;font-size:12px;color:#d8b98a;margin-bottom:14px}
+h1{font-size:42px;line-height:1.25;margin:0 0 14px;font-weight:700;letter-spacing:.04em}
+.sub{font-size:17px;color:#e2d6c2;max-width:820px;margin:0 0 26px}
+.meta-row{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:13px;color:#cbbda6;border-top:1px solid rgba(255,255,255,.16);padding-top:18px}
+.meta-row b{color:#f0dfc2;font-weight:600}
+nav{position:sticky;top:0;z-index:30;background:rgba(255,253,248,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .nav-inner{max-width:1180px;margin:auto;padding:10px 24px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+nav a{color:#4b4338;text-decoration:none;font-size:13px;padding:6px 11px;border-radius:20px}
+nav a:hover{background:#efe8da;color:var(--accent)}
+section{background:var(--paper);margin:26px 0;padding:34px 38px;border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
+h2{font-size:26px;margin:0 0 6px;color:#33281f;border-left:5px solid var(--accent);padding-left:14px;line-height:1.4}
+h2 .en{display:block;font:12px/1.4 ui-sans-serif,system-ui,sans-serif;letter-spacing:.18em;color:#a08f74;margin-top:4px}
+h3{font-size:19px;margin:30px 0 10px;color:#43362b}
+h4{font-size:16px;margin:20px 0 8px;color:#5a4a38}
+p{margin:10px 0}
+.lead{font-size:17px;color:#3c3328;border-left:3px solid var(--accent2);padding-left:16px;margin:18px 0 24px}
+small,.small{font-size:13px;color:var(--muted)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f0ece2;padding:1px 5px;border-radius:3px;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#f1ece0;font-weight:600;color:#4a3c2c}
+tr:nth-child(even) td{background:#fcfaf5}
+.badge{display:inline-block;font:11px/1.4 ui-sans-serif,system-ui,sans-serif;padding:2px 7px;border-radius:10px;margin-right:5px;vertical-align:middle;white-space:nowrap}
+.b-off{background:#e4efe9;color:#2c6651}
+.b-doc{background:#e7eef6;color:#2f5d8a}
+.b-media{background:#f3ecdc;color:#8a6423}
+.b-oral{background:#f6e5e2;color:#8e3b32}
+.b-infer{background:#ece9f2;color:#5c4a7a}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0}
+.card{background:#fbf8f1;border:1px solid var(--line);padding:16px 18px;border-radius:3px}
+.card .n{font:700 26px/1 ui-sans-serif,system-ui,sans-serif;color:var(--accent)}
+.card .l{font-size:13px;color:var(--muted);margin-top:7px}
+.timeline{position:relative;margin:22px 0 8px;padding-left:28px}
+.timeline:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:#d9cbb4}
+.tl{position:relative;padding:0 0 20px 8px}
+.tl:before{content:"";position:absolute;left:-25px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 0 0 2px #d9cbb4}
+.tl .yr{font:700 14px/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--accent);letter-spacing:.03em}
+.tl .tt{font-weight:600;margin-top:2px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:16px 0}
+figure{margin:0;background:#f6f2e9;border:1px solid var(--line);padding:8px;border-radius:3px}
+figure img{width:100%;height:170px;object-fit:cover;display:block;background:#e9e3d6;cursor:zoom-in}
+figure.tall img{height:300px;object-fit:contain}
+figure figcaption{font-size:12px;color:#6a5c48;padding:7px 3px 2px;line-height:1.5}
+.gallery.small figure img{height:120px}
+.note{background:#f4efe3;border-left:4px solid var(--accent2);padding:13px 16px;margin:16px 0;font-size:14px}
+.warn{background:#f9ece9;border-left:4px solid var(--accent);padding:13px 16px;margin:16px 0;font-size:14px}
+.ok{background:#edf4ef;border-left:4px solid var(--green);padding:13px 16px;margin:16px 0;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}h1{font-size:31px}section{padding:24px 20px}}
+ul,ol{padding-left:22px;margin:10px 0}
+li{margin:5px 0}
+.src-list{font-size:13px}
+.src-list li{margin:7px 0;word-break:break-all}
+a{color:#8a3f2f}
+.video-box{margin:18px 0;background:#171514;padding:10px;border-radius:4px}
+video{width:100%;max-height:520px;display:block}
+details{border:1px solid var(--line);background:#fbf8f1;padding:10px 14px;margin:10px 0;border-radius:3px}
+summary{cursor:pointer;font-weight:600;color:#5a4432}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin:12px 0}
+.legend span{background:#f5f1e7;border:1px solid var(--line);padding:4px 9px;border-radius:12px}
+footer{text-align:center;color:#8a7f6d;font-size:12px;padding:30px 10px}
+#lightbox{position:fixed;inset:0;background:rgba(20,16,12,.92);display:none;z-index:99;align-items:center;justify-content:center;flex-direction:column;padding:30px}
+#lightbox img{max-width:96vw;max-height:86vh;object-fit:contain}
+#lightbox .cap{color:#e6dac6;font-size:13px;margin-top:12px;text-align:center}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="hero-inner">
+  <div class="kicker">FIELD RESEARCH DOSSIER · 湘南宗教地理</div>
+  <h1>湖南耒阳南岭禅寺深度调研报告</h1>
+  <p class="sub">从衡阳盆地南缘的五岭过渡带，到一座山顶寺院的 1500 年儒释道叠层；从蔡伦造纸的耒水文明，到天台宗「教演天台、行归净土」的法脉与禅修实践。以证据分级方式重建事实链，并附本地保存的 90 张照片与 1 段视频。</p>
+  <div class="meta-row">
+   <span><b>核验日期</b> 2026-12-07</span>
+   <span><b>对象</b> 南岭禅寺 / 南亭仙寺 / 南亭仙庵 / 南岭仙</span>
+   <span><b>坐标</b> 约 26.4054°N, 112.7987°E（地图点位，需现场复核）</span>
+   <span><b>影像档案</b> 90 图 + 1 视频 + 7 关键帧</span>
+  </div>
+ </div>
+</header>
+
+<nav><div class="nav-inner">
+ <a href="#summary">核心结论</a><a href="#method">方法与证据</a><a href="#geo">周边地理</a><a href="#culture">区域文化</a>
+ <a href="#history">寺院沿革</a><a href="#arch">建筑格局</a><a href="#lineage">法脉与住持</a><a href="#practice">禅修实证</a>
+ <a href="#media">影像档案</a><a href="#open">未决问题</a><a href="#sources">来源索引</a>
+</div></nav>
+
+<div class="wrap">
+
+<section id="summary">
+ <h2>一、核心结论<span class="en">Executive Findings</span></h2>
+ <p class="lead">南岭禅寺的本质，不是一座孤立的「古刹」，而是耒阳城西一座 300 米级丘陵上、由交通区位、水文明、隐逸传统与现代重建共同塑造的宗教—景观复合体。它的可信历史比传说短，它的文化厚度比建筑长。</p>
+ <div class="cards">
+  <div class="card"><div class="n">1500+</div><div class="l">年修行场所史（东晋肇始说，属方志层面叙述）</div></div>
+  <div class="card"><div class="n">299.6m</div><div class="l">南亭仙山最高点，登顶可同时看到耒水、顺湖与高铁</div></div>
+  <div class="card"><div class="n">5 层</div><div class="l">2013 年后形成的竖向仿唐楼阁式道场</div></div>
+  <div class="card"><div class="n">10,924㎡</div><div class="l">2026 年划拨的重建宗教用地面积</div></div>
+  <div class="card"><div class="n">46 代</div><div class="l">住持明修法师的天台宗法脉代次（公开口径）</div></div>
+  <div class="card"><div class="n">0 条</div><div class="l">面向社会公开的禅修营/佛七/禅七通启（截至 2026-12-07）</div></div>
+  <div class="card"><div class="n">4 场</div><div class="l">寺院公众号可核验的公开法会与静修安排（2023–2025）</div></div>
+ </div>
+ <h3>七个必须同时成立的判断</h3>
+ <ol>
+  <li><b>地理判断</b>：寺院位于衡阳红层盆地南缘向五岭北麓跌落的过渡带，海拔近 300 米，是「盆地—山地」四级台阶中的最后一阶；它不是南岭主脉上的深山寺院，而是城郊制高点型道场。</li>
+  <li><b>文化判断</b>：所在区域的文化底座是「神农创耒—蔡伦造纸」双核，外加湘南起义红色记忆；南岭仙通过「顺湖逸仙」进入耒阳新八景，是「新景借古意」的典型。</li>
+  <li><b>历史判断</b>：始建年代存在东晋、唐（南岳行宫）、明嘉靖、1938 四种口径，分别对应传说、旧志、重修与现存建筑谱系，不能合并成单一年份。</li>
+  <li><b>人物判断</b>：南朝陆修静（道教）与明代罗洪先（儒学、地图学）的隐修叙事，使此山成为儒释道三教叠层样本，但二者在此修行的直接史料证据薄弱。</li>
+  <li><b>宗派判断</b>：寺名虽曰「禅寺」，公开可查的法脉是天台宗，而非禅宗；明修法师为天台宗四十五代永惺长老法嗣，属「教演天台、行归净土」的台净双修系统。</li>
+  <li><b>禅修判断</b>：寺院认证公众号有 2023–2025 年浴佛、观音成道、盂兰盆等法会通启，2025 年浴佛法会下午设「抄经静修区」并要求「止语摄心」；政府文件与住持自述分别提出「学佛静心处」「居士教育」「闭关小院」等定位与愿景。但截至 2026-12-07，仍未检索到面向社会报名的禅修营、禅七、佛七通启或课程表。结论是「有法会与静修实践、有禅修意图与空间，无公开禅修营课程」。</li>
+  <li><b>现状判断</b>：寺院开放中，重建已走完征地与划拨关键程序，规划采用仿唐路线；投资 1.5 亿元、2027 年开工、2029 年竣工等数据来自第三方工程平台与供地约定，须以官方批复与施工实况为准。</li>
+ </ol>
+</section>
+
+<section id="method">
+ <h2>二、研究方法与证据分级<span class="en">Method & Evidence Grading</span></h2>
+ <p>本报告不使用「百度百科式」的平铺转述。所有事实按来源强度分四级，并在正文中逐条标注；冲突信息并列保留，不强行调和。</p>
+ <div class="legend">
+  <span><i class="badge b-off">官方</i>政府公告、国土登记、人大/政协工作动态</span>
+  <span><i class="badge b-doc">文献/设计</i>旧志转述、党报、设计院方案、佛学院研究</span>
+  <span><i class="badge b-media">口述/媒体</i>走访记、寺院自述、地方自媒体</span>
+  <span><i class="badge b-oral">传说</i>苏耽炼丹、罗洪先升天、仙人井</span>
+  <span><i class="badge b-infer">推断</i>本报告基于多源交叉的分析结论</span>
+ </div>
+ <h3>检索与抓取路径</h3>
+ <table>
+  <tr><th>路径</th><th>具体动作</th><th>产出</th></tr>
+  <tr><td>官方源</td><td>耒阳市政府门户、自然资源局征地公告、中国土地市场网、启信宝登记信息</td><td>重建用地、登记主体、行政区划沿革</td></tr>
+  <tr><td>寺院自有渠道</td><td>认证公众号「南岭禅寺」（nanlingchansi99，许可证 湘(2022) 0000037）历史法讯逐篇核验</td><td>公开法会、抄经静修区、客堂报名口径</td></tr>
+  <tr><td>文献源</td><td>《耒阳市国土空间近期建设专项规划》、衡阳日报数字报、人民日报《千年古县：耒阳》、中国佛学院止观研究</td><td>地理气候、历史人物、禅修义理</td></tr>
+  <tr><td>现场源</td><td>美篇走访组图、设计单位效果图与总平面、360 百科施工现场图</td><td>建筑实况与重建方案</td></tr>
+  <tr><td>影像源</td><td>逐页解析 HTML 提取原始图片 URL，HEIC 转 JPEG；B 站检索并下载 MV</td><td>本地素材库与 manifest.json</td></tr>
+  <tr><td>排除项</td><td>剔除同名「释明修」（金华普明禅寺）、同名「南岭禅寺」其他地域信息；剔除与寺院无关的模板图</td><td>避免误配</td></tr>
+ </table>
+ <div class="warn"><b>能力边界：</b>本报告基于公开网络资料与可访问影像，未进行实地访谈、CAD 图纸调阅或地方志原本查阅。凡涉及「是否开设禅修课程」「最终建筑形制」的问题，均标记为待核实，而非用推测填空。</div>
+</section>
+
+<section id="geo">
+ <h2>三、周边地理：盆地、两水与一座城郊孤丘<span class="en">Geography of the Hinterland</span></h2>
+ <p class="lead">南岭仙山的高度只有 300 米，但它恰好卡在耒阳地形由东南向西北跌落、由山地转向岗地平原的接缝上，因此获得了远超其海拔的视野与象征意义。</p>
+
+ <h3>3.1 宏观区位：衡阳盆地南缘 → 五岭北麓</h3>
+ <table>
+  <tr><th>层级</th><th>事实</th><th>对寺院的意义</th></tr>
+  <tr><td>衡阳盆地</td><td>白垩系—下第三系红层盆地，面积约 5200 km²，中部红层约 3550 km²；南高北低，呈现 1000 / 800–700 / 400–300 / 150 米四级夷平面 <i class="badge b-doc">文献</i></td><td>南岭仙所在 300 米级丘陵，正对应第三级夷平面。</td></tr>
+  <tr><td>耒阳地形</td><td>地处衡阳盆地南端、五岭山脉北麓；东、南、西南高，中部与西北低，形似朝西北开口的马蹄形；最高点元明坳 845 米，另有 45 座 500 米以上、165 座 300–500 米山峰 <i class="badge b-off">官方规划</i></td><td>南岭仙属于 300–500 米段的低山丘陵，不是南岭主脉高峰。</td></tr>
+  <tr><td>气候</td><td>中亚热带季风湿润气候；常年均温 17.9–18.1℃，极端最高 41.1℃、最低 −9.5℃；无霜期约 290 天，年均日照 1551 小时，相对湿度约 81% <i class="badge b-off">官方规划</i></td><td>温暖湿润、云雾多，支持「仙山」意象与四季植被景观。</td></tr>
+  <tr><td>寺院点位</td><td>耒阳城西郊约 5 公里；地图坐标约 26.4054°N, 112.7987°E；与武广高铁耒阳西站直线距离不足 3 公里 <i class="badge b-doc">多源</i></td><td>「下高铁即见山」，是极少见的车站可视型山顶寺院。</td></tr>
+ </table>
+
+ <h3>3.2 中观格局：两水夹一原，双峰镇城</h3>
+ <p><b>耒水</b>为湘江最长支流，全长约 453 公里，流域面积约 1.18 万 km²，发源于湘赣边界，春秋称「雷水」，汉代后称耒水；徐霞客在《徐霞客游记》中唯独对耒水使用「寸土绝丽」。<b>舂陵水</b>全长约 302 公里，为耒阳与常宁界河，因西汉舂陵侯刘买得名，其五世孙刘秀以「舂陵军」起兵，故有「龙兴之地」之称。<i class="badge b-doc">文献</i></p>
+ <p>城东 <b>鹿岐峰</b>与城西 <b>南岭仙</b>隔耒水相望，海拔均近 300 米：鹿岐峰三面环水、属南岭余脉，为老八景之首「鹿岐晚障」；南岭仙则以「登高望城、晨钟晓雾」为意象。二者共享苏耽、罗洪先的传说层，构成耒阳城区的「双子小山」。<i class="badge b-infer">推断</i></p>
+ <div class="gallery">
+  <figure><img src="assets/photos/hyqss_5433166b001.jpg"><figcaption>顺湖公园航拍：2014 年开园的人工湖，与南岭仙共同构成「顺湖逸仙」。（衡阳日报 2018-04-01）</figcaption></figure>
+  <figure><img src="assets/photos/hyqss_5433166b002.jpg"><figcaption>耒阳西站与高铁新城：寺院距车站不足 3 公里。（衡阳日报）</figcaption></figure>
+  <figure><img src="assets/photos/hyqss_5433166b003.jpg"><figcaption>南亭仙山航拍：寺院院墙环绕山顶，进山路自山脚盘旋而上。（衡阳日报）</figcaption></figure>
+  <figure><img src="assets/photos/hyqss_5433166b006.jpg"><figcaption>京广高铁穿行耒阳丘陵：解释为何山顶可同时看到高铁与城市。（衡阳日报）</figcaption></figure>
+ </div>
+
+ <h3>3.3 微环境：山、泉、塔与四季</h3>
+ <ul>
+  <li><b>山体</b>：山势舒缓，松竹满坡；官方新八景文字描述其春有杜鹃、夏有松涛、秋有枫叶、冬有雪覆寺檐。<i class="badge b-off">官方</i></li>
+  <li><b>山泉 / 仙人井</b>：佛塔下有一眼山泉，四季涌流、冬暖夏凉；相传罗洪先升天时一足踏南亭仙、一足踏鹿岐峰，脚印化为清泉。1995 年前为寺院饮用水，后因后山采石破坏水源，水量尚存但已不宜饮用。<i class="badge b-oral">传说</i><i class="badge b-media">口述</i></li>
+  <li><b>塔楼视廊</b>：登塔可东眺耒水穿城、京广高铁南北贯通、顺湖水光潋滟，西望乡野阡陌与欧阳海灌渠。<i class="badge b-doc">多源</i></li>
+  <li><b>植被与经济林</b>：周边山地多油茶、樟树、竹林，属耒阳丘陵典型植被组合。<i class="badge b-media">媒体</i></li>
+ </ul>
+ <div class="note"><b>地理结论：</b>南岭仙是一座「可登临的城市观景山」——它把高铁、人工湖、河流、城区与乡野压进一个 300 米高的观景框。寺院选址的价值，自古至今都来自「看得见」。</div>
+</section>
+
+<section id="culture">
+ <h2>四、区域文化底座：一耒一纸，三教一山<span class="en">Regional Culture</span></h2>
+ <p class="lead">要理解南岭仙为何能同时吸引道士、儒生与僧人，必须先理解耒阳这个「以农具命名」的千年古县，如何把耕作、书写与隐逸叠成一条连续的文化链。</p>
+
+ <h3>4.1 神农创耒：地名的文明起点</h3>
+ <p>《说文》：「耒，手耕曲木也。」《古史考》：「神农作耒。」相传炎帝受野猪拱土启发发明耒耜，教民农耕，河流因此得名耒水。西汉高祖五年（前 202 年），因县治位于耒水之北，依「山南水北为阳」定名耒阳县；1986 年撤县设市。耒水两岸发现 23 处新石器至商周聚落遗址，为 8000–10000 年前的定居农业提供考古旁证。<i class="badge b-doc">文献</i></p>
+
+ <h3>4.2 蔡伦造纸：从竹到纸的知识革命</h3>
+ <p>《后汉书》载蔡伦为「桂阳郡耒阳县人」，元兴元年（105 年）奏上造纸法，天下称「蔡侯纸」。南朝《荆州记》记「县人今犹多能作纸，盖伦之遗业也」。现存蔡侯祠（1338 年重建，全国重点文保）、蔡子池、蔡伦墓、舂纸臼；「蔡伦古法造纸技艺」2014 年列入国家级非遗。蔡伦竹海 16 万亩，为国家 4A 级景区。<i class="badge b-doc">文献</i></p>
+ <div class="gallery small">
+  <figure><img src="assets/photos/video_frames/frame_210.jpg"><figcaption>本地 MV《神奇的耒阳》中的古法造纸镜头，与寺院同属耒水文化圈。</figcaption></figure>
+  <figure><img src="assets/photos/video_frames/frame_10.jpg"><figcaption>MV 开篇的书卷意象：纸文明是南岭仙所在区域的文化底色。</figcaption></figure>
+ </div>
+
+ <h3>4.3 三教叠层：陆修静、罗洪先与张应星</h3>
+ <table>
+  <tr><th>人物</th><th>身份</th><th>与南岭仙的关联</th><th>证据强度</th></tr>
+  <tr><td>苏耽</td><td>西汉传说中的仙人 / 医者，「苏仙公」</td><td>在此筑亭炼丹，「南亭仙」名源；「橘井」典故与鹿岐峰亦相关</td><td><i class="badge b-oral">传说</i>无同时代文献</td></tr>
+  <tr><td>陆修静</td><td>406–477，南朝刘宋，上清派宗师，编《三洞经书目录》</td><td>相传在此潜修，一说「修道半年」；主张三教合流</td><td><i class="badge b-doc">方志转述</i>设计院文本亦载</td></tr>
+  <tr><td>罗洪先</td><td>1504–1564，嘉靖八年状元，《广舆图》作者</td><td>罢官后隐修，传有长跪拜师、升天脚印、仙人井、状元塔（升天塔）；《醒世歌》表达出离之志</td><td><i class="badge b-doc">方志/文本</i><i class="badge b-oral">传说</i></td></tr>
+  <tr><td>张应星</td><td>清康熙年间耒阳知县</td><td>亲谒南岭仙庵，题联「日受千人拜，夜照万盏灯」；另建青麓塔（凌云塔）</td><td><i class="badge b-doc">多源一致</i></td></tr>
+ </table>
+ <div class="note">罗洪先《醒世歌》片段（寺院与地方文本常引）：「愿将官职为仙职，除却凡心即佛心；但愿西方同善会，九莲台畔礼观音。」这段文字被用作其「儒学外观、佛道内趋」的佐证，但文本流传与作者归属仍需版本学核实。<i class="badge b-media">媒体</i></div>
+
+ <h3>4.4 从老八景到新八景：南岭仙的当代入场</h3>
+ <p>耒阳老八景为「杜陵烟雨、易口渔家、马阜晴岚、鹿岐晚障、西湖莲舶、花洲春涨、蔡池双月、耒阳夕照」；新八景为「竹海观涛、关王醉月、敖山走船、湿地飞鸿、顺湖逸仙、寨下鸣金、新市寻幽、古街听雨」。南岭仙并非以本名入选，而是通过山下的<b>顺湖</b>以「逸仙」之名进入新八景体系——2014 年开园的人工湖，借清《耒阳县志》「南岭仙始建于唐、原名南岳行宫、仙人羽化于此」的叙事完成文化嫁接。<i class="badge b-off">官方</i><i class="badge b-infer">推断</i></p>
+
+ <h3>4.5 红色层：培兰斋与湘南起义</h3>
+ <p>培兰斋始建于清雍正三年（1725 年），原为聂洲谢氏宗祠与私塾；1927 年后成为中共耒阳县委秘密机关，1928 年朱德在此设工农革命军招兵处，并与伍若兰结缘。2013 年列为全国重点文保。它与南岭仙、顺湖、鹿岐峰共同构成耒阳「山—水—城—祠」的人文骨架。<i class="badge b-off">官方</i></p>
+ <div class="gallery">
+  <figure><img src="assets/photos/luqi_01.jpg"><figcaption>鹿岐峰：与南岭仙隔耒水相望的「老八景之首」。</figcaption></figure>
+  <figure><img src="assets/photos/luqi_02.jpg"><figcaption>鹿岐峰雪景与 documentation 中的四时意象。</figcaption></figure>
+  <figure><img src="assets/photos/luqi_03.jpg"><figcaption>鹿岐峰的八卦井传说，与南岭仙仙人井形成对照。</figcaption></figure>
+  <figure><img src="assets/photos/hyqss_5433166b001.jpg"><figcaption>顺湖：新八景「顺湖逸仙」的实体。</figcaption></figure>
+ </div>
+</section>
+
+<section id="history">
+ <h2>五、寺院沿革：四种「始建」与两次重生<span class="en">Historical Layering</span></h2>
+ <p class="lead">南岭禅寺的历史不是一条线，而是四条不同性质的证据线：传说、旧志、口传与官方登记。把它们分层，才能既不迷信「1500 年」，也不轻率否定它。</p>
+
+ <h3>5.1 始建口径的冲突表</h3>
+ <table>
+  <tr><th>口径</th><th>内容</th><th>来源性质</th><th>本报告处理</th></tr>
+  <tr><td>东晋肇始说</td><td>317–420 年已有僧道结庐清修，至今约 1500 年；至少公元 453 年前已有修行者</td><td>寺院与地方文史叙述</td><td>视为「修行场所史」上限，不视为现存建筑年代</td></tr>
+  <tr><td>唐代南岳行宫说</td><td>清《耒阳县志》载南岭仙始建于唐，原名「南岳行宫」，寺内古碑记「仙人羽化于此」</td><td>旧志转述（耒阳市政府新八景文引用）</td><td>作为文献层面的另一条线索，与东晋说并列</td></tr>
+  <tr><td>明嘉靖重修说</td><td>1522 年重修，定名「南亭仙庵」，规模扩大</td><td>寺院文史与转载</td><td>视为有具体年代的节点，可能是现存谱系的起点</td></tr>
+  <tr><td>1938 始建说</td><td>现存核心建筑南亭仙寺始建于 1938 年</td><td>百度百科等</td><td>视为现存建筑口径</td></tr>
+ </table>
+
+ <h3>5.2 时间轴</h3>
+ <div class="timeline">
+  <div class="tl"><div class="yr">西汉</div><div class="tt">苏耽筑亭炼丹传说</div>「南亭仙」得名，属传说层。<i class="badge b-oral">传说</i></div>
+  <div class="tl"><div class="yr">东晋 317–420</div><div class="tt">僧道结庐清修</div>修行场所史上限，约 1500 年。<i class="badge b-media">文史</i></div>
+  <div class="tl"><div class="yr">南朝刘宋</div><div class="tt">陆修静潜修</div>道教上清派宗师、三教合流主张者。<i class="badge b-doc">方志</i></div>
+  <div class="tl"><div class="yr">元代</div><div class="tt">山顶建庵堂</div>由结庐向固定建筑转变。<i class="badge b-doc">方志</i></div>
+  <div class="tl"><div class="yr">明嘉靖 1522</div><div class="tt">重修，名「南亭仙庵」</div>罗洪先隐修传说亦系于明代。<i class="badge b-media">文史</i></div>
+  <div class="tl"><div class="yr">清康熙</div><div class="tt">张应星题联</div>「日受千人拜，夜照万盏灯」。<i class="badge b-doc">多源</i></div>
+  <div class="tl"><div class="yr">1942 / 1944</div><div class="tt">日军轰炸，殿宇坍塌</div>年份两说；碑文史料尽失，口传称曾开戒场、容纳千僧、佛像高 4.8 米。<i class="badge b-media">口述</i></div>
+  <div class="tl"><div class="yr">1978</div><div class="tt">演愿尼师原址重建</div>卖掉上海房产回乡，陆续建大雄宝殿、观音殿、圣帝殿、三级宝塔、斋堂、僧舍、山门。<i class="badge b-doc">官方/媒体</i></div>
+  <div class="tl"><div class="yr">2013</div><div class="tt">明修法师接任住持</div>演愿长老尼 88 岁圆寂；寺院全面危房，启动重建与弘法。<i class="badge b-doc">多源</i></div>
+  <div class="tl"><div class="yr">2020-04-28</div><div class="tt">用地协调会</div>市民宗局、三顺街道办与石冲湾村民代表达成协议，为危房重建与观音殿扩建扫清障碍。<i class="badge b-off">官方</i></div>
+  <div class="tl"><div class="yr">2022-08-27</div><div class="tt">圣帝财神开光法会</div>在南岭仙景区举办。<i class="badge b-media">媒体</i></div>
+  <div class="tl"><div class="yr">2025-06-06</div><div class="tt">征地公告</div>耒政通〔2025〕14 号「耒阳市南岭禅寺重建项目」。<i class="badge b-off">官方</i></div>
+  <div class="tl"><div class="yr">2026-04-08</div><div class="tt">宗教用地划拨</div>1.0924 公顷，成交价 78.9623 万元，容积率≤1.5、建筑密度≤25%、绿化率≥35%、限高 24 米；约定 2026-10-08 交地、2027-10-08 开工、2029-10-08 竣工。<i class="badge b-off">官方</i></div>
+  <div class="tl"><div class="yr">2026-07-07</div><div class="tt">规划设计方案公示</div>建设项目规划设计方案（南岭禅寺重建项目）公示。<i class="badge b-off">官方</i></div>
+ </div>
+
+ <h3>5.3 登记主体与行政归属</h3>
+ <table>
+  <tr><th>项目</th><th>内容</th></tr>
+  <tr><td>名称</td><td>南岭禅寺（原名南亭仙寺 / 南亭仙庵 / 南岭仙庵）</td></tr>
+  <tr><td>统一社会信用代码</td><td>71430481MCU6218415</td></tr>
+  <tr><td>场所登记证号</td><td>宗场证字（湘）F020160016；成立日期 1996-08-25；登记机关耒阳市民族宗教事务局；状态存续</td></tr>
+  <tr><td>法定代表人</td><td>李小明（释明修）</td></tr>
+  <tr><td>地址口径</td><td>先后出现「三顺街道三顺居委会 8 组」「灶市街道」「余庆街道南亭仙山」「余庆街道南岭社区、三顺社区」；2026 年供地公示采用最后一说，反映区划调整与不同登记时点</td></tr>
+ </table>
+</section>
+
+<section id="arch">
+ <h2>六、建筑格局：从山顶院落到五层竖塔<span class="en">Architecture</span></h2>
+ <p class="lead">山地用地狭窄决定了南岭禅寺的形态逻辑：既然无法横向铺开，就把礼佛、讲学、禅修、居住、藏经叠进一栋楼。</p>
+
+ <h3>6.1 旧寺格局（1978–2013 体系）</h3>
+ <ul>
+  <li>院墙包裹整个山顶；门前仅一小块坪地，植花草，置一对宝鼎香炉。</li>
+  <li>门楼悬「南亭仙寺」匾额，嵌《西游记》唐僧师徒取经壁画；楹联「南天外祥光缭绕；亭巅上紫气升腾」。</li>
+  <li>沿石阶上行为佛堂，正殿供佛像，左右殿与后院环绕，属「中轴正殿 + 配殿 + 后院」小型山地寺院格局。</li>
+  <li>山顶琉璃瓦塔楼可登临；塔下有山泉。另有圣帝殿、三级宝塔、斋堂、僧舍、山门。</li>
+  <li>古迹：罗仙人升天脚印（仙人池）、魏晋风格石柱、清代僧人塔墓。<i class="badge b-media">寺院自述</i></li>
+ </ul>
+ <div class="gallery">
+  <figure class="tall"><img src="assets/photos/hyqss_5433166b004.jpg"><figcaption>红砂石拱形旧山门与山顶塔楼，旧寺最具识别度的画面。（衡阳日报）</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/hyqss_5433166b005.jpg"><figcaption>「南亭仙寺」门楼近景，可见传统楼阁式门楼形制。（衡阳日报）</figcaption></figure>
+  <figure><img src="assets/photos/meipian_04.jpg"><figcaption>走访组图：旧山门与山坡上的五层主楼同框，新旧交替一目了然。</figcaption></figure>
+  <figure><img src="assets/photos/baike360_18.jpg"><figcaption>重建期的仿唐木构与灰瓦施工现场，参照对象为香港志莲净苑、五台山佛光寺。</figcaption></figure>
+ </div>
+
+ <h3>6.2 现状五层竖向布局</h3>
+ <table>
+  <tr><th>楼层</th><th>功能</th><th>与修行的关系</th></tr>
+  <tr><td>一层</td><td>斋堂、念佛堂</td><td>饮食与集体念佛，日常共修基础层</td></tr>
+  <tr><td>二层</td><td>禅房、讲堂</td><td>静坐与闻法空间，具备禅修硬件</td></tr>
+  <tr><td>三层</td><td>千佛琉璃殿、千灯殿（财神殿）、大雄宝殿、观音殿（客堂）、流通处</td><td>礼佛核心区，客堂承担接待与事务</td></tr>
+  <tr><td>四层</td><td>僧寮</td><td>僧团居住</td></tr>
+  <tr><td>五层</td><td>藏经阁</td><td>经典收藏，对应天台宗重教理的传统</td></tr>
+ </table>
+ <p class="small">来源：走访问记（美篇《走遍中国寺院》第 2998 家），现场记录寺院坐北朝南、五层仿古建筑，并保留旧山门；从旧山门上行即第三层佛殿区。<i class="badge b-media">走访</i></p>
+
+ <h3>6.3 重建规划：仿唐路线与两种面积口径</h3>
+ <p>北京德鲁安建筑规划设计院以「南亭禅境·岭悟胜境」为主题提出总体规划：建设用地 45,407㎡，地块不规则、依山而建、植被茂密；建筑参考香港志莲净苑（全木结构仿唐佛寺）与五台山佛光寺（唐代木构实例），走「现代仿唐」路线。<i class="badge b-doc">设计院</i></p>
+ <div class="warn"><b>口径冲突：</b>规划文本 45,407㎡ 与自然资源部门 2026 年划拨 10,924㎡ 不是同一概念——前者为方案研究用地范围，后者为本次国有土地划拨地块。第三方工程平台标注总投资约 1.5 亿元、2027 年四季度开工、2029 年四季度完工，未见官方投资批复，应视为参考值。<i class="badge b-infer">辨析</i></div>
+ <h4>效果图与规划分析图（本地保存 32 张）</h4>
+ <div class="gallery">
+  <figure><img src="assets/photos/deluan_01.jpg"><figcaption>总体鸟瞰：依山铺展的仿唐寺院群。</figcaption></figure>
+  <figure><img src="assets/photos/deluan_02.jpg"><figcaption>主殿区透视：「南亭禅境 岭悟胜境」主题画面。</figcaption></figure>
+  <figure><img src="assets/photos/deluan_11.jpg"><figcaption>建筑群半鸟瞰，塔楼与殿宇的轴线关系。</figcaption></figure>
+  <figure><img src="assets/photos/deluan_16.jpg"><figcaption>塔楼单体夜景方案。</figcaption></figure>
+  <figure><img src="assets/photos/deluan_10.png"><figcaption>总平面与指标：规划用地口径的来源图。</figcaption></figure>
+  <figure><img src="assets/photos/deluan_04.jpg"><figcaption>场地现状航拍底图。</figcaption></figure>
+  <figure><img src="assets/photos/deluan_06.png"><figcaption>参照案例：香港志莲净苑等仿唐寺院研究。</figcaption></figure>
+  <figure><img src="assets/photos/deluan_28.jpg"><figcaption>建筑组群模型 / 形制推演。</figcaption></figure>
+ </div>
+ <details><summary>展开查看全部规划图索引（32 张）</summary>
+  <p class="small">本地路径 <code>assets/photos/deluan_01…32.jpg / .png</code>；含总体鸟瞰、现状航拍、区位分析、建筑参考、单体透视、总平面、功能与交通分析、立面剖视、技术指标表。完整来源与文件信息见 <code>assets/manifest.json</code>。</p>
+ </details>
+</section>
+
+<section id="lineage">
+ <h2>七、法脉与住持：名为禅寺，实承天台<span class="en">Lineage & Abbot</span></h2>
+ <p class="lead">「禅寺」是寺名，不等于禅宗法脉。公开资料能确认的是天台宗传承，而这一传承的默认修行风格是「教演天台、行归净土」。</p>
+
+ <h3>7.1 法脉链条</h3>
+ <p>天台宗谱系：龙树 → 慧文 → 慧思 → 智顗 → 灌顶 → … → 谛闲（43 代）→ 倓虚（44 代）→ <b>永惺（45 代，1926–2016）</b> → 明修（公开口径为 46 代）。寺院与百科资料均称明修法师「师从天台宗四十五代传人永惺长老，为天台宗四十六代传人」。<i class="badge b-doc">多源一致</i></p>
+ <div class="note"><b>代次提示：</b>香港天台另有觉光一系（宝静—觉光，46 代）与永惺一系（倓虚—永惺，45 代）并存，不同支派各自计算付法代次，数字不可直接横向比较。永惺受戒年份有 1942 / 1943 两说。<i class="badge b-doc">学术资料</i></div>
+
+ <h3>7.2 永惺长老的宗风：台净双修</h3>
+ <p>谛闲首倡「教演天台、行归净土」，倓虚承之，永惺弘之。永惺认为净土宗「三根普被、利钝全收」，念佛兼具「了生死」与「明心见性」两重功能：「佛号投于乱心，乱心不得不佛。」其香港道场东林念佛堂、西方寺均为台净双修的十方道场，每年腊八举行弥陀精进佛七，新寺落成后每月办弥陀佛七，法会期间开示天台教义。<i class="badge b-doc">佛学院/寺院官网</i></p>
+ <p class="small">这一背景很重要：若南岭禅寺法脉真实延续该宗风，则其「禅修」更可能表现为<b>持名念佛 + 天台教理开示</b>，而非禅宗参话头式的禅七。<i class="badge b-infer">推断</i></p>
+
+ <h3>7.3 住持明修法师（释明修）</h3>
+ <table>
+  <tr><th>项目</th><th>内容</th></tr>
+  <tr><td>身份</td><td>比丘尼；世俗登记名李小明</td></tr>
+  <tr><td>出生 / 出家</td><td>1972 年，江西赣州；1993 年出家</td></tr>
+  <tr><td>教育 / 受戒</td><td>1995 年考入闽南佛学院本科部；1996 年于福州崇福堂受具足戒</td></tr>
+  <tr><td>任职</td><td>2013 年起任南岭禅寺住持、法定代表人</td></tr>
+  <tr><td>社会职务</td><td>耒阳市第九届政协委员（另有 2017–2022 年表述）、衡阳市人大代表</td></tr>
+  <tr><td>自述使命</td><td>新时代僧伽教育、佛典整理、居士教育、居士安养</td></tr>
+  <tr><td>公共议题</td><td>2021 年两会就养老金、养老方式、养老服务提出建议；2016 年就抵御邪教渗透建议关注网络动态、加强交流合作</td></tr>
+  <tr><td>联系方式</td><td>寺院电话 18890285548；地图标注开放 07:00–18:00（第三方商户信息，建议电话确认）</td></tr>
+ </table>
+ <div class="warn"><b>同名辨析：</b>浙江金华市佛教协会会长、永康普明禅寺住持亦有「释明修」，与此人不同；网上以「明修法师」名义发布的禅修、佛七法讯多指河南、江苏同名寺院客堂法师，切勿误认。<i class="badge b-infer">辨析</i></div>
+
+ <h3>7.4 寺院公共活动记录</h3>
+ <ul>
+  <li>2018-05-27：与民间慈善组织「真爱小组」慰问 17 个家庭、33 名儿童。<i class="badge b-off">政府</i></li>
+  <li>2020 年初：发动寺内修士向武汉红十字会捐 1 万元、黄冈红十字会 1 万元、耒阳红十字会 7,535 元。<i class="badge b-off">政府/媒体</i></li>
+  <li>2022-08-27：南岭仙景区举办圣帝财神开光法会。<i class="badge b-media">媒体</i></li>
+  <li>政务接待：2016-04-13 政法委/国安办/民宗局反邪教调研；2022-05-25 市政协宗教工作界别调研；2022-04-26 国际易学联合会地理环境科学专业委员会一行观摩建筑。<i class="badge b-off">官方/媒体</i></li>
+  <li>民间记述：曾向贫困学子捐赠文具、篮球、玩具约 2 万件，经义工联分发至多个乡镇村小；缺官方核实。<i class="badge b-media">民间</i></li>
+ </ul>
+</section>
+
+<section id="practice">
+ <h2>八、禅修：硬件、法脉与证据边界<span class="en">Meditation Practice</span></h2>
+ <p class="lead">这是本次调研最容易误判的部分。必须分四层陈述：①有禅修空间与法脉；②有公开法会与「抄经静修区」；③有「学佛静心处／居士教育／闭关小院」的意图与规划；④仍无面向社会报名的禅修营、佛七或禅七通启。</p>
+
+ <h3>8.1 已确证的「禅修硬件」</h3>
+ <table>
+  <tr><th>空间</th><th>位置</th><th>可支撑的实践</th><th>证据</th></tr>
+  <tr><td>念佛堂</td><td>一层</td><td>集体持名念佛、日常共修</td><td><i class="badge b-media">走访记</i></td></tr>
+  <tr><td>禅房</td><td>二层</td><td>静坐、个人用功</td><td><i class="badge b-media">走访记</i></td></tr>
+  <tr><td>讲堂</td><td>二层</td><td>讲经、居士教育</td><td><i class="badge b-media">走访记</i></td></tr>
+  <tr><td>千佛琉璃殿 / 千灯殿</td><td>三层</td><td>礼拜、供养、千佛观想所缘</td><td><i class="badge b-media">走访记 + 实景组图</i></td></tr>
+  <tr><td>藏经阁</td><td>五层</td><td>经典研读，支撑天台「教观总持」</td><td><i class="badge b-media">走访记</i></td></tr>
+ </table>
+ <div class="gallery small">
+  <figure><img src="assets/photos/meipian_01.jpg"><figcaption>千佛与琉璃佛龛内部：长幅组图之一。</figcaption></figure>
+  <figure><img src="assets/photos/meipian_03.jpg"><figcaption>殿内礼佛空间与千佛壁，可为观行提供所缘。</figcaption></figure>
+ </div>
+
+ <h3>8.2 法脉默认的禅修体系（天台止观）</h3>
+ <p>天台宗以「教观总持」为根本特色，理论与观行如鸟双翼。其核心架构：</p>
+ <ul>
+  <li><b>三谛三观</b>：真谛/俗谛/中谛，对应空观/假观/中观；一心三观于当下一念圆融顿现。</li>
+  <li><b>一念三千</b>：一念中具百界千如、三千诸法，是天台观法的所观之境。</li>
+  <li><b>三种止观</b>：渐次止观（《释禅波罗蜜次第法门》）、不定止观（《六妙门》）、圆顿止观（《摩诃止观》）。</li>
+  <li><b>二十五方便</b>：具五缘、诃五欲、弃五盖、调五事、行五法，是入手前的基础条件。</li>
+  <li><b>十乘观法</b>：圆顿止观的正修主体，以「观不可思议境」为首。</li>
+  <li><b>六即佛</b>：理即、名字即、观行即、相似即、分证即、究竟即，用于判摄位次、防止自卑与增上慢。</li>
+ </ul>
+ <p class="small">来源：中国佛学院《次第与圆顿止观法门初探》及相关佛学资料。<i class="badge b-doc">学术</i> 此处陈述的是<b>法脉传统</b>，不是对南岭禅寺现行课程的确认。</p>
+
+ <h3>8.3 寺院自有渠道：公开可核验的法会与静修记录</h3>
+ <p>二次深挖锁定寺院实名认证公众号「南岭禅寺」（微信号 <code>nanlingchansi99</code>，互联网宗教信息服务许可证 湘(2022) 0000037）。该号简介自述「与有缘者一起闻思修，离苦得乐，直达解脱的彼岸」。以下通启可逐篇核验：</p>
+ <table>
+  <tr><th>发布时间</th><th>活动</th><th>与修行的关系</th><th>证据</th></tr>
+  <tr><td>2023-05-22</td><td>浴佛法会「浴佛净心，共沐佛恩」</td><td>节期法会，标题含「净心」但未见禅坐安排</td><td><i class="badge b-off">寺院公众号</i></td></tr>
+  <tr><td>2023-08-03—05</td><td>观音菩萨成道日法会（农历六月十七至十九）</td><td>诵《普门品》、回向，属观音信仰共修</td><td><i class="badge b-off">寺院公众号</i></td></tr>
+  <tr><td>2023-08-28—30</td><td>盂兰盆奉供暨地藏孝亲法会三永日</td><td>孝亲报恩、供僧回向，非禅修</td><td><i class="badge b-off">寺院公众号</i></td></tr>
+  <tr><td>2025-04-30 发布 / 05-05 举行</td><td>乙巳年四月初八浴佛法会</td><td>下午设<b>抄经静修区</b>（备金粉墨宝），参与须知要求「手机静音、<b>止语摄心</b>」；最接近静修的公开安排，但仍非禅修营</td><td><i class="badge b-off">寺院公众号</i></td></tr>
+ </table>
+ <p class="small">另有可交叉验证的现场记录：2017-03-16（农历二月十九）观音圣诞，数百香客到寺，明修法师带班顶礼、大众恭诵《普门品》；2022-08-27 圣帝财神开光法会；美篇走访记提到曾遇「连续三天法会」，但未记名称与日期。<i class="badge b-media">地方媒体/走访</i></p>
+ <div class="note"><b>来源限定：</b>上述公众号文章 IP 属地显示「江苏」，2025 年通告文末注明「本文部分内容来源于网络，由本寺编校发布」；公众号主体认证为南岭禅寺，文中地址与客堂电话均与寺院一致，可视为寺院对外口径，但不宜等同于寺内原始档案。<i class="badge b-infer">辨析</i></div>
+
+ <h3>8.4 「想做禅修」的证据：定位、愿景与规划</h3>
+ <table>
+  <tr><th>层次</th><th>原文要点</th><th>判定</th></tr>
+  <tr><td>政府口径（2014-04-30）</td><td>扩建用地用于「为社会各界人士提供一处远离喧嚣，放松身心的<b>学佛静心处</b>」</td><td>定位性表述，不是课程</td></tr>
+  <tr><td>住持自述（2017 起反复出现）</td><td>「志于新时代僧伽教育、佛典整理、<b>居士教育</b>、居士安养等使命」</td><td>方向性愿景，无课表与排期</td></tr>
+  <tr><td>重建发愿（2017-03-20）</td><td>拟建「般若禅院、般若讲堂、<b>闭关小院</b>、念佛中心……南岭别院（临终关怀）」</td><td>规划项目；对照 2026 公示的 45,407㎡ 方案，尚未见这些单体落地</td></tr>
+  <tr><td>现行建筑（实地）</td><td>一层念佛堂、二层禅房/讲堂、三层千佛琉璃殿、五层藏经阁</td><td>硬件确凿，但无公开使用排期</td></tr>
+ </table>
+ <p class="small">来源：耒阳市人民政府《关心佛教文化，支持寺院建设》、耒阳城市传媒《风雨飘摇中的南岭仙》（2017-03-20）、顶端新闻与网易号寺院自述。<i class="badge b-off">政府</i><i class="badge b-media">媒体</i></p>
+
+ <h3>8.5 证据边界：没有公开通启，不等于绝对没有</h3>
+ <div class="warn">
+  <p>截至 2026-12-07，检索覆盖政府网站、寺院认证公众号历史法讯、地图与企业登记、百科词条、地方媒体与走访记，<b>未发现</b>南岭禅寺面向社会报名的禅修营、禅七、佛七、八关斋戒或居士班的通启、课表与规约。网络上出现的同名「明修法师」法讯多指向河南、江苏等地同名寺院，与本寺无关。</p>
+  <p>严谨表述应为：</p>
+  <ul>
+   <li>✓ <b>已证实</b>：公开法会、抄经静修区、止语要求；念佛堂/禅房/讲堂硬件；天台宗法脉与台净双修宗风；</li>
+   <li>✓ <b>方向性证据</b>：「学佛静心处」「居士教育」「闭关小院、般若讲堂」，说明有禅修教育的意图与规划；</li>
+   <li>✗ <b>未证实</b>：常态化、可报名的对外禅修营/佛七/禅七，以及任何课程表、师资与报名条件；</li>
+   <li>？ <b>方法限制</b>：微信公众号历史消息与私域群发无法被搜索引擎完整索引，「未检索到」只证明公开网页层面无记录；</li>
+   <li>？ <b>唯一可靠确认</b>：联系客堂（18890285548，微信同号），索取当期法会表并询问是否可挂单或随喜参加共修。</li>
+  </ul>
+ </div>
+ <p><b>参访与体验建议</b>：地图标注开放时间 07:00–18:00，建议电话复核；由耒阳大道合兴顺湖城路口掉头，加油站旁小路上山，路口有石牌坊，进山约 800 米；耒阳 16 路公交设「南岭仙站」。若要体验「静修」，当前唯一有公开依据的形式是法会当日的抄经静修区，而非住宿式禅修营。<i class="badge b-infer">推断</i></p>
+</section>
+
+<section id="media">
+ <h2>九、影像档案：本地已保存素材<span class="en">Media Archive</span></h2>
+ <p class="lead">所有素材已落盘至 <code>/Users/lushaohui/project/nl/nanling-research/assets/</code>，并生成机器可读清单 <code>assets/manifest.json</code>，含来源 URL、分组、字节数与备注。</p>
+ <div class="cards">
+  <div class="card"><div class="n">16</div><div class="l">寺院实景长幅组图（JPEG 转换件，HEIC 原件保留）</div></div>
+  <div class="card"><div class="n">32</div><div class="l">重建规划效果图与分析图</div></div>
+  <div class="card"><div class="n">18</div><div class="l">百科配图（含 2 张施工现场照）</div></div>
+  <div class="card"><div class="n">15</div><div class="l">衡阳日报地理/鹿岐峰专题配图</div></div>
+  <div class="card"><div class="n">7</div><div class="l">视频关键帧（ffmpeg 抽取）</div></div>
+  <div class="card"><div class="n">1</div><div class="l">视频：云飞《神奇的耒阳》MV，273.8 秒</div></div>
+ </div>
+
+ <h3>9.1 寺院实景组图（16 张，来源：美篇走访记）</h3>
+ <p class="small">原图为 HEIC 长幅拼接（约 1400×7106），已用 sips 转 JPEG 便于离线查看；原始 <code>.img</code> 文件保留在同目录。点击图片可放大。</p>
+ <div class="gallery" id="templeGallery">
+  <figure class="tall"><img src="assets/photos/meipian_04.jpg"><figcaption>04｜红砂石旧山门与五层主楼全景。</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/meipian_01.jpg"><figcaption>01｜千佛琉璃殿内部与佛龛。</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/meipian_02.jpg"><figcaption>02｜殿内景，长幅拼接。</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/meipian_03.jpg"><figcaption>03｜千佛壁与礼佛空间。</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/meipian_05.jpg"><figcaption>05｜殿内细节。</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/meipian_06.jpg"><figcaption>06｜殿内细节。</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/meipian_07.jpg"><figcaption>07｜殿内细节。</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/meipian_08.jpg"><figcaption>08｜殿内细节。</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/meipian_09.jpg"><figcaption>09｜殿内细节。</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/meipian_10.jpg"><figcaption>10｜殿内细节。</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/meipian_11.jpg"><figcaption>11｜殿内细节。</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/meipian_12.jpg"><figcaption>12｜殿内细节。</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/meipian_13.jpg"><figcaption>13｜殿内细节。</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/meipian_14.jpg"><figcaption>14｜殿内细节。</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/meipian_15.jpg"><figcaption>15｜殿内细节。</figcaption></figure>
+  <figure class="tall"><img src="assets/photos/meipian_16.jpg"><figcaption>16｜殿内细节。</figcaption></figure>
+ </div>
+
+ <h3>9.2 施工现场照（来源：360 百科「唐清元先生于南岭禅寺」图册）</h3>
+ <div class="gallery">
+  <figure><img src="assets/photos/baike360_17.jpg"><figcaption>仿唐建筑施工中的屋面与堆放构件，远处为丘陵与城区。</figcaption></figure>
+  <figure><img src="assets/photos/baike360_18.jpg"><figcaption>施工中的仿唐楼阁，灰瓦、斗栱与鸱吻已成型。</figcaption></figure>
+ </div>
+
+ <h3>9.3 视频档案</h3>
+ <div class="video-box">
+  <video controls preload="metadata" poster="assets/photos/video_frames/frame_130.jpg">
+   <source src="assets/videos/bili_BV18x42117X9.mp4" type="video/mp4">
+   浏览器不支持视频播放时，请直接打开 <code>assets/videos/bili_BV18x42117X9.mp4</code>。
+  </video>
+ </div>
+ <table>
+  <tr><th>项目</th><th>内容</th></tr>
+  <tr><td>标题</td><td>【音乐欣赏】云飞《神奇的耒阳》</td></tr>
+  <tr><td>来源</td><td>哔哩哔哩 BV18x42117X9（av1751642173），UP 主「冷静怡art」，2024-03-09 上传</td></tr>
+  <tr><td>时长 / 大小</td><td>273.8 秒 / 约 29 MB；720P 需大会员，已下载可访问的 480P 级别合并流</td></tr>
+  <tr><td>内容说明</td><td>原 MV 拍摄于 2015 年，歌词涉及神农耕耘、蔡伦造纸、古城街、培兰斋；画面包含耒阳城市、耒水、顺湖、竹林与古法造纸，是理解寺院所在文化圈的背景影像，并非寺院专题片</td></tr>
+  <tr><td>检索结论</td><td>多轮检索 B 站、YouTube、通用搜索，未找到以南岭禅寺为主题的公开可用视频；B 站搜索结果仅此一条与耒阳文化相关</td></tr>
+ </table>
+ <div class="gallery small">
+  <figure><img src="assets/photos/video_frames/frame_130.jpg"><figcaption>关键帧 130s：城市与湖面，疑为顺湖/耒水视角。</figcaption></figure>
+  <figure><img src="assets/photos/video_frames/frame_210.jpg"><figcaption>关键帧 210s：古法造纸的抄纸动作。</figcaption></figure>
+  <figure><img src="assets/photos/video_frames/frame_250.jpg"><figcaption>关键帧 250s：耒阳古街。</figcaption></figure>
+ </div>
+
+ <div class="note"><b>版权与用途：</b>以上图片、视频版权归原作者与发布平台所有，本地副本仅用于个人研究与资料保存，不得公开再发布或用于商业用途。来源与原始链接已逐条写入 <code>assets/manifest.json</code>。</div>
+</section>
+
+<section id="open">
+ <h2>十、未决问题与下一步核实<span class="en">Open Questions</span></h2>
+ <table>
+  <tr><th>#</th><th>问题</th><th>当前状态</th><th>建议核实路径</th></tr>
+  <tr><td>1</td><td>始建年代：东晋 / 唐 / 明嘉靖 / 1938，哪一层是信史？</td><td>四说并存</td><td>调阅《耒阳市志》宗教篇、寺内现存碑刻与旧照片；查清《耒阳县志》「南岳行宫」原文</td></tr>
+  <tr><td>2</td><td>1942 还是 1944 年遭日军轰炸？</td><td>两说并存</td><td>耒阳市档案馆抗战史料、地方文史资料</td></tr>
+  <tr><td>3</td><td>是否常态化开设对外禅修 / 佛七 / 居士班？</td><td>无公开通启；仅有 2023–2025 法会与「抄经静修区」记录</td><td>关注认证公众号 nanlingchansi99 历史消息；致电/微信客堂 18890285548；查大型宗教活动备案</td></tr>
+  <tr><td>4</td><td>重建总投资 1.5 亿元是否属实？</td><td>仅第三方工程平台</td><td>耒阳市发改局立项批复、招标文件中标公告</td></tr>
+  <tr><td>5</td><td>规划 45,407㎡ 与划拨 10,924㎡ 的边界关系？</td><td>口径不同</td><td>调阅 2026-07-07 公示的规划设计方案总平面与红线图</td></tr>
+  <tr><td>6</td><td>仙人井、魏晋石柱、清代僧人塔墓是否仍存、位置何在？</td><td>仅寺院自述</td><td>实地踏勘并拍照定位；询问寺内老常住</td></tr>
+  <tr><td>7</td><td>明修法师天台宗 46 代法脉的文书依据？</td><td>百科口径</td><td>衡阳市/耒阳市佛教协会、永惺长老法脉谱系文献、闽南佛学院校友资料</td></tr>
+  <tr><td>8</td><td>是否为「南岭仙公园」1252 亩规划的一部分？</td><td>媒体口径，未见批复全文</td><td>耒阳市林业局/文旅广体局公园规划文本</td></tr>
+ </table>
+ <div class="ok"><b>如果只做一次现场补充调研</b>：优先拍四个对象——旧山门楹联与壁画、仙人井/升天脚印、魏晋石柱与僧人塔墓、重建公示牌与总平面；再向客堂索取当期法会表。这四项能同时补上历史、建筑与禅修三条证据链。</div>
+</section>
+
+<section id="sources">
+ <h2>十一、来源索引<span class="en">Sources</span></h2>
+ <p class="small">检索与核验日期：2026-12-07。百科类来源相互转抄痕迹明显，已降权处理；政府公告与国土登记为最高优先级。</p>
+ <ol class="src-list">
+  <li>耒阳市人民政府：《关心佛教文化，支持寺院建设》（2014-04-28 用地协调，2014-04-30 发布）— <a href="https://www.leiyang.gov.cn/xxgk/szfxxgkml/gzdt/bmdt/20200214/i1053807.html">https://www.leiyang.gov.cn/xxgk/szfxxgkml/gzdt/bmdt/20200214/i1053807.html</a></li>
+  <li>耒阳市人民政府：《耒阳新八景：一川烟水抱清辉》（顺湖逸仙、旧志南岳行宫说）— <a href="https://www.leiyang.gov.cn/zjly/yzly/jdjs/20260205/i3859470.html">https://www.leiyang.gov.cn/zjly/yzly/jdjs/20260205/i3859470.html</a></li>
+  <li>耒阳市政府：《耒阳市国土空间近期建设专项规划（2021–2025年）》PDF — <a href="https://www.leiyang.gov.cn/DFS//file/2024/07/16/20240716090156370pxl2ry.pdf">规划 PDF</a></li>
+  <li>中国土地市场网：《耒阳市南岭禅寺重建项目》划拨供地结果公告（2026-04-08）— <a href="https://landchina.mnr.gov.cn/land/jggg/hbgd1/202604/t20260409_10207902.htm">https://landchina.mnr.gov.cn/land/jggg/hbgd1/202604/t20260409_10207902.htm</a></li>
+  <li>耒阳市自然资源局：征地公告专栏（耒政通〔2025〕14 号）— <a href="https://www.leiyang.gov.cn/lyszrzyj/zdzl">https://www.leiyang.gov.cn/lyszrzyj/zdzl</a></li>
+  <li>耒阳市自然资源局：规划设计方案公示（2026-07-07 南岭禅寺重建项目）— <a href="https://www.leiyang.gov.cn/lyszrzyj/zwgk/ghjh/index.html">公示目录</a></li>
+  <li>启信宝：南岭禅寺登记信息（统一社会信用代码、法定代表人、登记证号）— <a href="https://www.qixin.com/company/b6e95bce-1f3d-11eb-b95d-00163e0ca5c5">企业页</a></li>
+  <li>北京德鲁安建筑规划设计院：《南亭禅境 岭悟胜境——湖南耒阳南岭禅寺总体规划》— <a href="http://deluangroup.org/article_read_279.html">http://deluangroup.org/article_read_279.html</a></li>
+  <li>美篇 Alec融通东来：《走遍中国寺院之第 2998 家，湖南·衡阳·耒阳南岭禅寺》— <a href="https://www.meipian.cn/5bm2bamj">https://www.meipian.cn/5bm2bamj</a></li>
+  <li>衡阳日报 2018-04-01 A02：《不少儒生隐士曾在此清修》— <a href="https://epaper.hyqss.cn/html/2018-04/01/content_2_1.htm">数字报</a></li>
+  <li>衡阳日报 2018-11-04 A02：《鹿岐峰雪景 / 老地名》— <a href="https://epaper.hyqss.cn/html/2018-11/04/content_2_1.htm">数字报</a></li>
+  <li>人民日报：《千年古县：耒阳》（神农创耒、耒水考古）— <a href="https://paper.people.com.cn/zgcsb/html/2016-02/22/content_1655535.htm">电子版</a></li>
+  <li>央视《中国影像方志》耒阳篇 — <a href="https://tv.cctv.com/v/a/ARTI2ONLJITMuNKRCPGhi0Zp200913.html">节目页</a></li>
+  <li>网易号「耒阳社区」：《南岭禅寺，一座与众不同的寺院》（寺院自述、罗洪先《醒世歌》）— <a href="https://m.163.com/dy/article/GE8G9FCK0514A2M1.html">文章</a></li>
+  <li>顶端新闻：《湖南省耒阳南岭禅寺》— <a href="https://www.topnews.cn/news/1D58DEB247BF4B76BD649734999055">文章</a></li>
+  <li>360 百科《南岭仙》/ 搜狗百科《南岭仙》/ 百度百科《南岭仙》/ 抖音百科《南岭禅寺》— 词条互校，降权使用</li>
+  <li>南岭禅寺认证微信公众号（nanlingchansi99，许可证 湘(2022) 0000037）账号介绍 — <a href="https://www.phb5.com/gzh-n278239.html">页面</a></li>
+  <li>南岭禅寺公众号：《浴佛净心，共沐佛恩丨南岭禅寺启建浴佛法会》（2023-05-22）— <a href="https://mp.weixin.qq.com/s?__biz=MzA4NTYwOTk5Ng==&mid=2650267289&idx=1&sn=9ea9765840ad229ebff96760924c06a4">文章</a></li>
+  <li>南岭禅寺公众号：《六月十九丨南岭禅寺启建观音菩萨成道日法会》（2023-08）— <a href="https://mp.weixin.qq.com/s?__biz=MzA4NTYwOTk5Ng==&mid=2650267707&idx=1&sn=e3d348a51c573e14d125bd2ef7025d5b">文章</a></li>
+  <li>南岭禅寺公众号：《孝亲报恩丨南岭禅寺启建盂兰盆节地藏法会》（2023-08）— <a href="https://mp.weixin.qq.com/s?__biz=MzA4NTYwOTk5Ng==&mid=2650267707&idx=2&sn=54b40a9d29a7d51ac4e230638d55e3aa">文章</a></li>
+  <li>南岭禅寺公众号：《乙巳年四月初八浴佛法会通告》（2025-04-30，含抄经静修区）— <a href="https://mp.weixin.qq.com/s?__biz=MzA4NTYwOTk5Ng==&mid=2650268723&idx=1&sn=3a7f004bb7e9872d09033615005a1d84">文章</a></li>
+  <li>耒阳城市传媒广告中心：《风雨飘摇中的南岭仙》（2017-03-20，含闭关小院与居士教育发愿）— <a href="https://mp.weixin.qq.com/s?__biz=MjM5NDU5Mjc3Nw==&mid=2653624549&idx=1&sn=10bcc38d79cc9708be2f6ed617ccc9c3">文章</a></li>
+  <li>新浪新闻：《南岭禅寺2022年圣帝财神开光盛典》— <a href="https://k.sina.com.cn/article_3307478560_c5241e2000100ztki.html">文章</a></li>
+  <li>中国佛学院：《次第与圆顿止观法门初探》— <a href="https://www.zgfxy.cn/yjcg/zgx/fy/zdsjq2001n/content_896">文章</a></li>
+  <li>香港西方寺：《法脉传承》（永惺长老与「教演天台、行归净土」）— <a href="https://www.wm.org.hk/法脈傳承">https://www.wm.org.hk/法脈傳承</a></li>
+  <li>觉醒法师：《谈近代天台宗沪港佛教的弘扬》— <a href="https://www.pusa123.com/pusa/news/fo/22624.shtml">文章</a></li>
+  <li>纪华传：《谛闲大师与倓虚大师的天台宗法脉传承》— <a href="https://www.putixia.org/big5/wenku/read_94793.html">文章</a></li>
+  <li>哔哩哔哩：BV18x42117X9《【音乐欣赏】云飞〈神奇的耒阳〉》— <a href="https://www.bilibili.com/video/av1751642173">视频页</a></li>
+ </ol>
+</section>
+
+<footer>南岭禅寺深度调研报告 · 生成于 2026-12-07 · 数据与影像本地保存于 nanling-research/ · 仅供个人研究使用</footer>
+</div>
+
+<div id="lightbox"><img id="lbimg" src=""><div class="cap" id="lbcap"></div></div>
+<script>
+document.querySelectorAll('figure img').forEach(function(img){
+  img.addEventListener('click',function(){
+    var lb=document.getElementById('lightbox');
+    document.getElementById('lbimg').src=this.src;
+    var cap=this.parentNode.querySelector('figcaption');
+    document.getElementById('lbcap').textContent=cap?cap.textContent:'';
+    lb.style.display='flex';
+  });
+});
+document.getElementById('lightbox').addEventListener('click',function(){this.style.display='none';});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('lightbox').style.display='none';});
+</script>
+</body>
+</html>

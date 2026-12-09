@@ -104,7 +104,7 @@ def main():
 
     src_path = Path(args.db).resolve()
     t0 = time.time()
-    tmp = Path(tempfile.mkdtemp(prefix="zzty_r1_drill_"))
+    tmp = Path(tempfile.mkdtemp(prefix="nl_r1_drill_"))
     snapshot = tmp / "snapshot.db"
     restored = tmp / "restored.db"
     wal = Path(str(src_path) + "-wal")

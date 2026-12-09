@@ -1,4 +1,4 @@
-"""P3.3 验收：文章左步栏目归属 + 媒体库音视频 + H5 资讯分组。
+"""P3.3 验收：文章旧导览栏目归属 + 媒体库音视频 + H5 资讯分组。
 
   · /api/zb-article-category 网关可 CRUD（后台「文章选栏目」的写口）
   · 建一篇 published 资讯 → 绑定栏目 → /zb/api/web/articleCategoryMapping/{cid}

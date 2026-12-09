@@ -1,7 +1,0 @@
-{
-  "usingComponents": {
-    "cmpt-swiper": "/cmpts/public/swiper/swiper_cmpt"
-  },
-  "navigationBarTitleText": "路线",
-  "renderer": "webview"
-}

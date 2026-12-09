@@ -899,13 +899,13 @@ const MIGRATIONS: &[Migration] = &[
         "ALTER TABLE subscriptions ADD COLUMN granted_expiry TEXT NOT NULL DEFAULT ''",
         ],
     },
-    // ── P2：左步旅游领域表 ──────────────────────────────────────────────
+    // ── P2：旧导览领域表（已下线） ──────────────────────────────────────────────
     // 表名统一 zb_ 前缀，避免与 CMS 既有 channels / articles / tags 冲突。
     // 四列 id/tenant_id/created_at/updated_at 是资源网关的硬约定（见
     // resources.rs 的 SELECT/INSERT/UPDATE/DELETE），缺一列网关就不可用。
     Migration {
         version: "0019_zuobu_domain",
-        name: "zuobu guide domain tables",
+        name: "guide domain tables",
         lenient: false,
         sqls: &[
         "CREATE TABLE IF NOT EXISTS zb_channel (
@@ -947,7 +947,7 @@ const MIGRATIONS: &[Migration] = &[
     // 为什么不继续用 zb_marker / zb_route：
     // 1) 三张表意味着三套 CRUD 页面、三套封面上传、三套权限码；
     // 2) 运营视角它们都是「一条内容」，只是属性不同，JSON 扩展位更贴合；
-    // 3) H5 的对外契约由 zuobu.rs 投影，内部怎么存不影响前端。
+    // 3) H5 的对外契约由 nl.rs 投影，内部怎么存不影响前端。
     // zb_marker / zb_route 降级为历史表，P4 清理阶段 DROP。
     Migration {
         version: "0020_content_unified",
@@ -1107,14 +1107,14 @@ const MIGRATIONS: &[Migration] = &[
     },
     Migration {
         version: "0028_rename_zb_tables",
-        name: "drop zb_ prefix from zuobu mapping tables",
+        name: "drop zb_ prefix from mapping tables",
         lenient: true,
         sqls: &[
             // 用户定调（2026-11-09 16:06）：导览映射表去掉 zb_ 前缀。
             // 0019 的建表语句**故意保留原名**：全新空库先建 zb_* 再在本版本改名，
             // 已有库同样从 zb_* 改名，两条路径结果一致。
-            // 业务代码里的 SQL 已全部改为新名（zuobu.rs / agent_v1.rs /
-            // resources.rs / settings.rs / seed_zuobu）。
+            // 业务代码里的 SQL 已全部改为新名（nl.rs / agent_v1.rs /
+            // resources.rs / settings.rs）。
             "ALTER TABLE zb_marker_category RENAME TO marker_category",
             "ALTER TABLE zb_article_category RENAME TO article_category",
             "ALTER TABLE zb_scenic_config RENAME TO scenic_config",
@@ -1128,7 +1128,7 @@ const MIGRATIONS: &[Migration] = &[
         lenient: true,
         sqls: &[
             // 用户定调：Turso 表结构精简，只留小程序内容后台所需的 14 张表。
-            // 6 个导览频道是真源 site_settings.zuobu.channels(JSON)，不再单独建表；
+            // 6 个导览频道是真源 site_settings.nl.channels(JSON)，不再单独建表；
             // 其余 21 张是 CMS 商业层（会员/订单/订阅/评论/AI/模板/SEO/Webhook 等）。
             // 备份：server/backups/cms.db.before_p2_20261109_1611.bak
             "DROP TABLE IF EXISTS ai_audit_log",
@@ -1157,12 +1157,12 @@ const MIGRATIONS: &[Migration] = &[
     },
     Migration {
         version: "0030_create_dictionary",
-        name: "add flat dictionary table (mirrors MySQL zzty.dictionary)",
+        name: "add flat dictionary table (mirrors MySQL 原 dictionary 表)",
         lenient: false,
         sqls: &[
             // 用户定调（2026-11-09 16:25）：字典是纯参考数据、结构极稳定，
             // 不该和内容混在 articles(kind='dictionary') 里。参照 MySQL
-            // `zzty.dictionary` 的 9 列扁平结构 1:1 建表，字段名与中文含义不变：
+            // 原 `dictionary` 的 9 列扁平结构 1:1 建表，字段名与中文含义不变：
             //   id 字典ID / catalog_code 分类代码 / catalog_name 分类名 /
             //   code 代码 / name 名称 / state 状态 / hold1~3 保留列
             // 类型适配：bigint→INTEGER、varchar→TEXT、bit(1)→INTEGER(0/1)。
@@ -1444,6 +1444,175 @@ const MIGRATIONS: &[Migration] = &[
             )",
         ],
     },
+    // ── 0037 字典重构：清掉旧场馆码表，改建本寺枚举码表 ────────────
+    // 背景：dictionary 里 20 套码表（教学类型/球场类型/运动类型/套餐分类…）
+    // 全部来自旧场馆业务，本寺栏目一个都不引用；而本寺真正在用的枚举
+    // （证据等级/福田类型/行门方式…）此前散落在各字段的 options 内联里，
+    // 同一套值在 6 个字段各抄一遍，改一处必漏。此迁移把它们收敛到字典，
+    // 字段用 options_ref='dict:xxx' 指向，字典自此是枚举的唯一真源。
+    Migration {
+        version: "0037_dict_temple_rebuild",
+        name: "字典重构：清旧场馆码表 + 本寺 13 套枚举码表 + 字段绑定",
+        lenient: false,
+        sqls: &[
+            r#"CREATE TABLE IF NOT EXISTS dict_catalog (
+                catalog_code TEXT PRIMARY KEY,
+                catalog_name TEXT NOT NULL DEFAULT '',
+                grp          TEXT NOT NULL DEFAULT '',
+                descr        TEXT NOT NULL DEFAULT '',
+                sort_order   INTEGER NOT NULL DEFAULT 100,
+                enabled      INTEGER NOT NULL DEFAULT 1,
+                created_at   TEXT NOT NULL DEFAULT '',
+                updated_at   TEXT NOT NULL DEFAULT ''
+            )"#,
+            r#"INSERT INTO dict_catalog (catalog_code,catalog_name,grp,descr,sort_order,enabled,created_at,updated_at) VALUES ('nl_tradition','宗风定位','法义','本寺整体宗风口径，用于寺院概况与法脉页',10,1,datetime('now'),datetime('now')),('nl_lineage','法脉归属','法义','祖师与传承的法脉归属，可跨宗',20,1,datetime('now'),datetime('now')),('nl_school','教观所属','法义','经论内容所属教观体系',30,1,datetime('now'),datetime('now')),('nl_teaching_topic','教观分类','法义','教观栏目的内容分类：教/观/理/基础',40,1,datetime('now'),datetime('now')),('nl_method','行门方式','法义','行门（修持）内容的主要用功方式',50,1,datetime('now'),datetime('now')),('nl_difficulty','行持强度','法义','朝山路线等体力强度分级',60,1,datetime('now'),datetime('now')),('nl_level','教观深浅','法义','教观内容的深浅程度，供初学筛选',70,1,datetime('now'),datetime('now')),('nl_evidence','证据等级','内容','史料与表述的可信度分级，详情页展示',80,1,datetime('now'),datetime('now')),('nl_event_type','法会类型','法会福田','法讯与法会回顾的分类',90,1,datetime('now'),datetime('now')),('nl_merit','福田类型','法会福田','供灯、供香等福田项目类别（仅作说明，不经手线上款项）',100,1,datetime('now'),datetime('now')),('nl_faq_group','问答分组','内容','常见问题的归属分组',110,1,datetime('now'),datetime('now')),('nl_vow_type','心愿类别','互动','祈福登记的心愿类别（仅后台可见）',120,1,datetime('now'),datetime('now')),('nl_vow_status','登记状态','互动','祈福登记的处理状态',130,1,datetime('now'),datetime('now')) ON CONFLICT(catalog_code) DO UPDATE SET catalog_name=excluded.catalog_name, grp=excluded.grp, descr=excluded.descr, sort_order=excluded.sort_order, enabled=excluded.enabled, updated_at=excluded.updated_at"#,
+            r#"DELETE FROM dictionary WHERE catalog_code NOT IN ('nl_tradition','nl_lineage','nl_school','nl_teaching_topic','nl_method','nl_difficulty','nl_level','nl_evidence','nl_event_type','nl_merit','nl_faq_group','nl_vow_type','nl_vow_status')"#,
+            r#"INSERT INTO dictionary (catalog_code,catalog_name,code,name,state,hold1,hold2,hold3,created_at,updated_at) VALUES ('nl_tradition','宗风定位','taijing','教宗天台 · 行归净土',1,'本寺现行宗风口径','10','',datetime('now'),datetime('now')),('nl_tradition','宗风定位','tiantai','天台宗',1,'单归天台','20','',datetime('now'),datetime('now')),('nl_tradition','宗风定位','jingtu','净土宗',1,'单归净土','30','',datetime('now'),datetime('now')),('nl_tradition','宗风定位','chan','禅宗',1,'禅宗一路','40','',datetime('now'),datetime('now')) ON CONFLICT(catalog_code,code) DO UPDATE SET name=excluded.name, state=excluded.state, catalog_name=excluded.catalog_name, hold1=excluded.hold1, hold2=excluded.hold2, updated_at=excluded.updated_at"#,
+            r#"INSERT INTO dictionary (catalog_code,catalog_name,code,name,state,hold1,hold2,hold3,created_at,updated_at) VALUES ('nl_lineage','法脉归属','tiantai','天台宗',1,'','10','',datetime('now'),datetime('now')),('nl_lineage','法脉归属','jingtu','净土宗',1,'','20','',datetime('now'),datetime('now')),('nl_lineage','法脉归属','both','台净兼修',1,'既承天台亦归净土','30','',datetime('now'),datetime('now')),('nl_lineage','法脉归属','local','本寺与地方',1,'地方性传承，无明确宗派','40','',datetime('now'),datetime('now')) ON CONFLICT(catalog_code,code) DO UPDATE SET name=excluded.name, state=excluded.state, catalog_name=excluded.catalog_name, hold1=excluded.hold1, hold2=excluded.hold2, updated_at=excluded.updated_at"#,
+            r#"INSERT INTO dictionary (catalog_code,catalog_name,code,name,state,hold1,hold2,hold3,created_at,updated_at) VALUES ('nl_school','教观所属','tiantai','天台',1,'','10','',datetime('now'),datetime('now')),('nl_school','教观所属','jingtu','净土',1,'','20','',datetime('now'),datetime('now')),('nl_school','教观所属','common','共通',1,'二宗共通的经论','30','',datetime('now'),datetime('now')) ON CONFLICT(catalog_code,code) DO UPDATE SET name=excluded.name, state=excluded.state, catalog_name=excluded.catalog_name, hold1=excluded.hold1, hold2=excluded.hold2, updated_at=excluded.updated_at"#,
+            r#"INSERT INTO dictionary (catalog_code,catalog_name,code,name,state,hold1,hold2,hold3,created_at,updated_at) VALUES ('nl_teaching_topic','教观分类','jiao','教',1,'判教与教理','10','',datetime('now'),datetime('now')),('nl_teaching_topic','教观分类','guan','观',1,'止观修法','20','',datetime('now'),datetime('now')),('nl_teaching_topic','教观分类','li','理',1,'义理阐释','30','',datetime('now'),datetime('now')),('nl_teaching_topic','教观分类','base','基础',1,'入门常识','40','',datetime('now'),datetime('now')) ON CONFLICT(catalog_code,code) DO UPDATE SET name=excluded.name, state=excluded.state, catalog_name=excluded.catalog_name, hold1=excluded.hold1, hold2=excluded.hold2, updated_at=excluded.updated_at"#,
+            r#"INSERT INTO dictionary (catalog_code,catalog_name,code,name,state,hold1,hold2,hold3,created_at,updated_at) VALUES ('nl_method','行门方式','nianfo','持名念佛',1,'','10','',datetime('now'),datetime('now')),('nl_method','行门方式','zhiguan','止观',1,'','20','',datetime('now'),datetime('now')),('nl_method','行门方式','guanxiang','观想',1,'','30','',datetime('now'),datetime('now')),('nl_method','行门方式','libai','礼拜',1,'','40','',datetime('now'),datetime('now')),('nl_method','行门方式','songjing','诵经',1,'','50','',datetime('now'),datetime('now')),('nl_method','行门方式','huixiang','回向',1,'','60','',datetime('now'),datetime('now')) ON CONFLICT(catalog_code,code) DO UPDATE SET name=excluded.name, state=excluded.state, catalog_name=excluded.catalog_name, hold1=excluded.hold1, hold2=excluded.hold2, updated_at=excluded.updated_at"#,
+            r#"INSERT INTO dictionary (catalog_code,catalog_name,code,name,state,hold1,hold2,hold3,created_at,updated_at) VALUES ('nl_difficulty','行持强度','1','轻松',1,'平缓路段，老少皆宜','10','',datetime('now'),datetime('now')),('nl_difficulty','行持强度','2','适中',1,'有起伏，需基本体力','20','',datetime('now'),datetime('now')),('nl_difficulty','行持强度','3','费力',1,'长距离或陡坡，需较好体力','30','',datetime('now'),datetime('now')) ON CONFLICT(catalog_code,code) DO UPDATE SET name=excluded.name, state=excluded.state, catalog_name=excluded.catalog_name, hold1=excluded.hold1, hold2=excluded.hold2, updated_at=excluded.updated_at"#,
+            r#"INSERT INTO dictionary (catalog_code,catalog_name,code,name,state,hold1,hold2,hold3,created_at,updated_at) VALUES ('nl_level','教观深浅','1','浅近',1,'入门可读','10','',datetime('now'),datetime('now')),('nl_level','教观深浅','2','中等',1,'需一定基础','20','',datetime('now'),datetime('now')),('nl_level','教观深浅','3','深入',1,'义理较深','30','',datetime('now'),datetime('now')) ON CONFLICT(catalog_code,code) DO UPDATE SET name=excluded.name, state=excluded.state, catalog_name=excluded.catalog_name, hold1=excluded.hold1, hold2=excluded.hold2, updated_at=excluded.updated_at"#,
+            r#"INSERT INTO dictionary (catalog_code,catalog_name,code,name,state,hold1,hold2,hold3,created_at,updated_at) VALUES ('nl_evidence','证据等级','A','寺方直述 / 教内公认',1,'寺方或教内一致认定','10','',datetime('now'),datetime('now')),('nl_evidence','证据等级','B','权威史料 / 媒体',1,'志书、地方志、正规媒体报道','20','',datetime('now'),datetime('now')),('nl_evidence','证据等级','C','转述',1,'二手转述，未核实一手来源','30','',datetime('now'),datetime('now')),('nl_evidence','证据等级','D','传说（据传）',1,'民间传说，正文标注据传','40','',datetime('now'),datetime('now')) ON CONFLICT(catalog_code,code) DO UPDATE SET name=excluded.name, state=excluded.state, catalog_name=excluded.catalog_name, hold1=excluded.hold1, hold2=excluded.hold2, updated_at=excluded.updated_at"#,
+            r#"INSERT INTO dictionary (catalog_code,catalog_name,code,name,state,hold1,hold2,hold3,created_at,updated_at) VALUES ('nl_event_type','法会类型','fosi','佛事',1,'','10','',datetime('now'),datetime('now')),('nl_event_type','法会类型','yufo','浴佛',1,'','20','',datetime('now'),datetime('now')),('nl_event_type','法会类型','guanyin','观音法会',1,'','30','',datetime('now'),datetime('now')),('nl_event_type','法会类型','yulan','盂兰盆',1,'','40','',datetime('now'),datetime('now')),('nl_event_type','法会类型','qifu','祈福',1,'','50','',datetime('now'),datetime('now')),('nl_event_type','法会类型','other','其他',1,'','60','',datetime('now'),datetime('now')) ON CONFLICT(catalog_code,code) DO UPDATE SET name=excluded.name, state=excluded.state, catalog_name=excluded.catalog_name, hold1=excluded.hold1, hold2=excluded.hold2, updated_at=excluded.updated_at"#,
+            r#"INSERT INTO dictionary (catalog_code,catalog_name,code,name,state,hold1,hold2,hold3,created_at,updated_at) VALUES ('nl_merit','福田类型','deng','长年灯',1,'','10','',datetime('now'),datetime('now')),('nl_merit','福田类型','xiang','供香',1,'','20','',datetime('now'),datetime('now')),('nl_merit','福田类型','paiwei','牌位',1,'','30','',datetime('now'),datetime('now')),('nl_merit','福田类型','zhai','供斋',1,'','40','',datetime('now'),datetime('now')),('nl_merit','福田类型','jiansi','建寺修缮',1,'','50','',datetime('now'),datetime('now')) ON CONFLICT(catalog_code,code) DO UPDATE SET name=excluded.name, state=excluded.state, catalog_name=excluded.catalog_name, hold1=excluded.hold1, hold2=excluded.hold2, updated_at=excluded.updated_at"#,
+            r#"INSERT INTO dictionary (catalog_code,catalog_name,code,name,state,hold1,hold2,hold3,created_at,updated_at) VALUES ('nl_faq_group','问答分组','visit','参访',1,'','10','',datetime('now'),datetime('now')),('nl_faq_group','问答分组','event','法会',1,'','20','',datetime('now'),datetime('now')),('nl_faq_group','问答分组','practice','修持',1,'','30','',datetime('now'),datetime('now')),('nl_faq_group','问答分组','merit','福田',1,'','40','',datetime('now'),datetime('now')),('nl_faq_group','问答分组','volunteer','义工',1,'','50','',datetime('now'),datetime('now')) ON CONFLICT(catalog_code,code) DO UPDATE SET name=excluded.name, state=excluded.state, catalog_name=excluded.catalog_name, hold1=excluded.hold1, hold2=excluded.hold2, updated_at=excluded.updated_at"#,
+            r#"INSERT INTO dictionary (catalog_code,catalog_name,code,name,state,hold1,hold2,hold3,created_at,updated_at) VALUES ('nl_vow_type','心愿类别','qifu','祈福',1,'','10','',datetime('now'),datetime('now')),('nl_vow_type','心愿类别','chaodu','超度',1,'','20','',datetime('now'),datetime('now')),('nl_vow_type','心愿类别','xueye','学业',1,'','30','',datetime('now'),datetime('now')),('nl_vow_type','心愿类别','jiankang','健康',1,'','40','',datetime('now'),datetime('now')) ON CONFLICT(catalog_code,code) DO UPDATE SET name=excluded.name, state=excluded.state, catalog_name=excluded.catalog_name, hold1=excluded.hold1, hold2=excluded.hold2, updated_at=excluded.updated_at"#,
+            r#"INSERT INTO dictionary (catalog_code,catalog_name,code,name,state,hold1,hold2,hold3,created_at,updated_at) VALUES ('nl_vow_status','登记状态','pending','待处理',1,'','10','',datetime('now'),datetime('now')),('nl_vow_status','登记状态','done','已处理',1,'','20','',datetime('now'),datetime('now')) ON CONFLICT(catalog_code,code) DO UPDATE SET name=excluded.name, state=excluded.state, catalog_name=excluded.catalog_name, hold1=excluded.hold1, hold2=excluded.hold2, updated_at=excluded.updated_at"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_tradition' WHERE kind='nl_temple' AND field_key='tradition'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_evidence' WHERE kind='nl_temple' AND field_key='evidenceLevel'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_evidence' WHERE kind='nl_hall' AND field_key='evidenceLevel'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_evidence' WHERE kind='nl_patriarch' AND field_key='evidenceLevel'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_lineage' WHERE kind='nl_patriarch' AND field_key='lineage'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_evidence' WHERE kind='nl_rebuild' AND field_key='evidenceLevel'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_evidence' WHERE kind='nl_event' AND field_key='evidenceLevel'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_event_type' WHERE kind='nl_event' AND field_key='eventType'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_school' WHERE kind='nl_canon' AND field_key='school'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_teaching_topic' WHERE kind='nl_teaching' AND field_key='topicType'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_level' WHERE kind='nl_teaching' AND field_key='level'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_method' WHERE kind='nl_practice' AND field_key='method'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_difficulty' WHERE kind='nl_route' AND field_key='difficulty'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_merit' WHERE kind='nl_merit' AND field_key='meritType'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_faq_group' WHERE kind='nl_faq' AND field_key='faqGroup'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_vow_type' WHERE kind='nl_vow' AND field_key='vowType'"#,
+            r#"UPDATE field_def SET options_ref='dict:nl_vow_status' WHERE kind='nl_vow' AND field_key='vowStatus'"#,
+        ],
+    },
+    // ── 0038 字典条目说明 ─────────────────────────────────────────
+    // 0037 只播了「编码 + 名称」，页面上说明列全是空的。这里按条补一句
+    // 人话解释（福田类统一写「客堂登记」，不出现任何线上收款表述）。
+    Migration {
+        version: "0038_dict_item_descr",
+        name: "字典条目补说明（hold1）",
+        lenient: false,
+        sqls: &[
+            r#"UPDATE dictionary SET hold1 = '本寺现行口径：以天台教观为宗、以净土念佛为行', updated_at = datetime('now') WHERE catalog_code = 'nl_tradition' AND code = 'taijing' AND COALESCE(hold1, '') <> '本寺现行口径：以天台教观为宗、以净土念佛为行'"#,
+            r#"UPDATE dictionary SET hold1 = '单以天台教观为宗', updated_at = datetime('now') WHERE catalog_code = 'nl_tradition' AND code = 'tiantai' AND COALESCE(hold1, '') <> '单以天台教观为宗'"#,
+            r#"UPDATE dictionary SET hold1 = '单以净土念佛为行', updated_at = datetime('now') WHERE catalog_code = 'nl_tradition' AND code = 'jingtu' AND COALESCE(hold1, '') <> '单以净土念佛为行'"#,
+            r#"UPDATE dictionary SET hold1 = '禅宗一路，本寺不作主弘', updated_at = datetime('now') WHERE catalog_code = 'nl_tradition' AND code = 'chan' AND COALESCE(hold1, '') <> '禅宗一路，本寺不作主弘'"#,
+            r#"UPDATE dictionary SET hold1 = '法脉承天台一系', updated_at = datetime('now') WHERE catalog_code = 'nl_lineage' AND code = 'tiantai' AND COALESCE(hold1, '') <> '法脉承天台一系'"#,
+            r#"UPDATE dictionary SET hold1 = '法脉承净土一系', updated_at = datetime('now') WHERE catalog_code = 'nl_lineage' AND code = 'jingtu' AND COALESCE(hold1, '') <> '法脉承净土一系'"#,
+            r#"UPDATE dictionary SET hold1 = '既承天台教观，亦归净土行门', updated_at = datetime('now') WHERE catalog_code = 'nl_lineage' AND code = 'both' AND COALESCE(hold1, '') <> '既承天台教观，亦归净土行门'"#,
+            r#"UPDATE dictionary SET hold1 = '地方性传承，无明确宗派归属', updated_at = datetime('now') WHERE catalog_code = 'nl_lineage' AND code = 'local' AND COALESCE(hold1, '') <> '地方性传承，无明确宗派归属'"#,
+            r#"UPDATE dictionary SET hold1 = '天台宗教典', updated_at = datetime('now') WHERE catalog_code = 'nl_school' AND code = 'tiantai' AND COALESCE(hold1, '') <> '天台宗教典'"#,
+            r#"UPDATE dictionary SET hold1 = '净土宗经论', updated_at = datetime('now') WHERE catalog_code = 'nl_school' AND code = 'jingtu' AND COALESCE(hold1, '') <> '净土宗经论'"#,
+            r#"UPDATE dictionary SET hold1 = '二宗共通，不作宗派区分', updated_at = datetime('now') WHERE catalog_code = 'nl_school' AND code = 'common' AND COALESCE(hold1, '') <> '二宗共通，不作宗派区分'"#,
+            r#"UPDATE dictionary SET hold1 = '判教与教理体系', updated_at = datetime('now') WHERE catalog_code = 'nl_teaching_topic' AND code = 'jiao' AND COALESCE(hold1, '') <> '判教与教理体系'"#,
+            r#"UPDATE dictionary SET hold1 = '止观修法次第', updated_at = datetime('now') WHERE catalog_code = 'nl_teaching_topic' AND code = 'guan' AND COALESCE(hold1, '') <> '止观修法次第'"#,
+            r#"UPDATE dictionary SET hold1 = '义理阐释与辨析', updated_at = datetime('now') WHERE catalog_code = 'nl_teaching_topic' AND code = 'li' AND COALESCE(hold1, '') <> '义理阐释与辨析'"#,
+            r#"UPDATE dictionary SET hold1 = '入门常识与名词解释', updated_at = datetime('now') WHERE catalog_code = 'nl_teaching_topic' AND code = 'base' AND COALESCE(hold1, '') <> '入门常识与名词解释'"#,
+            r#"UPDATE dictionary SET hold1 = '称念南无阿弥陀佛，本寺主行', updated_at = datetime('now') WHERE catalog_code = 'nl_method' AND code = 'nianfo' AND COALESCE(hold1, '') <> '称念南无阿弥陀佛，本寺主行'"#,
+            r#"UPDATE dictionary SET hold1 = '天台止观：止息妄念、观照实相', updated_at = datetime('now') WHERE catalog_code = 'nl_method' AND code = 'zhiguan' AND COALESCE(hold1, '') <> '天台止观：止息妄念、观照实相'"#,
+            r#"UPDATE dictionary SET hold1 = '依经观想依正二报', updated_at = datetime('now') WHERE catalog_code = 'nl_method' AND code = 'guanxiang' AND COALESCE(hold1, '') <> '依经观想依正二报'"#,
+            r#"UPDATE dictionary SET hold1 = '拜佛、拜忏等礼拜行门', updated_at = datetime('now') WHERE catalog_code = 'nl_method' AND code = 'libai' AND COALESCE(hold1, '') <> '拜佛、拜忏等礼拜行门'"#,
+            r#"UPDATE dictionary SET hold1 = '课诵与读诵经典', updated_at = datetime('now') WHERE catalog_code = 'nl_method' AND code = 'songjing' AND COALESCE(hold1, '') <> '课诵与读诵经典'"#,
+            r#"UPDATE dictionary SET hold1 = '以所修功德回向众生与净土', updated_at = datetime('now') WHERE catalog_code = 'nl_method' AND code = 'huixiang' AND COALESCE(hold1, '') <> '以所修功德回向众生与净土'"#,
+            r#"UPDATE dictionary SET hold1 = '平缓路段，老少皆宜', updated_at = datetime('now') WHERE catalog_code = 'nl_difficulty' AND code = '1' AND COALESCE(hold1, '') <> '平缓路段，老少皆宜'"#,
+            r#"UPDATE dictionary SET hold1 = '有起伏，需基本体力', updated_at = datetime('now') WHERE catalog_code = 'nl_difficulty' AND code = '2' AND COALESCE(hold1, '') <> '有起伏，需基本体力'"#,
+            r#"UPDATE dictionary SET hold1 = '长距离或陡坡，需较好体力', updated_at = datetime('now') WHERE catalog_code = 'nl_difficulty' AND code = '3' AND COALESCE(hold1, '') <> '长距离或陡坡，需较好体力'"#,
+            r#"UPDATE dictionary SET hold1 = '入门可读，不预设基础', updated_at = datetime('now') WHERE catalog_code = 'nl_level' AND code = '1' AND COALESCE(hold1, '') <> '入门可读，不预设基础'"#,
+            r#"UPDATE dictionary SET hold1 = '需一定教理基础', updated_at = datetime('now') WHERE catalog_code = 'nl_level' AND code = '2' AND COALESCE(hold1, '') <> '需一定教理基础'"#,
+            r#"UPDATE dictionary SET hold1 = '义理较深，宜循序而入', updated_at = datetime('now') WHERE catalog_code = 'nl_level' AND code = '3' AND COALESCE(hold1, '') <> '义理较深，宜循序而入'"#,
+            r#"UPDATE dictionary SET hold1 = '寺方直述或教内一致认定', updated_at = datetime('now') WHERE catalog_code = 'nl_evidence' AND code = 'A' AND COALESCE(hold1, '') <> '寺方直述或教内一致认定'"#,
+            r#"UPDATE dictionary SET hold1 = '志书、地方志、正规媒体报道', updated_at = datetime('now') WHERE catalog_code = 'nl_evidence' AND code = 'B' AND COALESCE(hold1, '') <> '志书、地方志、正规媒体报道'"#,
+            r#"UPDATE dictionary SET hold1 = '二手转述，未核实一手来源', updated_at = datetime('now') WHERE catalog_code = 'nl_evidence' AND code = 'C' AND COALESCE(hold1, '') <> '二手转述，未核实一手来源'"#,
+            r#"UPDATE dictionary SET hold1 = '民间传说，正文须标注「据传」', updated_at = datetime('now') WHERE catalog_code = 'nl_evidence' AND code = 'D' AND COALESCE(hold1, '') <> '民间传说，正文须标注「据传」'"#,
+            r#"UPDATE dictionary SET hold1 = '日常佛事，非节庆法会', updated_at = datetime('now') WHERE catalog_code = 'nl_event_type' AND code = 'fosi' AND COALESCE(hold1, '') <> '日常佛事，非节庆法会'"#,
+            r#"UPDATE dictionary SET hold1 = '四月初八释迦牟尼诞辰', updated_at = datetime('now') WHERE catalog_code = 'nl_event_type' AND code = 'yufo' AND COALESCE(hold1, '') <> '四月初八释迦牟尼诞辰'"#,
+            r#"UPDATE dictionary SET hold1 = '二月十九、六月十九、九月十九观音圣诞', updated_at = datetime('now') WHERE catalog_code = 'nl_event_type' AND code = 'guanyin' AND COALESCE(hold1, '') <> '二月十九、六月十九、九月十九观音圣诞'"#,
+            r#"UPDATE dictionary SET hold1 = '七月十五盂兰盆，荐亡超度', updated_at = datetime('now') WHERE catalog_code = 'nl_event_type' AND code = 'yulan' AND COALESCE(hold1, '') <> '七月十五盂兰盆，荐亡超度'"#,
+            r#"UPDATE dictionary SET hold1 = '祈福类法会，非节庆固定日', updated_at = datetime('now') WHERE catalog_code = 'nl_event_type' AND code = 'qifu' AND COALESCE(hold1, '') <> '祈福类法会，非节庆固定日'"#,
+            r#"UPDATE dictionary SET hold1 = '未归入以上类别的活动', updated_at = datetime('now') WHERE catalog_code = 'nl_event_type' AND code = 'other' AND COALESCE(hold1, '') <> '未归入以上类别的活动'"#,
+            r#"UPDATE dictionary SET hold1 = '一年为期，客堂登记', updated_at = datetime('now') WHERE catalog_code = 'nl_merit' AND code = 'deng' AND COALESCE(hold1, '') <> '一年为期，客堂登记'"#,
+            r#"UPDATE dictionary SET hold1 = '日常供香，客堂登记', updated_at = datetime('now') WHERE catalog_code = 'nl_merit' AND code = 'xiang' AND COALESCE(hold1, '') <> '日常供香，客堂登记'"#,
+            r#"UPDATE dictionary SET hold1 = '延生／往生牌位，客堂登记', updated_at = datetime('now') WHERE catalog_code = 'nl_merit' AND code = 'paiwei' AND COALESCE(hold1, '') <> '延生／往生牌位，客堂登记'"#,
+            r#"UPDATE dictionary SET hold1 = '罗汉斋、如意斋等，客堂登记', updated_at = datetime('now') WHERE catalog_code = 'nl_merit' AND code = 'zhai' AND COALESCE(hold1, '') <> '罗汉斋、如意斋等，客堂登记'"#,
+            r#"UPDATE dictionary SET hold1 = '随喜建寺修缮，仅作说明，不经手线上款项', updated_at = datetime('now') WHERE catalog_code = 'nl_merit' AND code = 'jiansi' AND COALESCE(hold1, '') <> '随喜建寺修缮，仅作说明，不经手线上款项'"#,
+            r#"UPDATE dictionary SET hold1 = '开放时间、交通停车、入寺礼仪', updated_at = datetime('now') WHERE catalog_code = 'nl_faq_group' AND code = 'visit' AND COALESCE(hold1, '') <> '开放时间、交通停车、入寺礼仪'"#,
+            r#"UPDATE dictionary SET hold1 = '法会时间、报名与随喜方式', updated_at = datetime('now') WHERE catalog_code = 'nl_faq_group' AND code = 'event' AND COALESCE(hold1, '') <> '法会时间、报名与随喜方式'"#,
+            r#"UPDATE dictionary SET hold1 = '日常功课、共修、念佛堂使用', updated_at = datetime('now') WHERE catalog_code = 'nl_faq_group' AND code = 'practice' AND COALESCE(hold1, '') <> '日常功课、共修、念佛堂使用'"#,
+            r#"UPDATE dictionary SET hold1 = '供灯、供斋、牌位等登记办法', updated_at = datetime('now') WHERE catalog_code = 'nl_faq_group' AND code = 'merit' AND COALESCE(hold1, '') <> '供灯、供斋、牌位等登记办法'"#,
+            r#"UPDATE dictionary SET hold1 = '义工报名与分工', updated_at = datetime('now') WHERE catalog_code = 'nl_faq_group' AND code = 'volunteer' AND COALESCE(hold1, '') <> '义工报名与分工'"#,
+            r#"UPDATE dictionary SET hold1 = '延生祈福，祈求平安顺遂', updated_at = datetime('now') WHERE catalog_code = 'nl_vow_type' AND code = 'qifu' AND COALESCE(hold1, '') <> '延生祈福，祈求平安顺遂'"#,
+            r#"UPDATE dictionary SET hold1 = '往生超度，荐亡亲眷属', updated_at = datetime('now') WHERE catalog_code = 'nl_vow_type' AND code = 'chaodu' AND COALESCE(hold1, '') <> '往生超度，荐亡亲眷属'"#,
+            r#"UPDATE dictionary SET hold1 = '考试、升学类祈愿', updated_at = datetime('now') WHERE catalog_code = 'nl_vow_type' AND code = 'xueye' AND COALESCE(hold1, '') <> '考试、升学类祈愿'"#,
+            r#"UPDATE dictionary SET hold1 = '祛病康健类祈愿', updated_at = datetime('now') WHERE catalog_code = 'nl_vow_type' AND code = 'jiankang' AND COALESCE(hold1, '') <> '祛病康健类祈愿'"#,
+            r#"UPDATE dictionary SET hold1 = '信众已提交，待知客处理', updated_at = datetime('now') WHERE catalog_code = 'nl_vow_status' AND code = 'pending' AND COALESCE(hold1, '') <> '信众已提交，待知客处理'"#,
+            r#"UPDATE dictionary SET hold1 = '已由知客登记办理', updated_at = datetime('now') WHERE catalog_code = 'nl_vow_status' AND code = 'done' AND COALESCE(hold1, '') <> '已由知客登记办理'"#,
+        ],
+    },
+    Migration {
+        // 官网模板从旧体育业务口径纠正为南岭禅寺：
+        // 只重置 site 段与 surfaces.site（官网端），H5 / 小程序的体育 surfaces
+        // 暂不动 —— 它们的内容迁移是后续独立一轮，放在这里一起改会让后台
+        // 面板把南岭区块误勾选到尚未迁移的体育端。
+        version: "0039_site_template_nanling",
+        name: "官网模板纠正为南岭口径",
+        lenient: false,
+        sqls: &[
+            r#"UPDATE site_settings SET value = json_set(
+                 json_set(value, '$.site.title', '南岭禅寺'),
+                 '$.site.tagline', '教宗天台 · 行归净土',
+                 '$.site.sub', '耒阳 · 鹿岐峰',
+                 '$.site.license', '',
+                 '$.site.icp', '',
+                 '$.site.legalNote', '本站仅作寺院信息展示，不开展线上宗教活动，不设线上功德箱与网络募捐；法会、祈福、福田登记一律经客堂办理。',
+                 '$.surfaces.site',
+                 json('["hero","ticker","shanmen","fahui","chashan","jiaoguan","canon","futian","ketang","footer"]')
+               ), updated_at = datetime('now')
+             WHERE key = 'web_home_template' AND tenant_id = 't_demo'"#,
+        ],
+    },
+    Migration {
+        // 彻底去体育化：把两处配置（site_settings 兜底 + content_type_versions 真源）
+        // 里残留的体育区块键与 h5/mini 分面物理删除。
+        // 前置：SECTION_CATALOG 已收窄到南岭十区块，且 H5/小程序在缺 surfaces.* 时
+        // 各自回退本端默认（全显示），因此删这些不会让两端变空。
+        // 兜底那条顺带把 sections 显式补成南岭十块 —— 它原本只存了体育键，
+        // 南岭键是读取时由 normalize_template 补的，不显式写会留一条「只有 hero」的怪数据。
+        version: "0040_site_template_purge_sports",
+        name: "官网模板清除体育残留键",
+        lenient: false,
+        sqls: &[
+            r#"UPDATE site_settings SET value = json_set(
+                 json_remove(value,
+                   '$.sections.search','$.sections.menu','$.sections.venue','$.sections.ad03',
+                   '$.sections.course','$.sections.ad04','$.sections.ad11','$.sections.video',
+                   '$.sections.card','$.sections.construction','$.sections.event',
+                   '$.surfaces.h5','$.surfaces.mini','$.catalog'),
+                 '$.sections', json('{"hero":1,"ticker":1,"shanmen":1,"fahui":1,"chashan":1,"jiaoguan":1,"canon":1,"futian":1,"ketang":1,"footer":1}'),
+                 '$.surfaces.site', json('["hero","ticker","shanmen","fahui","chashan","jiaoguan","canon","futian","ketang","footer"]')
+               ), updated_at = datetime('now')
+             WHERE key = 'web_home_template' AND tenant_id = 't_demo'"#,
+            r#"UPDATE content_type_versions SET view_schema_json = json_remove(view_schema_json,
+                   '$.sections.search','$.sections.menu','$.sections.venue','$.sections.ad03',
+                   '$.sections.course','$.sections.ad04','$.sections.ad11','$.sections.video',
+                   '$.sections.card','$.sections.construction','$.sections.event',
+                   '$.surfaces.h5','$.surfaces.mini','$.catalog')
+             WHERE kind = 'home_layout' AND tenant_id = 't_demo'"#,
+        ],
+    },
 ];
 
 /// 迁移执行器：确保 `_migrations` 记录表存在 → 逐版本判重 → 执行 → 记录。
@@ -1506,25 +1675,20 @@ pub async fn bootstrap(db: &CmsDb) {
     // 列声明与真实 DDL 对账：漏登记的列自动补齐为可读列（防「保存成功但字段没了」）。
     // 必须在所有查询之前、且不能落在下面 users 非空短路之后。
     crate::resources::hydrate_columns(db).await;
-    // 类型定义在 ETL 之前就位：seed_zuobu 要从 content_types 取 id 前缀，
+    // 类型定义在 ETL 之前就位：要从 content_types 取 id 前缀，
     // 不能等数据灌完再建表。表非空时不覆盖后台改过的定义。
     crate::content_types::ensure_seeded(db).await;
     // ADR-0002：内部域 asset 从代码常量搬进 content_types（enabled=0）。
     crate::content_types::ensure_internal_types(db).await;
     // 字段元数据（ext_json 说明书）：必须在业务数据写入之前就位，
     // 否则 upsert 的 plan_write 拿不到定义，所有专属字段都会被判为「未声明」丢弃。
-    crate::zzty::schema::ensure_seeded(db).await;
+    crate::nl::schema::ensure_seeded(db).await;
     // ADR-0002 / R3：所有派生常量（业务域清单 / 读取列 / 物理列）在此时
     // 一次性从数据库载入；必须在上面的种子之后，因为要确保 asset 行已存在。
-    crate::zzty::registry::bootstrap(db).await;
+    crate::nl::registry::bootstrap(db).await;
 
     // 导览域（marker/route）已裁：默认不再自动播种，避免清库后被悄悄灌回。
-    // 需要时显式 `POST /api/admin/seed/zuobu`，或设 ZUOBU_SEED_AUTO=1 临时恢复旧行为。
-    if std::env::var("ZUOBU_SEED_AUTO").ok().as_deref() == Some("1") {
-        seed_zuobu(db).await;
-    } else {
-        eprintln!("[zuobu] seed 已停用（导览域已裁；ZUOBU_SEED_AUTO=1 可启用）");
-    }
+    // 旧导览域种子（marker / route）已随业务下线移除。
 
     // 站点级设置（主题 / 模板 / 品牌）：空库时写入单租户 t_demo 默认值
     let site_n = db
@@ -1957,7 +2121,7 @@ async fn existing_tables(db: &CmsDb) -> std::collections::HashSet<String> {
         .await
     {
         for r in &rows {
-            set.insert(crate::zzty::store::row_str(r, "name"));
+            set.insert(crate::nl::store::row_str(r, "name"));
         }
     }
     set
@@ -2056,173 +2220,8 @@ fn gallery_json(photo: &str) -> String {
 
 async fn zins(db: &CmsDb, sql: &str, vals: Vec<SqlValue>) {
     if let Err(e) = db.execute(sql, vals).await {
-        eprintln!("[zuobu] ETL 写入失败: {e} | {sql}");
+        eprintln!("[etl] 写入失败: {e} | {sql}");
     }
-}
-
-/// 种子数据：运行时文件优先，编译期副本只在文件全丢失时兜底。
-///
-/// 以前是 `include_str!("../data/zuobu.json")` —— 换景区要改仓库里的 JSON
-/// 再重新编译发布。现在发布包只要替换 `data/zuobu.json`（或设 `ZUOBU_SEED`），
-/// 重启即生效；`include_str!` 只剩「文件被误删」这一层灾难兜底。
-fn load_zuobu_seed() -> Result<(String, serde_json::Value), String> {
-    if let Some((p, text)) = crate::settings::read_data_file("zuobu.json") {
-        return serde_json::from_str(&text)
-            .map(|v| (p.display().to_string(), v))
-            .map_err(|e| format!("解析种子失败（{}）：{e}", p.display()));
-    }
-    let v = serde_json::from_str(include_str!("../data/zuobu.json"))
-        .map_err(|e| format!("解析内置种子失败：{e}"))?;
-    Ok(("builtin:include_str!(data/zuobu.json)".into(), v))
-}
-
-/// 只在 articles 无 marker 时导入；已导入后运营在后台的改动不会被覆盖。
-/// 返回报告供 `POST /api/admin/seed/zuobu` 使用（幂等，重复调用不会重复灌库）。
-pub async fn seed_zuobu(db: &CmsDb) -> serde_json::Value {
-    let (source, raw) = match load_zuobu_seed() {
-        Ok(v) => v,
-        Err(e) => {
-            eprintln!("[zuobu] ETL {e}");
-            return serde_json::json!({ "imported": false, "error": e });
-        }
-    };
-    eprintln!("[zuobu] ETL seed source: {source}");
-    let n = db.query_one("SELECT COUNT(*) AS n FROM articles WHERE kind='marker'", vec![]).await
-        .ok().flatten().and_then(|r| r.try_get::<i64>("", "n").ok()).unwrap_or(0);
-    if n > 0 {
-        eprintln!("[zuobu] ETL skip: {n} marker contents already in DB");
-        return serde_json::json!({ "imported": false, "source": source, "existing": n });
-    }
-    // 坐标有效框 / 旧 id 前缀都从配置与 content_types 表读，不在这里抄常量
-    let valid_box = crate::settings::valid_box_from(crate::settings::defaults());
-    let marker_prefix = crate::content_types::prefix_for(db, "marker").await;
-    let route_prefix = crate::content_types::prefix_for(db, "route").await;
-    let now = now_iso();
-    let empty: Vec<serde_json::Value> = vec![];
-
-    // 导览频道：6 个固定枚举，存 site_settings JSON，不再单独建表。
-    let chans: Vec<serde_json::Value> = raw["channels"].as_array().unwrap_or(&empty)
-        .iter()
-        .map(|c| serde_json::json!({
-            "id": zi(c,"id").to_string(), "name": zs(c,"name"), "name_en": zs(c,"name_en"),
-            "photo": zs(c,"photo"), "order_num": zi(c,"order_num"),
-            "can_del": zi(c,"can_del"), "is_del": zi(c,"is_del"),
-        }))
-        .collect();
-    zins(db, "INSERT INTO site_settings(key,value,tenant_id,created_at,updated_at) \
-              VALUES('zuobu.channels',?,'t_demo',?,?) \
-              ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at",
-         vec![sv(serde_json::Value::Array(chans).to_string()), sv(now.clone()), sv(now.clone())]).await;
-
-    for m in raw["markers"].as_array().unwrap_or(&empty) {
-        let lat = zf(m,"lat");
-        let lng = zf(m,"lng");
-        // 有效范围来自配置（map.validBox）；配置缺失时宁可少拦，不凭空造一个框
-        let valid = match (lat, lng, valid_box) {
-            (Some(a), Some(b), Some(bx)) => bx.contains(a, b),
-            (Some(_), Some(_), None) => true,
-            _ => false,
-        };
-        // 统一内容模型：景点写成 articles.kind='marker'，专属属性进 ext_json。
-        // 历史数据里 explain_cn / explain_en 存的是 mp3 路径（21/61 有值），
-        // 迁到 audioCn / audioEn；讲解正文本来就在 desc_cn 里（含 Markdown 配图）。
-        let ext = serde_json::json!({
-            "lat": lat.unwrap_or(0.0),
-            "lng": lng.unwrap_or(0.0),
-            "channelId": m.get("channel_id").cloned().unwrap_or(serde_json::Value::Null),
-            "channelName": zs(m,"channel_name"),
-            "channelPhoto": zs(m,"channel_photo"),
-            "openTime": zs(m,"open_time"),
-            "phone": zs(m,"phone"),
-            "address": zs(m,"address"),
-            // 旧库 explain_cn/explain_en 存的是 mp3 路径（不是正文），迁到音频位
-            "audioCn": zs(m,"explain_cn"),
-            "audioEn": zs(m,"explain_en"),
-            // 双语正文：中文正文进 articles.content，英文留在扩展位
-            "descEn": zs(m,"desc_en"),
-            "summaryEn": plain_summary(&zs(m,"desc_en")),
-            // 原 content 列若是另一份正文，保留不丢
-            "contentExtra": zs(m,"content"),
-            "tag": zs(m,"tag"),
-            "canDaka": zs(m,"can_daka"),
-            "validCoord": valid,
-            "legacyId": zi(m,"id"),
-        });
-        zins(db, "INSERT INTO articles (id,tenant_id,title,summary,content,status,author,tags,slug,featured_image,kind,ext_json,gallery,sort_order,is_home,home_slot,visibility,locale,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", vec![
-            sv(format!("{marker_prefix}{}", zi(m,"id"))), sv("t_demo"),
-            sv(zs(m,"name")), sv(plain_summary(&zs(m,"desc_cn"))), sv(zs(m,"desc_cn")),
-            sv(if zs(m,"status") == "1" { "published" } else { "draft" }),
-            sv("zuobu"), sv(tags_json(&zs(m,"tag"))), sv(""),
-            SqlValue::String(Some(zs(m,"photo"))),
-            sv("marker"), sv(ext.to_string()),
-            sv(gallery_json(&zs(m,"photo"))),
-            SqlValue::BigInt(Some(zi(m,"order_num"))),
-            SqlValue::BigInt(Some(0)), sv(""), sv("public"), sv("zh"),
-            sv(now.clone()), sv(now.clone()),
-        ]).await;
-    }
-
-    for r in raw["routes"].as_array().unwrap_or(&empty) {
-        // 线路同样进 articles：点位序列/折线/时长/距离全部是「线路专属」，
-        // 统一放 ext_json，避免为 3 条线路维护三张专属表。
-        let ext = serde_json::json!({
-            "markerIds": r.get("marker_ids").cloned().unwrap_or(serde_json::json!([])),
-            "points": r.get("points").cloned().unwrap_or(serde_json::json!([])),
-            "timeLong": zs(r,"time_long"),
-            "distance": zs(r,"distance"),
-            "descEn": zs(r,"description_en"),
-            "summaryEn": plain_summary(&zs(r,"description_en")),
-            "isOutLink": zi(r,"is_out_link"),
-            "outLink": zs(r,"out_link"),
-            "legacyId": zi(r,"id"),
-        });
-        zins(db, "INSERT INTO articles (id,tenant_id,title,summary,content,status,author,tags,slug,featured_image,kind,ext_json,gallery,sort_order,is_home,home_slot,visibility,locale,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", vec![
-            sv(format!("{route_prefix}{}", zi(r,"id"))), sv("t_demo"),
-            sv(zs(r,"name")),
-            sv(plain_summary(&zs(r,"description_cn"))), sv(zs(r,"description_cn")),
-            sv("published"), sv("zuobu"), sv("[]"), sv(""),
-            SqlValue::String(Some(zs(r,"photo"))),
-            sv("route"), sv(ext.to_string()),
-            sv(gallery_json(&zs(r,"photo"))),
-            SqlValue::BigInt(Some(0)), SqlValue::BigInt(Some(0)), sv(""),
-            sv("public"), sv("zh"), sv(now.clone()), sv(now.clone()),
-        ]).await;
-    }
-
-    for c in raw["categories"].as_array().unwrap_or(&empty) {
-        zins(db, "INSERT INTO category (id,tenant_id,title,pid,order_number,icon,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)", vec![
-            sv(zi(c,"id").to_string()), sv("t_demo"), sv(zs(c,"title")),
-            SqlValue::BigInt(Some(zi(c,"pid"))), SqlValue::BigInt(Some(zi(c,"order_number"))),
-            sv(zs(c,"icon")), sv(now.clone()), sv(now.clone()),
-        ]).await;
-    }
-    for (i, x) in raw["marker_category_mapping"].as_array().unwrap_or(&empty).iter().enumerate() {
-        zins(db, "INSERT INTO marker_category (id,tenant_id,marker_id,category_id,order_num,created_at,updated_at) VALUES (?,?,?,?,?,?,?)", vec![
-            sv(format!("mc{i}")), sv("t_demo"), SqlValue::BigInt(Some(zi(x,"marker_id"))),
-            SqlValue::BigInt(Some(zi(x,"category_id"))), SqlValue::BigInt(Some(zi(x,"order_num"))),
-            sv(now.clone()), sv(now.clone()),
-        ]).await;
-    }
-    for (i, x) in raw["article_category_mapping"].as_array().unwrap_or(&empty).iter().enumerate() {
-        zins(db, "INSERT INTO article_category (id,tenant_id,article_id,category_id,order_num,created_at,updated_at) VALUES (?,?,?,?,?,?,?)", vec![
-            sv(format!("ac{i}")), sv("t_demo"), SqlValue::BigInt(Some(zi(x,"article_id"))),
-            SqlValue::BigInt(Some(zi(x,"category_id"))), SqlValue::BigInt(Some(zi(x,"order_num"))),
-            sv(now.clone()), sv(now.clone()),
-        ]).await;
-    }
-    let scenic = serde_json::to_string(&raw["scenic_area"]).unwrap_or_else(|_| "{}".into());
-    zins(db, "INSERT INTO scenic_config (id,tenant_id,config_key,config_value,created_at,updated_at) VALUES (?,?,?,?,?,?)", vec![
-        sv("scenic"), sv("t_demo"), sv("scenic"), sv(scenic), sv(now.clone()), sv(now.clone()),
-    ]).await;
-    let counts = serde_json::json!({
-        "imported": true,
-        "source": source,
-        "markers": raw["markers"].as_array().map(|a|a.len()).unwrap_or(0),
-        "channels": raw["channels"].as_array().map(|a|a.len()).unwrap_or(0),
-        "routes": raw["routes"].as_array().map(|a|a.len()).unwrap_or(0),
-    });
-    eprintln!("[zuobu] ETL done: {counts}");
-    counts
 }
 
 pub fn now_iso() -> String {

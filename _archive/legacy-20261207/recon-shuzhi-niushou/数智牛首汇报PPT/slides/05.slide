@@ -1,0 +1,51 @@
+<Slide style={{ width: 1280, height: 720, padding: 60, background: '#FFFFFF' }}>
+  <Box style={{ flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
+    <Box>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#26282E' }}>游中体验占一半页面，是功能主体</Text>
+      <Box style={{ height: 1, background: '#DDD5CC', marginTop: 20 }} />
+      <Box style={{ flexDirection: 'row', gap: 36, marginTop: 28 }}>
+        <Box style={{ width: 700 }}>
+          <Chart
+            style={{ width: 700, height: 420 }}
+            chartType='barChart'
+            barDirection='column'
+            title='三阶段页面数分布'
+            titleColor='#4A382B'
+            showLegend={false}
+            showDataLabels={true}
+            axisColor='#6B6458'
+            dataLabelColor='#4A382B'
+            colors={['#634C3C']}
+            background='#FAF7F1'
+            data={[
+              ['阶段', '页面数'],
+              ['游前', 21],
+              ['游中', 79],
+              ['游后', 59],
+            ]}
+          />
+        </Box>
+        <Box style={{ flex: 1, flexDirection: 'column', gap: 18, paddingTop: 12 }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#634C3C' }}>阶段解读</Text>
+          <Box style={{ background: '#F4EFE8', borderRadius: 8, padding: 16 }}>
+            <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#26282E' }}>游前 · 21 页（13%）</Text>
+            <Text style={{ fontSize: 16, color: '#6B6458', marginTop: 6, lineHeight: 1.5 }}>初遇入口、登录/支付/问卷、路线预告。到访前完成身份与行程准备。</Text>
+          </Box>
+          <Box style={{ background: '#F4EFE8', borderRadius: 8, padding: 16, borderLeft: '4px solid #634C3C' }}>
+            <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#26282E' }}>游中 · 79 页（50%）</Text>
+            <Text style={{ fontSize: 16, color: '#6B6458', marginTop: 6, lineHeight: 1.5 }}>路线导览、AR 实景、人文展陈、知识图谱、业务 H5——景区核心体验层。</Text>
+          </Box>
+          <Box style={{ background: '#F4EFE8', borderRadius: 8, padding: 16 }}>
+            <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#26282E' }}>游后 · 59 页（37%）</Text>
+            <Text style={{ fontSize: 16, color: '#6B6458', marginTop: 6, lineHeight: 1.5 }}>文创商城、剧本杀、积分会员、AI 拍照数字藏品与订单管理。</Text>
+          </Box>
+          <Text style={{ fontSize: 15, color: '#876D5A', marginTop: 4 }}>口径：按 group 语义归入阶段，159 页全部归位，无孤儿页面</Text>
+        </Box>
+      </Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: 15, color: '#876D5A' }}>数智牛首 · P0→P1</Text>
+      <Text style={{ fontSize: 15, color: '#876D5A', fontFamily: 'Arial' }}>05</Text>
+    </Box>
+  </Box>
+</Slide>

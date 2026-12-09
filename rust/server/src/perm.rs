@@ -38,28 +38,28 @@ pub const P: &[(&str, &str)] = &[
     // 后台无权改。可见性是运营刚需：到期日、是否期末取消、续费失败，
     // 这些必须在后台看得见，否则客服只能让对方去查 Stripe 后台。
     ("subscriptionsListView", "subscriptions.list.view"),
-    // P2 左步旅游领域表（与 resources.rs 的 zuobu.* 白名单一一对应）
-    ("zuobuMarkersView", "zuobu.markers.view"),
-    ("zuobuMarkersCreate", "zuobu.markers.create"),
-    ("zuobuMarkersUpdate", "zuobu.markers.update"),
-    ("zuobuMarkersDelete", "zuobu.markers.delete"),
-    ("zuobuChannelsView", "zuobu.channels.view"),
-    ("zuobuChannelsCreate", "zuobu.channels.create"),
-    ("zuobuChannelsUpdate", "zuobu.channels.update"),
-    ("zuobuChannelsDelete", "zuobu.channels.delete"),
-    ("zuobuRoutesView", "zuobu.routes.view"),
-    ("zuobuRoutesCreate", "zuobu.routes.create"),
-    ("zuobuRoutesUpdate", "zuobu.routes.update"),
-    ("zuobuRoutesDelete", "zuobu.routes.delete"),
-    ("zuobuCategoriesView", "zuobu.categories.view"),
-    ("zuobuCategoriesCreate", "zuobu.categories.create"),
-    ("zuobuCategoriesUpdate", "zuobu.categories.update"),
-    ("zuobuCategoriesDelete", "zuobu.categories.delete"),
+    // P2 旧导览领域表（已下线）（与 resources.rs 的 nl.* 白名单一一对应）
+    ("nlMarkersView", "nl.markers.view"),
+    ("nlMarkersCreate", "nl.markers.create"),
+    ("nlMarkersUpdate", "nl.markers.update"),
+    ("nlMarkersDelete", "nl.markers.delete"),
+    ("nlChannelsView", "nl.channels.view"),
+    ("nlChannelsCreate", "nl.channels.create"),
+    ("nlChannelsUpdate", "nl.channels.update"),
+    ("nlChannelsDelete", "nl.channels.delete"),
+    ("nlRoutesView", "nl.routes.view"),
+    ("nlRoutesCreate", "nl.routes.create"),
+    ("nlRoutesUpdate", "nl.routes.update"),
+    ("nlRoutesDelete", "nl.routes.delete"),
+    ("nlCategoriesView", "nl.categories.view"),
+    ("nlCategoriesCreate", "nl.categories.create"),
+    ("nlCategoriesUpdate", "nl.categories.update"),
+    ("nlCategoriesDelete", "nl.categories.delete"),
     // 景区配置（底图配准 / 坐标框 / 上传限额）：写权只给 Owner。
     // 这几个值一改，全站点位立刻偏移或上传立刻被拒，属于"看起来无害的核弹"，
     // 不该让编辑角色随手改。
-    ("zuobuSettingsView", "zuobu.settings.view"),
-    ("zuobuSettingsUpdate", "zuobu.settings.update"),
+    ("nlSettingsView", "nl.settings.view"),
+    ("nlSettingsUpdate", "nl.settings.update"),
     // API Key 管理（创建/撤销/rotate）：Owner 专属，且 handler 额外要求 JWT，
     // key 永远不能管理 key —— 防凭据自我扩散。
     ("apiKeysManage", "api.keys.manage"),
@@ -237,14 +237,14 @@ impl Role {
                 // 邀请、改角色/停用、角色授权都不授予 —— 权限面归 Owner。
                 "team.users.view",
                 "team.roles.view",
-                // ── P2 左步旅游：编辑者可维护导览数据（Owner 仍是通配全量）──
-                "zuobu.markers.view", "zuobu.markers.create", "zuobu.markers.update", "zuobu.markers.delete",
-                "zuobu.channels.view", "zuobu.channels.create", "zuobu.channels.update", "zuobu.channels.delete",
-                "zuobu.routes.view", "zuobu.routes.create", "zuobu.routes.update", "zuobu.routes.delete",
-                "zuobu.categories.view", "zuobu.categories.create", "zuobu.categories.update", "zuobu.categories.delete",
+                // ── P2 旧导览：编辑者可维护导览数据（Owner 仍是通配全量）──
+                "nl.markers.view", "nl.markers.create", "nl.markers.update", "nl.markers.delete",
+                "nl.channels.view", "nl.channels.create", "nl.channels.update", "nl.channels.delete",
+                "nl.routes.view", "nl.routes.create", "nl.routes.update", "nl.routes.delete",
+                "nl.categories.view", "nl.categories.create", "nl.categories.update", "nl.categories.delete",
                 // 景区配置只读：编辑者要知道底图范围才能正确选点，但改配准
                 // 会让全站点位一次性偏移，写权归 Owner。
-                "zuobu.settings.view",
+                "nl.settings.view",
                 // ── Domain Model V1（Agent-first 领域模型）──
                 // 编辑器可生产内容与上下文、配置渠道；
                 // 但**站点配置 / 模板 / 主题 / 发布**刻意不授予写权限——

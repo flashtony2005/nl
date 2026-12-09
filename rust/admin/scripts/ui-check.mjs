@@ -3,7 +3,7 @@
 import { chromium } from '@playwright/test'
 import crypto from 'node:crypto'
 
-const SECRET = 'zzty-dev-jwt-secret-0123456789abcdef0123'
+const SECRET = 'nl-dev-jwt-secret-0123456789abcdef0123'
 const BASE = 'http://127.0.0.1:8099'
 
 function b64(o) {
@@ -26,11 +26,11 @@ function jwt(role = 'owner') {
 }
 
 const pages = [
-  ['/zzty/overview', 'overview'],
-  ['/zzty/content', 'content'],
-  ['/zzty/categories', 'categories'],
-  ['/zzty/fields', 'fields'],
-  ['/zzty/dict', 'dict'],
+  ['/nl/overview', 'overview'],
+  ['/nl/content', 'content'],
+  ['/nl/categories', 'categories'],
+  ['/nl/fields', 'fields'],
+  ['/nl/dict', 'dict'],
 ]
 
 // 本机只装了 chromium-1200，而 @playwright/test 期望 1234 的 headless shell，

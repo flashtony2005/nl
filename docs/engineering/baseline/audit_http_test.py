@@ -87,7 +87,7 @@ class ShadowServer:
         env.update({
             "PORT": str(self.port),
             "DOTENV_PATH": str(self.work / "no-such-env-file"),
-            "ZZTY_ADMIN_TOKEN": ADMIN_TOKEN,
+            "NL_ADMIN_TOKEN": ADMIN_TOKEN,
             "CONTENT_SERVICE": self.content_service,
             "STATIC_DIR": (ROOT / "rust" / "admin" / "dist").as_posix(),
             "WEB_DIR": (SERVER / "webdist").as_posix(),
@@ -176,7 +176,7 @@ def main() -> int:
         return 2
 
     pre_sha = sha256(src)
-    work = Path(tempfile.mkdtemp(prefix="zzty_r4_audit_"))
+    work = Path(tempfile.mkdtemp(prefix="nl_r4_audit_"))
     shadow = work / "cms.db"
     srv = None
     try:
@@ -281,7 +281,7 @@ def main() -> int:
         srv.stop()
 
         # 5) 回滚开关对照：CONTENT_SERVICE=off 下 /zb 写入不产生领域审计
-        work2 = Path(tempfile.mkdtemp(prefix="zzty_r4_legacy_"))
+        work2 = Path(tempfile.mkdtemp(prefix="nl_r4_legacy_"))
         shadow2 = work2 / "cms.db"
         s2 = sqlite3.connect(f"file:{src.as_posix()}?mode=ro", uri=True)
         d2 = sqlite3.connect(shadow2)
